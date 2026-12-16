@@ -17,6 +17,24 @@ const eslintConfig = defineConfig([
     "**/.wrangler/**",
     "coverage/**",
   ]),
+  {
+    // Project rule: no magic strings. Compare against CONSTANT.KEY, never an inline literal.
+    // (Human-readable messages and UI copy are fine; `typeof x === "string"` is exempt.)
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "BinaryExpression[operator=/^[!=]==$/]:not(:has(UnaryExpression[operator='typeof'])) > Literal[raw=/^[\"'].+[\"']$/]",
+          message: "No magic strings: compare with a named constant (e.g. ROOM_STATUS.LOBBY), not a string literal.",
+        },
+        {
+          selector: "SwitchCase > Literal.test[raw=/^[\"'].+[\"']$/]",
+          message: "No magic strings: use a named constant as the case label.",
+        },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;

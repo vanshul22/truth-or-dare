@@ -1,31 +1,43 @@
-/** Error codes sent to clients. Messages are for logs and developers; the UI maps codes to friendly copy. */
-export const ERROR_CODES = [
-  "ROOM_NOT_FOUND",
-  "ROOM_FULL",
-  "ROOM_EXPIRED",
-  "LATE_JOIN_DISABLED",
-  "AGE_ATTESTATION_REQUIRED",
-  "ALREADY_IN_ROOM",
-  "NICKNAME_INVALID",
-  "NOT_HOST",
-  "NOT_ALLOWED",
-  "INVALID_PHASE",
-  "STALE_TURN",
-  "SKIP_LIMIT",
-  "RESPIN_LIMIT",
-  "RATE_LIMITED",
-  "INVALID_PAYLOAD",
-  "PROTOCOL_OUTDATED",
-  "SERVICE_DEGRADED",
-  "INTERNAL",
-  // Added by the engine (M1)
-  "PLAYER_NOT_FOUND",
-  "NOT_ENOUGH_PLAYERS",
-  "NO_ELIGIBLE_PLAYER",
-  "NO_PROMPTS",
-] as const;
+import type { ValueOf } from "../game/enums";
 
-export type ErrorCode = (typeof ERROR_CODES)[number];
+/** Error codes sent to clients. Messages are for logs and developers; the UI maps codes to friendly copy. */
+export const ERROR_CODE = {
+  ROOM_NOT_FOUND: "ROOM_NOT_FOUND",
+  ROOM_FULL: "ROOM_FULL",
+  ROOM_EXPIRED: "ROOM_EXPIRED",
+  LATE_JOIN_DISABLED: "LATE_JOIN_DISABLED",
+  AGE_ATTESTATION_REQUIRED: "AGE_ATTESTATION_REQUIRED",
+  ALREADY_IN_ROOM: "ALREADY_IN_ROOM",
+  NICKNAME_INVALID: "NICKNAME_INVALID",
+  NOT_HOST: "NOT_HOST",
+  NOT_ALLOWED: "NOT_ALLOWED",
+  INVALID_PHASE: "INVALID_PHASE",
+  STALE_TURN: "STALE_TURN",
+  SKIP_LIMIT: "SKIP_LIMIT",
+  RESPIN_LIMIT: "RESPIN_LIMIT",
+  RATE_LIMITED: "RATE_LIMITED",
+  INVALID_PAYLOAD: "INVALID_PAYLOAD",
+  PROTOCOL_OUTDATED: "PROTOCOL_OUTDATED",
+  SERVICE_DEGRADED: "SERVICE_DEGRADED",
+  INTERNAL: "INTERNAL",
+  PLAYER_NOT_FOUND: "PLAYER_NOT_FOUND",
+  NOT_ENOUGH_PLAYERS: "NOT_ENOUGH_PLAYERS",
+  NO_ELIGIBLE_PLAYER: "NO_ELIGIBLE_PLAYER",
+  NO_PROMPTS: "NO_PROMPTS",
+} as const;
+
+export type ErrorCode = ValueOf<typeof ERROR_CODE>;
+export const ERROR_CODES = Object.values(ERROR_CODE);
+
+/** Keys used in a protocol error's `details`. */
+export const ERROR_DETAIL = {
+  PLAYER_ID: "playerId",
+  REASON: "reason",
+  FIELDS: "fields",
+  PROBLEMS: "problems",
+  CURRENT_TURN_ID: "currentTurnId",
+  PHASE: "phase",
+} as const;
 
 export type ProtocolError = {
   code: ErrorCode;
@@ -44,4 +56,4 @@ export const CLOSE_CODES = {
   OUTDATED: 4009,
 } as const;
 
-export type CloseCode = (typeof CLOSE_CODES)[keyof typeof CLOSE_CODES];
+export type CloseCode = ValueOf<typeof CLOSE_CODES>;

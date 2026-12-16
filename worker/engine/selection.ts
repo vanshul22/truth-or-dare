@@ -1,3 +1,4 @@
+import { SELECTION_MODE } from "@shared/game/enums";
 import { pickOne, type Rng } from "@shared/game/rng";
 import { bySeat, isOnline } from "./state";
 import type { Player, RoomState } from "./types";
@@ -24,7 +25,7 @@ export function chooseTarget(state: RoomState, rng: Rng, options: SelectionOptio
   let pool = eligibleTargets(state).filter((player) => !options.excludedIds.includes(player.id));
   if (pool.length === 0) return null;
 
-  if (state.settings.selection === "turnwise") {
+  if (state.settings.selection === SELECTION_MODE.TURNWISE) {
     const after = options.afterSeat;
     return pool.find((player) => after === null || player.seat > after) ?? (pool[0] as Player);
   }

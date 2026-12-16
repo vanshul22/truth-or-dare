@@ -1,13 +1,8 @@
 import { EXPIRY_HARD_MS, MIN_PLAYERS, PLAYER_COLOR_COUNT } from "@shared/game/constants";
+import { PLAYER_KIND, ROOM_STATUS, SETTINGS_PHASE, TURN_PHASE, type RoomMode, type SettingsPhase } from "@shared/game/enums";
 import { normalizeNickname, validateNickname } from "@shared/game/nickname";
-import {
-  applySettingsPatch,
-  defaultSettings,
-  type RoomMode,
-  type SettingsPatch,
-  type SettingsPhase,
-} from "@shared/game/settings";
-import type { ProtocolError } from "@shared/protocol/errors";
+import { applySettingsPatch, defaultSettings, type SettingsPatch } from "@shared/game/settings";
+import { ERROR_CODE, ERROR_DETAIL, type ProtocolError } from "@shared/protocol/errors";
 import { reject, Rejection } from "./errors";
 import type { EngineContext, Player, PlayerStats, RoomState } from "./types";
 
@@ -26,28 +21,31 @@ export function getPlayer(state: RoomState, id: string): Player | undefined {
 }
 
 export function requirePlayer(state: RoomState, id: string): Player {
-  return getPlayer(state, id) ?? reject("PLAYER_NOT_FOUND", "No such player in this room.");
+  return getPlayer(state, id) ?? reject(ERROR_CODE.PLAYER_NOT_FOUND, "No such player in this room.");
 }
 
 export function isHost(state: RoomState, playerId: string): boolean {
   return state.hostId === playerId;
 }
 
-export const devicePlayers = (state: RoomState): Player[] => state.players.filter((player) => player.kind === "device");
+export const devicePlayers = (state: RoomState): Player[] =>
+  state.players.filter((player) => player.kind === PLAYER_KIND.DEVICE);
+
+function controllerOf(state: RoomState, player: Player): Player | undefined {
+  return player.controllerId === null ? undefined : getPlayer(state, player.controllerId);
+}
 
 /** A local seat is online when the device that controls it is. */
 export function isOnline(state: RoomState, player: Player): boolean {
-  if (player.kind === "device") return player.online;
-  const controller = player.controllerId === null ? undefined : getPlayer(state, player.controllerId);
-  return controller?.online ?? false;
+  if (player.kind === PLAYER_KIND.DEVICE) return player.online;
+  return controllerOf(state, player)?.online ?? false;
 }
 
 /** When the player (or their controlling device) went offline, or null if they are online. */
 export function offlineSinceOf(state: RoomState, player: Player): number | null {
   if (isOnline(state, player)) return null;
-  if (player.kind === "device") return player.offlineSince;
-  const controller = player.controllerId === null ? undefined : getPlayer(state, player.controllerId);
-  return controller?.offlineSince ?? null;
+  if (player.kind === PLAYER_KIND.DEVICE) return player.offlineSince;
+  return controllerOf(state, player)?.offlineSince ?? null;
 }
 
 /** A player can act for themselves, or for a local seat they control. */
@@ -69,10 +67,12 @@ export function nextColor(state: RoomState): number {
 }
 
 export function settingsPhase(state: RoomState): SettingsPhase {
-  if (state.status === "lobby") return "lobby";
-  if (state.status === "paused") return "paused";
-  if (state.status === "playing" && state.turn?.phase === "awaitingSpin") return "awaitingSpin";
-  return "locked";
+  if (state.status === ROOM_STATUS.LOBBY) return SETTINGS_PHASE.LOBBY;
+  if (state.status === ROOM_STATUS.PAUSED) return SETTINGS_PHASE.PAUSED;
+  if (state.status === ROOM_STATUS.PLAYING && state.turn?.phase === TURN_PHASE.AWAITING_SPIN) {
+    return SETTINGS_PHASE.AWAITING_SPIN;
+  }
+  return SETTINGS_PHASE.LOCKED;
 }
 
 export type CreateRoomInput = {
@@ -95,18 +95,20 @@ export type CreateRoomResult =
 export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRoomResult {
   try {
     if (input.isAdult && !input.ageAttested) {
-      reject("AGE_ATTESTATION_REQUIRED", "18+ rooms need the host to confirm they are an adult.");
+      reject(ERROR_CODE.AGE_ATTESTATION_REQUIRED, "18+ rooms need the host to confirm they are an adult.");
     }
     const name = validateNickname(input.hostNickname, ctx.blocklist);
-    if (!name.ok) reject("NICKNAME_INVALID", "That nickname is not allowed.", { reason: name.reason });
+    if (!name.ok) {
+      reject(ERROR_CODE.NICKNAME_INVALID, "That nickname is not allowed.", { [ERROR_DETAIL.REASON]: name.reason });
+    }
 
     const applied = applySettingsPatch(defaultSettings(), input.settings ?? {}, {
       isAdult: input.isAdult,
       playerCount: 1,
-      phase: "lobby",
+      phase: SETTINGS_PHASE.LOBBY,
     });
     if (!applied.ok) {
-      reject("INVALID_PAYLOAD", "Those settings are not valid.", { problems: applied });
+      reject(ERROR_CODE.INVALID_PAYLOAD, "Those settings are not valid.", { [ERROR_DETAIL.PROBLEMS]: applied });
     }
 
     const hostId = ctx.newId();
@@ -115,7 +117,7 @@ export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRo
       seat: 0,
       nickname: normalizeNickname(name.nickname),
       color: 0,
-      kind: "device",
+      kind: PLAYER_KIND.DEVICE,
       controllerId: null,
       deviceHash: input.hostDeviceHash,
       ageAttested: input.ageAttested,
@@ -130,7 +132,7 @@ export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRo
       epoch: input.epoch,
       mode: input.mode,
       isAdult: input.isAdult,
-      status: "lobby",
+      status: ROOM_STATUS.LOBBY,
       hostId,
       settings: applied.settings,
       players: [host],

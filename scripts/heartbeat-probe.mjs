@@ -16,11 +16,15 @@
 //
 // Requires the dev routes (ENABLE_DEV_ROUTES=true) and an allowed Origin.
 
+const MESSAGE = { PING: "ping", PONG: "pong" };
+const DEV_ECHO_PATH = "/v1/dev/echo";
+const NORMAL_CLOSE = 1000;
+
 const base = process.argv[2] ?? "http://localhost:8787";
 const total = Number(process.argv[3] ?? 2000);
 const origin = "http://localhost:3000"; // must be in the Worker's ALLOWED_ORIGINS
 
-const url = `${base.replace(/^http/, "ws")}/v1/dev/echo`;
+const url = `${base.replace(/^http/, "ws")}${DEV_ECHO_PATH}`;
 const socket = new WebSocket(url, { headers: { Origin: origin } });
 let pongs = 0;
 let sent = 0;
@@ -33,12 +37,12 @@ socket.onopen = () => {
       setTimeout(finish, 3000);
       return;
     }
-    socket.send("ping");
+    socket.send(MESSAGE.PING);
     sent += 1;
   }, 25);
 };
 socket.onmessage = (event) => {
-  if (String(event.data) === "pong") pongs += 1;
+  if (String(event.data) === MESSAGE.PONG) pongs += 1;
 };
 socket.onerror = () => {
   console.error("WebSocket error (is the dev route enabled and the origin allowed?)");
@@ -47,6 +51,6 @@ socket.onerror = () => {
 
 function finish() {
   console.log(`sent ${sent} pings, received ${pongs} pongs at ${new Date().toISOString()}`);
-  socket.close(1000);
+  socket.close(NORMAL_CLOSE);
   setTimeout(() => process.exit(pongs === sent ? 0 : 2), 200);
 }

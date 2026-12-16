@@ -1,26 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { createPromptProvider, matchingPrompts, type Prompt, type PromptQuery } from "./prompts";
 import { seededRng } from "./rng";
+import { DECK_ID, DIFFICULTY, PROMPT_AUDIENCE, PROMPT_SETTING, PROMPT_TYPE, ROOM_MODE } from "./enums";
 
 let counter = 0;
 const prompt = (overrides: Partial<Prompt> = {}): Prompt => ({
   id: `p${++counter}`,
-  deck: "friends-bold",
-  type: "truth",
-  difficulty: "medium",
-  setting: "any",
-  audience: "all",
+  deck: DECK_ID.FRIENDS_BOLD,
+  type: PROMPT_TYPE.TRUTH,
+  difficulty: DIFFICULTY.MEDIUM,
+  setting: PROMPT_SETTING.ANY,
+  audience: PROMPT_AUDIENCE.ALL,
   minPlayers: 2,
   text: "Some prompt text",
   ...overrides,
 });
 
 const query = (overrides: Partial<PromptQuery> = {}): PromptQuery => ({
-  deck: "friends-bold",
-  difficulties: ["medium", "hard", "extreme"],
-  type: "truth",
+  deck: DECK_ID.FRIENDS_BOLD,
+  difficulties: [DIFFICULTY.MEDIUM, DIFFICULTY.HARD, DIFFICULTY.EXTREME],
+  type: PROMPT_TYPE.TRUTH,
   isAdult: false,
-  mode: "remote",
+  mode: ROOM_MODE.REMOTE,
   playerCount: 4,
   usedIds: new Set(),
   ...overrides,
@@ -31,34 +32,34 @@ describe("matchingPrompts", () => {
     const wanted = prompt();
     const pool = [
       wanted,
-      prompt({ deck: "group-bold" }),
-      prompt({ type: "dare" }),
-      prompt({ difficulty: "easy" }),
+      prompt({ deck: DECK_ID.GROUP_BOLD }),
+      prompt({ type: PROMPT_TYPE.DARE }),
+      prompt({ difficulty: DIFFICULTY.EASY }),
     ];
     expect(matchingPrompts(pool, query())).toEqual([wanted]);
   });
 
   it("uses adult prompts only in 18+ rooms", () => {
     const normal = prompt();
-    const adult = prompt({ audience: "adult" });
+    const adult = prompt({ audience: PROMPT_AUDIENCE.ADULT });
     expect(matchingPrompts([normal, adult], query({ isAdult: false }))).toEqual([normal]);
     expect(matchingPrompts([normal, adult], query({ isAdult: true }))).toEqual([normal, adult]);
   });
 
   it("never serves an adult-only deck to a non-18+ room, whatever the prompt flags say", () => {
-    const sneaky = prompt({ deck: "couples-bold", audience: "all" });
-    expect(matchingPrompts([sneaky], query({ deck: "couples-bold", isAdult: false }))).toEqual([]);
-    expect(matchingPrompts([sneaky], query({ deck: "couples-bold", isAdult: true }))).toEqual([sneaky]);
+    const sneaky = prompt({ deck: DECK_ID.COUPLES_BOLD, audience: PROMPT_AUDIENCE.ALL });
+    expect(matchingPrompts([sneaky], query({ deck: DECK_ID.COUPLES_BOLD, isAdult: false }))).toEqual([]);
+    expect(matchingPrompts([sneaky], query({ deck: DECK_ID.COUPLES_BOLD, isAdult: true }))).toEqual([sneaky]);
   });
 
   it("matches the setting to the room mode", () => {
     const any = prompt();
-    const inPerson = prompt({ setting: "in-person" });
-    const remote = prompt({ setting: "remote" });
+    const inPerson = prompt({ setting: PROMPT_SETTING.IN_PERSON });
+    const remote = prompt({ setting: PROMPT_SETTING.REMOTE });
     const pool = [any, inPerson, remote];
-    expect(matchingPrompts(pool, query({ mode: "local" }))).toEqual([any, inPerson]);
-    expect(matchingPrompts(pool, query({ mode: "remote" }))).toEqual([any, remote]);
-    expect(matchingPrompts(pool, query({ mode: "mixed" }))).toEqual([any]);
+    expect(matchingPrompts(pool, query({ mode: ROOM_MODE.LOCAL }))).toEqual([any, inPerson]);
+    expect(matchingPrompts(pool, query({ mode: ROOM_MODE.REMOTE }))).toEqual([any, remote]);
+    expect(matchingPrompts(pool, query({ mode: ROOM_MODE.MIXED }))).toEqual([any]);
   });
 
   it("respects the minimum player count", () => {
@@ -89,13 +90,13 @@ describe("createPromptProvider", () => {
 
   it("only treats the matching pool as exhausted, not unrelated used prompts", () => {
     const truth = prompt();
-    const provider = createPromptProvider([truth, prompt({ type: "dare" })]);
+    const provider = createPromptProvider([truth, prompt({ type: PROMPT_TYPE.DARE })]);
     const result = provider.draw(query({ usedIds: new Set([truth.id]) }), seededRng(1));
     expect(result!.exhaustedIds).toEqual([truth.id]);
   });
 
   it("returns null when nothing matches", () => {
     expect(createPromptProvider([]).draw(query(), seededRng(1))).toBeNull();
-    expect(createPromptProvider([prompt({ audience: "adult" })]).draw(query(), seededRng(1))).toBeNull();
+    expect(createPromptProvider([prompt({ audience: PROMPT_AUDIENCE.ADULT })]).draw(query(), seededRng(1))).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NICKNAME_FAILURE } from "./enums";
 import {
   foldNickname,
   isBlockedNickname,
@@ -22,17 +23,17 @@ describe("validateNickname", () => {
   });
 
   it("enforces 2 to 20 characters, counted as code points", () => {
-    expect(validateNickname("a")).toEqual({ ok: false, reason: "TOO_SHORT" });
-    expect(validateNickname("   a   ")).toEqual({ ok: false, reason: "TOO_SHORT" });
+    expect(validateNickname("a")).toEqual({ ok: false, reason: NICKNAME_FAILURE.TOO_SHORT });
+    expect(validateNickname("   a   ")).toEqual({ ok: false, reason: NICKNAME_FAILURE.TOO_SHORT });
     expect(validateNickname("x".repeat(20)).ok).toBe(true);
-    expect(validateNickname("x".repeat(21))).toEqual({ ok: false, reason: "TOO_LONG" });
+    expect(validateNickname("x".repeat(21))).toEqual({ ok: false, reason: NICKNAME_FAILURE.TOO_LONG });
     expect(validateNickname("🔥".repeat(20)).ok).toBe(true);
-    expect(validateNickname("🔥".repeat(21))).toEqual({ ok: false, reason: "TOO_LONG" });
+    expect(validateNickname("🔥".repeat(21))).toEqual({ ok: false, reason: NICKNAME_FAILURE.TOO_LONG });
   });
 
   it("rejects control, zero-width and direction-override characters", () => {
     for (const name of ["Ri\u0000ya", "Ri​ya", "Ri‮ya", "Ri‍ya", "Ri\u0007ya"]) {
-      expect(validateNickname(name)).toEqual({ ok: false, reason: "INVALID_CHARACTERS" });
+      expect(validateNickname(name)).toEqual({ ok: false, reason: NICKNAME_FAILURE.INVALID_CHARACTERS });
     }
   });
 
@@ -43,14 +44,14 @@ describe("validateNickname", () => {
   });
 
   it("requires at least one letter, number or emoji", () => {
-    expect(validateNickname("....")).toEqual({ ok: false, reason: "NO_LETTERS" });
-    expect(validateNickname("-_-")).toEqual({ ok: false, reason: "NO_LETTERS" });
+    expect(validateNickname("....")).toEqual({ ok: false, reason: NICKNAME_FAILURE.NO_LETTERS });
+    expect(validateNickname("-_-")).toEqual({ ok: false, reason: NICKNAME_FAILURE.NO_LETTERS });
   });
 
   it("applies the blocklist, including simple obfuscation", () => {
     const blocklist = ["badword"];
-    expect(validateNickname("BadWord", blocklist)).toEqual({ ok: false, reason: "BLOCKED" });
-    expect(validateNickname("b4d_w0rd", blocklist)).toEqual({ ok: false, reason: "BLOCKED" });
+    expect(validateNickname("BadWord", blocklist)).toEqual({ ok: false, reason: NICKNAME_FAILURE.BLOCKED });
+    expect(validateNickname("b4d_w0rd", blocklist)).toEqual({ ok: false, reason: NICKNAME_FAILURE.BLOCKED });
     expect(validateNickname("Riya", blocklist).ok).toBe(true);
   });
 });

@@ -1,10 +1,21 @@
-import { DECK_IDS, DECKS } from "@shared/game/decks";
+import { DECKS } from "@shared/game/decks";
+import {
+  DECK_IDS,
+  PROMPT_AUDIENCE,
+  PROMPT_SETTING,
+  PROMPT_TYPE,
+  ROOM_MODE,
+  TURN_OUTCOME,
+  type PromptType,
+  type RoomMode,
+} from "@shared/game/enums";
 import { createPromptProvider, PROMPT_TYPES, type Prompt, type PromptProvider } from "@shared/game/prompts";
 import { seededRng, type Rng } from "@shared/game/rng";
-import type { RoomMode, SettingsPatch } from "@shared/game/settings";
-import type { Command } from "@shared/protocol/commands";
-import { createRoom } from "./state";
+import type { SettingsPatch } from "@shared/game/settings";
+import { COMMAND_TYPE, TURN_COMMAND_TYPES, type Command, type CommandType } from "@shared/protocol/commands";
+import { INPUT_TYPE } from "./enums";
 import { reduce } from "./reducer";
+import { createRoom } from "./state";
 import type { Effect, EngineContext, EngineInput, EngineResult, Player, RoomState } from "./types";
 
 /** A small but complete prompt catalogue: every deck, type and difficulty, plus an 18+ pool where decks have one. */
@@ -20,8 +31,8 @@ export function fixturePrompts(perCombination = 3): Prompt[] {
             deck,
             type,
             difficulty,
-            setting: "any",
-            audience: info.adultOnly ? "adult" : "all",
+            setting: PROMPT_SETTING.ANY,
+            audience: info.adultOnly ? PROMPT_AUDIENCE.ADULT : PROMPT_AUDIENCE.ALL,
             minPlayers: 2,
             text: `${deck} ${type} ${difficulty} #${i}`,
           });
@@ -32,8 +43,8 @@ export function fixturePrompts(perCombination = 3): Prompt[] {
             deck,
             type,
             difficulty,
-            setting: "any",
-            audience: "adult",
+            setting: PROMPT_SETTING.ANY,
+            audience: PROMPT_AUDIENCE.ADULT,
             minPlayers: 2,
             text: `${deck} ${type} ${difficulty} adult`,
           });
@@ -54,6 +65,10 @@ export type TestGameOptions = {
   hostName?: string;
 };
 
+const TEST_ROOM_CODE = "K7M2QX";
+const TEST_EPOCH = "epoch-1";
+const HOST_DEVICE = "device-host";
+
 /** Drives the pure engine with a fake clock, seeded randomness and sequential ids. */
 export class TestGame {
   state: RoomState;
@@ -72,12 +87,12 @@ export class TestGame {
     this.provider = createPromptProvider(options.prompts ?? fixturePrompts());
     const created = createRoom(
       {
-        code: "K7M2QX",
-        epoch: "epoch-1",
-        mode: options.mode ?? "remote",
+        code: TEST_ROOM_CODE,
+        epoch: TEST_EPOCH,
+        mode: options.mode ?? ROOM_MODE.REMOTE,
         isAdult: options.isAdult ?? false,
         hostNickname: options.hostName ?? "Host",
-        hostDeviceHash: "device-host",
+        hostDeviceHash: HOST_DEVICE,
         ageAttested: options.isAdult ?? false,
         ...(options.settings ? { settings: options.settings } : {}),
       },
@@ -108,24 +123,23 @@ export class TestGame {
     return result;
   }
 
-  command(actorId: string, type: Command["type"], extra: Record<string, unknown> = {}): EngineResult {
-    const isTurnCommand = type.startsWith("turn.");
+  command(actorId: string, type: CommandType, extra: Record<string, unknown> = {}): EngineResult {
     const body = {
       type,
       cmdId: `cmd-${String(++this.cmdCounter).padStart(6, "0")}`,
-      ...(isTurnCommand && this.state.turn ? { turnId: this.state.turn.id } : {}),
+      ...(TURN_COMMAND_TYPES.includes(type) && this.state.turn ? { turnId: this.state.turn.id } : {}),
       ...extra,
     };
-    return this.run({ type: "command", actorId, command: body as unknown as Command });
+    return this.run({ type: INPUT_TYPE.COMMAND, actorId, command: body as unknown as Command });
   }
 
   /** The same command object sent again (a client retry). */
   resend(actorId: string, command: Command): EngineResult {
-    return this.run({ type: "command", actorId, command });
+    return this.run({ type: INPUT_TYPE.COMMAND, actorId, command });
   }
 
   join(nickname: string, deviceHash: string | null = `device-${nickname}`, ageAttested = this.state.isAdult): EngineResult {
-    return this.run({ type: "join", nickname, deviceHash, ageAttested });
+    return this.run({ type: INPUT_TYPE.JOIN, nickname, deviceHash, ageAttested });
   }
 
   /** Joins `count` more devices and returns their player ids. */
@@ -141,11 +155,11 @@ export class TestGame {
   }
 
   presence(playerId: string, online: boolean): EngineResult {
-    return this.run({ type: "presence", playerId, online });
+    return this.run({ type: INPUT_TYPE.PRESENCE, playerId, online });
   }
 
   tick(): EngineResult {
-    return this.run({ type: "tick" });
+    return this.run({ type: INPUT_TYPE.TICK });
   }
 
   /** Moves the clock forward and fires the deadline handler, as the Durable Object's alarm would. */
@@ -162,14 +176,12 @@ export class TestGame {
 
   /** Starts the game (host command). */
   start(): void {
-    const result = this.command(this.hostId, "game.start");
-    if (!result.ok) throw new Error(`start failed: ${result.error.code} ${result.error.message}`);
+    this.must(this.command(this.hostId, COMMAND_TYPE.GAME_START));
   }
 
   /** Spins (as the host) and waits until the reveal; returns the target. */
   spinAndReveal(): Player {
-    const spun = this.command(this.hostId, "turn.spin");
-    if (!spun.ok) throw new Error(`spin failed: ${spun.error.code} ${spun.error.message}`);
+    this.must(this.command(this.hostId, COMMAND_TYPE.TURN_SPIN));
     const spin = this.state.turn!.spin!;
     this.now = spin.revealAt;
     this.tick();
@@ -177,14 +189,14 @@ export class TestGame {
   }
 
   /** Plays one whole turn to the given outcome and returns who played. */
-  playTurn(outcome: "done" | "passed" = "done", promptType: "truth" | "dare" = "truth"): Player {
+  playTurn(outcome: typeof TURN_OUTCOME.DONE | typeof TURN_OUTCOME.PASSED = TURN_OUTCOME.DONE, promptType: PromptType = PROMPT_TYPE.TRUTH): Player {
     const target = this.spinAndReveal();
-    if (outcome === "passed") {
-      this.must(this.command(target.id, "turn.pass"));
+    if (outcome === TURN_OUTCOME.PASSED) {
+      this.must(this.command(target.id, COMMAND_TYPE.TURN_PASS));
       return target;
     }
-    this.must(this.command(target.id, "turn.choose", { promptType }));
-    this.must(this.command(target.id, "turn.done"));
+    this.must(this.command(target.id, COMMAND_TYPE.TURN_CHOOSE, { promptType }));
+    this.must(this.command(target.id, COMMAND_TYPE.TURN_DONE));
     return target;
   }
 

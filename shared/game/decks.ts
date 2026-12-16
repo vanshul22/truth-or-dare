@@ -1,18 +1,6 @@
+import { DECK_ID, DIFFICULTY, type DeckId, type Difficulty } from "./enums";
+
 /** Deck catalogue: metadata only. The prompt text lives in content/ (M3) and is bundled into the Worker. */
-
-export const DIFFICULTIES = ["easy", "medium", "hard", "extreme"] as const;
-export type Difficulty = (typeof DIFFICULTIES)[number];
-
-export const DECK_IDS = [
-  "friends-normal",
-  "friends-bold",
-  "couples-love",
-  "couples-bold",
-  "opposite-gender-friends",
-  "group-normal",
-  "group-bold",
-] as const;
-export type DeckId = (typeof DECK_IDS)[number];
 
 export type DeckInfo = {
   id: DeckId;
@@ -24,55 +12,57 @@ export type DeckInfo = {
   difficulties: readonly Difficulty[];
 };
 
+const { EASY, MEDIUM, HARD, EXTREME } = DIFFICULTY;
+
 export const DECKS: Readonly<Record<DeckId, DeckInfo>> = {
-  "friends-normal": {
-    id: "friends-normal",
+  [DECK_ID.FRIENDS_NORMAL]: {
+    id: DECK_ID.FRIENDS_NORMAL,
     label: "Friends (Normal)",
     adultOnly: false,
     hasAdultPool: false,
-    difficulties: ["easy", "medium"],
+    difficulties: [EASY, MEDIUM],
   },
-  "friends-bold": {
-    id: "friends-bold",
+  [DECK_ID.FRIENDS_BOLD]: {
+    id: DECK_ID.FRIENDS_BOLD,
     label: "Friends (Bold)",
     adultOnly: false,
     hasAdultPool: true,
-    difficulties: ["medium", "hard", "extreme"],
+    difficulties: [MEDIUM, HARD, EXTREME],
   },
-  "couples-love": {
-    id: "couples-love",
+  [DECK_ID.COUPLES_LOVE]: {
+    id: DECK_ID.COUPLES_LOVE,
     label: "Couples (Love)",
     adultOnly: false,
     hasAdultPool: false,
-    difficulties: ["easy", "medium", "hard"],
+    difficulties: [EASY, MEDIUM, HARD],
   },
-  "couples-bold": {
-    id: "couples-bold",
+  [DECK_ID.COUPLES_BOLD]: {
+    id: DECK_ID.COUPLES_BOLD,
     label: "Couples (Bold)",
     adultOnly: true,
     hasAdultPool: false,
-    difficulties: ["medium", "hard", "extreme"],
+    difficulties: [MEDIUM, HARD, EXTREME],
   },
-  "opposite-gender-friends": {
-    id: "opposite-gender-friends",
+  [DECK_ID.OPPOSITE_GENDER_FRIENDS]: {
+    id: DECK_ID.OPPOSITE_GENDER_FRIENDS,
     label: "Opposite-gender friends",
     adultOnly: false,
     hasAdultPool: true,
-    difficulties: ["easy", "medium", "hard"],
+    difficulties: [EASY, MEDIUM, HARD],
   },
-  "group-normal": {
-    id: "group-normal",
+  [DECK_ID.GROUP_NORMAL]: {
+    id: DECK_ID.GROUP_NORMAL,
     label: "Group (Normal)",
     adultOnly: false,
     hasAdultPool: false,
-    difficulties: ["easy", "medium"],
+    difficulties: [EASY, MEDIUM],
   },
-  "group-bold": {
-    id: "group-bold",
+  [DECK_ID.GROUP_BOLD]: {
+    id: DECK_ID.GROUP_BOLD,
     label: "Group (Bold)",
     adultOnly: false,
     hasAdultPool: true,
-    difficulties: ["medium", "hard", "extreme"],
+    difficulties: [MEDIUM, HARD, EXTREME],
   },
 };
 

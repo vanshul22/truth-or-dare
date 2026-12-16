@@ -38,6 +38,7 @@
 ## 0.2 Conventions
 - **Labels:** **[C]** = confirmed in official docs (§9.1). **[E]** = estimate. **[V]** = must be verified at M0.
 - **Rules of the project:** every requirement of the BRD is kept unless it appears in the change log below; no paid service is ever mandatory; the server is the authority for every multiplayer outcome.
+- **No magic strings (ADR-016, owner rule 2026-12-17):** every identifier, discriminator, status, error or command code, route, header name, environment key and config value is declared once in an `as const` object and used as `CONSTANT.KEY` (for example `ERROR_CODE.NOT_HOST`, `COMMAND_TYPE.TURN_SPIN`, `ROOM_STATUS.LOBBY`). Wire values never change. Human-readable UI copy and error messages may stay inline. Constants live in `shared/game/enums.ts`, `shared/protocol/{errors,command-types,routes}.ts`, `worker/engine/enums.ts`, `worker/http.ts` and the feature modules. ESLint (`no-restricted-syntax`) fails the build on string literals in `===`/`!==` comparisons and `case` labels; tests follow the same convention.
 
 ## 0.3 Milestone log
 
@@ -592,6 +593,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 013 | Same-browser protection: Web Locks + BroadcastChannel tab guard + device binding | Stops one browser acting as two players, within guest-first limits | Best-effort only |
 | 014 | 18+ as an immutable room-level flag, enforced on the server | Adult content stays available but inaccessible to non-18+ rooms | Self-declaration, not age verification |
 | 015 | **Single deployed environment (production)**: no staging, no preview deployments, one Worker config | Owner decision. Fewer moving parts, fewer variables, no environment drift, less quota use | No soak before production; mitigated by the CI gate, rollbacks, and local/test-only overrides that are not environments. Dev-only routes are code-gated and always off when deployed |
+| 016 | **No magic strings**: all identifiers come from `as const` objects, used as `CONSTANT.KEY`, enforced by ESLint | Owner rule. Typos become compile errors, renames are one-line, and the wire values stay stable | A little more import ceremony; enum-like objects must be kept in sync with Zod schemas (Zod 4 accepts them directly) |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.

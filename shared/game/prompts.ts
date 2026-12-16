@@ -1,14 +1,19 @@
-import { isDeckAllowed, type DeckId, type Difficulty } from "./decks";
+import { isDeckAllowed } from "./decks";
+import {
+  PROMPT_AUDIENCE,
+  PROMPT_SETTING,
+  PROMPT_TYPE,
+  ROOM_MODE,
+  type DeckId,
+  type Difficulty,
+  type PromptAudience,
+  type PromptSetting,
+  type PromptType,
+  type RoomMode,
+} from "./enums";
 import { pickOne, type Rng } from "./rng";
-import type { RoomMode } from "./settings";
 
-export const PROMPT_TYPES = ["truth", "dare"] as const;
-export type PromptType = (typeof PROMPT_TYPES)[number];
-
-/** `in-person` prompts need people in the same room; `remote` ones work over a call. */
-export type PromptSetting = "any" | "in-person" | "remote";
-/** `adult` prompts are only ever used in 18+ rooms. */
-export type PromptAudience = "all" | "adult";
+export const PROMPT_TYPES = Object.values(PROMPT_TYPE);
 
 export type Prompt = {
   id: string;
@@ -47,9 +52,9 @@ export interface PromptProvider {
 }
 
 function settingAllowed(setting: PromptSetting, mode: RoomMode): boolean {
-  if (setting === "any") return true;
-  if (mode === "local") return setting === "in-person";
-  if (mode === "remote") return setting === "remote";
+  if (setting === PROMPT_SETTING.ANY) return true;
+  if (mode === ROOM_MODE.LOCAL) return setting === PROMPT_SETTING.IN_PERSON;
+  if (mode === ROOM_MODE.REMOTE) return setting === PROMPT_SETTING.REMOTE;
   return false; // mixed rooms have both kinds of players, so only "any" prompts fit everyone
 }
 
@@ -61,7 +66,7 @@ export function matchingPrompts(prompts: readonly Prompt[], query: PromptQuery):
       prompt.deck === query.deck &&
       prompt.type === query.type &&
       query.difficulties.includes(prompt.difficulty) &&
-      (query.isAdult || prompt.audience === "all") &&
+      (query.isAdult || prompt.audience === PROMPT_AUDIENCE.ALL) &&
       settingAllowed(prompt.setting, query.mode) &&
       prompt.minPlayers <= query.playerCount,
   );

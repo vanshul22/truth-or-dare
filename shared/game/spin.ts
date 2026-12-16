@@ -5,6 +5,7 @@ import {
   SPIN_MIN_TURNS,
   SPIN_START_DELAY_MS,
 } from "./constants";
+import type { SpinLength } from "./enums";
 import { randomInt, type Rng } from "./rng";
 
 /**
@@ -13,8 +14,6 @@ import { randomInt, type Rng } from "./rng";
  * derives an angle that lands on it, so every client animates to the same result
  * no matter how the spinner is drawn (bottle, pen or wheel, in any theme).
  */
-
-export type SpinLength = keyof typeof SPIN_DURATION_MS;
 
 export type SpinPlan = {
   /** Server time (ms) when the animation starts. */

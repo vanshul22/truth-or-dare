@@ -152,6 +152,8 @@
 
 **51. (M0) A health-check page showed a red failure in production. Was it a bug?** No, it was a UX bug. The check exercised a dev-only WebSocket route that is intentionally disabled in production, so it correctly failed, but a red X taught the wrong lesson. I added a third state, "skipped", detected by a plain HTTP probe (404 means the route is off, 426 means it is on), and a unit test for it.
 
+**52. (M1) Why ban string literals, and why not use TypeScript enums?** String-literal unions catch typos only where the type is declared, but a bare `"NOT_HOST"` in a comparison or test is easy to mistype, impossible to rename safely and hard to search for. Every identifier is now declared once in an `as const` object and read as `ERROR_CODE.NOT_HOST`. I chose plain objects over TypeScript `enum` because they erase to ordinary JSON-safe values (the wire format is unchanged), work directly with Zod 4 (`z.enum(OBJECT)`) and derive their types with one helper (`ValueOf`). An ESLint rule makes the convention a build failure rather than a habit: it forbids literals on either side of `===`/`!==` and in `case` labels. Human-facing copy deliberately stays inline.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

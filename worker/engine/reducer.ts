@@ -1,5 +1,8 @@
 import { IDEMPOTENCY_RING_SIZE } from "@shared/game/constants";
-import type { Command } from "@shared/protocol/commands";
+import { ROOM_STATUS } from "@shared/game/enums";
+import { COMMAND_TYPE as C, type Command } from "@shared/protocol/commands";
+import { ERROR_CODE } from "@shared/protocol/errors";
+import { INPUT_TYPE } from "./enums";
 import { Rejection } from "./errors";
 import { handleEnd, handlePause, handlePlayAgain, handleResume, handleStart, handleUpdateSettings } from "./game";
 import { handlePresence, handleTick, normalize } from "./lifecycle";
@@ -26,54 +29,54 @@ import type { EngineContext, EngineInput, EngineResult, Player, RoomState, Run }
 
 function runCommand(run: Run, actor: Player, command: Command): void {
   switch (command.type) {
-    case "room.updateSettings":
+    case C.ROOM_UPDATE_SETTINGS:
       return handleUpdateSettings(run, actor, command);
-    case "seat.add":
+    case C.SEAT_ADD:
       return handleSeatAdd(run, actor, command);
-    case "seat.remove":
+    case C.SEAT_REMOVE:
       return handleSeatRemove(run, actor, command);
-    case "player.kick":
+    case C.PLAYER_KICK:
       return handleKick(run, actor, command);
-    case "host.transfer":
+    case C.HOST_TRANSFER:
       return handleTransfer(run, actor, command);
-    case "room.leave":
+    case C.ROOM_LEAVE:
       return handleLeave(run, actor);
-    case "game.start":
+    case C.GAME_START:
       return handleStart(run, actor);
-    case "game.pause":
+    case C.GAME_PAUSE:
       return handlePause(run, actor);
-    case "game.resume":
+    case C.GAME_RESUME:
       return handleResume(run, actor);
-    case "game.end":
+    case C.GAME_END:
       return handleEnd(run, actor);
-    case "game.playAgain":
+    case C.GAME_PLAY_AGAIN:
       return handlePlayAgain(run, actor);
-    case "turn.spin":
+    case C.TURN_SPIN:
       return handleSpin(run, actor, command);
-    case "turn.respin":
+    case C.TURN_RESPIN:
       return handleRespin(run, actor, command);
-    case "turn.choose":
+    case C.TURN_CHOOSE:
       return handleChoose(run, actor, command);
-    case "turn.skip":
+    case C.TURN_SKIP:
       return handleSkip(run, actor, command);
-    case "turn.pass":
+    case C.TURN_PASS:
       return handlePass(run, actor, command);
-    case "turn.done":
+    case C.TURN_DONE:
       return handleDone(run, actor, command);
-    case "turn.markAbsent":
+    case C.TURN_MARK_ABSENT:
       return handleMarkAbsent(run, actor, command);
   }
 }
 
 function dispatch(run: Run, input: EngineInput): void {
   switch (input.type) {
-    case "command":
+    case INPUT_TYPE.COMMAND:
       return runCommand(run, requirePlayer(run.state, input.actorId), input.command);
-    case "join":
+    case INPUT_TYPE.JOIN:
       return handleJoin(run, input);
-    case "presence":
+    case INPUT_TYPE.PRESENCE:
       return handlePresence(run, input.playerId, input.online);
-    case "tick":
+    case INPUT_TYPE.TICK:
       return handleTick(run);
   }
 }
@@ -86,14 +89,14 @@ const commandKey = (actorId: string, command: Command) => `${actorId}:${command.
  * returned untouched. Deterministic given `ctx`.
  */
 export function reduce(state: RoomState, input: EngineInput, ctx: EngineContext): EngineResult {
-  if (state.status === "expired") {
-    if (input.type === "join" || input.type === "command") {
-      return { ok: false, state, error: { code: "ROOM_EXPIRED", message: "This room has closed." } };
+  if (state.status === ROOM_STATUS.EXPIRED) {
+    if (input.type === INPUT_TYPE.JOIN || input.type === INPUT_TYPE.COMMAND) {
+      return { ok: false, state, error: { code: ERROR_CODE.ROOM_EXPIRED, message: "This room has closed." } };
     }
     return { ok: true, state, effects: [], changed: false, duplicate: false };
   }
 
-  if (input.type === "command" && state.recentCmds.includes(commandKey(input.actorId, input.command))) {
+  if (input.type === INPUT_TYPE.COMMAND && state.recentCmds.includes(commandKey(input.actorId, input.command))) {
     return { ok: true, state, effects: [], changed: false, duplicate: true };
   }
 
@@ -107,13 +110,16 @@ export function reduce(state: RoomState, input: EngineInput, ctx: EngineContext)
     throw error;
   }
 
-  if (input.type === "command") {
+  if (input.type === INPUT_TYPE.COMMAND) {
     run.state.recentCmds.push(commandKey(input.actorId, input.command));
     if (run.state.recentCmds.length > IDEMPOTENCY_RING_SIZE) {
       run.state.recentCmds = run.state.recentCmds.slice(-IDEMPOTENCY_RING_SIZE);
     }
   }
-  const isActivity = input.type === "command" || input.type === "join" || (input.type === "presence" && input.online);
+  const isActivity =
+    input.type === INPUT_TYPE.COMMAND ||
+    input.type === INPUT_TYPE.JOIN ||
+    (input.type === INPUT_TYPE.PRESENCE && input.online);
   if (isActivity) run.state.lastActivityAt = ctx.now;
 
   const changed = JSON.stringify(run.state) !== JSON.stringify(state);

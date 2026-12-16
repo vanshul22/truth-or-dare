@@ -6,7 +6,7 @@ export class Rejection extends Error {
 
   constructor(code: ErrorCode, message: string, details?: Record<string, unknown>) {
     super(message);
-    this.name = "Rejection";
+    this.name = Rejection.name;
     this.error = details === undefined ? { code, message } : { code, message, details };
   }
 }

@@ -1,6 +1,6 @@
 import { NICKNAME_MAX_LENGTH, NICKNAME_MIN_LENGTH } from "./constants";
+import { NICKNAME_FAILURE, type NicknameFailure } from "./enums";
 
-export type NicknameFailure = "TOO_SHORT" | "TOO_LONG" | "INVALID_CHARACTERS" | "NO_LETTERS" | "BLOCKED";
 export type NicknameResult = { ok: true; nickname: string } | { ok: false; reason: NicknameFailure };
 
 /**
@@ -44,12 +44,12 @@ export function isBlockedNickname(nickname: string, blocklist: readonly string[]
 
 export function validateNickname(raw: string, blocklist: readonly string[] = []): NicknameResult {
   const nickname = normalizeNickname(raw);
-  if (FORBIDDEN.test(nickname)) return { ok: false, reason: "INVALID_CHARACTERS" };
+  if (FORBIDDEN.test(nickname)) return { ok: false, reason: NICKNAME_FAILURE.INVALID_CHARACTERS };
   const length = codePointLength(nickname);
-  if (length < NICKNAME_MIN_LENGTH) return { ok: false, reason: "TOO_SHORT" };
-  if (length > NICKNAME_MAX_LENGTH) return { ok: false, reason: "TOO_LONG" };
-  if (!HAS_VISIBLE_SYMBOL.test(nickname)) return { ok: false, reason: "NO_LETTERS" };
-  if (isBlockedNickname(nickname, blocklist)) return { ok: false, reason: "BLOCKED" };
+  if (length < NICKNAME_MIN_LENGTH) return { ok: false, reason: NICKNAME_FAILURE.TOO_SHORT };
+  if (length > NICKNAME_MAX_LENGTH) return { ok: false, reason: NICKNAME_FAILURE.TOO_LONG };
+  if (!HAS_VISIBLE_SYMBOL.test(nickname)) return { ok: false, reason: NICKNAME_FAILURE.NO_LETTERS };
+  if (isBlockedNickname(nickname, blocklist)) return { ok: false, reason: NICKNAME_FAILURE.BLOCKED };
   return { ok: true, nickname };
 }
 

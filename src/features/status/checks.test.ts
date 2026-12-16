@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runChecks } from "./checks";
+import { CHECK_NAME, CHECK_STATUS, runChecks } from "./checks";
+import { SERVICE_NAME } from "@shared/protocol/health";
+import { ROUTE } from "@shared/protocol/routes";
+import { HTTP_ERROR } from "../../../worker/http";
 
 const BASE = "https://realtime.example";
 
@@ -20,27 +23,27 @@ afterEach(() => {
 describe("runChecks", () => {
   it("passes health and marks the dev-only echo check as skipped when the route is off (404)", async () => {
     stubFetch((url) =>
-      url.endsWith("/v1/health")
-        ? Response.json({ ok: true, service: "tod-realtime", protocolVersion: 1 })
-        : Response.json({ error: { code: "NOT_FOUND" } }, { status: 404 }),
+      url.endsWith(ROUTE.HEALTH)
+        ? Response.json({ ok: true, service: SERVICE_NAME, protocolVersion: 1 })
+        : Response.json({ error: { code: HTTP_ERROR.NOT_FOUND } }, { status: 404 }),
     );
     const { health, echo } = await run();
-    expect(health).toMatchObject({ status: "pass" });
-    expect(echo).toMatchObject({ status: "skipped" });
+    expect(health).toMatchObject({ status: CHECK_STATUS.PASS });
+    expect(echo).toMatchObject({ status: CHECK_STATUS.SKIPPED });
     expect(echo.detail).toMatch(/dev-only/);
   });
 
   it("fails health when the server answers with an error status", async () => {
     stubFetch(() => new Response("nope", { status: 503 }));
     const { health } = await run();
-    expect(health).toEqual({ name: "Realtime server health", status: "fail", detail: "HTTP 503" });
+    expect(health).toEqual({ name: CHECK_NAME.HEALTH, status: CHECK_STATUS.FAIL, detail: "HTTP 503" });
   });
 
   it("fails health when the payload does not match the contract", async () => {
     stubFetch((url) =>
-      url.endsWith("/v1/health") ? Response.json({ ok: true, service: "other" }) : new Response(null, { status: 404 }),
+      url.endsWith(ROUTE.HEALTH) ? Response.json({ ok: true, service: "other" }) : new Response(null, { status: 404 }),
     );
     const { health } = await run();
-    expect(health.status).toBe("fail");
+    expect(health.status).toBe(CHECK_STATUS.FAIL);
   });
 });

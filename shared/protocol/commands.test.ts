@@ -1,28 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { MAX_FRAME_BYTES, parseCommand, parseCommandFrame, type CommandType } from "./commands";
-import { CLOSE_CODES, ERROR_CODES } from "./errors";
+import { COMMAND_TYPE, MAX_FRAME_BYTES, parseCommand, parseCommandFrame, type CommandType } from "./commands";
+import { CLOSE_CODES, ERROR_CODE, ERROR_CODES } from "./errors";
+import { PROMPT_TYPE, SPINNER } from "../game/enums";
 
 const cmdId = "cmd-12345678";
 
 const samples: Record<CommandType, Record<string, unknown>> = {
-  "room.updateSettings": { patch: { spinner: "pen" } },
-  "seat.add": { nickname: "Riya" },
-  "seat.remove": { playerId: "p2" },
-  "player.kick": { playerId: "p2" },
-  "host.transfer": { playerId: "p2" },
-  "room.leave": {},
-  "game.start": {},
-  "game.pause": {},
-  "game.resume": {},
-  "game.end": {},
-  "game.playAgain": {},
-  "turn.spin": { turnId: 1 },
-  "turn.respin": { turnId: 1 },
-  "turn.choose": { turnId: 1, promptType: "truth" },
-  "turn.skip": { turnId: 1 },
-  "turn.pass": { turnId: 1 },
-  "turn.done": { turnId: 1 },
-  "turn.markAbsent": { turnId: 1 },
+  [COMMAND_TYPE.ROOM_UPDATE_SETTINGS]: { patch: { spinner: SPINNER.PEN } },
+  [COMMAND_TYPE.SEAT_ADD]: { nickname: "Riya" },
+  [COMMAND_TYPE.SEAT_REMOVE]: { playerId: "p2" },
+  [COMMAND_TYPE.PLAYER_KICK]: { playerId: "p2" },
+  [COMMAND_TYPE.HOST_TRANSFER]: { playerId: "p2" },
+  [COMMAND_TYPE.ROOM_LEAVE]: {},
+  [COMMAND_TYPE.GAME_START]: {},
+  [COMMAND_TYPE.GAME_PAUSE]: {},
+  [COMMAND_TYPE.GAME_RESUME]: {},
+  [COMMAND_TYPE.GAME_END]: {},
+  [COMMAND_TYPE.GAME_PLAY_AGAIN]: {},
+  [COMMAND_TYPE.TURN_SPIN]: { turnId: 1 },
+  [COMMAND_TYPE.TURN_RESPIN]: { turnId: 1 },
+  [COMMAND_TYPE.TURN_CHOOSE]: { turnId: 1, promptType: PROMPT_TYPE.TRUTH },
+  [COMMAND_TYPE.TURN_SKIP]: { turnId: 1 },
+  [COMMAND_TYPE.TURN_PASS]: { turnId: 1 },
+  [COMMAND_TYPE.TURN_DONE]: { turnId: 1 },
+  [COMMAND_TYPE.TURN_MARK_ABSENT]: { turnId: 1 },
 };
 
 describe("commands", () => {
@@ -32,55 +33,55 @@ describe("commands", () => {
   });
 
   it("rejects unknown command types and non-objects", () => {
-    for (const value of [{ type: "game.cheat", cmdId }, null, 5, "game.start", [], {}]) {
+    for (const value of [{ type: "game.cheat", cmdId }, null, 5, COMMAND_TYPE.GAME_START, [], {}]) {
       const result = parseCommand(value);
       expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.error.code).toBe("INVALID_PAYLOAD");
+      if (!result.ok) expect(result.error.code).toBe(ERROR_CODE.INVALID_PAYLOAD);
     }
   });
 
   it("rejects extra keys (strict objects)", () => {
-    expect(parseCommand({ type: "game.start", cmdId, admin: true }).ok).toBe(false);
+    expect(parseCommand({ type: COMMAND_TYPE.GAME_START, cmdId, admin: true }).ok).toBe(false);
   });
 
   it("requires a well-formed cmdId", () => {
     for (const bad of [undefined, "", "short", "has spaces here!", "x".repeat(65)]) {
-      expect(parseCommand({ type: "game.start", cmdId: bad }).ok).toBe(false);
+      expect(parseCommand({ type: COMMAND_TYPE.GAME_START, cmdId: bad }).ok).toBe(false);
     }
   });
 
   it("requires a positive integer turnId on turn commands", () => {
     for (const bad of [undefined, 0, -1, 1.5, "1", null]) {
-      expect(parseCommand({ type: "turn.skip", cmdId, turnId: bad }).ok).toBe(false);
+      expect(parseCommand({ type: COMMAND_TYPE.TURN_SKIP, cmdId, turnId: bad }).ok).toBe(false);
     }
   });
 
   it("validates the choice and the settings patch", () => {
-    expect(parseCommand({ type: "turn.choose", cmdId, turnId: 1, promptType: "maybe" }).ok).toBe(false);
-    expect(parseCommand({ type: "room.updateSettings", cmdId, patch: { maxPlayers: 99 } }).ok).toBe(false);
-    expect(parseCommand({ type: "room.updateSettings", cmdId, patch: { notASetting: 1 } }).ok).toBe(false);
-    expect(parseCommand({ type: "room.updateSettings", cmdId, patch: {} }).ok).toBe(true);
+    expect(parseCommand({ type: COMMAND_TYPE.TURN_CHOOSE, cmdId, turnId: 1, promptType: "maybe" }).ok).toBe(false);
+    expect(parseCommand({ type: COMMAND_TYPE.ROOM_UPDATE_SETTINGS, cmdId, patch: { maxPlayers: 99 } }).ok).toBe(false);
+    expect(parseCommand({ type: COMMAND_TYPE.ROOM_UPDATE_SETTINGS, cmdId, patch: { notASetting: 1 } }).ok).toBe(false);
+    expect(parseCommand({ type: COMMAND_TYPE.ROOM_UPDATE_SETTINGS, cmdId, patch: {} }).ok).toBe(true);
   });
 
   it("caps nickname payloads before the engine sees them", () => {
-    expect(parseCommand({ type: "seat.add", cmdId, nickname: "x".repeat(101) }).ok).toBe(false);
+    expect(parseCommand({ type: COMMAND_TYPE.SEAT_ADD, cmdId, nickname: "x".repeat(101) }).ok).toBe(false);
   });
 
   it("explains which field is wrong", () => {
-    const result = parseCommand({ type: "turn.skip", cmdId, turnId: "one" });
+    const result = parseCommand({ type: COMMAND_TYPE.TURN_SKIP, cmdId, turnId: "one" });
     expect(!result.ok && result.error.message).toContain("turnId");
   });
 });
 
 describe("parseCommandFrame", () => {
   it("parses a valid frame", () => {
-    const result = parseCommandFrame(JSON.stringify({ type: "game.start", cmdId }));
-    expect(result).toEqual({ ok: true, command: { type: "game.start", cmdId } });
+    const result = parseCommandFrame(JSON.stringify({ type: COMMAND_TYPE.GAME_START, cmdId }));
+    expect(result).toEqual({ ok: true, command: { type: COMMAND_TYPE.GAME_START, cmdId } });
   });
 
   it("rejects oversized frames before parsing, measuring bytes not characters", () => {
     expect(parseCommandFrame("x".repeat(MAX_FRAME_BYTES + 1)).ok).toBe(false);
-    const multibyte = JSON.stringify({ type: "seat.add", cmdId, nickname: "é".repeat(90) }) + " ".repeat(MAX_FRAME_BYTES);
+    const multibyte = JSON.stringify({ type: COMMAND_TYPE.SEAT_ADD, cmdId, nickname: "é".repeat(90) }) + " ".repeat(MAX_FRAME_BYTES);
     expect(parseCommandFrame(multibyte).ok).toBe(false);
   });
 

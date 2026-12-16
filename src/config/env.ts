@@ -12,10 +12,20 @@ import { z } from "zod";
  */
 const urlSchema = z.url({ protocol: /^https?$/ });
 
-const LOCAL_DEFAULTS = {
-  NEXT_PUBLIC_REALTIME_URL: "http://localhost:8787",
-  NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+/** Value of NODE_ENV during `next build`. */
+export const NODE_ENV = { PRODUCTION: "production" } as const;
+
+/** Names of the public environment variables. */
+export const ENV_KEY = {
+  REALTIME_URL: "NEXT_PUBLIC_REALTIME_URL",
+  SITE_URL: "NEXT_PUBLIC_SITE_URL",
 } as const;
+type EnvKey = (typeof ENV_KEY)[keyof typeof ENV_KEY];
+
+const LOCAL_DEFAULTS: Record<EnvKey, string> = {
+  [ENV_KEY.REALTIME_URL]: "http://localhost:8787",
+  [ENV_KEY.SITE_URL]: "http://localhost:3000",
+};
 
 export type PublicEnv = {
   realtimeUrl: string;
@@ -27,10 +37,10 @@ type RawEnv = Record<string, string | undefined>;
 const blankToUndefined = (value: string | undefined) => (value && value.trim() !== "" ? value.trim() : undefined);
 
 export function parseEnv(raw: RawEnv, nodeEnv: string | undefined): PublicEnv {
-  const useDefaults = nodeEnv !== "production";
+  const useDefaults = nodeEnv !== NODE_ENV.PRODUCTION;
   const problems: string[] = [];
 
-  const read = (key: keyof typeof LOCAL_DEFAULTS): string => {
+  const read = (key: EnvKey): string => {
     const value = blankToUndefined(raw[key]) ?? (useDefaults ? LOCAL_DEFAULTS[key] : undefined);
     if (value === undefined) {
       problems.push(`${key} is required (production builds have no default).`);
@@ -42,8 +52,8 @@ export function parseEnv(raw: RawEnv, nodeEnv: string | undefined): PublicEnv {
     return value.replace(/\/+$/, "");
   };
 
-  const realtimeUrl = read("NEXT_PUBLIC_REALTIME_URL");
-  const siteUrl = read("NEXT_PUBLIC_SITE_URL");
+  const realtimeUrl = read(ENV_KEY.REALTIME_URL);
+  const siteUrl = read(ENV_KEY.SITE_URL);
 
   if (problems.length > 0) {
     throw new Error(`Invalid environment configuration:\n- ${problems.join("\n- ")}`);

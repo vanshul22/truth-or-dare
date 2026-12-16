@@ -1,20 +1,26 @@
-import type { PromptProvider, Prompt, PromptType } from "@shared/game/prompts";
+import type {
+  PlayerKind,
+  PromptType,
+  RoomMode,
+  RoomStatus,
+  TurnOutcome,
+  TurnPhase,
+} from "@shared/game/enums";
+import type { Prompt, PromptProvider } from "@shared/game/prompts";
 import type { Rng } from "@shared/game/rng";
-import type { RoomMode, RoomSettings } from "@shared/game/settings";
+import type { RoomSettings } from "@shared/game/settings";
 import type { SpinPlan } from "@shared/game/spin";
 import type { Command } from "@shared/protocol/commands";
 import type { CloseCode, ProtocolError } from "@shared/protocol/errors";
+import type { EFFECT_TYPE, INPUT_TYPE, NoticeCode, NOTICE_PARAM } from "./enums";
+
+export type { PlayerKind, RoomStatus, TurnOutcome, TurnPhase, NoticeCode };
 
 /**
  * The game engine is a pure reducer: (state, input, context) -> (state, effects).
  * It never reads the clock, never uses Math.random and never touches I/O, so
  * every game is reproducible in tests and the Durable Object is a thin adapter.
  */
-
-export type RoomStatus = "lobby" | "playing" | "paused" | "ended" | "expired";
-
-/** `device` = a person with a connection; `local` = a virtual seat on a shared screen, run by a device. */
-export type PlayerKind = "device" | "local";
 
 export type PlayerStats = {
   turns: number;
@@ -48,8 +54,6 @@ export type Player = {
   stats: PlayerStats;
 };
 
-export type TurnPhase = "awaitingSpin" | "spinning" | "choosing" | "prompt";
-
 export type TurnSpin = SpinPlan & {
   /** Seat order at the time of the spin, so every client draws the same wheel. */
   seatIds: string[];
@@ -70,8 +74,6 @@ export type Turn = {
   skipsUsed: number;
   respinsUsed: number;
 };
-
-export type TurnOutcome = "done" | "passed" | "absent" | "left";
 
 export type TurnResult = {
   turnId: number;
@@ -122,36 +124,21 @@ export type EngineContext = {
 };
 
 export type EngineInput =
-  | { type: "command"; actorId: string; command: Command }
+  | { type: typeof INPUT_TYPE.COMMAND; actorId: string; command: Command }
   /** A new device joins (the Worker has already checked the guest token and rate limits). */
-  | { type: "join"; nickname: string; deviceHash: string | null; ageAttested: boolean }
+  | { type: typeof INPUT_TYPE.JOIN; nickname: string; deviceHash: string | null; ageAttested: boolean }
   /** A socket opened or closed for a player. */
-  | { type: "presence"; playerId: string; online: boolean }
+  | { type: typeof INPUT_TYPE.PRESENCE; playerId: string; online: boolean }
   /** A deadline fired (alarm). Safe to send at any time. */
-  | { type: "tick" };
+  | { type: typeof INPUT_TYPE.TICK };
 
-export type NoticeCode =
-  | "settings.changed"
-  | "player.joined"
-  | "player.left"
-  | "player.kicked"
-  | "seat.added"
-  | "seat.removed"
-  | "host.changed"
-  | "host.none"
-  | "game.started"
-  | "game.paused"
-  | "game.resumed"
-  | "game.ended"
-  | "game.restarted"
-  | "turn.absent"
-  | "room.notEnoughPlayers";
+export type NoticeParams = Partial<Record<(typeof NOTICE_PARAM)[keyof typeof NOTICE_PARAM], string | number | boolean>>;
 
 export type Effect =
-  | { type: "joined"; playerId: string }
-  | { type: "disconnect"; playerId: string; closeCode: CloseCode }
-  | { type: "notice"; code: NoticeCode; params?: Record<string, string | number | boolean> }
-  | { type: "expired" };
+  | { type: typeof EFFECT_TYPE.JOINED; playerId: string }
+  | { type: typeof EFFECT_TYPE.DISCONNECT; playerId: string; closeCode: CloseCode }
+  | { type: typeof EFFECT_TYPE.NOTICE; code: NoticeCode; params?: NoticeParams }
+  | { type: typeof EFFECT_TYPE.EXPIRED };
 
 export type EngineResult =
   | {

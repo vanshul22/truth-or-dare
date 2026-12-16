@@ -1,3 +1,5 @@
+import { SPIN_LENGTH } from "./enums";
+
 /** Game-wide constants. Times are in milliseconds. Shared by the engine, the Worker and the UI. */
 
 export const MIN_PLAYERS = 2;
@@ -11,7 +13,11 @@ export const HOST_GRACE_MS = 30_000;
 
 /** Delay between the server accepting a spin and the animation start (lets every client prepare). */
 export const SPIN_START_DELAY_MS = 400;
-export const SPIN_DURATION_MS = { short: 2500, normal: 3500, long: 4500 } as const;
+export const SPIN_DURATION_MS = {
+  [SPIN_LENGTH.SHORT]: 2500,
+  [SPIN_LENGTH.NORMAL]: 3500,
+  [SPIN_LENGTH.LONG]: 4500,
+} as const;
 /** Whole extra rotations before the pointer settles. */
 export const SPIN_MIN_TURNS = 4;
 export const SPIN_MAX_TURNS = 7;

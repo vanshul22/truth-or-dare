@@ -6,6 +6,9 @@ import {
   HOST_GRACE_MS,
   MIN_PLAYERS,
 } from "@shared/game/constants";
+import { PAUSE_REASON, PLAYER_KIND, ROOM_MODE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE } from "@shared/game/enums";
+import { pushNotice } from "./effects";
+import { DEADLINE_TYPE, EFFECT_TYPE, NOTICE_CODE, NOTICE_PARAM, type DeadlineType } from "./enums";
 import { devicePlayers, getPlayer, isOnline, offlineSinceOf } from "./state";
 import { resolveTurn } from "./turns";
 import type { Player, RoomState, Run } from "./types";
@@ -36,32 +39,35 @@ export function promoteHost(run: Run): void {
   if (next === undefined) {
     if (previous !== null) {
       state.hostId = null;
-      run.effects.push({ type: "notice", code: "host.none" });
+      pushNotice(run, NOTICE_CODE.HOST_NONE);
     }
-    if (state.status === "playing") {
-      state.status = "paused";
-      run.effects.push({ type: "notice", code: "game.paused", params: { reason: "noHost" } });
+    if (state.status === ROOM_STATUS.PLAYING) {
+      state.status = ROOM_STATUS.PAUSED;
+      pushNotice(run, NOTICE_CODE.GAME_PAUSED, { [NOTICE_PARAM.REASON]: PAUSE_REASON.NO_HOST });
     }
     return;
   }
 
   if (next.id !== previous) {
     state.hostId = next.id;
-    run.effects.push({ type: "notice", code: "host.changed", params: { playerId: next.id, nickname: next.nickname } });
+    pushNotice(run, NOTICE_CODE.HOST_CHANGED, {
+      [NOTICE_PARAM.PLAYER_ID]: next.id,
+      [NOTICE_PARAM.NICKNAME]: next.nickname,
+    });
   }
   if (state.turn !== null && state.turn.spinnerId === null) state.turn.spinnerId = state.hostId;
 }
 
 export function expire(run: Run): void {
-  if (run.state.status === "expired") return;
-  run.state.status = "expired";
-  run.effects.push({ type: "expired" });
+  if (run.state.status === ROOM_STATUS.EXPIRED) return;
+  run.state.status = ROOM_STATUS.EXPIRED;
+  run.effects.push({ type: EFFECT_TYPE.EXPIRED });
 }
 
 /** Re-establishes the room's invariants after any input. Idempotent. */
 export function normalize(run: Run): void {
   const { state, ctx } = run;
-  if (state.status === "expired") return;
+  if (state.status === ROOM_STATUS.EXPIRED) return;
 
   if (state.players.length === 0) {
     expire(run);
@@ -77,9 +83,9 @@ export function normalize(run: Run): void {
   const anyConnected = devicePlayers(state).some((player) => player.online);
   state.allOfflineSince = anyConnected ? null : (state.allOfflineSince ?? ctx.now);
 
-  if (state.status === "playing" && state.players.length < MIN_PLAYERS) {
-    state.status = "paused";
-    run.effects.push({ type: "notice", code: "room.notEnoughPlayers" });
+  if (state.status === ROOM_STATUS.PLAYING && state.players.length < MIN_PLAYERS) {
+    state.status = ROOM_STATUS.PAUSED;
+    pushNotice(run, NOTICE_CODE.ROOM_NOT_ENOUGH_PLAYERS);
   }
 }
 
@@ -87,46 +93,52 @@ export function normalize(run: Run): void {
 export function handlePresence(run: Run, playerId: string, online: boolean): void {
   const { state, ctx } = run;
   const player = getPlayer(state, playerId);
-  if (player === undefined || player.kind !== "device" || player.online === online) return;
+  if (player === undefined || player.kind !== PLAYER_KIND.DEVICE || player.online === online) return;
 
   player.online = online;
   player.offlineSince = online ? null : ctx.now;
 
-  if (!online && player.id === state.hostId && state.mode === "local" && state.status === "playing") {
-    state.status = "paused";
-    run.effects.push({ type: "notice", code: "game.paused", params: { reason: "hostOffline" } });
+  if (!online && player.id === state.hostId && state.mode === ROOM_MODE.LOCAL && state.status === ROOM_STATUS.PLAYING) {
+    state.status = ROOM_STATUS.PAUSED;
+    pushNotice(run, NOTICE_CODE.GAME_PAUSED, { [NOTICE_PARAM.REASON]: PAUSE_REASON.HOST_OFFLINE });
   }
 }
 
 /** When the room will be closed if nothing else happens. */
 export function expiryAt(state: RoomState): number {
   let at = state.hardExpiresAt;
-  if (state.status === "ended" && state.endedAt !== null) at = Math.min(at, state.endedAt + EXPIRY_AFTER_ENDED_MS);
-  if (state.status === "lobby" || state.status === "paused") at = Math.min(at, state.lastActivityAt + EXPIRY_IDLE_MS);
+  if (state.status === ROOM_STATUS.ENDED && state.endedAt !== null) {
+    at = Math.min(at, state.endedAt + EXPIRY_AFTER_ENDED_MS);
+  }
+  if (state.status === ROOM_STATUS.LOBBY || state.status === ROOM_STATUS.PAUSED) {
+    at = Math.min(at, state.lastActivityAt + EXPIRY_IDLE_MS);
+  }
   if (state.allOfflineSince !== null) at = Math.min(at, state.allOfflineSince + EXPIRY_NO_SOCKETS_MS);
   return at;
 }
 
-export type DeadlineType = "reveal" | "hostGrace" | "absent" | "expire";
 export type Deadline = { type: DeadlineType; at: number; playerId?: string };
+export type { DeadlineType };
 
 /** Every moment at which the room needs a `tick`. The Durable Object arms its single alarm for the earliest one. */
 export function deadlines(state: RoomState): Deadline[] {
-  if (state.status === "expired") return [];
-  const list: Deadline[] = [{ type: "expire", at: expiryAt(state) }];
+  if (state.status === ROOM_STATUS.EXPIRED) return [];
+  const list: Deadline[] = [{ type: DEADLINE_TYPE.EXPIRE, at: expiryAt(state) }];
 
   const turn = state.turn;
-  if (turn?.phase === "spinning" && turn.spin !== null) list.push({ type: "reveal", at: turn.spin.revealAt });
-
-  if (state.hostId !== null && state.hostOfflineSince !== null) {
-    list.push({ type: "hostGrace", at: state.hostOfflineSince + HOST_GRACE_MS, playerId: state.hostId });
+  if (turn?.phase === TURN_PHASE.SPINNING && turn.spin !== null) {
+    list.push({ type: DEADLINE_TYPE.REVEAL, at: turn.spin.revealAt });
   }
 
-  if (state.status === "playing" && turn?.targetId) {
+  if (state.hostId !== null && state.hostOfflineSince !== null) {
+    list.push({ type: DEADLINE_TYPE.HOST_GRACE, at: state.hostOfflineSince + HOST_GRACE_MS, playerId: state.hostId });
+  }
+
+  if (state.status === ROOM_STATUS.PLAYING && turn?.targetId) {
     const target = getPlayer(state, turn.targetId);
     const since = target === undefined ? null : offlineSinceOf(state, target);
     if (target !== undefined && since !== null) {
-      list.push({ type: "absent", at: since + ABSENT_AFTER_MS, playerId: target.id });
+      list.push({ type: DEADLINE_TYPE.ABSENT, at: since + ABSENT_AFTER_MS, playerId: target.id });
     }
   }
   return list;
@@ -141,19 +153,22 @@ export function nextDeadline(state: RoomState): number | null {
 /** Processes every deadline that is due. Safe to call at any time (does nothing when nothing is due). */
 export function handleTick(run: Run): void {
   const { state, ctx } = run;
-  if (state.status === "expired") return;
+  if (state.status === ROOM_STATUS.EXPIRED) return;
 
   if (state.hostId !== null && state.hostOfflineSince !== null && ctx.now >= state.hostOfflineSince + HOST_GRACE_MS) {
     promoteHost(run);
   }
 
   const turn = state.turn;
-  if (state.status === "playing" && turn?.targetId) {
+  if (state.status === ROOM_STATUS.PLAYING && turn?.targetId) {
     const target = getPlayer(state, turn.targetId);
     const since = target === undefined ? null : offlineSinceOf(state, target);
     if (target !== undefined && since !== null && ctx.now >= since + ABSENT_AFTER_MS) {
-      run.effects.push({ type: "notice", code: "turn.absent", params: { playerId: target.id, nickname: target.nickname } });
-      resolveTurn(run, "absent");
+      pushNotice(run, NOTICE_CODE.TURN_ABSENT, {
+        [NOTICE_PARAM.PLAYER_ID]: target.id,
+        [NOTICE_PARAM.NICKNAME]: target.nickname,
+      });
+      resolveTurn(run, TURN_OUTCOME.ABSENT);
     }
   }
 
@@ -163,7 +178,7 @@ export function handleTick(run: Run): void {
 /** After a pause, offline players get a fresh absence timer so the pause is not held against them. */
 export function restartAbsenceTimers(run: Run): void {
   for (const player of run.state.players) {
-    if (player.kind === "device" && !isOnline(run.state, player)) player.offlineSince = run.ctx.now;
+    if (player.kind === PLAYER_KIND.DEVICE && !isOnline(run.state, player)) player.offlineSince = run.ctx.now;
   }
   if (run.state.hostId !== null) {
     const host = getPlayer(run.state, run.state.hostId);
