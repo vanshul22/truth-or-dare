@@ -1,9 +1,9 @@
 import { IDEMPOTENCY_RING_SIZE } from "@shared/game/constants";
-import { ROOM_STATUS } from "@shared/game/enums";
+import { PLAYER_KIND, ROOM_STATUS } from "@shared/game/enums";
 import { COMMAND_TYPE as C, type Command } from "@shared/protocol/commands";
 import { ERROR_CODE } from "@shared/protocol/errors";
 import { INPUT_TYPE } from "./enums";
-import { Rejection } from "./errors";
+import { reject, Rejection } from "./errors";
 import { handleEnd, handlePause, handlePlayAgain, handleResume, handleStart, handleUpdateSettings } from "./game";
 import { handlePresence, handleTick, normalize } from "./lifecycle";
 import {
@@ -70,8 +70,12 @@ function runCommand(run: Run, actor: Player, command: Command): void {
 
 function dispatch(run: Run, input: EngineInput): void {
   switch (input.type) {
-    case INPUT_TYPE.COMMAND:
-      return runCommand(run, requirePlayer(run.state, input.actorId), input.command);
+    case INPUT_TYPE.COMMAND: {
+      const actor = requirePlayer(run.state, input.actorId);
+      // Shared-screen seats have no connection of their own; their device acts for them.
+      if (actor.kind !== PLAYER_KIND.DEVICE) reject(ERROR_CODE.NOT_ALLOWED, "A shared-screen seat cannot send commands.");
+      return runCommand(run, actor, input.command);
+    }
     case INPUT_TYPE.JOIN:
       return handleJoin(run, input);
     case INPUT_TYPE.PRESENCE:

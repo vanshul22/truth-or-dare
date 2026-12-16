@@ -15,3 +15,5 @@ export type {
   Turn,
   TurnResult,
 } from "./types";
+export { buildSnapshot } from "./snapshot";
+export type { PublicPlayer, PublicResult, PublicTurn, RoomSnapshot } from "./snapshot";
