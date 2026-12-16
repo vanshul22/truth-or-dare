@@ -7,29 +7,21 @@ describe("healthResponseSchema", () => {
     const parsed = healthResponseSchema.parse({
       ok: true,
       service: "tod-realtime",
-      environment: "staging",
       protocolVersion: PROTOCOL_VERSION,
     });
     expect(parsed.protocolVersion).toBe(PROTOCOL_VERSION);
   });
 
-  it("rejects an unknown environment", () => {
-    const result = healthResponseSchema.safeParse({
-      ok: true,
-      service: "tod-realtime",
-      environment: "dev",
-      protocolVersion: 1,
-    });
-    expect(result.success).toBe(false);
+  it("rejects ok:false and a wrong service name", () => {
+    expect(healthResponseSchema.safeParse({ ok: false, service: "tod-realtime", protocolVersion: 1 }).success).toBe(
+      false,
+    );
+    expect(healthResponseSchema.safeParse({ ok: true, service: "other", protocolVersion: 1 }).success).toBe(false);
   });
 
-  it("rejects ok:false and a wrong service name", () => {
-    expect(
-      healthResponseSchema.safeParse({ ok: false, service: "tod-realtime", environment: "local", protocolVersion: 1 })
-        .success,
-    ).toBe(false);
-    expect(
-      healthResponseSchema.safeParse({ ok: true, service: "other", environment: "local", protocolVersion: 1 }).success,
-    ).toBe(false);
+  it("rejects a non-positive protocol version", () => {
+    expect(healthResponseSchema.safeParse({ ok: true, service: "tod-realtime", protocolVersion: 0 }).success).toBe(
+      false,
+    );
   });
 });

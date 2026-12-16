@@ -2,8 +2,8 @@
  * Origin allow-list for HTTP (CORS) and WebSocket upgrades.
  *
  * ALLOWED_ORIGINS is a comma-separated list of exact origins. A "*" inside an
- * entry matches one or more [a-z0-9-] characters (used for Vercel preview
- * hosts in staging only). The literal origin "null" is never allowed.
+ * entry matches one or more [a-z0-9-] characters (optional; production uses
+ * exact origins only). The literal origin "null" is never allowed.
  */
 export function parseAllowedOrigins(csv: string): string[] {
   return csv

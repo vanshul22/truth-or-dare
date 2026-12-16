@@ -1,7 +1,9 @@
 // Measures whether heartbeat auto-responses count as Durable Object requests.
 //
 // Usage:  node scripts/heartbeat-probe.mjs [baseUrl] [pings]
-//   baseUrl defaults to the staging Worker, pings defaults to 2000.
+//   baseUrl defaults to a local `pnpm dev:worker` (http://localhost:8787), pings defaults to 2000.
+//   The deployed Worker has no dev routes (single production environment), so the
+//   billing question can only be measured against a Worker that has them enabled.
 //
 // Procedure:
 //   1. Note the "Requests" metric for the Durable Object in the Cloudflare dashboard
@@ -12,11 +14,11 @@
 //        ~N / 20       -> billed at the 20:1 WebSocket-message ratio
 //        ~N            -> billed 1:1
 //
-// Requires the dev routes (ENABLE_DEV_ROUTES=true), so it works against staging/local only.
+// Requires the dev routes (ENABLE_DEV_ROUTES=true) and an allowed Origin.
 
-const base = process.argv[2] ?? "https://tod-realtime-staging.truth-or-dare.workers.dev";
+const base = process.argv[2] ?? "http://localhost:8787";
 const total = Number(process.argv[3] ?? 2000);
-const origin = "http://localhost:3000"; // allowed in staging and local
+const origin = "http://localhost:3000"; // must be in the Worker's ALLOWED_ORIGINS
 
 const url = `${base.replace(/^http/, "ws")}/v1/dev/echo`;
 const socket = new WebSocket(url, { headers: { Origin: origin } });

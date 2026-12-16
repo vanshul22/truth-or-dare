@@ -28,7 +28,11 @@ export default defineConfig({
         resolve: { alias },
         plugins: [
           cloudflareTest({
-            wrangler: { configPath: "./worker/wrangler.jsonc", environment: "local" },
+            wrangler: { configPath: "./worker/wrangler.jsonc" },
+            // Test-only overrides of the production vars in wrangler.jsonc (not an environment).
+            miniflare: {
+              bindings: { ALLOWED_ORIGINS: "http://localhost:3000", ENABLE_DEV_ROUTES: "true" },
+            },
           }),
         ],
         test: {

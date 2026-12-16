@@ -4,7 +4,6 @@ import { z } from "zod";
 export const healthResponseSchema = z.object({
   ok: z.literal(true),
   service: z.literal("tod-realtime"),
-  environment: z.enum(["local", "staging", "production"]),
   protocolVersion: z.number().int().positive(),
 });
 
