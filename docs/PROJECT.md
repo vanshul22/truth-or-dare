@@ -9,11 +9,11 @@
 | BRD | v1.0 frozen, plus amendments BRD-A1…A5 below |
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; M0 code on branch `m0-foundation` |
-| Current milestone | **M0 Foundation**: code complete and CI green; **waiting for Cloudflare and Vercel access** to finish deployment (see §0.3) |
+| Current milestone | **M0 Foundation**: code complete, CI green, deployed to staging and production; only the heartbeat billing reading is open (see §0.3) |
 
 | Milestone | Status | Tag |
 |---|---|---|
-| M0 Foundation | In progress: code and CI done; deploy + [V] measurements pending | — |
+| M0 Foundation | Done except the heartbeat billing reading (owner reads the dashboard) | v0.0.0 |
 | M1 Pure engine | Not started | — |
 | M2 Room DO + persistence | Not started | — |
 | M3a/b Content system and launch content | Not started | — |
@@ -65,14 +65,27 @@
 | Static asset requests vs the 100k/day Worker limit | Docs: static assets are "free and unlimited" and "only requests that hit a Worker will count" **[C]**. (Caveat: `run_worker_first` routes do invoke the Worker.) This supports the Cloudflare static fallback. |
 | Rate Limiting binding on the Free plan | **Still not stated** in the docs. Decide at M2 by trying it on a real deployment. The in-room limits (token bucket, join caps) do not depend on it. |
 
-**Still open (need a deployed Worker or later milestones):**
-- Are `setWebSocketAutoResponse` heartbeat replies billed as DO requests? Measure on the Cloudflare dashboard after the staging deploy: send N pings from `/status` and compare the request counter.
+**Still open (need a dashboard reading or later milestones):**
+- Are `setWebSocketAutoResponse` heartbeat replies billed as DO requests? Probe sent; waiting for the dashboard reading (see "Heartbeat billing probe" below).
 - Does a Vercel Hobby pause affect the whole team? Not stated; keep treating it as team-wide.
 - Output-gate wording (M2), Lucide icon names (M4).
 
-**To finish M0 the owner needs to:**
-1. Cloudflare: `pnpm exec wrangler login` (or create an API token), then add the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. No payment method should be added to this Cloudflare account.
-2. Vercel: import the GitHub repo as a new project (framework Next.js) and set `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` for Preview and Production.
+**Deployed (2026-12-16):**
+| Target | URL | Notes |
+|---|---|---|
+| Web (Vercel, production) | https://truth-or-dare-nu-seven.vercel.app | The name `truth-or-dare` was already taken on Vercel, so this is the assigned domain. Public (the per-deployment URLs sit behind Vercel login by default). |
+| Realtime (Cloudflare, production) | https://tod-realtime.truth-or-dare.workers.dev | Dev routes **disabled**; only `GET /v1/health` is live |
+| Realtime (Cloudflare, staging) | https://tod-realtime-staging.truth-or-dare.workers.dev | Dev echo route enabled for checks |
+
+- Vercel project `truth-or-dare` (framework Next.js, production branch `main`), with `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` set for Production (production values) and Preview (staging values).
+- GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set; CI deploys the staging Worker from `m*` branches and the production Worker from `main`.
+- The `/status` page on the production site shows the dev WebSocket check as failed **by design** (dev routes are off in production). Use the staging URL to see all checks pass.
+
+**Live checks run after deployment (all passed):** the production site embeds the production Worker URL and no localhost URL; production `/v1/health` returns 200 for the site's origin and for no origin, and 403 for an unknown origin; the production dev route returns 404; the staging WebSocket echoes and answers heartbeat pings over the real internet.
+
+**Heartbeat billing probe (open, needs a dashboard reading):**
+- Ran `node scripts/heartbeat-probe.mjs` against staging: 1 WebSocket + 2,000 pings, 2,000 pongs received, between **17:43:14 and 17:44:24 UTC** on 2026-12-16.
+- In the Cloudflare dashboard, open the staging Durable Object's Requests metric for that window. Increase of about **1** means heartbeat replies are free; about **100** means they are billed at 20:1; about **2,000** means 1:1. Record the result in the table above and in §5.5.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
