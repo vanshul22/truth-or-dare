@@ -1,0 +1,238 @@
+import {
+  PROMPT_TYPE,
+  PROMPT_TYPE_RULE,
+  SKIP_UNLIMITED,
+  TURN_OUTCOME,
+  TURN_PHASE,
+  WHO_CAN_SPIN,
+  ROOM_STATUS,
+  type PromptType,
+  type TurnOutcome,
+  type TurnPhase,
+} from "@shared/game/enums";
+import type { Prompt } from "@shared/game/prompts";
+import { planSpin } from "@shared/game/spin";
+import type { COMMAND_TYPE, CommandOf } from "@shared/protocol/commands";
+import { ERROR_CODE, ERROR_DETAIL } from "@shared/protocol/errors";
+import { reject } from "./errors";
+import { chooseTarget } from "./selection";
+import { bySeat, canActFor, getPlayer, isHost, isOnline, requirePlayer } from "./state";
+import type { Player, Run, Turn } from "./types";
+
+/** Begins the next turn, waiting for a spin. The previous target (if still here) is expected to spin. */
+export function startTurn(run: Run): void {
+  const { state } = run;
+  state.turnCounter += 1;
+  const last = state.cursor.lastTargetId === null ? undefined : getPlayer(state, state.cursor.lastTargetId);
+  state.turn = {
+    id: state.turnCounter,
+    phase: TURN_PHASE.AWAITING_SPIN,
+    spinnerId: last && isOnline(state, last) ? last.id : state.hostId,
+    targetId: null,
+    excludedIds: [],
+    spin: null,
+    promptType: null,
+    prompt: null,
+    skipsUsed: 0,
+    respinsUsed: 0,
+  };
+}
+
+/** The reveal time is absolute, so a spin finishes "by itself": any later input moves it to the choosing phase. */
+export function settleTurn(run: Run): void {
+  const turn = run.state.turn;
+  if (turn?.phase === TURN_PHASE.SPINNING && turn.spin !== null && run.ctx.now >= turn.spin.revealAt) {
+    turn.phase = TURN_PHASE.CHOOSING;
+  }
+}
+
+/** Validates "the game is running, this is the turn the client means, and it is in one of these phases". */
+function currentTurn(run: Run, turnId: number, phases: readonly TurnPhase[]): Turn {
+  const { state } = run;
+  if (state.status !== ROOM_STATUS.PLAYING || state.turn === null) {
+    reject(ERROR_CODE.INVALID_PHASE, "The game is not in progress.");
+  }
+  if (state.turn.id !== turnId) {
+    reject(ERROR_CODE.STALE_TURN, "That turn is already over.", { [ERROR_DETAIL.CURRENT_TURN_ID]: state.turn.id });
+  }
+  if (!phases.includes(state.turn.phase)) {
+    reject(ERROR_CODE.INVALID_PHASE, `That is not possible while the turn is "${state.turn.phase}".`, {
+      [ERROR_DETAIL.PHASE]: state.turn.phase,
+    });
+  }
+  return state.turn;
+}
+
+function targetOf(run: Run, turn: Turn): Player {
+  return turn.targetId === null
+    ? reject(ERROR_CODE.INVALID_PHASE, "Nobody has been picked yet.")
+    : requirePlayer(run.state, turn.targetId);
+}
+
+function requireCanAct(actor: Player, target: Player, what: string): void {
+  if (!canActFor(actor, target)) {
+    reject(ERROR_CODE.NOT_ALLOWED, `Only ${target.nickname} (or their device) can ${what}.`);
+  }
+}
+
+/** Picks a target (never a player already rejected this turn) and starts the spin. */
+function startSpin(run: Run, turn: Turn, afterSeat: number | null): void {
+  const { state, ctx } = run;
+  const target =
+    chooseTarget(state, ctx.rng, { excludedIds: turn.excludedIds, afterSeat }) ??
+    reject(ERROR_CODE.NO_ELIGIBLE_PLAYER, "Nobody is available to pick.");
+  const seatIds = bySeat(state.players).map((player) => player.id);
+  const targetIndex = seatIds.indexOf(target.id);
+  const plan = planSpin({
+    targetIndex,
+    seatCount: seatIds.length,
+    now: ctx.now,
+    spinLength: state.settings.spinLength,
+    rng: ctx.rng,
+  });
+  turn.targetId = target.id;
+  turn.spin = { ...plan, seatIds, targetIndex };
+  turn.phase = TURN_PHASE.SPINNING;
+}
+
+export function handleSpin(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_SPIN>): void {
+  const turn = currentTurn(run, command.turnId, [TURN_PHASE.AWAITING_SPIN]);
+  const { state } = run;
+  if (!isHost(state, actor.id)) {
+    if (state.settings.whoCanSpin === WHO_CAN_SPIN.HOST) {
+      reject(ERROR_CODE.NOT_HOST, "Only the host can spin in this room.");
+    }
+    const spinner = turn.spinnerId === null ? undefined : getPlayer(state, turn.spinnerId);
+    if (!spinner || !canActFor(actor, spinner)) reject(ERROR_CODE.NOT_ALLOWED, "It is not your turn to spin.");
+  }
+  startSpin(run, turn, state.cursor.lastSeat);
+}
+
+export function handleRespin(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_RESPIN>): void {
+  const turn = currentTurn(run, command.turnId, [TURN_PHASE.CHOOSING]);
+  const { state } = run;
+  if (!isHost(state, actor.id)) reject(ERROR_CODE.NOT_HOST, "Only the host can re-spin.");
+  if (turn.respinsUsed >= state.settings.respinsPerTurn) {
+    reject(ERROR_CODE.RESPIN_LIMIT, "No re-spins left this turn.");
+  }
+  const previous = targetOf(run, turn);
+  turn.excludedIds.push(previous.id);
+  turn.respinsUsed += 1;
+  startSpin(run, turn, previous.seat);
+}
+
+/** Draws a prompt, keeping the no-repeat list (and resetting it for a pool that is used up). */
+function drawPrompt(run: Run, type: PromptType): Prompt {
+  const { state, ctx } = run;
+  const result = ctx.prompts.draw(
+    {
+      deck: state.settings.deck,
+      difficulties: state.settings.difficulties,
+      type,
+      isAdult: state.isAdult,
+      mode: state.mode,
+      playerCount: state.players.length,
+      usedIds: new Set(state.usedPrompts),
+    },
+    ctx.rng,
+  );
+  if (result === null) reject(ERROR_CODE.NO_PROMPTS, "There are no prompts for these settings.");
+  if (result.exhaustedIds.length > 0) {
+    const forgotten = new Set(result.exhaustedIds);
+    state.usedPrompts = state.usedPrompts.filter((id) => !forgotten.has(id));
+  }
+  state.usedPrompts.push(result.prompt.id);
+  return result.prompt;
+}
+
+export function handleChoose(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_CHOOSE>): void {
+  const turn = currentTurn(run, command.turnId, [TURN_PHASE.CHOOSING]);
+  const target = targetOf(run, turn);
+  requireCanAct(actor, target, "choose");
+  const allowed = run.state.settings.promptTypes;
+  if (allowed !== PROMPT_TYPE_RULE.BOTH && allowed !== command.promptType) {
+    reject(ERROR_CODE.NOT_ALLOWED, `This room only plays ${allowed === PROMPT_TYPE_RULE.TRUTH ? "truths" : "dares"}.`);
+  }
+  turn.prompt = drawPrompt(run, command.promptType);
+  turn.promptType = command.promptType;
+  turn.phase = TURN_PHASE.PROMPT;
+}
+
+export function handleSkip(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_SKIP>): void {
+  const turn = currentTurn(run, command.turnId, [TURN_PHASE.PROMPT]);
+  const target = targetOf(run, turn);
+  requireCanAct(actor, target, "skip");
+  const limit = run.state.settings.skipsPerTurn;
+  if (limit !== SKIP_UNLIMITED && turn.skipsUsed >= limit) reject(ERROR_CODE.SKIP_LIMIT, "No skips left this turn.");
+  turn.prompt = drawPrompt(run, turn.promptType as PromptType);
+  turn.skipsUsed += 1;
+  target.stats.skipped += 1;
+}
+
+export function handlePass(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_PASS>): void {
+  const turn = currentTurn(run, command.turnId, [TURN_PHASE.CHOOSING, TURN_PHASE.PROMPT]);
+  requireCanAct(actor, targetOf(run, turn), "pass");
+  resolveTurn(run, TURN_OUTCOME.PASSED);
+}
+
+export function handleDone(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_DONE>): void {
+  const turn = currentTurn(run, command.turnId, [TURN_PHASE.PROMPT]);
+  const target = targetOf(run, turn);
+  if (!isHost(run.state, actor.id)) requireCanAct(actor, target, "finish");
+  resolveTurn(run, TURN_OUTCOME.DONE);
+}
+
+export function handleMarkAbsent(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_MARK_ABSENT>): void {
+  const turn = currentTurn(run, command.turnId, [TURN_PHASE.SPINNING, TURN_PHASE.CHOOSING, TURN_PHASE.PROMPT]);
+  if (!isHost(run.state, actor.id)) reject(ERROR_CODE.NOT_HOST, "Only the host can skip an absent player.");
+  const target = targetOf(run, turn);
+  if (isOnline(run.state, target)) reject(ERROR_CODE.NOT_ALLOWED, `${target.nickname} is online.`);
+  resolveTurn(run, TURN_OUTCOME.ABSENT);
+}
+
+/**
+ * Ends the current turn and starts the next one.
+ * @param removedTarget the target, when they have already been taken out of the room ("left")
+ */
+export function resolveTurn(run: Run, outcome: TurnOutcome, removedTarget?: Player): void {
+  const { state } = run;
+  const turn = state.turn;
+  if (turn === null || turn.targetId === null) return;
+  const target = removedTarget ?? requirePlayer(state, turn.targetId);
+
+  if (outcome !== TURN_OUTCOME.LEFT) {
+    target.stats.turns += 1;
+    if (turn.promptType === PROMPT_TYPE.TRUTH) target.stats.truths += 1;
+    if (turn.promptType === PROMPT_TYPE.DARE) target.stats.dares += 1;
+    if (outcome === TURN_OUTCOME.DONE) target.stats.done += 1;
+    if (outcome === TURN_OUTCOME.PASSED) target.stats.passed += 1;
+    if (outcome === TURN_OUTCOME.ABSENT) target.stats.absent += 1;
+  }
+  state.lastResult = {
+    turnId: turn.id,
+    targetId: target.id,
+    targetNickname: target.nickname,
+    promptType: turn.promptType,
+    outcome,
+  };
+  state.cursor = { lastTargetId: outcome === TURN_OUTCOME.LEFT ? null : target.id, lastSeat: target.seat };
+  startTurn(run);
+}
+
+/** Keeps the turn consistent after players were removed (they left, were kicked, or their seat was removed). */
+export function onPlayersRemoved(run: Run, removed: readonly Player[]): void {
+  const { state } = run;
+  const removedIds = new Set(removed.map((player) => player.id));
+  if (state.cursor.lastTargetId !== null && removedIds.has(state.cursor.lastTargetId)) {
+    state.cursor = { ...state.cursor, lastTargetId: null };
+  }
+  const turn = state.turn;
+  if (turn === null) return;
+  turn.excludedIds = turn.excludedIds.filter((id) => !removedIds.has(id));
+
+  if (turn.targetId !== null && removedIds.has(turn.targetId)) {
+    resolveTurn(run, TURN_OUTCOME.LEFT, removed.find((player) => player.id === turn.targetId));
+  } else if (turn.spinnerId !== null && removedIds.has(turn.spinnerId)) {
+    turn.spinnerId = state.hostId;
+  }
+}

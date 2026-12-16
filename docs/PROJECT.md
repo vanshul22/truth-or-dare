@@ -10,12 +10,12 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M0 Foundation** merged and deployed; heartbeat billing reading still open (see §0.3). Next: **M1 Pure engine** |
+| Current milestone | **M1 Pure engine** complete on branch `m1-engine` (PR pending merge, tag `v0.1.0`). M0 heartbeat billing reading still open (see §0.3). Next: **M2 Room Durable Object + persistence** |
 
 | Milestone | Status | Tag |
 |---|---|---|
 | M0 Foundation | Done except the heartbeat billing reading (owner reads the dashboard) | v0.0.0 |
-| M1 Pure engine | Not started | — |
+| M1 Pure engine | Done: 255 tests, engine coverage 98.5% statements / 95.7% branches | v0.1.0 |
 | M2 Room DO + persistence | Not started | — |
 | M3a/b Content system and launch content | Not started | — |
 | M4 Design system | Not started | — |
@@ -38,6 +38,7 @@
 ## 0.2 Conventions
 - **Labels:** **[C]** = confirmed in official docs (§9.1). **[E]** = estimate. **[V]** = must be verified at M0.
 - **Rules of the project:** every requirement of the BRD is kept unless it appears in the change log below; no paid service is ever mandatory; the server is the authority for every multiplayer outcome.
+- **No magic strings (ADR-016, owner rule 2026-12-17):** every identifier, discriminator, status, error or command code, route, header name, environment key and config value is declared once in an `as const` object and used as `CONSTANT.KEY` (for example `ERROR_CODE.NOT_HOST`, `COMMAND_TYPE.TURN_SPIN`, `ROOM_STATUS.LOBBY`). Wire values never change. Human-readable UI copy and error messages may stay inline. Constants live in `shared/game/enums.ts`, `shared/protocol/{errors,command-types,routes}.ts`, `worker/engine/enums.ts`, `worker/http.ts` and the feature modules. ESLint (`no-restricted-syntax`) fails the build on string literals in `===`/`!==` comparisons and `case` labels; tests follow the same convention.
 
 ## 0.3 Milestone log
 
@@ -80,7 +81,7 @@
 | Realtime (Cloudflare, production) | https://tod-realtime.truth-or-dare.workers.dev | Dev routes **disabled**; only `GET /v1/health` is live |
 | Realtime (Cloudflare, temporary staging) | https://tod-realtime-staging.truth-or-dare.workers.dev | **To be deleted.** Kept only until the owner reads the heartbeat metric below; no longer deployed by CI |
 
-- Vercel project `truth-or-dare` (framework Next.js, production branch `main`) with `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` set for Production. An "ignored build step" (`[ "$VERCEL_ENV" != "production" ]`) skips every non-production build, so no preview deployments exist.
+- Vercel project `truth-or-dare` (framework Next.js, production branch `main`) with `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` set for Production. An "ignored build step" (`[ "$VERCEL_GIT_COMMIT_REF" != "main" ]`) skips every build that is not from `main`, so no preview deployments exist. (`$VERCEL_ENV` is **not** available when that command runs: the first attempt cancelled the production build too and had to be redeployed.)
 - GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set; CI deploys the Worker **only from `main`**. Branches run CI (verify and build) but never deploy.
 - The `/status` page on the production site shows the dev WebSocket check as "not available in production" (dev routes are off). To exercise the WebSocket path, run the Worker locally (`pnpm dev:worker` with `worker/.dev.vars`).
 
@@ -89,6 +90,24 @@
 **Heartbeat billing probe (open, needs a dashboard reading):**
 - Ran `node scripts/heartbeat-probe.mjs` against the staging Worker: 1 WebSocket + 2,000 pings, 2,000 pongs received, between **17:43:14 and 17:44:24 UTC** on 2026-12-16.
 - In the Cloudflare dashboard, open the staging Durable Object's Requests metric for that window. Increase of about **1** means heartbeat replies are free; about **100** means they are billed at 20:1; about **2,000** means 1:1. Record the result in §5.5, then delete the staging Worker. If the reading is not taken, re-measure at M2 on the real room object (the probe now targets a local Worker by default, and the production Worker has no dev route).
+
+### M1 Pure engine (done, 2026-12-17)
+**What exists (all pure TypeScript, no I/O; runs in Node and, in M2, inside the Durable Object):**
+- `shared/game/`: enums (`as const` objects, ADR-016), constants, the seven decks, settings schema with phase rules, nickname rules, spin geometry, seeded and crypto RNG, prompt selection (deck, difficulty, audience, setting, minimum players, no-repeat with reshuffle).
+- `shared/protocol/`: error codes with details, close codes, and the Zod command schemas (strict objects, 4 KB frame cap, byte-accurate size check).
+- `worker/engine/`: the reducer `reduce(state, input, ctx) -> result`. It works on a clone, so a rejection leaves the state untouched. `changed` is computed by comparison and the version bumps only when something changed. Parts: membership (join, seats, kick, leave, host transfer), turns (spin, re-spin, choose, skip, pass, done, absent, target leaves), lifecycle (presence, host grace and promotion, absence, deadlines, expiry), game flow (settings, start, pause, resume, end, play again), selection (random with avoid-repeat, turn-wise), and `buildSnapshot`.
+- `buildSnapshot(state, now)`: an allow-list of what clients may see. No device hashes, no idempotency ring, no no-repeat list, only the current prompt, the effective turn phase (a finished spin already reads as "choosing"), skips and re-spins left, and pass counts hidden when the host chose so.
+- `deadlines(state)` and `nextDeadline(state)`: the single list the Durable Object will arm its one alarm from.
+
+**Verification:** 255 tests in total. 241 run in plain Node (`pnpm test:coverage`, gated in CI at 90% lines, statements and functions and 85% branches; actual 99.5% / 98.5% / 99.3% / 95.7%). The randomised simulation plays 50 seeded games of 300 random inputs each (legal and illegal commands, joins, disconnects, clock jumps), deep-freezes the state before every input, and checks about 20 invariants after each accepted one. It found one real gap on its first run: a shared-screen seat could be the actor of a command (creating a seat controlled by a seat). The reducer now rejects commands from non-device actors.
+
+**Convention added during M1:** no magic strings (ADR-016, §0.2).
+
+**Decisions made while building M1 (worth knowing):**
+- Changing the deck also resets the difficulty levels to the new deck defaults, so `settings.changed` lists both.
+- A no-op command (for example an empty settings patch) still counts as a change, because the command id enters the idempotency ring; clients get an ack and the version moves.
+- In Local mode the game pauses the moment the host disconnects; in Remote and Mixed modes the host keeps the role for 30 s first.
+- Absence (60 s offline during a turn) only runs while the game is playing, and every pause restarts the offline clocks so a pause is never held against a player.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -592,6 +611,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 013 | Same-browser protection: Web Locks + BroadcastChannel tab guard + device binding | Stops one browser acting as two players, within guest-first limits | Best-effort only |
 | 014 | 18+ as an immutable room-level flag, enforced on the server | Adult content stays available but inaccessible to non-18+ rooms | Self-declaration, not age verification |
 | 015 | **Single deployed environment (production)**: no staging, no preview deployments, one Worker config | Owner decision. Fewer moving parts, fewer variables, no environment drift, less quota use | No soak before production; mitigated by the CI gate, rollbacks, and local/test-only overrides that are not environments. Dev-only routes are code-gated and always off when deployed |
+| 016 | **No magic strings**: all identifiers come from `as const` objects, used as `CONSTANT.KEY`, enforced by ESLint | Owner rule. Typos become compile errors, renames are one-line, and the wire values stay stable | A little more import ceremony; enum-like objects must be kept in sync with Zod schemas (Zod 4 accepts them directly) |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.

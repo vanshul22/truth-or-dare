@@ -1,0 +1,25 @@
+/** HTTP paths served by the realtime Worker. */
+export const ROUTE = {
+  HEALTH: "/v1/health",
+  /** Local-development WebSocket echo; the Worker only serves it when `ENABLE_DEV_ROUTES` is on. */
+  DEV_ECHO: "/v1/dev/echo",
+} as const;
+
+/** Text frames used by the dev echo route and the heartbeat. */
+export const ECHO_MESSAGE = {
+  HELLO: "hello",
+  PING: "ping",
+  PONG: "pong",
+  /** Prefix the echo route puts in front of whatever it receives. */
+  REPLY_PREFIX: "echo:",
+} as const;
+
+/** WebSocket close codes defined by the protocol itself (RFC 6455). */
+export const WS_CLOSE = {
+  NORMAL: 1000,
+  NO_STATUS: 1005,
+  ABNORMAL: 1006,
+  TLS_FAILURE: 1015,
+} as const;
+
+export const WS_SCHEME = { HTTP: "http", WS: "ws" } as const;

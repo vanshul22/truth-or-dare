@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import { publicEnv } from "@/config/env";
-import { runChecks, type CheckResult } from "./checks";
+import { CHECK_STATUS, runChecks, type CheckResult, type CheckStatus } from "./checks";
 
-const STATUS_ICON = { pass: "✅", fail: "❌", skipped: "➖" } as const;
+const STATUS_ICON: Record<CheckStatus, string> = {
+  [CHECK_STATUS.PASS]: "✅",
+  [CHECK_STATUS.FAIL]: "❌",
+  [CHECK_STATUS.SKIPPED]: "➖",
+};
 
 export function StatusCheck() {
   const [results, setResults] = useState<CheckResult[]>([]);

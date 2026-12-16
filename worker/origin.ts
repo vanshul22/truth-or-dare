@@ -1,3 +1,5 @@
+import { ORIGIN_LIST_SEPARATOR, ORIGIN_WILDCARD, OPAQUE_ORIGIN } from "./http";
+
 /**
  * Origin allow-list for HTTP (CORS) and WebSocket upgrades.
  *
@@ -7,7 +9,7 @@
  */
 export function parseAllowedOrigins(csv: string): string[] {
   return csv
-    .split(",")
+    .split(ORIGIN_LIST_SEPARATOR)
     .map((entry) => entry.trim())
     .filter((entry) => entry.length > 0);
 }
@@ -25,6 +27,6 @@ function toRegExp(pattern: string): RegExp {
 }
 
 export function isOriginAllowed(origin: string | null, allowed: readonly string[]): boolean {
-  if (origin === null || origin === "null") return false;
-  return allowed.some((entry) => (entry.includes("*") ? toRegExp(entry).test(origin) : entry === origin));
+  if (origin === null || origin === OPAQUE_ORIGIN) return false;
+  return allowed.some((entry) => (entry.includes(ORIGIN_WILDCARD) ? toRegExp(entry).test(origin) : entry === origin));
 }
