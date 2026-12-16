@@ -21,7 +21,7 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["shared/**/*.test.ts", "src/**/*.test.ts"],
+          include: ["shared/**/*.test.ts", "src/**/*.test.ts", "worker/engine/**/*.test.ts"],
         },
       },
       {
@@ -38,6 +38,8 @@ export default defineConfig({
         test: {
           name: "worker",
           include: ["worker/**/*.test.ts"],
+          // The engine is pure logic: its tests run in plain Node (see the "unit" project).
+          exclude: ["worker/engine/**"],
         },
       },
     ],

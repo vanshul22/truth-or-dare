@@ -1,0 +1,159 @@
+import { EXPIRY_HARD_MS, MIN_PLAYERS, PLAYER_COLOR_COUNT } from "@shared/game/constants";
+import { normalizeNickname, validateNickname } from "@shared/game/nickname";
+import {
+  applySettingsPatch,
+  defaultSettings,
+  type RoomMode,
+  type SettingsPatch,
+  type SettingsPhase,
+} from "@shared/game/settings";
+import type { ProtocolError } from "@shared/protocol/errors";
+import { reject, Rejection } from "./errors";
+import type { EngineContext, Player, PlayerStats, RoomState } from "./types";
+
+export const emptyStats = (): PlayerStats => ({
+  turns: 0,
+  truths: 0,
+  dares: 0,
+  done: 0,
+  passed: 0,
+  skipped: 0,
+  absent: 0,
+});
+
+export function getPlayer(state: RoomState, id: string): Player | undefined {
+  return state.players.find((player) => player.id === id);
+}
+
+export function requirePlayer(state: RoomState, id: string): Player {
+  return getPlayer(state, id) ?? reject("PLAYER_NOT_FOUND", "No such player in this room.");
+}
+
+export function isHost(state: RoomState, playerId: string): boolean {
+  return state.hostId === playerId;
+}
+
+export const devicePlayers = (state: RoomState): Player[] => state.players.filter((player) => player.kind === "device");
+
+/** A local seat is online when the device that controls it is. */
+export function isOnline(state: RoomState, player: Player): boolean {
+  if (player.kind === "device") return player.online;
+  const controller = player.controllerId === null ? undefined : getPlayer(state, player.controllerId);
+  return controller?.online ?? false;
+}
+
+/** When the player (or their controlling device) went offline, or null if they are online. */
+export function offlineSinceOf(state: RoomState, player: Player): number | null {
+  if (isOnline(state, player)) return null;
+  if (player.kind === "device") return player.offlineSince;
+  const controller = player.controllerId === null ? undefined : getPlayer(state, player.controllerId);
+  return controller?.offlineSince ?? null;
+}
+
+/** A player can act for themselves, or for a local seat they control. */
+export function canActFor(actor: Player, target: Player): boolean {
+  return actor.id === target.id || target.controllerId === actor.id;
+}
+
+export function bySeat(players: readonly Player[]): Player[] {
+  return [...players].sort((a, b) => a.seat - b.seat);
+}
+
+/** The lowest palette index nobody in the room is using. */
+export function nextColor(state: RoomState): number {
+  const used = new Set(state.players.map((player) => player.color));
+  for (let color = 0; color < PLAYER_COLOR_COUNT; color++) {
+    if (!used.has(color)) return color;
+  }
+  return state.players.length % PLAYER_COLOR_COUNT;
+}
+
+export function settingsPhase(state: RoomState): SettingsPhase {
+  if (state.status === "lobby") return "lobby";
+  if (state.status === "paused") return "paused";
+  if (state.status === "playing" && state.turn?.phase === "awaitingSpin") return "awaitingSpin";
+  return "locked";
+}
+
+export type CreateRoomInput = {
+  code: string;
+  epoch: string;
+  mode: RoomMode;
+  isAdult: boolean;
+  hostNickname: string;
+  hostDeviceHash: string | null;
+  /** The host confirms they are an adult (required for 18+ rooms). */
+  ageAttested: boolean;
+  settings?: SettingsPatch;
+};
+
+export type CreateRoomResult =
+  | { ok: true; state: RoomState; hostId: string }
+  | { ok: false; error: ProtocolError };
+
+/** Builds a new room in the lobby with its creator as host (already connected). */
+export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRoomResult {
+  try {
+    if (input.isAdult && !input.ageAttested) {
+      reject("AGE_ATTESTATION_REQUIRED", "18+ rooms need the host to confirm they are an adult.");
+    }
+    const name = validateNickname(input.hostNickname, ctx.blocklist);
+    if (!name.ok) reject("NICKNAME_INVALID", "That nickname is not allowed.", { reason: name.reason });
+
+    const applied = applySettingsPatch(defaultSettings(), input.settings ?? {}, {
+      isAdult: input.isAdult,
+      playerCount: 1,
+      phase: "lobby",
+    });
+    if (!applied.ok) {
+      reject("INVALID_PAYLOAD", "Those settings are not valid.", { problems: applied });
+    }
+
+    const hostId = ctx.newId();
+    const host: Player = {
+      id: hostId,
+      seat: 0,
+      nickname: normalizeNickname(name.nickname),
+      color: 0,
+      kind: "device",
+      controllerId: null,
+      deviceHash: input.hostDeviceHash,
+      ageAttested: input.ageAttested,
+      joinedAt: ctx.now,
+      online: true,
+      offlineSince: null,
+      stats: emptyStats(),
+    };
+    const state: RoomState = {
+      version: 1,
+      code: input.code,
+      epoch: input.epoch,
+      mode: input.mode,
+      isAdult: input.isAdult,
+      status: "lobby",
+      hostId,
+      settings: applied.settings,
+      players: [host],
+      nextSeat: 1,
+      turn: null,
+      turnCounter: 0,
+      lastResult: null,
+      cursor: { lastTargetId: null, lastSeat: null },
+      usedPrompts: [],
+      recentCmds: [],
+      hostOfflineSince: null,
+      allOfflineSince: null,
+      createdAt: ctx.now,
+      lastActivityAt: ctx.now,
+      endedAt: null,
+      hardExpiresAt: ctx.now + EXPIRY_HARD_MS,
+    };
+    return { ok: true, state, hostId };
+  } catch (error) {
+    if (error instanceof Rejection) return { ok: false, error: error.error };
+    throw error;
+  }
+}
+
+/** Enough people to play? */
+export const hasEnoughPlayers = (state: RoomState): boolean => state.players.length >= MIN_PLAYERS;
