@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# cloudflare / wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# env files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# tooling and editors
+.claude-flow/
+.claude/
+.swarm/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# test output
+playwright-report/
+test-results/
+.lighthouseci/
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

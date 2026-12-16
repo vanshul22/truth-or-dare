@@ -1,0 +1,151 @@
+# Truth or Dare — Interview & Q&A Guide
+
+> Use this when someone asks about the project: an interview, a code review, a demo, a friend.
+> Master reference: [PROJECT.md](PROJECT.md).
+>
+> **Honesty rule:** answer in the past tense only for what is actually built. Until a milestone is merged, say "the design is…" or "I planned…". Fill in the **[RESULT]** markers with real numbers as milestones complete.
+>
+> **Status when this guide was written (2026-12-16):** architecture approved, no code yet.
+
+---
+
+## 1. Pitches
+
+**30 seconds.** "Truth or Dare is a free, real-time multiplayer party game that runs in the browser. You enter a nickname, share a room code, and a server-controlled bottle, pen or wheel picks the same player on every device. It runs entirely on free tiers: a static Next.js site on Vercel and a Cloudflare Durable Object per room as the game server. There's no database and no Redis, and the server decides every outcome."
+
+**2 minutes.** Add: "The interesting part is making real-time multiplayer work on free hosting. Vercel can't hold long-lived WebSockets on the free plan, so each room is a Cloudflare Durable Object: a single-threaded actor with its own SQLite storage. That removes race conditions inside a room and replaces what Redis would normally do. The server picks the target and the final spin angle, persists it, then broadcasts a snapshot, so every device animates to the same result. Rooms survive server eviction, reconnects are idempotent, and the 18+ content is enforced on the server."
+
+## 2. Whiteboard walkthrough (draw in this order)
+1. **Browser** (static Next.js from Vercel's CDN) → **Worker** `/v1` (create/lookup/upgrade) → **Room Durable Object** (one per room).
+2. Inside the DO: **memory state** ⇄ **SQLite** (write-through), **hibernatable WebSockets**, one **alarm**.
+3. One spin: `turn.spin` → check phase/permission → server RNG picks target + `finalAngle`, sets `startAt`/`revealAt` → write SQLite → broadcast snapshot v42 → every client animates to the same angle.
+4. Failure paths: socket drops → reconnect with token → full snapshot; DO evicted → constructor reloads from SQLite; quota exhausted → `SERVICE_DEGRADED`, state unchanged.
+
+## 3. Key numbers (cheat sheet)
+| Fact | Value | Source |
+|---|---|---|
+| Cloudflare free: DO requests | 100k/day (incoming WS messages count 20:1; outgoing free) | Official docs [C] |
+| Cloudflare free: SQLite | 5M rows read, 100k rows written per day, 5 GB | Official docs [C] |
+| Cloudflare free: DO duration | 13,000 GB-s/day; idle hibernating objects aren't billed | Official docs [C] |
+| Vercel Hobby | 100 GB transfer, 1M CDN requests, 1M function invocations/month; 30-day block if exceeded | Official docs [C] |
+| This project on Vercel | static export: 0 functions; budget ≤25% of the shared pool | Design |
+| Players per room | 2–16 (default max 8) | Design |
+| Room expiry | 30 min idle, 10 min with no sockets, 15 min after the game ends, 12 h hard limit | Design |
+| Launch content | 480 prompts (360 base + 120 in 18+ pools); long-term 1,200+ | Design |
+| Themes | 6 (Neon, Minimal, Retro, Playful, Classic, Bubble) × light/dark | Design |
+| Heavy-use estimate | 300 rooms × 8 players × 2 h/day → over the SQLite write and duration limits | Estimate [E] |
+| Measured results | **[RESULT: fill in at M10 from the dashboards]** | — |
+
+## 4. Questions and answers
+
+### A. Product and scope
+**1. What is it and who is it for?** A guest-first multiplayer Truth or Dare game for friends, couples and groups, played together on one screen (Local Group mode) or remotely on separate devices. No accounts; a nickname is enough.
+
+**2. What did you deliberately leave out?** Registration, user-generated questions, AI, public rooms, voice/video and leaderboards (all excluded by the BRD) to keep it free, private and lightweight. Chat comes in Phase 2.
+
+**3. How do you handle adult content?** A room is created as an "18+ room" or not, and that flag can't change afterwards. The server only serves adult prompts to 18+ rooms, every joiner must attest, and adult text is never in static files. It's a self-declaration and the UI says so; real age verification would need accounts or paid services.
+
+**4. What changed from the original requirements?** Five change-log items (BRD-A1 to A5), all approved by the owner (e.g. a sixth Bubble theme and the 18+ room toggle). The change log is in PROJECT.md. I never silently changed requirements.
+
+### B. Real-time architecture
+**5. Why not run WebSockets on Vercel?** Vercel's WebSocket support is a beta that closes connections at the function's maximum duration (300 s on Hobby), and broadcasting across function instances needs a pub/sub layer like Redis. I'd rather use a model that fits the problem.
+
+**6. Why Durable Objects?** One object per room gives a single-threaded actor with strongly consistent in-memory state, built-in SQLite, hibernating WebSockets and alarms. That is exactly the "room" abstraction, and it's free within quota.
+
+**7. Why not Socket.IO / PartyKit / Ably / Supabase Realtime?** Socket.IO needs a persistent Node server (free hosts sleep). Managed services add quotas and put authority somewhere else. Supabase pauses idle projects. Raw WebSockets on Durable Objects need no client library.
+
+**8. How do all players see the same result?** The client never decides. The server picks the target and computes the final angle and the start time, writes them, then broadcasts. Every client animates to that same angle at that same time (corrected by a measured clock offset); late joiners fast-forward to the end.
+
+**9. How do you sync clocks?** Three `time.ping` samples at connect; offset = serverTime − midpoint of send and receive; use the median. It only schedules animations; correctness never depends on it.
+
+**10. Why send full snapshots instead of deltas?** The state is small (under 8 KB), outgoing messages are free, and snapshots are idempotent: clients ignore any version that isn't newer. That removes gap detection, replay and patch bugs.
+
+**11. What stops two people acting at once?** The Durable Object processes events one at a time, plus phase guards and `turnId` checks (`STALE_TURN`). There are no locks to write.
+
+### C. Persistence and recovery
+**12. Why not rely on in-memory state?** A DO can be evicted, restarted or redeployed, and in-memory state resets. So every accepted command is written to SQLite before it is broadcast.
+
+**13. Explain write-through.** Validate → apply to a copy → one SQL write (usually one row) → swap into memory → broadcast. Output gates hold messages until the write is confirmed, so clients never see unpersisted state.
+
+**14. How does recovery work?** On the next event the constructor runs under `blockConcurrencyWhile`, migrates the schema, loads the room and players, and rebuilds presence from the sockets' attachments. A spin in progress survives because `startAt` and `revealAt` are absolute timestamps.
+
+**15. Why one JSON "hot row" instead of normalized tables?** Row writes are the tightest free quota (100k/day). One row per turn step costs 1 write instead of 3–4, and the state is small enough to load whole.
+
+**16. How do rooms expire and clean up?** One alarm per object, re-armed only by its own handler (each `setAlarm` costs a row write). On expiry it broadcasts `room.closed`, closes sockets, deletes the alarm and calls `deleteAll`.
+
+**17. What if a storage write fails?** The command is rejected with `SERVICE_DEGRADED` and the state is unchanged, so memory and storage can't diverge. The UI says "Server limit reached" and when it resets.
+
+### D. Consistency and reliability
+**18. How do you prevent duplicate commands?** Each command carries a client `cmdId`. The last 64 results are stored in the same row write as the state, so a retry after a reconnect or even an eviction returns the original acknowledgement instead of running twice.
+
+**19. How does reconnect work?** Capped exponential backoff with jitter, also triggered by `online` and `visibilitychange`. The client resumes with its player ID, token and epoch, gets a full snapshot, and re-sends unacknowledged commands with the same `cmdId`.
+
+**20. What happens when the host disconnects?** After a 30 s grace period, the earliest-joined online device player is promoted. If nobody is eligible, the room pauses. A returning old host rejoins as a normal player. In Local mode, a host disconnect pauses the room.
+
+**21. What if the selected player is offline?** The host can mark them absent, or it happens automatically after 60 s. "Absent" is recorded separately from "pass".
+
+**22. How do you avoid room-code collisions?** Codes are 6 characters from a 28-symbol alphabet. Creating a room calls `init()` on the DO named by the code; the call is serialized per code, so a taken code is simply retried with a new one. A per-room `epoch` invalidates stale links and tokens if a code is ever reused.
+
+### E. Security and privacy
+**23. How do guest identities work without accounts?** The server issues a random 128-bit token and stores only its SHA-256 hash. The browser keeps the token per room. It's sent only inside the WebSocket handshake message, never in a URL, expires with the room, and is revoked on kick or leave.
+
+**24. How do you stop one browser acting as two players?** Three layers, best-effort: a Web Locks + BroadcastChannel tab guard (one active tab per room, with a "Use here" takeover), a per-browser device ID that the server hashes and uses to refuse a second seat in the same room, and one socket per player. A private window or another browser can bypass it; stopping that would need accounts, which the product excludes. I documented that limit.
+
+**25. How do you stop abuse?** The Worker's rate limit is best-effort and loose (Indian mobile networks share IP addresses). The strict, exact limits are inside the room: a token bucket per socket, caps on joins, sockets and message size, Zod validation of every frame. A kill switch and Turnstile are available but off by default.
+
+**26. What stops a client from cheating?** The browser sends intents only. The server owns the randomness, prompt selection, turn order, timers and permissions, so a modified client can't choose its target or see other prompts.
+
+**27. What privacy decisions did you make?** No accounts, cookies or personal data; no IP addresses stored; nicknames are temporary; room pages are `noindex`; avatars are a color and an initial.
+
+### F. Free-tier engineering
+**28. How do you keep it at ₹0?** Static Next.js on Vercel (no functions), game server on Cloudflare's free plan, no database or Redis, public GitHub repo for free CI, and no payment method on the Cloudflare account, so exceeding a limit causes errors, never a bill.
+
+**29. Your other projects use free tiers too. How did you handle that?** Quotas are per account, not per project. Vercel Hobby is shared, so this project is a static export (0 function invocations, CPU or image transformations) with a ≤25% budget of the pool, a monthly manual check (Hobby has no alerts), and a rehearsed fallback that serves the same build from Cloudflare. It deliberately uses none of the Supabase, Neon or Upstash quotas.
+
+**30. How did you size capacity?** Per-player-hour and per-room-hour unit costs (DO requests, rows written, duration) from the official limits, multiplied into Light, Normal and Heavy scenarios. Light and Normal use under about 16% of every quota; Heavy exceeds the SQLite and duration limits. I label estimates as estimates and verify against the dashboards at M10 **[RESULT]**.
+
+**31. What happens when you exceed a limit?** Cloudflare operations fail until the 05:30 IST reset and the app degrades with a clear message. On Vercel Hobby, the feature is blocked for 30 days, which is why the fallback exists.
+
+**32. Which facts did you verify and which did you assume?** Confirmed from official pages: limits, 20:1 message accounting, hibernation billing, alarm behavior. Marked "to verify" and resolved in M0: whether auto-response heartbeats are billed, rate-limit availability on the free plan, and whether a Vercel pause covers the whole team.
+
+### G. Frontend and design
+**33. Why a static export?** It keeps the Vercel footprint minimal (no server code to bill), is portable to Cloudflare, and the SEO pages are prerendered. The room link is `/room?code=…` because dynamic routes need a server in a static export.
+
+**34. How do the six themes work?** CSS-variable token sets (6 presets × light/dark = 12) driving shadcn components. Appearance uses next-themes without a flash. Theme and motion changes never touch game state, so you can switch mid-game.
+
+**35. How did you handle the Bubble theme's performance?** Transform-only animation, at most three `backdrop-filter` surfaces (the costly part on low-end Android), pre-blended translucent colors elsewhere, and bubbles paused when the tab is hidden or motion is reduced.
+
+**36. How are the animations done?** Inline SVG spinners animated with transforms, using Motion in a lazy-loaded form. No Canvas or Three.js. The server sets the timing and final angle; the theme only changes decoration, never geometry.
+
+**37. Accessibility?** WCAG 2.2 AA target: keyboard flows, `aria-live` announcements for turns, 44 px touch targets, contrast checked automatically for all 12 token sets, Truth/Dare always as icon + label + color, and a reduced-motion mode that keeps the same result and timing.
+
+**38. How do icons and illustrations work?** Lucide icons (tree-shaken) plus two custom tool icons, and original inline-SVG illustrations whose colors are CSS variables, so each illustration adapts to every theme with no extra assets.
+
+### H. Testing and process
+**39. How is it tested?** Unit tests on a pure engine (seeded RNG, fake clock), Durable Object integration tests (including evict-and-reload and duplicate commands), content validation, multi-browser Playwright tests (synchronized results, reconnects, tab guard), axe accessibility checks, Lighthouse and bundle budgets, plus a manual phone checklist.
+
+**40. How do you ship?** A public repo with a branch per milestone, a commit and push at every step (typecheck, lint and unit tests run on every commit), and a full test gate before merging, tagging and deploying. A red test blocks `main`.
+
+**41. How do you keep prompt quality high?** Curated only, with a CI check for schema, length, banned terms, near-duplicates (trigram similarity ≥0.75 fails) and balance, plus editorial guidelines (consent, no coercion, nothing dangerous or illegal). I launch with 480 prompts instead of padding to 1,200.
+
+### I. Trade-offs and reflection
+**42. What are the biggest risks?** A free-tier change (mitigated by a pure, portable engine), the shared Vercel quota, the SQLite write budget at high load, and the limits of guest identity.
+
+**43. What would you change at 10× scale?** Move off free tiers, add per-region room placement, put hot counters in a separate store, use Cloudflare queues for analytics, add real accounts for identity, and re-evaluate persistence of history.
+
+**44. Why a pure reducer for the game engine?** It is deterministic with an injected clock and RNG, so every rule is unit-testable without Cloudflare, and the same engine could run on a Node server if the host changes.
+
+**45. What did you learn / what would you do differently?** **[RESULT: fill in per milestone. See the stories below.]**
+
+---
+
+## 5. STAR stories (fill in as milestones complete)
+| Milestone | Situation | Task | Action | Result |
+|---|---|---|---|---|
+| M2 Room DO | Rooms must survive eviction without corrupting a game | Persist and recover state with free-tier write limits | Write-through to one hot row; `cmdId` results in the same write | **[RESULT]** |
+| M6 Tab guard | One browser could act as two players | Prevent it without accounts | Web Locks + BroadcastChannel + device binding | **[RESULT]** |
+| M7 Spinners | Devices must show the same result | Synchronized animation | Server-set angle and start time, clock offset, fast-forward | **[RESULT]** |
+| M10 Capacity | Estimates may be wrong | Compare estimates to dashboards | Capacity test on staging | **[RESULT]** |
+
+## 6. Glossary
+See [PROJECT.md §18](PROJECT.md).

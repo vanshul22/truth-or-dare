@@ -1,0 +1,595 @@
+# Truth or Dare — Project Document (master, v1.2)
+
+> **This is the single source of truth for the project.** It is updated at the end of every milestone.
+> For answering questions about the project (interviews, reviews), see [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md).
+
+## 0. Status
+| Item | State |
+|---|---|
+| BRD | v1.0 frozen, plus amendments BRD-A1…A5 below |
+| Architecture | **v1.2 approved on 2026-12-16** |
+| Code, repository, dependencies | **None yet.** M0 starts only on the owner's separate go-ahead. |
+| Current milestone | None (waiting for the go-ahead for M0) |
+
+| Milestone | Status | Tag |
+|---|---|---|
+| M0 Foundation | Not started | — |
+| M1 Pure engine | Not started | — |
+| M2 Room DO + persistence | Not started | — |
+| M3a/b Content system and launch content | Not started | — |
+| M4 Design system | Not started | — |
+| M5 Entry flows | Not started | — |
+| M6 Lobby, seats, tab guard | Not started | — |
+| M7 Spinners | Not started | — |
+| M8 Turn loop | Not started | — |
+| M9 Results and polish | Not started | — |
+| M10 Hardening | Not started | — |
+
+## 0.1 Product summary (from BRD v1.0)
+- **What:** a free, real-time multiplayer Truth or Dare web game that feels like a premium party game.
+- **Principles:** guest-first (nickname only, no registration), free to run, easy sharing, privacy-first, lightweight, mobile-first.
+- **Flow:** open the site → enter a nickname → create or join a room → configure the game → play (spin → select → Truth/Dare → next player).
+- **Categories:** Friends Normal, Friends Bold, Couples Love, Couples Bold (18+), Opposite-Gender Friends, Group of Friends (Normal and Bold).
+- **Selection tools:** bottle, pen and random wheel, in random or turn-wise mode, with re-spin, skip and pass.
+- **Excluded from the MVP:** mandatory registration, social login, user-generated questions, AI, public room discovery, voice/video, paid features, permanent chat history, leaderboards.
+- **Phases:** MVP; Phase 2 (text chat, reactions, notifications); Phase 3 (voice/video evaluation, more animations, optional profiles, statistics).
+
+## 0.2 Conventions
+- **Labels:** **[C]** = confirmed in official docs (§9.1). **[E]** = estimate. **[V]** = must be verified at M0.
+- **Rules of the project:** every requirement of the BRD is kept unless it appears in the change log below; no paid service is ever mandatory; the server is the authority for every multiplayer outcome.
+
+### BRD change log (approved by the owner on 2026-12-16)
+| # | Change | Reason |
+|---|---|---|
+| BRD-A1 | Theme presets go from **5 to 6**, adding **Bubble** | Your request |
+| BRD-A2 | 18+ becomes a **room-level toggle**. Couples Bold stays adult-only, and adult prompt pools are added to Friends Bold, Group Bold and Opposite-Gender Friends, **in 18+ rooms only** | Your choice ("18+ room toggle") |
+| BRD-A3 | **Game settings and personal preferences** become a defined feature (§7) | Your request |
+| BRD-A4 | **Same-browser protection** (tab lock + device binding) | Your request |
+| BRD-A5 | Two project documents, updated at every milestone | Your request |
+
+---
+
+## 1. Final system architecture
+```mermaid
+flowchart LR
+  subgraph Devices["Player devices"]
+    UI["Static Next.js app (output: export)<br/>Zustand store · 6 themes"]
+    TAB["Tab guard<br/>Web Locks + BroadcastChannel"]
+    RC["Realtime client<br/>WS · heartbeat · reconnect · clock sync"]
+  end
+  subgraph Vercel["Vercel Hobby (shared with your other projects)"]
+    CDN["CDN only: prerendered HTML + assets<br/>0 functions · 0 image transforms"]
+  end
+  subgraph CF["Cloudflare Workers Free (dedicated to this project)"]
+    W["Worker /v1 router<br/>origin allow-list · rate limit · code allocation"]
+    subgraph DO["Room Durable Object (one per room)"]
+      MEM["In-memory RoomState"]
+      SQL[("SQLite: room + players")]
+      ALM["Single alarm"]
+      WSS["Hibernatable sockets + attachments"]
+    end
+    FB["Fallback: same static build on<br/>Workers static assets (free, unlimited) [C]"]
+  end
+  UI -->|"HTTPS"| CDN
+  UI -.->|"if Vercel quota blocked"| FB
+  UI -->|"POST/GET /v1/rooms"| W
+  TAB --- RC
+  RC <-->|"WSS /v1/rooms/:code/ws"| W
+  W -->|"idFromName(code)"| DO
+  MEM <-->|"write-through"| SQL
+```
+- **Server authority:** clients send intents only. The DO owns randomness, prompts, turns, timers and permissions.
+- **One room = one single-threaded actor**, so there are no race conditions inside a room.
+- **State is written to SQLite before every broadcast.**
+- **No Redis, no external database,** and no use of Supabase, Neon or Upstash. That means **no contention with your other projects' free quotas**.
+
+## 2. Technology stack
+| Layer | Choice | Why |
+|---|---|---|
+| Web | Next.js App Router with **`output: 'export'`** (fully static), React 19, TypeScript strict | Meets the BRD. SEO pages are prerendered. **No Vercel Functions, middleware, image optimization or Analytics**, so we use the least of the shared Hobby quota. The same build can be deployed to Cloudflare. |
+| Room URL | `/room?code=K7M2QX` (a static page plus a query parameter) | Works with static export and needs no rewrites. Whether rewrites cost function invocations is not stated by Vercel. |
+| UI | Tailwind v4, shadcn/ui (restyled), **lucide-react**, **original inline SVG illustrations** | §6 |
+| Animation | `motion` (LazyMotion), CSS/WAAPI, SVG spinners | Lightweight. No Three.js. |
+| State / validation | Zustand; Zod in `shared/` | Small; one schema source for client and server |
+| Appearance / toasts | next-themes, sonner | Theme switching without a flash; notices |
+| Game server | Cloudflare Workers + SQLite-backed Durable Objects, Hibernation API, alarms | Server authority, persistence, ₹0 |
+| Tests | Vitest, `@cloudflare/vitest-pool-workers`, Playwright (Chromium + mobile WebKit), axe-core, Lighthouse CI | Run at every phase (§14) |
+| CI/CD | **Public GitHub repo** (Actions free on public repos [V]); Vercel Git integration; `wrangler deploy` from Actions | Commit and push at every step |
+
+## 3. Persistence and recovery (Durable Object SQLite)
+- **Memory first, write-through:** an accepted command is validated, applied to a copy, written to SQLite (usually **1 row**, the `room` row), swapped into memory, then broadcast. Output gates hold messages until the write is confirmed **[C; exact wording to verify at M2]**.
+- **Not persisted:** presence (rebuilt from `ctx.getWebSockets()` plus attachments), heartbeats, clock pings, and Phase 2 chat (memory only; the BRD excludes permanent chat history).
+
+```sql
+PRAGMA user_version = 1;
+CREATE TABLE IF NOT EXISTS room (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  code TEXT NOT NULL, epoch TEXT NOT NULL, version INTEGER NOT NULL,
+  status TEXT NOT NULL,            -- lobby|playing|paused|ended
+  mode TEXT NOT NULL,              -- local|remote|mixed (immutable)
+  is_adult INTEGER NOT NULL,       -- 18+ room (immutable)
+  host_id TEXT, settings_json TEXT NOT NULL, turn_json TEXT,
+  used_prompts TEXT NOT NULL,      -- no-repeat list
+  recent_cmds TEXT NOT NULL,       -- last 64 {cmdId,result} → idempotency survives eviction
+  deadlines TEXT NOT NULL,         -- drives the single alarm
+  created_at INTEGER NOT NULL, last_activity INTEGER NOT NULL, hard_expiry INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS players (
+  id TEXT PRIMARY KEY, seat INTEGER NOT NULL, nickname TEXT NOT NULL, color TEXT NOT NULL,
+  kind TEXT NOT NULL,              -- device|local
+  controller_id TEXT,              -- local seat → controlling device
+  token_hash TEXT, token_exp INTEGER,
+  device_hash TEXT,                -- sha256(deviceId): one device seat per browser per room
+  age_attested INTEGER NOT NULL DEFAULT 0,
+  joined_at INTEGER NOT NULL, status TEXT NOT NULL, stats_json TEXT NOT NULL
+);
+```
+
+- **Recovery:**
+  1. The constructor runs `blockConcurrencyWhile`, which migrates the schema and loads the `room` and `players` rows.
+  2. Presence is rebuilt from the socket attachments (max 16 KB each **[C]**).
+  3. A missing room row means `ROOM_NOT_FOUND`.
+
+  WebSockets stay connected through hibernation, while in-memory state resets **[C]**. A spin in progress survives because `startAt` and `revealAt` are absolute timestamps. On a forced deploy, sockets may drop **[C]**, and clients auto-resume.
+- **If a write fails** (for example, the quota is exhausted), the command is rejected with `SERVICE_DEGRADED` and the state is unchanged, so memory and storage never diverge.
+- **Expiry:** there is one alarm per object **[C]**, and each `setAlarm` costs 1 row written **[C]**. So the alarm is re-armed only by its own handler, never on every action.
+  - Expire after: 30 minutes idle (lobby or paused), 10 minutes with no sockets, 15 minutes after the game ends, or 12 hours at most.
+  - On expiry: broadcast `room.closed`, close sockets with 4002, `deleteAlarm`, then `deleteAll`.
+  - Alarms run at least once with up to 6 retries **[C]**; the handler is idempotent.
+
+## 4. Local and remote gameplay
+| | **Local Group Mode** | **Remote Multiplayer** | **Mixed** (optional, after M10) |
+|---|---|---|---|
+| Devices | 1 shared screen | One per player | Several devices + local seats |
+| Seats | Host adds 2–16 virtual seats | 1 device = 1 seat | Device seats + seats with `controller_id` |
+| Who acts | The host device, for all seats | Each player; the host has overrides | Each device, for itself and its seats |
+| Prompt `setting` filter | any + in-person | any + remote | any |
+| Server authority | Yes | Yes | Yes |
+
+Mode is fixed at creation. Local mode still runs through the server for one code path, recovery, and keeping adult text off the client, at a cost of about 1 socket.
+
+## 5. Room lifecycle, turn rules, synchronization and contracts
+
+### 5.1 Lifecycle
+```mermaid
+stateDiagram-v2
+  [*] --> Lobby: POST /v1/rooms (creator = host)
+  Lobby --> Playing: host starts (>= 2 seats)
+  Playing --> Paused: host pauses / no eligible host
+  Paused --> Playing: host resumes
+  Playing --> Ended: host ends
+  Paused --> Ended: host ends
+  Ended --> Lobby: play again
+  Lobby --> Expired: idle 30m / no sockets 10m
+  Playing --> Expired: no sockets 10m
+  Paused --> Expired: idle 30m
+  Ended --> Expired: 15m
+  Expired --> [*]: room.closed → 4002 → deleteAlarm → deleteAll
+```
+
+### 5.2 Turn state machine
+```mermaid
+stateDiagram-v2
+  [*] --> AwaitingSpin
+  AwaitingSpin --> Spinning: SPIN
+  Spinning --> Choosing: revealAt reached
+  Choosing --> Spinning: RE-SPIN (host, limit/turn, excludes previous target)
+  Choosing --> Prompt: choose truth|dare
+  Prompt --> Prompt: SKIP (new question, limit/turn)
+  Prompt --> Resolved: DONE
+  Prompt --> Resolved: PASS (always allowed, no penalty)
+  Choosing --> Resolved: PASS
+  Spinning --> Resolved: ABSENT (60s offline / host "skip turn")
+  Choosing --> Resolved: ABSENT
+  Prompt --> Resolved: ABSENT
+  Resolved --> AwaitingSpin: next turn
+```
+
+### 5.3 Action rules
+| Action | Meaning | Who | Default limit | Effect |
+|---|---|---|---|---|
+| **Done** | Challenge completed | Target, controller or host (local seats) | — | `done++` |
+| **Pass** | Refuse the challenge | Target or controller | **Unlimited, no penalty** | `passed++`, shown neutrally; the host can hide it |
+| **Skip** | Discard the question and draw another | Target or controller | **2 per turn** (0/1/2/3/5/∞) | New prompt of the same type |
+| **Re-spin** | Select another player | Host, before the prompt is shown | **1 per turn** (0–3) | New spin, previous target excluded |
+| *Absent* | Target offline | Auto after 60 s, or the host | — | `absent++` (not a pass) |
+
+### 5.4 Synchronized spin
+The server checks the command, then picks the target with a cryptographic random number generator. It computes `finalAngle = seatAngle + k·360 + jitter`, `startAt = now + 400 ms` and `revealAt`. It writes the result to SQLite and then broadcasts the snapshot. Every client animates to the **same angle** at `startAt`, adjusted by its clock offset, and late joiners fast-forward to the end. Theme skins change only the colors and decoration, never the geometry, so all six themes show the same result.
+
+### 5.5 Reconnection
+- Reconnect retries back off over 0.5 s, 1 s, 2 s, 4 s and 8 s (capped at 10 s, with jitter), and also fire on `online` and `visibilitychange` events.
+- The reconnecting client sends `hello {resume:{playerId, token, epoch}, deviceId}` and receives the full snapshot.
+- Unacknowledged commands are re-sent with the **same `cmdId`**.
+- **Heartbeat:** a `"ping"` every 30 s while the tab is visible, answered by `setWebSocketAutoResponse` without waking the DO **[C]**. Whether these replies are billed as requests is **[V]**.
+
+### 5.6 WebSocket contracts
+- **Client → server:**
+  - `hello`;
+  - `time.ping`;
+  - `room.updateSettings` (host; allowed in lobby, paused or AwaitingSpin; §7.1);
+  - `seat.add`, `seat.remove`;
+  - `player.kick`, `host.transfer`;
+  - `game.start`, `game.pause`, `game.resume`, `game.end`, `game.playAgain`;
+  - `turn.spin`, `turn.respin`, `turn.choose`, `turn.skip`, `turn.pass`, `turn.done`, `turn.markAbsent`;
+  - `room.leave`;
+  - Phase 2: `chat.send`, `reaction.send`, `player.nudge` (memory only).
+- **Server → client:** `welcome`, `snapshot {v, room}` (full public state; current prompt only), `ack {cmdId, v}`, `error {code}`, `time.pong`, `kicked`, `room.closed`.
+- **Errors:** `ROOM_NOT_FOUND, ROOM_FULL, ROOM_EXPIRED, LATE_JOIN_DISABLED, AGE_ATTESTATION_REQUIRED, ALREADY_IN_ROOM, NICKNAME_INVALID, NOT_HOST, NOT_ALLOWED, INVALID_PHASE, STALE_TURN, SKIP_LIMIT, RESPIN_LIMIT, RATE_LIMITED, INVALID_PAYLOAD, PROTOCOL_OUTDATED, SERVICE_DEGRADED, INTERNAL`.
+- **Close codes:** 4000 leave · 4001 kicked · 4002 closed · 4003 auth · 4004 replaced · 4008 abuse · 4009 outdated.
+- **HTTP:** `POST /v1/rooms`, `GET /v1/rooms/:code` (status, mode, isAdult, counts; no nicknames), `GET /v1/rooms/:code/ws`, `GET /v1/health`.
+
+## 6. UI/UX design system: 6 themes, icons and illustrations
+
+### 6.1 Theme presets (each in light and dark, giving 12 token sets; M4 checks AA contrast automatically)
+| Preset | Feel | Dark bg / primary / truth / dare | Light bg / primary / truth / dare | Radius · shadow | Fonts (OFL, self-hosted) |
+|---|---|---|---|---|---|
+| Modern Neon | Gradients, glow | #0B0B14 / #A855F7 / #22D3EE / #F43F5E | #F7F5FF / #7C3AED / #0891B2 / #E11D48 | 16 · glow | Sora / Inter |
+| Minimal | Clean, spacious | #111113 / #EDEDEF / #60A5FA / #F87171 | #FAFAFA / #18181B / #2563EB / #DC2626 | 12 · hairline | Geist |
+| Retro | Arcade | #1B1035 / #FFB000 / #00E5A0 / #FF4D6D | #FFF4D6 / #B45309 / #047857 / #BE123C | 4 · hard offset | Press Start 2P (headings) / Space Mono |
+| Playful | Colorful, youthful | #1E1B2E / #FF7AB6 / #4ADE80 / #FB923C | #FFF7EC / #DB2777 / #15803D / #C2410C | 24 · soft color | Fredoka / Nunito |
+| Classic | Elegant | #14110F / #C9A227 / #8FB3D9 / #D16A7E | #FAF7F2 / #8A6A00 / #2F5D8A / #8C1C3A | 8 · deep subtle | Playfair Display / Source Sans 3 |
+| **Bubble** (new) | Glossy, floating, bouncy | #0E1430 / #7AA2FF / #5EEAD4 / #FF8FBF | #EAF6FF / #3B6CF6 / #0F9F8F / #E0457F | 28 / pill · inner highlight + soft halo | Baloo 2 / Quicksand |
+
+**Bubble theme details:**
+- Glossy surfaces use a radial-gradient highlight and an inset shadow.
+- 8–12 CSS bubbles float in the background, animating `transform` only. They pause when the tab is hidden or motion is reduced.
+- A "pop" micro-interaction plays on buttons and on the selection reveal.
+- The spinner sits inside a bubble ring.
+- For performance, **at most 3 `backdrop-filter` surfaces** are used (low-end Android), and the rest use pre-blended translucent colors.
+- Contrast is checked on the composited colors.
+
+**Shared rules:**
+- Spacing uses a 4 px scale. Breakpoints are 640/768/1024/1280. Touch targets are ≥44 px.
+- Motion levels are Full, Reduced and Off, and `prefers-reduced-motion` is respected. Spins last 2.5–4.5 s, with timing set by the server.
+- Accessibility follows WCAG 2.2 AA: keyboard flows, `aria-live` announcements, and Truth/Dare always shown as **icon + label + color**.
+
+### 6.2 Icons (Lucide, tree-shaken; exact names checked against the installed version at M4)
+| Use | Icon | Use | Icon |
+|---|---|---|---|
+| Truth | `MessageCircleQuestion` | Dare | `Zap` |
+| Friends Normal | `Smile` | Friends Bold | `Flame` |
+| Couples Love | `Heart` | Couples Bold | `HeartHandshake` + **18+ badge** |
+| Opposite-Gender Friends | `Users` | Group Normal / Bold | `PartyPopper` / `Flame` |
+| Pen tool | `PenLine` | Bottle / Wheel tools | Custom SVG icons (in the same Lucide style) |
+| Done / Pass / Skip / Re-spin | `Check` / `Hand` / `SkipForward` / `RotateCw` | Host / Kick / Away | `Crown` / `UserX` / `WifiOff` |
+| Share / Copy / Settings | `Share2` / `Copy` / `Settings` | Theme / Motion / Sound | `Palette` / `Sparkles` / `Volume2` & `VolumeX` |
+
+Sizes are 16, 20, 24 and 32 px with stroke 2 (1.75 in Minimal and Classic). Icon-only buttons always have an `aria-label`.
+
+### 6.3 Illustrations (original, in-repo, theme-aware)
+- **Set:**
+  - landing hero (bottle spinning among friends);
+  - 7 deck cover illustrations;
+  - empty lobby ("waiting for friends");
+  - Local mode "pass the phone";
+  - age-gate illustration;
+  - room expired or not found;
+  - connection lost;
+  - results celebration;
+  - 404.
+- **How they're made:** hand-authored **inline SVG React components** built from simple shapes. Their colors come from CSS variables, so they **adapt to all 6 themes and light/dark** automatically.
+- **Budget:** each one is ≤8 KB gzipped and loaded lazily below the fold. Decorative ones are `aria-hidden`; meaningful ones have `role="img"` and a `<title>`.
+- **No paid stock.** External CC0 art is allowed only after its license is confirmed and recorded in `public/illustrations/LICENSES.md`.
+
+## 7. Game settings and personal preferences
+
+### 7.1 Room settings (host-controlled, validated by the server)
+| Setting | Options (default) | When it can change |
+|---|---|---|
+| Game mode | Local / Remote / Mixed* | At creation only |
+| 18+ room | Off / On (**Off**) | At creation only |
+| Category (deck) | 7 decks (Couples Bold needs an 18+ room) | Lobby, paused, between turns |
+| Difficulty | One or more of the deck's levels (**all levels**) | Lobby, paused, between turns |
+| Truth/Dare | Both (player chooses) / Truth only / Dare only (**Both**) | Lobby, paused, between turns |
+| Selection | Random / Turn-wise (**Random**) | Lobby, paused, between turns |
+| Avoid same player twice | On / Off (**On**) | Lobby, paused, between turns |
+| Spinner tool | Bottle / Pen / Wheel (**Bottle**) | Lobby, paused, between turns |
+| Spin length | Short 2.5 s / Normal 3.5 s / Long 4.5 s (**Normal**) | Lobby, paused, between turns |
+| Who can spin | Host only / Host + current player (**Host + current**) | Lobby, paused, between turns |
+| Skips per turn | 0/1/2/3/5/∞ (**2**) | Lobby, paused, between turns |
+| Re-spins per turn | 0–3 (**1**) | Lobby, paused, between turns |
+| Max players | 2–16 (**8**; never below the current count) | Lobby |
+| Late join | On / Off (**On**) | Any time |
+| Show pass counts in results | On / Off (**On**) | Any time |
+
+"Between turns" means the `AwaitingSpin` phase. During a turn, the UI disables the controls and the server returns `INVALID_PHASE`. Every change is broadcast and announced to players ("Host changed the deck to Friends Bold").
+
+### 7.2 Personal preferences (each device, `localStorage`, kept in sync across tabs with BroadcastChannel)
+- Theme preset (6), appearance (light/dark/system), motion (full/reduced/off).
+- Sound on/off and volume, haptics on/off (Vibration API where supported), text size (normal/large).
+- **"Remember my last game setup"**, which pre-fills the create wizard, and the last nickname.
+
+Changing these never touches game state.
+
+**UI:** a SettingsSheet with two tabs, **Game** (editable by the host, read-only for others) and **My preferences**.
+
+## 8. Curated question library (with the 18+ room toggle)
+- **Launch: 480 prompts** (inside the 300–500 target). **Long-term: 1,200+.** Quality comes before volume.
+
+| Deck | Base prompts (everyone) | 18+ pool (18+ rooms only) | Total |
+|---|---|---|---|
+| friends-normal | 60 (30 truths, 30 dares) | — | 60 |
+| friends-bold | 60 | 20 | 80 |
+| couples-love | 60 | — | 60 |
+| **couples-bold** | — | **60 (the whole deck is 18+)** | 60 |
+| opposite-gender-friends | 60 | 20 | 80 |
+| group-normal | 60 | — | 60 |
+| group-bold | 60 | 20 | 80 |
+| **Total** | **360** | **120** | **480** |
+
+- **Prompt format:** `{id, deck, type, difficulty, setting: any|in-person|remote, audience: all|adult, minPlayers, text, tags, rev}`.
+- **Server rules:**
+  - `audience: adult` prompts are drawn **only** when `room.is_adult` is set.
+  - `couples-bold` can be selected only in 18+ rooms.
+  - Adult text exists only in the Worker bundle.
+- **CI quality gates:** schema, unique IDs, length 12–180 characters, banned-terms lint, near-duplicate detection (trigram Jaccard ≥0.75 fails), a balance report, and adult content only where it's allowed. Editorial rules live in `content/GUIDELINES.md`: consent, no coercion, nothing dangerous or illegal, and remote-friendly variants.
+- **18+ UX:**
+  - The create wizard has an "18+ room" toggle, off by default, with host attestation.
+  - Joiners see an **18+ badge** and must attest before entering (enforced by the server).
+  - In Local mode, the host attests for everyone at the screen.
+  - Adult decks stay visible but are marked locked unless the room is 18+, so nothing is removed.
+  - The wording says plainly that this is **self-declaration, not age verification**.
+
+## 9. Free-tier capacity, including your other projects
+
+### 9.1 Confirmed limits (official docs, fetched 2026-12-16)
+| Item | Free limit |
+|---|---|
+| DO requests | 100k/day, including HTTP, RPC, WebSocket messages and alarms; incoming WebSocket messages count at 20:1; outgoing messages and protocol pings are free **[C]** |
+| DO duration | 13,000 GB-s/day at 128 MB; objects eligible for hibernation pay nothing for idle time **[C]** |
+| SQLite | 5M rows read/day, 100k rows written/day, 5 GB; `setAlarm` = 1 write **[C]** |
+| Workers | 100k requests/day, Error 1027 when exceeded, resets 00:00 UTC (05:30 IST) **[C]** |
+| **Workers static assets** | "**Free and unlimited**"; 20,000 files and 25 MiB per file **[C]**. Whether they count toward the 100k/day is not stated **[V]**. |
+| Workers Logs | 0.5 GB/day, 7-day retention **[C]** |
+| Vercel Hobby | 100 GB transfer, 1M CDN requests, 1M function invocations, 4 CPU-hours, 5k image transformations per month **[C]**. **No spend alerts on Hobby [C].** Vercel "can pause a Hobby team", and an exceeded feature stays blocked for **30 days** without resuming automatically **[C]**. Whether other projects are affected is **not stated** **[V]**, so we treat it as a team-wide risk. |
+
+### 9.2 Shared-quota strategy (your other projects)
+| Provider | Shared with your other projects? | This project's footprint | Protection |
+|---|---|---|---|
+| **Vercel Hobby** | **Yes** | Static export only: **0 function invocations, 0 CPU, 0 image transformations**. Only CDN requests and transfer are used. | **Budget: ≤25% of the monthly pool** (≤250k CDN requests, ≤25 GB). Fewer requests per visit (one sound sprite, 2 preloaded fonts, larger chunks, `immutable` caching). A manual usage check on the first Monday of each month, since Hobby has no alerts **[C]**. A **fallback runbook**: redeploy the same `out/` build to Cloudflare static assets within minutes, and point the link there if Vercel is blocked by this project or by any of your others. |
+| Cloudflare Workers/DO | No (dedicated) | All realtime traffic | Keep this Cloudflare account for this project only. A new project here would share 100k requests/day. |
+| Supabase / Neon / Upstash | Used elsewhere | **Not used here** | No contention |
+| GitHub Actions | Public repo | CI on every push | Public repos have free Actions **[V]**; jobs are cached and path-filtered anyway |
+
+### 9.3 Three scenarios (daily, [E])
+**Unit costs [E]:**
+- Per player-hour: about 9.6 DO requests (3 connections and 132 incoming messages, with heartbeats counted conservatively) and 3 Worker requests.
+- Per room-hour: about 10 DO requests, about 130 rows written (260 conservative) and 2.5–25 GB-s.
+
+| | Light | Normal | Heavy |
+|---|---|---|---|
+| Rooms × players × hours | 5 × 4 × 1 | 40 × 6 × 1.5 | 300 × 8 × 2 |
+| Peak rooms / sockets | 2 / 8 | 10 / 60 | 60 / 480 |
+| DO requests (limit 100k) | ~270 (0.3%) | ~4,300 (4%) | ~54,800 (**55%**) |
+| Worker requests (limit 100k) | ~85 | ~1,400 (1%) | ~17,100 (17%) |
+| Rows written, expected / conservative | 650 / 1,300 | 7,800 / 15,600 (≤16%) | 78k / 156k (**over limit ⚠**) |
+| Duration GB-s, expected / conservative | 13 / 125 | 150 / 1,500 (≤12%) | 1.5k / 15k (**over limit ⚠**) |
+| Vercel CDN requests/month: this project | ~9k (0.9%) | ~108k (11%) | ~1.08M (**over the entire pool ⚠**) |
+| …against the ≤25% budget | ✓ | ✓ | ✗, so switch to the Cloudflare static fallback |
+
+**Verdict:** Light and Normal fit comfortably, even with your other Vercel projects in the same account. Heavy goes past limits. The design degrades cleanly (`SERVICE_DEGRADED`, Error 1027 messaging, static fallback), and **no capacity is guaranteed**. M10 compares measured usage with these estimates.
+
+### 9.4 When a limit is exceeded
+- **Cloudflare:** operations fail until 05:30 IST. The UI shows "Server limit reached" and the state stays intact. There is no billing, because no card is on file.
+- **Vercel:** the feature is blocked for 30 days and possibly the whole team **[V]**. The fallback runbook keeps the game, and your other projects, out of each other's way.
+
+## 10. Security architecture
+| Concern | Design |
+|---|---|
+| Server-authoritative state | Intents only; the server owns randomness, prompts, turns, timers and permissions |
+| State recovery | Write-through SQLite, `blockConcurrencyWhile` reload, presence from attachments |
+| Idempotency and duplicates | `cmdId` results are persisted in the same row write. `turnId` and phase guards apply. Clients ignore snapshot versions that aren't newer. |
+| Races | DO input gates make each room single-threaded |
+| Code collisions | `init()` on `idFromName(code)` is serialized per code, and a taken code means retry with a new one (up to 5 times). A per-creation **`epoch`** invalidates stale links and tokens. |
+| Guest tokens | 128-bit; SHA-256 hash stored; sent only in the WSS `hello`; expires with the room (≤12 h); revoked on kick or leave; bound to `epoch` |
+| **Same-browser protection** (best-effort) | **1. Tab lock:** `navigator.locks.request('tod:room:<code>', {ifAvailable:true})` lets only one tab per browser hold the room's socket. Other tabs show "Open in another tab — **Use here**", and Use here sends a BroadcastChannel `takeover` message so the old tab releases the lock. If Web Locks isn't available, a BroadcastChannel-only election takes over. **2. Device binding:** a random `deviceId` per browser (`localStorage`) is sent in `hello`. The server stores `sha256(deviceId)` and rejects a **second seat from the same browser in the same room** with `ALREADY_IN_ROOM`, offering "Continue as X" instead. **3. One socket per player:** a newer connection closes the older one (4004). **Documented limit:** a private window, another browser or cleared storage can bypass this, and real identity would need accounts, which the BRD excludes. Local seats are exempt by design. The device ID is random, isn't a fingerprint, and is deleted with the room. |
+| Host promotion | 30 s grace, then the earliest-joined online device player (ties broken by seat). Explicit leave promotes immediately. If no device is online, the room pauses and the first to return becomes host. A returning old host becomes a normal player. Local seats are never host. In Local mode, a host disconnect pauses the room. |
+| 18+ | `is_adult` is fixed at creation. Adult prompts and decks are checked on the server. Attestation is required in `hello`. Adult text is never in static assets. |
+| Rate limiting | L1: the Worker binding, best-effort and loose because of shared mobile IPs (CGNAT) **[V Free]**. L2, exact in the DO: token bucket of 10/s with burst 20 (then 4008), 20 joins/min per room, sockets ≤ maxPlayers + 4, chat 1/s. L3, switchable: Turnstile plus a `CREATE_ROOMS_ENABLED` kill switch. |
+| Input and web security | Zod on every frame and body; 4 KB frame cap; nickname rules. Strict CSP (`connect-src` limited to the Worker origin) and security headers set in `vercel.json`. Origin allow-list. |
+| Privacy | No accounts, cookies or personal data; no stored IP addresses; room pages `noindex` |
+
+## 11. Folder structure (single repo, single package)
+```
+truth-or-dare/
+├─ app/                       # (marketing)/, rules/, privacy/, create/, join/, room/ (static; ?code=)
+├─ src/
+│  ├─ components/ui | shared/ # shadcn primitives; AppShell, SettingsSheet, ConnectionBanner
+│  ├─ features/ room/ local/ game/ spinners/ settings/
+│  ├─ illustrations/          # inline SVG components (theme-aware)
+│  ├─ icons/                  # custom Bottle/Wheel icons + Lucide icon map
+│  ├─ realtime/               # connection, heartbeat, reconnect, clock, commandQueue, tabGuard (Web Locks + BroadcastChannel)
+│  ├─ stores/ (room, prefs) · theme/ (6 presets × light/dark) · lib/ · config/
+├─ shared/                    # protocol (Zod), types, game rules/geometry, settings schema, catalog.generated.ts
+├─ worker/
+│  ├─ index.ts · room/RoomDO.ts · room/persistence.ts · room/alarms.ts
+│  ├─ engine/ (pure reducer) · prompts/ · security/ (tokens, device binding, rate limits)
+│  └─ wrangler.jsonc
+├─ content/decks/*.json · GUIDELINES.md · blocklist.json
+├─ scripts/validate-content.ts
+├─ tests/e2e/ · public/ (sounds sprite, og image, illustrations/LICENSES.md)
+├─ vercel.json (headers) · README.md
+└─ docs/PROJECT.md · docs/INTERVIEW_GUIDE.md
+```
+
+## 12. Development roadmap (every step committed and pushed; every phase fully tested)
+| M | Objective | Deliverables | Phase-gate tests (all must pass before merging) |
+|---|---|---|---|
+| M0 | Foundation | Public repo, scaffold, CI, Vercel (static export) + staging Worker, env validation, **[V] items resolved**, docs created | Health check, WebSocket echo, build, lint, typecheck |
+| M1 | Pure engine | Protocol; reducer; action rules; random/turn-wise; promotion; seat permissions; **settings validation (§7.1)**; 18+ rules | Unit tests (≥90% engine coverage): all transitions, limits, guards, promotion edge cases, settings-phase rules |
+| M2 | Room DO + persistence | SQLite, write-through, recovery, alarms, expiry, `cmdId` store, code allocation, tokens, **device binding**, rate limits | DO integration: evict and reload gives an identical snapshot; duplicate `cmdId` applied once; same-code collision; expiry `deleteAll`; write failure leaves state unchanged; `ALREADY_IN_ROOM` |
+| M3a | Content system | Schema, lint, near-duplicate check, balance report, selector with setting and audience filters | CI fails on bad, duplicate or misplaced adult content |
+| M3b | Launch content | 480 prompts + guidelines | All checks pass; manual review |
+| M4 | Design system | **6 themes × light/dark (Bubble included)**, fonts, **icon map**, illustration framework, personal preferences | Contrast on 12 combinations; screenshot per theme; preferences persist and sync across tabs |
+| M5 | Entry flows | Landing (hero illustration), create wizard (mode → 18+ toggle → nickname → deck → settings, pre-filled from preferences), join gate, age gate, rules/privacy, SEO | Lighthouse ≥90; end-to-end create/join; 18+ attestation enforced; deck lock in non-18+ rooms |
+| M6 | Lobby + seats + tab guard | Player list, share, host controls, **Game settings tab**, SeatManager, **Web Locks/BroadcastChannel tab guard** | End-to-end: 3 contexts in sync; second tab shows "Use here"; same browser can't take two seats |
+| M7 | Spinners | Bottle, pen and wheel with 6 theme skins; clock sync; motion levels | End-to-end: identical target and angle across contexts and themes |
+| M8 | Turn loop | Action rules, between-turn settings changes, pause, absent, reconnect UX, state illustrations | End-to-end: socket killed mid-turn → resume; host promotion; Pass always available; settings blocked mid-turn |
+| M9 | Results + polish | Results (celebration illustration), play again, sounds, haptics | End-to-end: play again keeps seats |
+| M10 | Hardening | CSP/headers, axe audit, capacity test vs §9.3, **Vercel usage check + Cloudflare static fallback rehearsal** | All BRD §10 criteria; axe finds 0 serious issues; fallback deployed and working |
+| Opt. | Mixed mode UI | Per-device seat manager | End-to-end: 2 devices + 2 local seats |
+| P2 | Social | P2-1 chat (memory only) · P2-2 reactions · P2-3 notifications | Each with its own end-to-end tests and flood/abuse tests |
+| P3 | Advanced | P3-1 voice/video spike (TURN costs; go/no-go) · P3-2 animations · P3-3 profiles (new database/auth decision) · P3-4 statistics | Decided per item |
+
+## 13. Git and delivery workflow (your request: commit and push at every step)
+- **Repo:** a **public** GitHub repo, created at M0 **only after your go-ahead**. `.gitignore` covers `.env*`, `.wrangler`, `node_modules` and `out`. **No secrets are ever committed**: the Cloudflare token lives only in GitHub Secrets.
+- **Branches:** `main` is always deployable. Each milestone has its own branch, `m<N>-<slug>` (for example `m2-room-do`).
+- **Every step = 1 commit + push.**
+  - Each commit runs `pnpm verify` first: typecheck, lint, unit tests and content validation.
+  - Commits use Conventional Commits (`feat(engine): add skip limit per turn`), with the agreed attribution line.
+  - CI runs on every push.
+- **Phase gate (end of each milestone):**
+  1. Run the full suite: unit, DO integration, Playwright end-to-end (Chromium + mobile WebKit), axe, Lighthouse CI, bundle budget, and a real-phone smoke test from M5 onward.
+  2. Update `docs/PROJECT.md` (status + change log) and `docs/INTERVIEW_GUIDE.md` (new learnings).
+  3. Open a PR, merge to `main`, tag `v0.<N>.0`, deploy to staging, then production.
+  4. Only then start the next milestone.
+- **Failure rule:** a red test blocks the push to `main`. It's fixed on the milestone branch, never skipped.
+
+## 14. Testing strategy (applied at every phase)
+| Layer | Tool | What it proves |
+|---|---|---|
+| Unit | Vitest (seeded RNG, fake clock) | Engine rules, selection fairness, settings validation, spin geometry |
+| DO integration | vitest-pool-workers | Persistence, recovery, idempotency, alarms, expiry, device binding, adult enforcement |
+| Content | validate-content | Schema, duplicates, balance, adult placement |
+| End-to-end | Playwright, 2–4 contexts, mobile emulation | Synchronized spins, reconnects, tab guard, host promotion, settings sync, every theme |
+| Accessibility | axe-core in Playwright | 0 serious issues |
+| Performance | Lighthouse CI + bundle budget | Landing ≥90; JS ≤90 KB landing / ≤180 KB room |
+| Manual | Phone checklist | Android Chrome + iOS Safari, sleep/wake, network switch |
+
+## 15. Risks and mitigations
+| Risk | Mitigation |
+|---|---|
+| **Shared Vercel Hobby quota**: your other projects, or this one, trigger a 30-day block | Static export (0 functions/CPU/images), ≤25% budget, monthly check, rehearsed Cloudflare static fallback |
+| SQLite writes in heavy use | One row per change, no presence or chat writes, alarm re-armed only by its handler, `SERVICE_DEGRADED` path |
+| Heartbeats dominate DO requests | Auto-response pings, paused when the tab is hidden, 45 s if needed, billing verified at M0 |
+| Same-browser bypass (incognito) | Documented as best-effort; strong identity would need accounts (out of BRD scope) |
+| Minors and 18+ content | Server-enforced attestation, immutable flag, no adult text in static files, honest wording, locked-deck UI |
+| Bubble/glass effects slow on low-end phones | ≤3 blur surfaces, transform-only motion, reduced-motion defaults |
+| Cloudflare free-tier changes | Pure engine; adapter swap to a Node `ws` server as a fallback |
+| Content quality | Guidelines, CI lint and near-duplicate checks, 480 curated prompts, then growth |
+| Inconsistent Cloudflare docs (1 GB vs 10 GB per object) | Rooms use about 50 KB |
+
+## 16. Runbooks
+
+### 16.1 Environments and configuration
+| Environment | Web | Realtime | Notes |
+|---|---|---|---|
+| Local | `next dev` | `wrangler dev` (local Durable Objects) | `.env.local`; no cloud account needed |
+| Preview / staging | Vercel Preview | `tod-realtime-staging` (`*.workers.dev`) | Allows Vercel preview origins |
+| Production | Vercel Production (`*.vercel.app`) | `tod-realtime` (`*.workers.dev`) | Strict `ALLOWED_ORIGINS` |
+
+- **Web variables (public only, no secrets):** `NEXT_PUBLIC_REALTIME_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_ENV`.
+- **Worker variables:** `ENVIRONMENT`, `ALLOWED_ORIGINS`, `MAX_PLAYERS_HARD_CAP`, `ROOM_TTL_*`, `RATE_*`, `CREATE_ROOMS_ENABLED`. The Worker needs **no secrets**.
+- **Only secret:** `CLOUDFLARE_API_TOKEN` in GitHub Actions secrets (scoped to this Worker). **Never commit secrets.**
+- Every variable is validated with Zod at startup. A missing one fails the build, not the user.
+- **HTTPS/domain:** automatic TLS on both default domains. A custom domain is optional (about ₹700–1,200 a year) and is not needed.
+
+### 16.2 Deploy
+1. Merge to `main` (after the phase gate, §13).
+2. Vercel builds the static export automatically.
+3. GitHub Actions runs `wrangler deploy` for the Worker (staging first, then production).
+4. Smoke test: `GET /v1/health`, then create a room and join it from a second device.
+
+### 16.3 Monthly quota check (first Monday of the month)
+Vercel Hobby has **no usage alerts [C]**, and the quota is shared with the owner's other projects, so check manually:
+1. Vercel → Usage: record CDN requests, transfer, function invocations and image transformations for the whole team.
+2. This project's budget is **≤25% of the pool** (≤250k CDN requests, ≤25 GB). If it is over, or the team total is above 70%, run the fallback (16.4).
+3. Cloudflare → Workers & Durable Objects: record the daily peaks of requests, SQLite rows written and duration. If any peak is above 60% of its limit, investigate (heartbeat interval, write coalescing).
+4. Note the numbers in the status table and in the interview guide's key-numbers sheet.
+
+### 16.4 Vercel fallback: serve the static site from Cloudflare
+1. Run `pnpm build` (static export to `out/`).
+2. Deploy `out/` as Worker static assets (free and unlimited asset requests **[C]**; 20,000 files and 25 MiB per file).
+3. Switch the share links (`NEXT_PUBLIC_SITE_URL`) and `ALLOWED_ORIGINS` to the new origin, then redeploy the Worker.
+4. Rehearsed once at M10, so it is known to work.
+
+### 16.5 Incident handling
+| Symptom | Likely cause | Action |
+|---|---|---|
+| "Server limit reached" in the app | Cloudflare daily quota hit (resets 05:30 IST) | Wait for the reset; check which quota; raise coalescing; if abuse, set `CREATE_ROOMS_ENABLED=false` |
+| Error 1027 on create/join | Workers 100k requests/day exceeded | As above |
+| Whole site unreachable | Vercel feature blocked | Run 16.4 |
+| Players cannot join | Room expired or full, or origin mismatch | Check `GET /v1/rooms/:code` and `ALLOWED_ORIGINS` |
+| Abuse or spam | Bot creating rooms | Enable Turnstile or the kill switch (both off by default) |
+
+### 16.6 Backups
+There is no user data to back up: rooms are temporary by design. The code and the prompt content live in git (public GitHub repo). `content/` changes are reviewed through pull requests.
+
+### 16.7 Monitoring
+Workers Logs (structured JSON: room code, event, latency; routine events sampled at 10%, errors at 100%; 0.5 GB/day free **[C]**), the Cloudflare and Vercel dashboards, and `GET /v1/health`. No paid monitoring.
+
+## 17. Architecture decision records (ADRs)
+| ADR | Decision | Why | Consequence |
+|---|---|---|---|
+| 001 | Game server = Cloudflare Workers + one SQLite-backed Durable Object per room | Server authority and a single-threaded actor per room, free tier, no cold-start sleep | Second vendor besides Vercel |
+| 002 | No Redis | Presence, pub/sub, turn coordination and sessions are all handled inside the Durable Object | No extra vendor, quota or failure mode |
+| 003 | No external database; rooms persist in DO SQLite and are deleted on expiry | The BRD has no accounts, history or leaderboards | Nothing to back up; Supabase/Neon/Upstash are untouched |
+| 004 | Prompts are JSON files in git, bundled into the Worker | Reviewable, versioned, adult text never in static assets | Content changes need a deploy |
+| 005 | Raw WebSockets with the Hibernation API (no Socket.IO, no PartyKit) | Native to Durable Objects; zero client library; idle rooms cost nothing | Reconnect logic is ours |
+| 006 | Full-snapshot sync with a version number | Idempotent, no gap detection; outgoing messages are free | Slightly larger messages |
+| 007 | Pure engine reducer with injected `now` and `rng` | Deterministic tests; portable to another host | Thin DO adapter |
+| 008 | Single repo, single package, a `shared/` folder | No monorepo overhead | — |
+| 009 | Six themes as CSS-variable presets plus next-themes for appearance | Theme switching never touches game state | Contrast checked for 12 token sets |
+| 010 | Alarms, never timers, in the Durable Object | `setTimeout` prevents hibernation | One alarm drives all deadlines |
+| 011 | Static export on Vercel (no functions, middleware, image optimization or Analytics) | Smallest footprint on the Hobby quota shared with other projects | Room link is `/room?code=` |
+| 012 | Write-through persistence with `cmdId` results stored in the same row write | Recovery and idempotency across eviction | One row write per accepted command |
+| 013 | Same-browser protection: Web Locks + BroadcastChannel tab guard + device binding | Stops one browser acting as two players, within guest-first limits | Best-effort only |
+| 014 | 18+ as an immutable room-level flag, enforced on the server | Adult content stays available but inaccessible to non-18+ rooms | Self-declaration, not age verification |
+
+## 18. Glossary
+- **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.
+- **Hibernation:** a WebSocket-serving DO is evicted from memory while its sockets stay connected, and wakes on the next event. Idle time costs nothing.
+- **Alarm:** a scheduled wake-up for a DO; one per object.
+- **Snapshot:** the complete public room state, with a version number, broadcast after every change.
+- **cmdId:** a client-generated ID that makes a command idempotent.
+- **epoch:** a random value created with each room, which invalidates old links and tokens if a code is reused.
+- **Local seat:** a virtual player on a shared screen, controlled by a device.
+- **Tab guard:** the Web Locks + BroadcastChannel mechanism that allows one active tab per room per browser.
+- **[C] / [E] / [V]:** confirmed / estimated / to verify.
+
+## 19. Decision log (approved by the owner with plan v1.2 on 2026-12-16)
+All items below were approved as written. For D11, the primary host stays Vercel with a budget and a rehearsed Cloudflare fallback; making Cloudflare the primary host remains an open option if the shared Vercel quota becomes a problem.
+- **D1. Persistence:** memory with write-through to SQLite, recovery as in §3, expiry after 30 min idle, 10 min empty or 12 h.
+- **D2. Action rules:** Pass is unlimited with no penalty; Skip 2 per turn; Re-spin host-only, 1 per turn; Absent after 60 s.
+- **D3. Local mode** runs through the server. **Mixed mode** has its data model in the MVP and its UI after M10.
+- **D4. Mode and 18+ flag are fixed at creation.**
+- **D5. 18+ scope:** Couples Bold is adult-only, plus 20-prompt 18+ pools in Friends Bold, Opposite-Gender Friends and Group Bold. **Launch library of 480 prompts.**
+- **D6. Bubble theme** added, for **6 themes** (BRD amendment).
+- **D7. Icons:** Lucide plus 2 custom tool icons. **Illustrations:** original in-repo SVGs; external CC0 only with a license record.
+- **D8. Settings matrix** (§7.1), including the new "spin length" and "who can spin" options, plus personal preferences that remember the last setup.
+- **D9. Same-browser protection:** Web Locks + BroadcastChannel tab guard + device binding, documented as best-effort.
+- **D10. Frontend is a static export on Vercel**, with room links as `/room?code=`.
+- **D11. Shared Vercel budget of ≤25%**, a monthly manual check, and a rehearsed **Cloudflare static fallback**. Alternative: make Cloudflare static assets the primary host so this project is fully isolated from your other Vercel projects.
+- **D12. Public GitHub repo**, a branch per milestone, **commit and push at every step**, and a full test gate before each merge and tag.
+- **D13. Two documents:** `docs/PROJECT.md` (master) and `docs/INTERVIEW_GUIDE.md`, both updated at every milestone.
+- **D14. Abuse controls:** a loose IP layer, strict per-room and per-socket limits, Turnstile and the kill switch off by default. A **hard limit of 16 players per room**.
+- **D15. Capacity stance:** built for Light and Normal use, degrading cleanly under Heavy, with no payment method on any account.
+
+## Verification
+- **M0:** resolve every [V] item:
+  - whether auto-response replies are billed;
+  - whether the rate-limit binding is available on Free;
+  - whether static assets count toward the 100k/day;
+  - whether a Vercel Hobby pause covers the whole team;
+  - free Actions minutes for public repos;
+  - the output-gate wording;
+  - the Lucide icon names.
+- **Each milestone:** the §12 phase-gate tests are the definition of done, followed by commit, push, PR, merge and tag.
+- **M10:** measured dashboard usage must be within 2× of §9.3, and the Cloudflare static fallback must be deployed and working.
+- **Documents:** `docs/PROJECT.md` and `docs/INTERVIEW_GUIDE.md` are updated at the end of every milestone, before the merge. The Mermaid diagrams should render in the Markdown preview or at mermaid.live.
+
+**Sources (fetched 2026-12-16):**
+- [DO pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)
+- [DO limits](https://developers.cloudflare.com/durable-objects/platform/limits/)
+- [DO WebSockets](https://developers.cloudflare.com/durable-objects/best-practices/websockets/)
+- [DO State API](https://developers.cloudflare.com/durable-objects/api/state/)
+- [DO Alarms](https://developers.cloudflare.com/durable-objects/api/alarms/)
+- [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+- [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
+- [Static assets billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
+- [Rate Limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+- [Observability pricing](https://developers.cloudflare.com/observability/pricing/)
+- [Vercel Hobby](https://vercel.com/docs/plans/hobby)
+- [Vercel fair use](https://vercel.com/docs/limits/fair-use-guidelines)
+- [Vercel spend management](https://vercel.com/docs/pricing/spend-management)
