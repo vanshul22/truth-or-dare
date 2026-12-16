@@ -18,33 +18,8 @@ export const EFFECT_TYPE = {
 } as const;
 export type EffectType = ValueOf<typeof EFFECT_TYPE>;
 
-/** Short, human-meaningful events broadcast with the next snapshot (the UI maps them to copy). */
-export const NOTICE_CODE = {
-  SETTINGS_CHANGED: "settings.changed",
-  PLAYER_JOINED: "player.joined",
-  PLAYER_LEFT: "player.left",
-  PLAYER_KICKED: "player.kicked",
-  SEAT_ADDED: "seat.added",
-  SEAT_REMOVED: "seat.removed",
-  HOST_CHANGED: "host.changed",
-  HOST_NONE: "host.none",
-  GAME_STARTED: "game.started",
-  GAME_PAUSED: "game.paused",
-  GAME_RESUMED: "game.resumed",
-  GAME_ENDED: "game.ended",
-  GAME_RESTARTED: "game.restarted",
-  TURN_ABSENT: "turn.absent",
-  ROOM_NOT_ENOUGH_PLAYERS: "room.notEnoughPlayers",
-} as const;
-export type NoticeCode = ValueOf<typeof NOTICE_CODE>;
-
-/** Keys used in a notice's `params`. */
-export const NOTICE_PARAM = {
-  PLAYER_ID: "playerId",
-  NICKNAME: "nickname",
-  REASON: "reason",
-  FIELDS: "fields",
-} as const;
+export { NOTICE_CODE, NOTICE_PARAM } from "@shared/protocol/notices";
+export type { NoticeCode } from "@shared/protocol/notices";
 
 export const DEADLINE_TYPE = {
   REVEAL: "reveal",

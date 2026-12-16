@@ -52,6 +52,9 @@ export const CLOSE_CODES = {
   ROOM_CLOSED: 4002,
   AUTH: 4003,
   REPLACED: 4004,
+  /** The join request was refused (the reason was sent as an `error` message just before). */
+  JOIN_REFUSED: 4005,
+  HELLO_TIMEOUT: 4006,
   ABUSE: 4008,
   OUTDATED: 4009,
 } as const;

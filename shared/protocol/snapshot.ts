@@ -1,0 +1,70 @@
+import type { PlayerKind, PromptType, RoomMode, RoomStatus, TurnOutcome, TurnPhase } from "../game/enums";
+import type { RoomSettings } from "../game/settings";
+
+/** Everything a client is allowed to see of a room. Built on the server; see `buildSnapshot` in the engine. */
+
+export type PlayerStats = {
+  turns: number;
+  truths: number;
+  dares: number;
+  done: number;
+  passed: number;
+  /** Prompts discarded with Skip. */
+  skipped: number;
+  /** Turns lost because the player was offline. */
+  absent: number;
+};
+
+export type PublicPlayer = {
+  id: string;
+  seat: number;
+  nickname: string;
+  color: number;
+  kind: PlayerKind;
+  controllerId: string | null;
+  online: boolean;
+  isHost: boolean;
+  /** `passed` is hidden (0) when the host turned pass counts off. */
+  stats: PlayerStats;
+};
+
+export type PublicTurn = {
+  id: number;
+  /** Never "spinning" once the reveal time has passed, even if no input has settled the turn yet. */
+  phase: TurnPhase;
+  spinnerId: string | null;
+  targetId: string | null;
+  spin: { seatIds: string[]; startAt: number; revealAt: number; finalAngle: number } | null;
+  promptType: PromptType | null;
+  /** The current prompt only; earlier and future prompts are never sent. */
+  prompt: { id: string; text: string; type: PromptType } | null;
+  /** `null` means unlimited. */
+  skipsLeft: number | null;
+  respinsLeft: number;
+};
+
+export type PublicResult = {
+  turnId: number;
+  targetId: string;
+  targetNickname: string;
+  promptType: PromptType | null;
+  outcome: TurnOutcome;
+};
+
+export type RoomSnapshot = {
+  version: number;
+  epoch: string;
+  code: string;
+  mode: RoomMode;
+  isAdult: boolean;
+  status: RoomStatus;
+  hostId: string | null;
+  settings: RoomSettings;
+  players: PublicPlayer[];
+  turn: PublicTurn | null;
+  lastResult: PublicResult | null;
+  /** Server clock at the time the snapshot was built, for clients' clock-offset estimate. */
+  serverNow: number;
+  /** When the room closes if nothing happens (the UI shows a warning near the end). */
+  expiresAt: number;
+};

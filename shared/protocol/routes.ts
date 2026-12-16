@@ -1,6 +1,8 @@
 /** HTTP paths served by the realtime Worker. */
 export const ROUTE = {
   HEALTH: "/v1/health",
+  /** POST creates a room. */
+  ROOMS: "/v1/rooms",
   /** Local-development WebSocket echo; the Worker only serves it when `ENABLE_DEV_ROUTES` is on. */
   DEV_ECHO: "/v1/dev/echo",
 } as const;
@@ -23,3 +25,8 @@ export const WS_CLOSE = {
 } as const;
 
 export const WS_SCHEME = { HTTP: "http", WS: "ws" } as const;
+
+/** Paths under a room: `/v1/rooms/:code` (info) and `/v1/rooms/:code/ws` (WebSocket). */
+export const ROOM_PATH_SUFFIX = { WS: "ws" } as const;
+export const roomInfoPath = (code: string): string => `${ROUTE.ROOMS}/${code}`;
+export const roomSocketPath = (code: string): string => `${ROUTE.ROOMS}/${code}/${ROOM_PATH_SUFFIX.WS}`;
