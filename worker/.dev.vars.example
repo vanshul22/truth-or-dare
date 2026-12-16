@@ -1,0 +1,5 @@
+# Local-development overrides for the Worker. Copy to worker/.dev.vars (gitignored).
+# `pnpm dev:worker` reads that file and it replaces the production values in
+# wrangler.jsonc ONLY on your machine. It is never deployed.
+ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+ENABLE_DEV_ROUTES=true

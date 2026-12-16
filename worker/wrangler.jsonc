@@ -1,6 +1,11 @@
 {
   // Realtime server: one SQLite-backed Durable Object per room (ADR-001).
   // M0 only ships a dev-only EchoDO spike; RoomDO replaces it in M2.
+  //
+  // There is exactly ONE deployed environment: production (ADR-015). This file is
+  // the production configuration. Local development overrides these values with
+  // the gitignored worker/.dev.vars file (see worker/.dev.vars.example); tests
+  // override them inside vitest.config.mts. Neither is a deployed environment.
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "tod-realtime",
   "main": "index.ts",
@@ -13,40 +18,9 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EchoDO"] }],
 
-  // Production defaults (also used by `wrangler deploy` without --env).
   // ALLOWED_ORIGINS is a comma-separated list; a leading "*." matches subdomains.
   "vars": {
-    "ENVIRONMENT": "production",
     "ALLOWED_ORIGINS": "https://truth-or-dare-nu-seven.vercel.app",
     "ENABLE_DEV_ROUTES": "false"
-  },
-
-  "env": {
-    "local": {
-      "name": "tod-realtime-local",
-      "durable_objects": {
-        "bindings": [{ "name": "ECHO", "class_name": "EchoDO" }]
-      },
-      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EchoDO"] }],
-      "vars": {
-        "ENVIRONMENT": "local",
-        "ALLOWED_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000",
-        "ENABLE_DEV_ROUTES": "true"
-      }
-    },
-    "staging": {
-      "name": "tod-realtime-staging",
-      "workers_dev": true,
-      "observability": { "enabled": true },
-      "durable_objects": {
-        "bindings": [{ "name": "ECHO", "class_name": "EchoDO" }]
-      },
-      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EchoDO"] }],
-      "vars": {
-        "ENVIRONMENT": "staging",
-        "ALLOWED_ORIGINS": "https://truth-or-dare-*.vercel.app,http://localhost:3000",
-        "ENABLE_DEV_ROUTES": "true"
-      }
-    }
   }
 }

@@ -55,7 +55,6 @@ export default {
       const body: HealthResponse = healthResponseSchema.parse({
         ok: true,
         service: "tod-realtime",
-        environment: env.ENVIRONMENT,
         protocolVersion: PROTOCOL_VERSION,
       });
       return json(body, 200, cors);

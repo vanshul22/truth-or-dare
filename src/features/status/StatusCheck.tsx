@@ -4,6 +4,8 @@ import { useState } from "react";
 import { publicEnv } from "@/config/env";
 import { runChecks, type CheckResult } from "./checks";
 
+const STATUS_ICON = { pass: "✅", fail: "❌", skipped: "➖" } as const;
+
 export function StatusCheck() {
   const [results, setResults] = useState<CheckResult[]>([]);
   const [running, setRunning] = useState(false);
@@ -21,7 +23,7 @@ export function StatusCheck() {
   return (
     <section aria-live="polite" className="space-y-4">
       <p className="text-sm opacity-70">
-        Environment: <strong>{publicEnv.appEnv}</strong> · Realtime server: <code>{publicEnv.realtimeUrl}</code>
+        Realtime server: <code>{publicEnv.realtimeUrl}</code>
       </p>
       <button
         type="button"
@@ -34,7 +36,9 @@ export function StatusCheck() {
       <ul className="space-y-2">
         {results.map((result) => (
           <li key={result.name} className="rounded-lg border border-current/20 p-3">
-            <span className="font-medium">{result.ok ? "✅" : "❌"} {result.name}</span>
+            <span className="font-medium">
+              {STATUS_ICON[result.status]} {result.name}
+            </span>
             <span className="block text-sm opacity-70">{result.detail}</span>
           </li>
         ))}
