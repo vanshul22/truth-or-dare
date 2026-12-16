@@ -139,6 +139,13 @@
 
 ---
 
+### J. Real lessons from building (added as milestones complete)
+**46. (M0) Did anything in your plan turn out wrong?** Three toolchain details. The latest TypeScript (7) wasn't supported by `typescript-eslint`, so I pinned TypeScript 6. The Cloudflare Vitest package I'd planned (`vitest-pool-workers`) was deprecated and renamed to `@cloudflare/vitest-plugin`, which I found by reading the installed package instead of trusting memory. And Vitest 5 didn't match the plugin's supported range at the time I first installed it, so I moved to Vitest 4. None of it changed the architecture, which is why the architecture was kept separate from tool versions.
+
+**47. (M0) How do you stop a misconfigured deploy from silently pointing at localhost?** The public config module has local defaults only in development. A production build with any variable missing fails with a clear message, and a unit test and a manual build check both prove it.
+
+**48. (M0) How do you keep your email out of a public repo?** Commits use the GitHub no-reply address for this repository only.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
