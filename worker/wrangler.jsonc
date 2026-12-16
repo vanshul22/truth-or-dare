@@ -17,7 +17,7 @@
   // ALLOWED_ORIGINS is a comma-separated list; a leading "*." matches subdomains.
   "vars": {
     "ENVIRONMENT": "production",
-    "ALLOWED_ORIGINS": "https://truth-or-dare.vercel.app",
+    "ALLOWED_ORIGINS": "https://truth-or-dare-nu-seven.vercel.app",
     "ENABLE_DEV_ROUTES": "false"
   },
 
