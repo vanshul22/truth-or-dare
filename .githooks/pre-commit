@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs before every commit (enabled by `pnpm install` via the "prepare" script).
+# Typecheck + lint + unit and Worker tests must pass.
+echo "pre-commit: running pnpm verify..."
+pnpm verify || {
+  echo "pre-commit: verify failed. Fix the problems above, then commit again." >&2
+  exit 1
+}

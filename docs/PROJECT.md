@@ -8,12 +8,12 @@
 |---|---|
 | BRD | v1.0 frozen, plus amendments BRD-A1…A5 below |
 | Architecture | **v1.2 approved on 2026-12-16** |
-| Code, repository, dependencies | **None yet.** M0 starts only on the owner's separate go-ahead. |
-| Current milestone | None (waiting for the go-ahead for M0) |
+| Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; M0 code on branch `m0-foundation` |
+| Current milestone | **M0 Foundation**: code complete, CI green, deployed to staging and production; only the heartbeat billing reading is open (see §0.3) |
 
 | Milestone | Status | Tag |
 |---|---|---|
-| M0 Foundation | Not started | — |
+| M0 Foundation | Done except the heartbeat billing reading (owner reads the dashboard) | v0.0.0 |
 | M1 Pure engine | Not started | — |
 | M2 Room DO + persistence | Not started | — |
 | M3a/b Content system and launch content | Not started | — |
@@ -37,6 +37,55 @@
 ## 0.2 Conventions
 - **Labels:** **[C]** = confirmed in official docs (§9.1). **[E]** = estimate. **[V]** = must be verified at M0.
 - **Rules of the project:** every requirement of the BRD is kept unless it appears in the change log below; no paid service is ever mandatory; the server is the authority for every multiplayer outcome.
+
+## 0.3 Milestone log
+
+### M0 Foundation (in progress)
+**Built and verified (2026-12-16):**
+- Static-export Next.js 16 app (home page, `/status` page with on-demand health and WebSocket checks), Tailwind 4, strict TypeScript.
+- Env validation (`src/config/env.ts`): local defaults in development; in any production build all three public variables are required, so a forgotten Vercel variable fails the build. Tested.
+- Cloudflare Worker (`worker/`): `GET /v1/health`, an Origin allow-list (exact or `*` host patterns) for HTTP and WebSocket, CORS, JSON 404s, and a **dev-only** `EchoDO` spike (hibernatable WebSocket, echo, and `setWebSocketAutoResponse` ping/pong). `RoomDO` replaces the spike in M2.
+- 23 automated tests (unit + inside the Workers runtime via `@cloudflare/vitest-plugin`), all passing. A pre-commit hook runs `pnpm verify` (typecheck, lint, tests); CI runs it plus `pnpm build` on every push.
+- A production build with no environment variables **fails** as designed; with them it emits a fully static `out/`.
+
+**Toolchain decisions made during M0 (differences from the plan):**
+| Plan said | What we did | Why |
+|---|---|---|
+| TypeScript latest | **TypeScript 6** | `typescript-eslint` (needed by `eslint-config-next`) does not support TypeScript 7 yet |
+| `@cloudflare/vitest-pool-workers` | **`@cloudflare/vitest-plugin`** with **Vitest 4** | The pool package is deprecated and renamed; the plugin supports Vitest 4.1+ |
+| `@cloudflare/workers-types` | `wrangler types` (generated, git-ignored, rebuilt by `pnpm typecheck`) | Always matches `wrangler.jsonc`; no extra dependency |
+| Vitest config `.ts` | `vitest.config.mts` | The package is not `type: module`, and the plugin is ESM-only |
+| (not specified) | Worker environments `local`, `staging` and production in `wrangler.jsonc` | `wrangler dev` must not run with production values |
+| Commit identity | GitHub no-reply address for this repo | The repo is public; the owner's real email stays out of history |
+
+**[V] items resolved at M0:**
+| Item | Result |
+|---|---|
+| GitHub Actions on public repos | **Free** for standard runners **[C]**. The docs do not say "unlimited", and the private-repo free minutes are not stated as 2,000 on the pages we read, so we do not rely on that number. |
+| Static asset requests vs the 100k/day Worker limit | Docs: static assets are "free and unlimited" and "only requests that hit a Worker will count" **[C]**. (Caveat: `run_worker_first` routes do invoke the Worker.) This supports the Cloudflare static fallback. |
+| Rate Limiting binding on the Free plan | **Still not stated** in the docs. Decide at M2 by trying it on a real deployment. The in-room limits (token bucket, join caps) do not depend on it. |
+
+**Still open (need a dashboard reading or later milestones):**
+- Are `setWebSocketAutoResponse` heartbeat replies billed as DO requests? Probe sent; waiting for the dashboard reading (see "Heartbeat billing probe" below).
+- Does a Vercel Hobby pause affect the whole team? Not stated; keep treating it as team-wide.
+- Output-gate wording (M2), Lucide icon names (M4).
+
+**Deployed (2026-12-16):**
+| Target | URL | Notes |
+|---|---|---|
+| Web (Vercel, production) | https://truth-or-dare-nu-seven.vercel.app | The name `truth-or-dare` was already taken on Vercel, so this is the assigned domain. Public (the per-deployment URLs sit behind Vercel login by default). |
+| Realtime (Cloudflare, production) | https://tod-realtime.truth-or-dare.workers.dev | Dev routes **disabled**; only `GET /v1/health` is live |
+| Realtime (Cloudflare, staging) | https://tod-realtime-staging.truth-or-dare.workers.dev | Dev echo route enabled for checks |
+
+- Vercel project `truth-or-dare` (framework Next.js, production branch `main`), with `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` set for Production (production values) and Preview (staging values).
+- GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set; CI deploys the staging Worker from `m*` branches and the production Worker from `main`.
+- The `/status` page on the production site shows the dev WebSocket check as failed **by design** (dev routes are off in production). Use the staging URL to see all checks pass.
+
+**Live checks run after deployment (all passed):** the production site embeds the production Worker URL and no localhost URL; production `/v1/health` returns 200 for the site's origin and for no origin, and 403 for an unknown origin; the production dev route returns 404; the staging WebSocket echoes and answers heartbeat pings over the real internet.
+
+**Heartbeat billing probe (open, needs a dashboard reading):**
+- Ran `node scripts/heartbeat-probe.mjs` against staging: 1 WebSocket + 2,000 pings, 2,000 pongs received, between **17:43:14 and 17:44:24 UTC** on 2026-12-16.
+- In the Cloudflare dashboard, open the staging Durable Object's Requests metric for that window. Increase of about **1** means heartbeat replies are free; about **100** means they are billed at 20:1; about **2,000** means 1:1. Record the result in the table above and in §5.5.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -94,7 +143,7 @@ flowchart LR
 | Appearance / toasts | next-themes, sonner | Theme switching without a flash; notices |
 | Game server | Cloudflare Workers + SQLite-backed Durable Objects, Hibernation API, alarms | Server authority, persistence, ₹0 |
 | Tests | Vitest, `@cloudflare/vitest-pool-workers`, Playwright (Chromium + mobile WebKit), axe-core, Lighthouse CI | Run at every phase (§14) |
-| CI/CD | **Public GitHub repo** (Actions free on public repos [V]); Vercel Git integration; `wrangler deploy` from Actions | Commit and push at every step |
+| CI/CD | **Public GitHub repo** (Actions free on public repos **[C]**); Vercel Git integration; `wrangler deploy` from Actions | Commit and push at every step |
 
 ## 3. Persistence and recovery (Durable Object SQLite)
 - **Memory first, write-through:** an accepted command is validated, applied to a copy, written to SQLite (usually **1 row**, the `room` row), swapped into memory, then broadcast. Output gates hold messages until the write is confirmed **[C; exact wording to verify at M2]**.
@@ -350,7 +399,7 @@ Changing these never touches game state.
 | **Vercel Hobby** | **Yes** | Static export only: **0 function invocations, 0 CPU, 0 image transformations**. Only CDN requests and transfer are used. | **Budget: ≤25% of the monthly pool** (≤250k CDN requests, ≤25 GB). Fewer requests per visit (one sound sprite, 2 preloaded fonts, larger chunks, `immutable` caching). A manual usage check on the first Monday of each month, since Hobby has no alerts **[C]**. A **fallback runbook**: redeploy the same `out/` build to Cloudflare static assets within minutes, and point the link there if Vercel is blocked by this project or by any of your others. |
 | Cloudflare Workers/DO | No (dedicated) | All realtime traffic | Keep this Cloudflare account for this project only. A new project here would share 100k requests/day. |
 | Supabase / Neon / Upstash | Used elsewhere | **Not used here** | No contention |
-| GitHub Actions | Public repo | CI on every push | Public repos have free Actions **[V]**; jobs are cached and path-filtered anyway |
+| GitHub Actions | Public repo | CI on every push | Standard runners are free on public repos **[C]**; jobs are cached anyway |
 
 ### 9.3 Three scenarios (daily, [E])
 **Unit costs [E]:**
