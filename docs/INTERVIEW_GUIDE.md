@@ -142,9 +142,13 @@
 ### J. Real lessons from building (added as milestones complete)
 **46. (M0) Did anything in your plan turn out wrong?** Three toolchain details. The latest TypeScript (7) wasn't supported by `typescript-eslint`, so I pinned TypeScript 6. The Cloudflare Vitest package I'd planned (`vitest-pool-workers`) was deprecated and renamed to `@cloudflare/vitest-plugin`, which I found by reading the installed package instead of trusting memory. And Vitest 5 didn't match the plugin's supported range at the time I first installed it, so I moved to Vitest 4. None of it changed the architecture, which is why the architecture was kept separate from tool versions.
 
-**47. (M0) How do you stop a misconfigured deploy from silently pointing at localhost?** The public config module has local defaults only in development. A production build with any variable missing fails with a clear message, and a unit test and a manual build check both prove it.
+**47. (M0) How do you stop a misconfigured deploy from silently pointing at localhost?** The public config module has localhost defaults only outside production builds. A production build with any variable missing fails with a clear message, and a unit test and a manual build check both prove it.
 
 **48. (M0) How do you keep your email out of a public repo?** Commits use the GitHub no-reply address for this repository only.
+
+**49. (M0) You deploy straight to production with no staging. Isn't that reckless?** It was a deliberate product decision: one environment means no config drift, fewer variables, and no duplicate quota use on free tiers. The risk is no soak time, so I covered it differently: a pre-commit hook and CI run the full test suite (including tests inside the real Workers runtime) before anything can merge; dev-only routes are gated in code and always off when deployed, and a check proves the deployed route returns 404; and both platforms support instant rollback (`wrangler rollback`, Vercel promote-previous). Local development and tests override settings with gitignored or test-only files, which are not environments. If the user base grew, the first thing I would add back is a staging Worker, which is cheap because the config is already one file.
+
+**50. (M0) A health-check page showed a red failure in production. Was it a bug?** No, it was a UX bug. The check exercised a dev-only WebSocket route that is intentionally disabled in production, so it correctly failed, but a red X taught the wrong lesson. I added a third state, "skipped", detected by a plain HTTP probe (404 means the route is off, 426 means it is on), and a unit test for it.
 
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
@@ -152,7 +156,7 @@
 | M2 Room DO | Rooms must survive eviction without corrupting a game | Persist and recover state with free-tier write limits | Write-through to one hot row; `cmdId` results in the same write | **[RESULT]** |
 | M6 Tab guard | One browser could act as two players | Prevent it without accounts | Web Locks + BroadcastChannel + device binding | **[RESULT]** |
 | M7 Spinners | Devices must show the same result | Synchronized animation | Server-set angle and start time, clock offset, fast-forward | **[RESULT]** |
-| M10 Capacity | Estimates may be wrong | Compare estimates to dashboards | Capacity test on staging | **[RESULT]** |
+| M10 Capacity | Estimates may be wrong | Compare estimates to dashboards | Capacity test (load script against a local Worker, then production smoke) | **[RESULT]** |
 
 ## 6. Glossary
 See [PROJECT.md §18](PROJECT.md).

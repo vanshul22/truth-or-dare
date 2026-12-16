@@ -8,8 +8,9 @@
 |---|---|
 | BRD | v1.0 frozen, plus amendments BRD-A1…A5 below |
 | Architecture | **v1.2 approved on 2026-12-16** |
-| Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; M0 code on branch `m0-foundation` |
-| Current milestone | **M0 Foundation**: code complete, CI green, deployed to staging and production; only the heartbeat billing reading is open (see §0.3) |
+| Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
+| Environments | **One: production** (ADR-015). No staging, no preview deployments |
+| Current milestone | **M0 Foundation** merged and deployed; heartbeat billing reading still open (see §0.3). Next: **M1 Pure engine** |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -43,9 +44,11 @@
 ### M0 Foundation (in progress)
 **Built and verified (2026-12-16):**
 - Static-export Next.js 16 app (home page, `/status` page with on-demand health and WebSocket checks), Tailwind 4, strict TypeScript.
-- Env validation (`src/config/env.ts`): local defaults in development; in any production build all three public variables are required, so a forgotten Vercel variable fails the build. Tested.
+- Env validation (`src/config/env.ts`): localhost defaults outside production builds; in a production build both public variables (`NEXT_PUBLIC_REALTIME_URL`, `NEXT_PUBLIC_SITE_URL`) are required, so a forgotten Vercel variable fails the build. Tested.
 - Cloudflare Worker (`worker/`): `GET /v1/health`, an Origin allow-list (exact or `*` host patterns) for HTTP and WebSocket, CORS, JSON 404s, and a **dev-only** `EchoDO` spike (hibernatable WebSocket, echo, and `setWebSocketAutoResponse` ping/pong). `RoomDO` replaces the spike in M2.
-- 23 automated tests (unit + inside the Workers runtime via `@cloudflare/vitest-plugin`), all passing. A pre-commit hook runs `pnpm verify` (typecheck, lint, tests); CI runs it plus `pnpm build` on every push.
+- 25 automated tests (unit + inside the Workers runtime via `@cloudflare/vitest-plugin`), all passing. A pre-commit hook runs `pnpm verify` (typecheck, lint, tests); CI runs it plus `pnpm build` on every push.
+
+**Single-environment change (2026-12-16, ADR-015):** the owner asked for one environment everywhere. The `local` and `staging` Worker environments, the `ENVIRONMENT` and `NEXT_PUBLIC_APP_ENV` variables and the staging deploy path were removed. The health response no longer reports an environment. The dev-only WebSocket check on `/status` now shows "Not available in production (dev-only check)" instead of a red failure.
 - A production build with no environment variables **fails** as designed; with them it emits a fully static `out/`.
 
 **Toolchain decisions made during M0 (differences from the plan):**
@@ -55,7 +58,7 @@
 | `@cloudflare/vitest-pool-workers` | **`@cloudflare/vitest-plugin`** with **Vitest 4** | The pool package is deprecated and renamed; the plugin supports Vitest 4.1+ |
 | `@cloudflare/workers-types` | `wrangler types` (generated, git-ignored, rebuilt by `pnpm typecheck`) | Always matches `wrangler.jsonc`; no extra dependency |
 | Vitest config `.ts` | `vitest.config.mts` | The package is not `type: module`, and the plugin is ESM-only |
-| (not specified) | Worker environments `local`, `staging` and production in `wrangler.jsonc` | `wrangler dev` must not run with production values |
+| (not specified) | Started with `local`/`staging`/production Worker environments, then **collapsed to production only** (ADR-015) | Owner decision: one environment everywhere. Local overrides live in gitignored `worker/.dev.vars`; tests override vars in `vitest.config.mts` |
 | Commit identity | GitHub no-reply address for this repo | The repo is public; the owner's real email stays out of history |
 
 **[V] items resolved at M0:**
@@ -75,17 +78,17 @@
 |---|---|---|
 | Web (Vercel, production) | https://truth-or-dare-nu-seven.vercel.app | The name `truth-or-dare` was already taken on Vercel, so this is the assigned domain. Public (the per-deployment URLs sit behind Vercel login by default). |
 | Realtime (Cloudflare, production) | https://tod-realtime.truth-or-dare.workers.dev | Dev routes **disabled**; only `GET /v1/health` is live |
-| Realtime (Cloudflare, staging) | https://tod-realtime-staging.truth-or-dare.workers.dev | Dev echo route enabled for checks |
+| Realtime (Cloudflare, temporary staging) | https://tod-realtime-staging.truth-or-dare.workers.dev | **To be deleted.** Kept only until the owner reads the heartbeat metric below; no longer deployed by CI |
 
-- Vercel project `truth-or-dare` (framework Next.js, production branch `main`), with `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` set for Production (production values) and Preview (staging values).
-- GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set; CI deploys the staging Worker from `m*` branches and the production Worker from `main`.
-- The `/status` page on the production site shows the dev WebSocket check as failed **by design** (dev routes are off in production). Use the staging URL to see all checks pass.
+- Vercel project `truth-or-dare` (framework Next.js, production branch `main`) with `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` set for Production. An "ignored build step" (`[ "$VERCEL_ENV" != "production" ]`) skips every non-production build, so no preview deployments exist.
+- GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set; CI deploys the Worker **only from `main`**. Branches run CI (verify and build) but never deploy.
+- The `/status` page on the production site shows the dev WebSocket check as "not available in production" (dev routes are off). To exercise the WebSocket path, run the Worker locally (`pnpm dev:worker` with `worker/.dev.vars`).
 
-**Live checks run after deployment (all passed):** the production site embeds the production Worker URL and no localhost URL; production `/v1/health` returns 200 for the site's origin and for no origin, and 403 for an unknown origin; the production dev route returns 404; the staging WebSocket echoes and answers heartbeat pings over the real internet.
+**Live checks run after deployment (all passed):** the production site embeds the production Worker URL and no localhost URL; production `/v1/health` returns 200 for the site's origin and for no origin, and 403 for an unknown origin; the production dev route returns 404; the (now temporary) staging WebSocket echoed and answered heartbeat pings over the real internet.
 
 **Heartbeat billing probe (open, needs a dashboard reading):**
-- Ran `node scripts/heartbeat-probe.mjs` against staging: 1 WebSocket + 2,000 pings, 2,000 pongs received, between **17:43:14 and 17:44:24 UTC** on 2026-12-16.
-- In the Cloudflare dashboard, open the staging Durable Object's Requests metric for that window. Increase of about **1** means heartbeat replies are free; about **100** means they are billed at 20:1; about **2,000** means 1:1. Record the result in the table above and in §5.5.
+- Ran `node scripts/heartbeat-probe.mjs` against the staging Worker: 1 WebSocket + 2,000 pings, 2,000 pongs received, between **17:43:14 and 17:44:24 UTC** on 2026-12-16.
+- In the Cloudflare dashboard, open the staging Durable Object's Requests metric for that window. Increase of about **1** means heartbeat replies are free; about **100** means they are billed at 20:1; about **2,000** means 1:1. Record the result in §5.5, then delete the staging Worker. If the reading is not taken, re-measure at M2 on the real room object (the probe now targets a local Worker by default, and the production Worker has no dev route).
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -491,7 +494,7 @@ truth-or-dare/
 - **Phase gate (end of each milestone):**
   1. Run the full suite: unit, DO integration, Playwright end-to-end (Chromium + mobile WebKit), axe, Lighthouse CI, bundle budget, and a real-phone smoke test from M5 onward.
   2. Update `docs/PROJECT.md` (status + change log) and `docs/INTERVIEW_GUIDE.md` (new learnings).
-  3. Open a PR, merge to `main`, tag `v0.<N>.0`, deploy to staging, then production.
+  3. Open a PR, merge to `main` (merge commit), tag `v0.<N>.0`. The merge deploys production directly (single environment, ADR-015), so steps 1–2 are the only gate.
   4. Only then start the next milestone.
 - **Failure rule:** a red test blocks the push to `main`. It's fixed on the milestone branch, never skipped.
 
@@ -522,14 +525,17 @@ truth-or-dare/
 ## 16. Runbooks
 
 ### 16.1 Environments and configuration
-| Environment | Web | Realtime | Notes |
-|---|---|---|---|
-| Local | `next dev` | `wrangler dev` (local Durable Objects) | `.env.local`; no cloud account needed |
-| Preview / staging | Vercel Preview | `tod-realtime-staging` (`*.workers.dev`) | Allows Vercel preview origins |
-| Production | Vercel Production (`*.vercel.app`) | `tod-realtime` (`*.workers.dev`) | Strict `ALLOWED_ORIGINS` |
+There is **one deployed environment: production** (ADR-015).
 
-- **Web variables (public only, no secrets):** `NEXT_PUBLIC_REALTIME_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_ENV`.
-- **Worker variables:** `ENVIRONMENT`, `ALLOWED_ORIGINS`, `MAX_PLAYERS_HARD_CAP`, `ROOM_TTL_*`, `RATE_*`, `CREATE_ROOMS_ENABLED`. The Worker needs **no secrets**.
+| Where | Web | Realtime | Notes |
+|---|---|---|---|
+| Production (the only deployment) | Vercel Production (`*.vercel.app`) | `tod-realtime` (`*.workers.dev`) | Strict `ALLOWED_ORIGINS`, dev routes off |
+| A developer machine (not an environment) | `next dev` | `pnpm dev:worker` (local Durable Objects) | Local-only overrides: `.env.local` and gitignored `worker/.dev.vars` (examples are committed); no cloud account needed |
+| Automated tests (not an environment) | Vitest | Workers runtime via miniflare | Test-only var overrides in `vitest.config.mts` |
+
+- **Web variables (public only, no secrets):** `NEXT_PUBLIC_REALTIME_URL`, `NEXT_PUBLIC_SITE_URL`.
+- **Worker variables:** `ALLOWED_ORIGINS`, `ENABLE_DEV_ROUTES` (always `false` when deployed), later `MAX_PLAYERS_HARD_CAP`, `ROOM_TTL_*`, `RATE_*`, `CREATE_ROOMS_ENABLED`. The Worker needs **no secrets**.
+- **Risk of a single environment and how it is covered:** there is no pre-production soak, so every change is gated by the full test suite and a green CI before merge, the pre-commit hook, and production smoke checks after deploy. Rollback: `wrangler rollback` for the Worker and Vercel "instant rollback" (promote the previous deployment) for the site.
 - **Only secret:** `CLOUDFLARE_API_TOKEN` in GitHub Actions secrets (scoped to this Worker). **Never commit secrets.**
 - Every variable is validated with Zod at startup. A missing one fails the build, not the user.
 - **HTTPS/domain:** automatic TLS on both default domains. A custom domain is optional (about ₹700–1,200 a year) and is not needed.
@@ -537,7 +543,7 @@ truth-or-dare/
 ### 16.2 Deploy
 1. Merge to `main` (after the phase gate, §13).
 2. Vercel builds the static export automatically.
-3. GitHub Actions runs `wrangler deploy` for the Worker (staging first, then production).
+3. GitHub Actions (job `deploy-worker`, `main` only) runs `wrangler deploy` for the Worker.
 4. Smoke test: `GET /v1/health`, then create a room and join it from a second device.
 
 ### 16.3 Monthly quota check (first Monday of the month)
@@ -585,6 +591,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 012 | Write-through persistence with `cmdId` results stored in the same row write | Recovery and idempotency across eviction | One row write per accepted command |
 | 013 | Same-browser protection: Web Locks + BroadcastChannel tab guard + device binding | Stops one browser acting as two players, within guest-first limits | Best-effort only |
 | 014 | 18+ as an immutable room-level flag, enforced on the server | Adult content stays available but inaccessible to non-18+ rooms | Self-declaration, not age verification |
+| 015 | **Single deployed environment (production)**: no staging, no preview deployments, one Worker config | Owner decision. Fewer moving parts, fewer variables, no environment drift, less quota use | No soak before production; mitigated by the CI gate, rollbacks, and local/test-only overrides that are not environments. Dev-only routes are code-gated and always off when deployed |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.
