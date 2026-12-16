@@ -80,7 +80,7 @@
 | Realtime (Cloudflare, production) | https://tod-realtime.truth-or-dare.workers.dev | Dev routes **disabled**; only `GET /v1/health` is live |
 | Realtime (Cloudflare, temporary staging) | https://tod-realtime-staging.truth-or-dare.workers.dev | **To be deleted.** Kept only until the owner reads the heartbeat metric below; no longer deployed by CI |
 
-- Vercel project `truth-or-dare` (framework Next.js, production branch `main`) with `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` set for Production. An "ignored build step" (`[ "$VERCEL_ENV" != "production" ]`) skips every non-production build, so no preview deployments exist.
+- Vercel project `truth-or-dare` (framework Next.js, production branch `main`) with `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` set for Production. An "ignored build step" (`[ "$VERCEL_GIT_COMMIT_REF" != "main" ]`) skips every build that is not from `main`, so no preview deployments exist. (`$VERCEL_ENV` is **not** available when that command runs: the first attempt cancelled the production build too and had to be redeployed.)
 - GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set; CI deploys the Worker **only from `main`**. Branches run CI (verify and build) but never deploy.
 - The `/status` page on the production site shows the dev WebSocket check as "not available in production" (dev routes are off). To exercise the WebSocket path, run the Worker locally (`pnpm dev:worker` with `worker/.dev.vars`).
 
