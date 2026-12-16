@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "m*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_HIDE_BANNER: "true"
+  # The web build requires explicit public config outside local development.
+  # These are placeholders for the build check only (no secrets in the web app).
+  NEXT_PUBLIC_APP_ENV: staging
+  NEXT_PUBLIC_REALTIME_URL: https://tod-realtime-staging.example.workers.dev
+  NEXT_PUBLIC_SITE_URL: https://truth-or-dare.example.com
+
+jobs:
+  verify:
+    name: Verify (typecheck, lint, unit + Worker tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - run: pnpm build
+
+  # Deploys only run when the Cloudflare secrets exist, so forks and fresh
+  # clones stay green. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in
+  # Settings -> Secrets and variables -> Actions.
+  deploy-worker:
+    name: Deploy Worker
+    needs: verify
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/m'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check Cloudflare secrets
+        id: secrets
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare secrets not configured; skipping deploy."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.present == 'true'
+      - uses: pnpm/action-setup@v4
+        if: steps.secrets.outputs.present == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.present == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.secrets.outputs.present == 'true'
+      - name: Deploy (production from main)
+        if: steps.secrets.outputs.present == 'true' && github.ref == 'refs/heads/main'
+        run: pnpm deploy:worker:production
+      - name: Deploy (staging from milestone branches)
+        if: steps.secrets.outputs.present == 'true' && github.ref != 'refs/heads/main'
+        run: pnpm deploy:worker:staging
