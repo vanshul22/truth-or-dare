@@ -1,15 +1,11 @@
-import { DECKS } from "@shared/game/decks";
 import {
-  DECK_IDS,
-  PROMPT_AUDIENCE,
-  PROMPT_SETTING,
   PROMPT_TYPE,
   ROOM_MODE,
   TURN_OUTCOME,
   type PromptType,
   type RoomMode,
 } from "@shared/game/enums";
-import { createPromptProvider, PROMPT_TYPES, type Prompt, type PromptProvider } from "@shared/game/prompts";
+import { createPromptProvider, type Prompt, type PromptProvider } from "@shared/game/prompts";
 import { seededRng, type Rng } from "@shared/game/rng";
 import type { SettingsPatch } from "@shared/game/settings";
 import { COMMAND_TYPE, TURN_COMMAND_TYPES, type Command, type CommandType } from "@shared/protocol/commands";
@@ -18,42 +14,9 @@ import { reduce } from "./reducer";
 import { createRoom } from "./state";
 import type { Effect, EngineContext, EngineInput, EngineResult, Player, RoomState } from "./types";
 
-/** A small but complete prompt catalogue: every deck, type and difficulty, plus an 18+ pool where decks have one. */
-export function fixturePrompts(perCombination = 3): Prompt[] {
-  const prompts: Prompt[] = [];
-  for (const deck of DECK_IDS) {
-    const info = DECKS[deck];
-    for (const difficulty of info.difficulties) {
-      for (const type of PROMPT_TYPES) {
-        for (let i = 0; i < perCombination; i++) {
-          prompts.push({
-            id: `${deck}/${type}/${difficulty}/${i}`,
-            deck,
-            type,
-            difficulty,
-            setting: PROMPT_SETTING.ANY,
-            audience: info.adultOnly ? PROMPT_AUDIENCE.ADULT : PROMPT_AUDIENCE.ALL,
-            minPlayers: 2,
-            text: `${deck} ${type} ${difficulty} #${i}`,
-          });
-        }
-        if (info.hasAdultPool) {
-          prompts.push({
-            id: `${deck}/${type}/${difficulty}/adult`,
-            deck,
-            type,
-            difficulty,
-            setting: PROMPT_SETTING.ANY,
-            audience: PROMPT_AUDIENCE.ADULT,
-            minPlayers: 2,
-            text: `${deck} ${type} ${difficulty} adult`,
-          });
-        }
-      }
-    }
-  }
-  return prompts;
-}
+import { placeholderPrompts } from "../prompts/placeholder";
+
+export const fixturePrompts = placeholderPrompts;
 
 export type TestGameOptions = {
   mode?: RoomMode;

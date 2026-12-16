@@ -1,0 +1,19 @@
+/** Abuse limits of the room Durable Object (PROJECT.md §10, layer L2). */
+
+/** Messages per second a socket may send, with a burst allowance. */
+export const MESSAGES_PER_SECOND = 10;
+export const MESSAGE_BURST = 20;
+/** Consecutive over-limit messages before the socket is closed (4008). */
+export const MAX_RATE_STRIKES = 5;
+/** New players per minute in one room. */
+export const JOINS_PER_MINUTE = 20;
+/** Sockets allowed beyond the room's player limit (spectator-less reconnect slack). */
+export const EXTRA_SOCKETS = 4;
+/** A new socket must say hello within this long, or it is closed. */
+export const HELLO_TIMEOUT_MS = 10_000;
+
+/** Rooms one IP address may create per minute. Best effort: it lives in the memory of one Worker isolate. */
+export const CREATE_ROOMS_PER_MINUTE = 10;
+export const CREATE_ROOM_BODY_MAX_BYTES = 4096;
+/** How often a room-code collision is retried before giving up. */
+export const ROOM_CODE_ATTEMPTS = 5;
