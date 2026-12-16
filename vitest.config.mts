@@ -15,6 +15,14 @@ const alias = {
  */
 export default defineConfig({
   test: {
+    // Coverage gate for the pure game logic (the engine and the rules it is built on). Run: pnpm test:coverage
+    coverage: {
+      provider: "v8",
+      include: ["worker/engine/**/*.ts", "shared/game/**/*.ts", "shared/protocol/**/*.ts"],
+      exclude: ["**/*.test.ts", "worker/engine/testkit.ts", "**/index.ts", "**/enums.ts", "**/command-types.ts", "**/routes.ts"],
+      reporter: ["text-summary", "text"],
+      thresholds: { lines: 90, statements: 90, functions: 90, branches: 85 },
+    },
     projects: [
       {
         resolve: { alias },

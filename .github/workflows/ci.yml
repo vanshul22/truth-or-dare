@@ -35,6 +35,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      - run: pnpm test:coverage
       - run: pnpm build
 
   # Deploys only run when the Cloudflare secrets exist, so forks and fresh
