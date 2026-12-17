@@ -1,0 +1,84 @@
+{
+  "deck": "opposite-gender-friends",
+  "prompts": [
+    {
+      "id": "opposite-gender-friends-t-001",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the best compliment a friend has ever given you?",
+      "tags": [
+        "friendship"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-002",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is one thing you have always wanted to ask the opposite gender but never dared to?",
+      "tags": [
+        "curiosity"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-001",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Compliment each person in the group on something that has nothing to do with how they look.",
+      "tags": [
+        "compliment"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-002",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Do an impression of the person on your left for one minute.",
+      "tags": [
+        "impression"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-003",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Have you ever had a crush on someone in this group? You do not have to say who.",
+      "tags": [
+        "crush"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-003",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Tell the group your most embarrassing romantic story in exactly three sentences.",
+      "tags": [
+        "dating",
+        "story"
+      ],
+      "rev": 1
+    }
+  ]
+}

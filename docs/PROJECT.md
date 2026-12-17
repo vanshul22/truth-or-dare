@@ -10,14 +10,15 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M2 Room Durable Object** merged and live (v0.2.0). Next: **M3a/b content system and launch library** |
+| Current milestone | **M3a Content system** built on branch `m3a-content`. Next: **M3b launch library (480 prompts)** |
 
 | Milestone | Status | Tag |
 |---|---|---|
 | M0 Foundation | Done (heartbeat billing measured: free) | v0.0.0 |
 | M1 Pure engine | Done: 255 tests, engine coverage 98.5% statements / 95.7% branches | v0.1.0 |
 | M2 Room DO + persistence | Done: merged and deployed, 333 tests, production smoke test passed | v0.2.0 |
-| M3a/b Content system and launch content | Not started | — |
+| M3a Content system | Done: schema, lint, near-duplicate check, balance and coverage gates, 384 tests | v0.3.0 |
+| M3b Launch content (480 prompts) | Not started | — |
 | M4 Design system | Not started | — |
 | M5 Entry flows | Not started | — |
 | M6 Lobby, seats, tab guard | Not started | — |
@@ -126,6 +127,21 @@
 **Found while building:** (1) Durable Object SQLite rejects `PRAGMA user_version` (`SQLITE_AUTH`), so the schema version is a row in a `meta` table. (2) A reconnect counts as activity, so it bumps the room version even if nothing visible changed. (3) The RPC type of `init()` loses the error type, so the Worker narrows with `"error" in result`.
 
 **Decisions / open [V]:** the Workers Rate Limiting binding is not used: the per-IP creation brake is best effort in one isolate and the strict limits are inside each room. Whether the binding is available on Free is still [V]. Output-gate wording is still [V]; the code relies on SQLite writes being durable before any message leaves.
+
+### M3a Content system (built 2026-12-17)
+**What exists:**
+- **Authoring format:** `content/decks/<deck>.json`, one file per deck, with `{id, type, difficulty, setting, audience, minPlayers, text, tags, rev}` per prompt (the deck comes from the file). `content/GUIDELINES.md` holds the editorial rules; `content/blocklist.json` holds the word lists.
+- **`shared/content/`** (pure code, in the 90% coverage gate): `schema.ts` (Zod: text 12–180 characters ending in punctuation, no stray or invisible whitespace, ids, tags, revisions), `lint.ts`, `similarity.ts`, `balance.ts`, `library.ts` (loads and validates the JSON, converts to the engine's `Prompt`).
+- **Lint gates (errors):** unique ids, id starts with its deck, difficulty belongs to the deck, audience placement (18+ decks all `adult`; decks without an 18+ pool all `all`), banned terms anywhere (self-harm, minors, violence, illegal or dangerous acts, private data, unfinished markers), **adult wording only in `adult` prompts**, physical-contact wording only in `in-person` prompts, dares are not questions, and **near-duplicates** (character-trigram Jaccard ≥ 0.75 between two prompts of the same type, across all decks).
+- **Launch gates (`pnpm content:launch`, switched on in CI at M3b):** volume per deck against the §8 table, truth/dare split no more lopsided than 60/40, at least 4 prompts per difficulty and type, and **no coverage holes**: for every deck a room may use, each single difficulty, each type and each room mode (mixed rooms only get `any`-setting prompts) the real selector must find a prompt for the smallest group.
+- **Commands:** `pnpm content:check` runs inside `pnpm verify` (so the pre-commit hook and CI fail on bad, duplicate or misplaced content) and prints a per-deck balance table.
+- **Seed content:** 34 real prompts (4 per deck, plus 2 in each 18+ pool) so the whole path runs on real files. The Worker still serves the placeholder prompts until M3b makes the library complete; wiring it earlier would let a room hit an empty pool.
+
+**Verification:** 384 tests (51 more than M2); `shared/content` is at 100% statements and lines and 97.9% branches. Tests cover every lint rule from both sides (what is flagged, what must not be), the launch gates against a synthetic library that exactly meets the targets, and the real files.
+
+**Found while building:** an end-to-end check (putting "hangover" in an all-ages prompt) passed, because the adult list had "hungover" but not "hangover". The word is now listed, and tests run the real blocklist against known-bad and known-innocent text so a gap like this shows up as a failing test.
+
+**Decisions:** (1) Terms match whole words after punctuation and apostrophes are removed, with an explicit `*` for prefixes, because plain substring matching flags innocent words ("bra" in "brave", "strip" in "stripe"). (2) The lint takes the blocklist as a parameter, so tests use tiny lists and the real list can change without touching code. (3) The build runs on `tsx` (a dev dependency) because the shared code uses extensionless imports that Node's built-in TypeScript support does not resolve.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |

@@ -1,0 +1,83 @@
+{
+  "deck": "friends-bold",
+  "prompts": [
+    {
+      "id": "friends-bold-t-001",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the most awkward thing you have ever done to impress someone?",
+      "tags": [
+        "embarrassing"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-002",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Which person here would you least want to be stuck in a lift with, and why?",
+      "tags": [
+        "opinion"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-001",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Do your best impression of another player until someone guesses who it is.",
+      "tags": [
+        "impression"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-002",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Let the group give you a new nickname and answer to it for the next three rounds.",
+      "tags": [
+        "nickname"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-003",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is the most daring thing you have ever done on a first date?",
+      "tags": [
+        "dating"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-003",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Tell the group about your worst hangover and what you did the next day.",
+      "tags": [
+        "night-out"
+      ],
+      "rev": 1
+    }
+  ]
+}

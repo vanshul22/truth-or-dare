@@ -1,0 +1,57 @@
+{
+  "deck": "group-normal",
+  "prompts": [
+    {
+      "id": "group-normal-t-001",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is your most unusual talent?",
+      "tags": [
+        "fun"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-002",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the worst gift you have ever received, and who gave it to you?",
+      "tags": [
+        "story"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-001",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "in-person",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Try to make the person on your right laugh without touching them or speaking.",
+      "tags": [
+        "laugh"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-002",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "in-person",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Invent a handshake with the person on your left and teach it to the group.",
+      "tags": [
+        "creative"
+      ],
+      "rev": 1
+    }
+  ]
+}

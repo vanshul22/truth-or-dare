@@ -18,7 +18,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest run --project unit --coverage",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test"
+    "verify": "pnpm typecheck && pnpm lint && pnpm content:check && pnpm test",
+    "content:check": "tsx scripts/validate-content.ts",
+    "content:launch": "tsx scripts/validate-content.ts --launch"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -36,6 +38,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12",
     "wrangler": "^4.173.1"

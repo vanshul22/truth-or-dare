@@ -176,6 +176,14 @@
 
 **62. (M0/M2) How did you verify that heartbeats are free instead of trusting the docs?** I deployed a throwaway Worker with the same hibernation auto-response, sent one WebSocket and 2,000 pings, and read the Durable Object Requests metric for that window. Billing at 20:1 would have shown about 100 and at 1:1 about 2,000; it showed about 8 (the upgrade plus a few real messages). The measurement turned a documented-but-uncertain claim into a measured one, and I deleted the throwaway Worker afterwards.
 
+**63. (M3a) How do you stop bad content reaching production when anyone can edit a JSON file?** The same way code is protected: a gate in the pre-commit hook and CI. Every file is parsed with a strict schema, then a linter checks what a schema cannot: 18+ wording must sit in prompts marked adult, physical wording must be marked in-person, banned terms are never allowed, and no two prompts of the same type may be near-duplicates. A violation fails the build, so unsafe content cannot merge. Each rule has tests in both directions, one that must be flagged and one that must not.
+
+**64. (M3a) How does the near-duplicate check work, and why that method?** Each prompt is lower-cased, stripped of punctuation and cut into overlapping three-character windows. Two prompts are compared by Jaccard similarity (shared windows divided by all windows); 0.75 or more fails. It catches reworded copies ("What's the most embarrassing song in your playlist?") that an exact match misses, needs no model or service, and runs in milliseconds for 500 prompts. The limit is that it sees spelling, not meaning, so two prompts that ask the same thing in different words still need a reviewer.
+
+**65. (M3a) How do you know the library will never leave a game with nothing to ask?** A coverage check asks the real selector, for every deck a room may use, every single difficulty, truth and dare, every room mode and the smallest group, whether any prompt comes back. Mixed rooms only receive prompts valid for both in-person and remote play, so each cell needs enough of those. Any empty cell fails the launch gate. It is the content-side twin of the engine's invariant tests: define what "never stuck" means, then check it mechanically.
+
+**66. (M3a) Why did a plain word-list filter produce false alarms, and what did you change?** Substring matching flags innocent words: "bra" inside "brave", "strip" inside "stripe". Matching whole words after normalising punctuation removes that class of error, and an explicit `*` marks the few terms that should match any ending (`kiss*`). The lesson is general: a filter's false positives teach people to ignore it, so tune it until a failure always means something.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
