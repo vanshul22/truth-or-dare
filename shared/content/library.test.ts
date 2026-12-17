@@ -3,6 +3,7 @@ import { DECKS } from "../game/decks";
 import { DECK_ID, DECK_IDS, PROMPT_AUDIENCE, PROMPT_SETTING, PROMPT_TYPE } from "../game/enums";
 import { ISSUE_CODE, SEVERITY } from "./issues";
 import { loadBlocklist, loadDeckFiles, loadLibrary } from "./library";
+import { checkLaunchReadiness } from "./balance";
 import { lintLibrary } from "./lint";
 
 /** The real authored files, held to the same gates CI runs through `pnpm content:check`. */
@@ -26,6 +27,11 @@ describe("the authored library", () => {
         if (!info.adultOnly && !info.hasAdultPool) expect(prompt.audience).toBe(PROMPT_AUDIENCE.ALL);
       }
     }
+  });
+
+  it("meets the launch targets: volume, truth/dare balance, no thin cells, no coverage holes", () => {
+    expect(checkLaunchReadiness(loadLibrary())).toEqual([]);
+    expect(loadLibrary()).toHaveLength(480);
   });
 
   it("loads into engine prompts with the deck filled in and no editorial fields", () => {

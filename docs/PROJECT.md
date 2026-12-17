@@ -10,15 +10,15 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M3a Content system** built on branch `m3a-content`. Next: **M3b launch library (480 prompts)** |
+| Current milestone | **M3b Launch library** built on branch `m3b-launch-content` (480 prompts, live in the Worker once merged). Next: **M4 Design system** |
 
 | Milestone | Status | Tag |
 |---|---|---|
 | M0 Foundation | Done (heartbeat billing measured: free) | v0.0.0 |
 | M1 Pure engine | Done: 255 tests, engine coverage 98.5% statements / 95.7% branches | v0.1.0 |
 | M2 Room DO + persistence | Done: merged and deployed, 333 tests, production smoke test passed | v0.2.0 |
-| M3a Content system | Done: schema, lint, near-duplicate check, balance and coverage gates, 384 tests | v0.3.0 |
-| M3b Launch content (480 prompts) | Not started | — |
+| M3a Content system | Done: schema, lint, near-duplicate check, balance and coverage gates | v0.3.0 |
+| M3b Launch content (480 prompts) | Done: all seven decks, launch gates in CI, library served by the Worker, 388 tests; **owner review of wording pending** | v0.3.1 |
 | M4 Design system | Not started | — |
 | M5 Entry flows | Not started | — |
 | M6 Lobby, seats, tab guard | Not started | — |
@@ -142,6 +142,18 @@
 **Found while building:** an end-to-end check (putting "hangover" in an all-ages prompt) passed, because the adult list had "hungover" but not "hangover". The word is now listed, and tests run the real blocklist against known-bad and known-innocent text so a gap like this shows up as a failing test.
 
 **Decisions:** (1) Terms match whole words after punctuation and apostrophes are removed, with an explicit `*` for prefixes, because plain substring matching flags innocent words ("bra" in "brave", "strip" in "stripe"). (2) The lint takes the blocklist as a parameter, so tests use tiny lists and the real list can change without touching code. (3) The build runs on `tsx` (a dev dependency) because the shared code uses extensionless imports that Node's built-in TypeScript support does not resolve.
+
+### M3b Launch content (built 2026-12-17)
+**What exists:**
+- **480 prompts** in `content/decks/`, exactly the §8 table: 60 per deck (30 truths, 30 dares), plus an 18+ pool of 20 (10 and 10) in Friends Bold, Opposite-Gender Friends and Group Bold, and 60 adult prompts in Couples Bold. Every difficulty level of every deck has 4 or more truths and 4 or more dares (most have 10 or 15).
+- **Launch gates are now part of `pnpm verify` and CI** (`pnpm content:launch`): volume, truth/dare balance, no thin cells, and no coverage holes for any deck, difficulty, type or room mode.
+- **The Worker serves the real library** (`worker/prompts/catalog.ts`). The placeholder generator stays only as the engine tests' fixture.
+- **Leak check:** `pnpm content:check-web` runs after the web build in CI and fails if any prompt text appears in `out/`. The library, and the 18+ prompts above all, exist only in the Worker bundle. Checked now: 480 prompts against 26 built files, none found.
+- **Settings mix:** 445 prompts are `any` (work in person and on a call), 35 are `in-person` (touching, holding hands, drawing the person next to you), none are remote-only. Remote and mixed rooms therefore draw from the `any` prompts, which is every deck's full range of difficulties.
+
+**Verification:** 388 tests. Writing the library caught three cross-deck near-duplicates in the first pass (for example "the one thing you would change about…" in two decks) and the blocklist already caught adult wording; all fixed before the gate went on.
+
+**Not yet done (needs the owner):** a human read of the wording. The checks guarantee structure, placement and similarity; they cannot judge taste or tone. The extreme truths and the 18+ pools deserve the closest read; any prompt can be reworded without changing its id behaviour (bump `rev`).
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |

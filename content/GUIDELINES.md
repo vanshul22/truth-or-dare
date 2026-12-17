@@ -37,7 +37,7 @@ in `in-person` prompts (`contact`), dares are not questions, no near-duplicates.
 
 `pnpm content:launch` adds the launch gates: the volume targets (60 per deck, 20 in each 18+ pool, 60 for
 Couples Bold), a truth/dare split no more lopsided than 60/40, at least 4 prompts per difficulty and type, and
-no coverage holes (every room mode and difficulty can always draw a prompt). It turns on in CI at M3b.
+no coverage holes (every room mode and difficulty can always draw a prompt). It runs in `pnpm verify` and CI.
 
 ## Adding a term to the blocklist
 Edit `content/blocklist.json`. Terms are lower-case, matched as whole words after punctuation is removed
