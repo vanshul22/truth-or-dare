@@ -8,7 +8,6 @@ import {
   PROMPT_TYPE_RULE,
   SELECTION_MODE,
   SETTINGS_FAILURE,
-  SETTINGS_PHASE,
   SKIP_UNLIMITED,
   SPIN_LENGTH,
   SPINNER,
@@ -39,31 +38,8 @@ export type SettingKey = keyof RoomSettings;
 export const settingsPatchSchema = roomSettingsSchema.partial();
 export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
 
-export { defaultSettings } from "./settings-options";
-
-const { LOBBY, PAUSED, AWAITING_SPIN, LOCKED } = SETTINGS_PHASE;
-const EDITABLE_BETWEEN_TURNS: readonly SettingsPhase[] = [LOBBY, PAUSED, AWAITING_SPIN];
-const ANYTIME: readonly SettingsPhase[] = [LOBBY, PAUSED, AWAITING_SPIN, LOCKED];
-
-const CHANGEABLE_IN: Readonly<Record<SettingKey, readonly SettingsPhase[]>> = {
-  deck: EDITABLE_BETWEEN_TURNS,
-  difficulties: EDITABLE_BETWEEN_TURNS,
-  promptTypes: EDITABLE_BETWEEN_TURNS,
-  selection: EDITABLE_BETWEEN_TURNS,
-  avoidRepeat: EDITABLE_BETWEEN_TURNS,
-  spinner: EDITABLE_BETWEEN_TURNS,
-  spinLength: EDITABLE_BETWEEN_TURNS,
-  whoCanSpin: EDITABLE_BETWEEN_TURNS,
-  skipsPerTurn: EDITABLE_BETWEEN_TURNS,
-  respinsPerTurn: EDITABLE_BETWEEN_TURNS,
-  maxPlayers: [LOBBY],
-  lateJoin: ANYTIME,
-  showPassCounts: ANYTIME,
-};
-
-export function canChangeSetting(key: SettingKey, phase: SettingsPhase): boolean {
-  return CHANGEABLE_IN[key].includes(phase);
-}
+export { canChangeSetting, defaultSettings } from "./settings-options";
+import { canChangeSetting } from "./settings-options";
 
 export type SettingsContext = { isAdult: boolean; playerCount: number };
 
