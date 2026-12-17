@@ -36,6 +36,7 @@
 | Heavy-use estimate | 300 rooms × 8 players × 2 h/day → over the SQLite write and duration limits | Estimate [E] |
 | Room DO tests (M2) | 333 tests total; 58 run inside the Workers runtime (eviction, write failure, expiry, abuse) | Measured |
 | Engine tests (M1) | 255 total; engine coverage 98.5% statements, 95.7% branches (gate: 90%/85%); simulation = 50 games × 300 random inputs | Measured |
+| Entry-flow checks (M5) | 563 unit tests; 27 real-browser checks; axe clean over 132 page states; Lighthouse A11y, Best Practices, SEO 100 and performance 86 on landing (gate was 90) | Measured |
 | Measured results | **[RESULT: fill in at M10 from the dashboards]** | — |
 
 ## 4. Questions and answers
@@ -198,10 +199,27 @@
 
 **73. (M4) Did you hit a performance surprise?** Yes, twice. The plan said the landing page should ship under 90 KB of JavaScript; measuring the untouched skeleton showed 180 KB, nearly all framework, so the budget was never reachable and is now re-baselined. And importing Zod for six trivial checks added about 30 KB on every page, so the preferences use small hand-written checks. Lesson: measure the baseline before setting a budget, and watch what a convenience library costs on the first page.
 
+**74. (M5) Why does the browser never import Zod when the server uses it?** Zod added about 30 KB gzipped to every page, and the landing page is the first thing a visitor sees. So the client has small hand-written checks and a Zod-free module for shared defaults and choices. The risk of writing a rule twice is covered by drift tests that run the real Zod schemas against the client's checks, so a change on one side fails a test instead of shipping a mismatch.
+
+**75. (M5) The page shows values saved in the browser. How do you avoid a hydration mismatch?** The server cannot know the stored nickname or deck, so the first client render must match the server HTML. A small hook reports whether the code is running in the browser, and the form is remounted with a different key once it is, starting from the stored values. That avoids both the mismatch warning and setting state inside an effect, and the form shows blank for one frame instead of flickering between values.
+
+**76. (M5) How do you stop a non-adult room from using the adult deck?** In two places, for different reasons. The wizard locks the deck and drops it when 18+ is switched off, which is for the user. The Worker refuses the request anyway (the room must be created with attestation, and the adult-only deck is rejected in an all-ages room), because anything in the browser can be bypassed. The end-to-end test sends the bad requests directly and checks for the 400 responses, so the server rule is proven without the UI.
+
+**77. (M5) What stops one browser taking two seats in the same room?** The seat (player id, token, epoch) is stored per room code in the browser, and the join screen checks it first: a browser that already holds a seat is offered "Go to the room" instead of a second join. The server enforces the same rule with a hash of the device id (M2). The browser check is the friendly path and the server check is the real one. A private window can still bypass it, which is documented as a best-effort limit because the product has no accounts.
+
+**78. (M5) The owner said five themes looked flat. What did you change?** The themes differed only by hue, so I changed what makes a theme recognisable: the atmosphere behind the page (glowing orbs, a perspective grid floor, pixel stars, confetti shapes), the card shape (gradient-lit border, hairline, pixel-notched steps, a hard outline shadow, a double rule with gold corners) and the title style. All of it is CSS using masks, pseudo-elements and shadows, never a background colour, so the colour tokens and the automatic contrast test stay in charge. Motion layers stop in Reduced and Off. I checked 24 screenshots by eye, and two title effects that smudged (stacked shadows) were simplified.
+
+**79. (M5) What did the accessibility audit find that you would not have seen by eye?** Three real problems. The 18+ badge sat over a lightened part of a deck cover and was below 4.5:1; error text in the dare colour was too faint in light themes; and a card used a level-three heading directly under the page title. The fixes were an opaque badge, normal-coloured error text with a warning icon (so colour is not the only signal), and a correct heading level. The audit runs axe over every theme, mode and screen (132 states), so a theme change cannot quietly reintroduce them.
+
+**80. (M5) Lighthouse performance came out at 86, not 90. What did you do?** I measured before guessing. Accessibility, best practices and SEO were all 100. The real largest paint was 1.5 s, but Lighthouse's simulated throttling gives about 3.3 s, and the cost was framework JavaScript on the main thread. I fixed what was fixable (font preload, loading the preferences panel only when opened, and serving the local build compressed with long cache headers, as production does) and moved the score from the mid 60s to 86. The rest is the framework baseline from M4, so the honest answer is to record the deviation and re-baseline the JavaScript budget at hardening, not to hack the score.
+
+**81. (M5) A test showed 404 errors in the console that production does not have. How did you find out?** The static export writes its prefetch files at one path but Next asks for a slightly different one. Vercel maps it, my local test server did not, so every page logged missing files. I confirmed on the live site that the requested path returns 200, then taught the local server the same mapping. A Windows detail cost one more attempt: path normalising flips slashes, so the mapping has to run before it. Lesson: when a test environment differs from production, prove what production does before changing the app.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
 | M2 Room DO | Rooms must survive eviction without corrupting a game | Persist and recover state with free-tier write limits | Write-through to one hot row; `cmdId` results in the same write | **[RESULT]** |
+| M5 Entry flows | The owner found five of six themes flat; the first Lighthouse run scored 66-74 | Make the themes distinctive without breaking contrast, and bring performance up | Decoration layers via masks and pseudo-elements, axe over every theme, font preload, lazy panel, compressed local server | Themes reviewed in 24 screenshots, axe clean, performance 86 (gate 90, documented) |
 | M6 Tab guard | One browser could act as two players | Prevent it without accounts | Web Locks + BroadcastChannel + device binding | **[RESULT]** |
 | M7 Spinners | Devices must show the same result | Synchronized animation | Server-set angle and start time, clock offset, fast-forward | **[RESULT]** |
 | M10 Capacity | Estimates may be wrong | Compare estimates to dashboards | Capacity test (load script against a local Worker, then production smoke) | **[RESULT]** |

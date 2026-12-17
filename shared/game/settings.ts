@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_MAX_PLAYERS, HARD_MAX_PLAYERS, MIN_PLAYERS } from "./constants";
+import { HARD_MAX_PLAYERS, MIN_PLAYERS } from "./constants";
 import { DECKS, isDeckAllowed } from "./decks";
 import {
   DECK_ID,
@@ -13,7 +13,6 @@ import {
   SPIN_LENGTH,
   SPINNER,
   WHO_CAN_SPIN,
-  type DeckId,
   type SettingsPhase,
 } from "./enums";
 
@@ -40,23 +39,7 @@ export type SettingKey = keyof RoomSettings;
 export const settingsPatchSchema = roomSettingsSchema.partial();
 export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
 
-export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSettings {
-  return {
-    deck,
-    difficulties: [...DECKS[deck].difficulties],
-    promptTypes: PROMPT_TYPE_RULE.BOTH,
-    selection: SELECTION_MODE.RANDOM,
-    avoidRepeat: true,
-    spinner: SPINNER.BOTTLE,
-    spinLength: SPIN_LENGTH.NORMAL,
-    whoCanSpin: WHO_CAN_SPIN.HOST_AND_CURRENT,
-    skipsPerTurn: 2,
-    respinsPerTurn: 1,
-    maxPlayers: DEFAULT_MAX_PLAYERS,
-    lateJoin: true,
-    showPassCounts: true,
-  };
-}
+export { defaultSettings } from "./settings-options";
 
 const { LOBBY, PAUSED, AWAITING_SPIN, LOCKED } = SETTINGS_PHASE;
 const EDITABLE_BETWEEN_TURNS: readonly SettingsPhase[] = [LOBBY, PAUSED, AWAITING_SPIN];

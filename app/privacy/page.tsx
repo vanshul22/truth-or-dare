@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { DocPage, DocSection } from "@/components/DocPage";
+import { ROUTES } from "@/features/entry/constants";
+import { REPOSITORY_URL } from "@/components/SiteFooter";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "What Truth or Dare keeps about you (very little), where it is stored and when it is deleted.",
+  alternates: { canonical: ROUTES.PRIVACY },
+};
+
+export default function PrivacyPage() {
+  return (
+    <DocPage title="Privacy" intro="We built this game to need almost nothing from you. Here is everything it keeps, in plain words. Last updated 17 December 2026.">
+      <DocSection title="What we don't do">
+        <ul>
+          <li>There are no accounts, passwords or email addresses.</li>
+          <li>There are no ads, no analytics and no tracking cookies.</li>
+          <li>We don&apos;t sell or share data, and we don&apos;t keep chat or game history.</li>
+        </ul>
+      </DocSection>
+
+      <DocSection title="What the game keeps while a room exists">
+        <ul>
+          <li>
+            <strong>Your nickname</strong> and your seat, scores and turns, held on the game server for as long as the room is open.
+          </li>
+          <li>
+            <strong>A secret seat key</strong> that lets your browser come back after a refresh or a lost connection. The server keeps only a scrambled (hashed) copy.
+          </li>
+          <li>
+            <strong>A random browser ID</strong> that stops one browser from taking two seats in the same room. It isn&apos;t a fingerprint, it is random, and the server keeps only a hashed copy.
+          </li>
+        </ul>
+        <p>
+          A room is deleted automatically: after 30 minutes with no activity, 10 minutes after the last person disconnects, 15 minutes after a game ends, and at the very latest 12 hours after it was
+          created.
+        </p>
+      </DocSection>
+
+      <DocSection title="What stays on your device">
+        <p>
+          Your look and sound choices, your last nickname, your last game setup and your seat keys are saved in your browser&apos;s local storage. They are never sent anywhere except the seat key and
+          browser ID, which prove who you are to the room. Clearing your site data erases all of it.
+        </p>
+      </DocSection>
+
+      <DocSection title="Who hosts it">
+        <p>
+          The website is served by Vercel and the game server runs on Cloudflare. Like any web host, they process requests and may keep standard technical logs, which can include IP addresses, for a
+          short time (Cloudflare&apos;s request logs are kept for about a week). The game itself does not store IP addresses. A temporary counter in the server&apos;s memory uses them to slow down abuse and
+          is not written anywhere.
+        </p>
+      </DocSection>
+
+      <DocSection title="Age and 18+ content">
+        <p>
+          Adult prompts appear only in rooms created as 18+, and everyone in those rooms confirms they are 18 or older. That is a self-declaration, not age verification, so please use judgement about who
+          you invite. See the <Link href={ROUTES.RULES} className="font-semibold text-primary underline underline-offset-4">rules</Link>.
+        </p>
+      </DocSection>
+
+      <DocSection title="Questions or problems">
+        <p>
+          The project is open source. Open an issue at{" "}
+          <a href={`${REPOSITORY_URL}/issues`} rel="noreferrer" className="font-semibold text-primary underline underline-offset-4">
+            the project&apos;s issue tracker
+          </a>{" "}
+          and we will respond there.
+        </p>
+      </DocSection>
+    </DocPage>
+  );
+}

@@ -1,24 +1,35 @@
 import {
+  ArrowLeft,
+  ArrowRight,
   Check,
   Copy,
   Crown,
+  DoorOpen,
   Flame,
   Hand,
   Heart,
   HeartHandshake,
+  Info,
+  KeyRound,
+  LoaderCircle,
+  Lock,
   MessageCircleQuestionMark,
   Monitor,
+  MonitorSmartphone,
   Moon,
   Palette,
   PartyPopper,
   PenLine,
   RotateCw,
   Settings,
+  ShieldCheck,
   Share2,
+  Smartphone,
   SkipForward,
   Smile,
   Sparkles,
   Sun,
+  TriangleAlert,
   Type,
   UserX,
   Users,
@@ -29,7 +40,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { DECK_ID, SPINNER, type DeckId, type Spinner } from "../../shared/game/enums";
+import { DECK_ID, ROOM_MODE, SPINNER, type DeckId, type RoomMode, type Spinner } from "../../shared/game/enums";
 import { BottleIcon, WheelIcon } from "./custom";
 
 export type AppIcon = LucideIcon;
@@ -57,6 +68,15 @@ export const ICON = {
   LIGHT: Sun,
   DARK: Moon,
   SYSTEM: Monitor,
+  ARROW_RIGHT: ArrowRight,
+  ARROW_BACK: ArrowLeft,
+  LOCK: Lock,
+  SHIELD: ShieldCheck,
+  WARNING: TriangleAlert,
+  INFO: Info,
+  LOADING: LoaderCircle,
+  KEY: KeyRound,
+  DOOR: DoorOpen,
 } as const;
 
 export const DECK_ICON: Readonly<Record<DeckId, AppIcon>> = {
@@ -67,6 +87,12 @@ export const DECK_ICON: Readonly<Record<DeckId, AppIcon>> = {
   [DECK_ID.OPPOSITE_GENDER_FRIENDS]: Users,
   [DECK_ID.GROUP_NORMAL]: PartyPopper,
   [DECK_ID.GROUP_BOLD]: Flame,
+};
+
+export const MODE_ICON: Readonly<Record<RoomMode, AppIcon>> = {
+  [ROOM_MODE.LOCAL]: Users,
+  [ROOM_MODE.REMOTE]: Smartphone,
+  [ROOM_MODE.MIXED]: MonitorSmartphone,
 };
 
 export const SPINNER_ICON: Readonly<Record<Spinner, AppIcon>> = {

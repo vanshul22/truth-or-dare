@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { ValueOf } from "../game/enums";
 import { commandSchema, MAX_FRAME_BYTES, type Command } from "./commands";
 import { ERROR_CODE, type ErrorCode, type ProtocolError } from "./errors";
+import { DEVICE_ID_LENGTH } from "./ids";
 import type { Notice } from "./notices";
 import type { RoomSnapshot } from "./snapshot";
 
@@ -21,7 +22,7 @@ export const SERVER_MESSAGE = {
 const urlSafe = (min: number, max: number) => z.string().regex(new RegExp(`^[A-Za-z0-9_-]{${min},${max}}$`));
 
 /** Random per browser (kept in localStorage), sent in `hello`, stored on the server only as a salted hash. */
-export const deviceIdSchema = urlSafe(16, 64);
+export const deviceIdSchema = urlSafe(DEVICE_ID_LENGTH.MIN, DEVICE_ID_LENGTH.MAX);
 export const guestTokenSchema = urlSafe(16, 128);
 
 export const helloSchema = z

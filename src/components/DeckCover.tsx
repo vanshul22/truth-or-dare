@@ -30,7 +30,7 @@ export function DeckCover({ deck }: { deck: DeckId }) {
       <span className="absolute top-4 left-5" aria-hidden="true">
         <Icon icon={DECK_ICON[deck]} size={44} />
       </span>
-      {info.adultOnly || info.hasAdultPool ? <AdultBadge className="absolute top-4 right-4 border-current! text-current!" /> : null}
+      {info.adultOnly || info.hasAdultPool ? <AdultBadge className="absolute top-4 right-4 border-border!" /> : null}
       <span className="font-display text-lg leading-tight font-bold">{info.label}</span>
     </div>
   );
