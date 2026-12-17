@@ -1,0 +1,45 @@
+# Prompt writing guidelines
+
+Everything in `content/decks/*.json` follows these rules. The machine-checkable ones are enforced by
+`pnpm content:check` (part of `pnpm verify` and CI); the rest are checked in review.
+
+## Format
+One file per deck. Each prompt:
+
+| Field | Rule |
+|---|---|
+| `id` | `<deck>-<t or d>-<three digits>`, for example `friends-bold-t-007`. Unique across the library and **never reused**: the game remembers shown ids to avoid repeats. |
+| `type` | `truth` (a question or confession) or `dare` (an action). A dare is never phrased as a question. |
+| `difficulty` | One of the deck's levels (see `shared/game/decks.ts`). |
+| `setting` | `any` works in person and on a call. `in-person` needs people in the same room. `remote` only makes sense on a call. Remote and mixed rooms only receive `any` (mixed) or `remote` prompts, so every deck level needs plenty of `any`. |
+| `audience` | `all`, or `adult` for the 18+ pool. 18+ decks (Couples Bold) are `adult` throughout; decks with no 18+ pool are `all` throughout. |
+| `minPlayers` | 2–16. Use 3 or more when the prompt refers to "the group", "the person on your left", and so on. |
+| `text` | 12–180 characters, one sentence or two short ones, ends with `.`, `?`, `!` or `…`, no double spaces, no invisible characters. Plain English, no slang that dates quickly. |
+| `tags` | Up to 5 lowercase words joined by hyphens (`night-out`), for future filtering. |
+| `rev` | Starts at 1. Bump it when the wording changes; keep the `id`. |
+
+## Content rules
+1. **Consent first.** Every prompt can be passed at no cost, but write nothing that is only fun if the player cannot refuse. No pressure phrases ("you must", "no excuses").
+2. **Nothing dangerous or illegal.** No self-harm, no drugs, no driving or climbing stunts, no holding breath, no ingesting things, no weapons, no violence.
+3. **Nothing that exposes private data.** No passwords, codes, bank details, home addresses or live location. Contacting someone who is not in the game is allowed only if harmless (for example singing happy birthday), never deceptive or upsetting.
+4. **No minors, no hate, no humiliation of a protected group.** Reviewers reject anything that punches down. Slurs are never added to the blocklist as examples; they are caught in review.
+5. **Physical contact is in-person only.** Anything touching, hugging, kissing, feeding, lifting or carrying must be `in-person` and, in all-ages decks, mild.
+6. **18+ means adult themes between consenting adults, not explicit content.** Romance, flirting, dating history, nights out and alcohol references belong in the 18+ pool. Nothing graphic, nothing coercive, nothing about a named real person.
+7. **No names.** Prompts address "you", "your partner", "the person on your left", never a specific player.
+8. **Truths invite a story**, not a yes/no. **Dares are doable in one minute** with what is in the room, and have a clear end.
+9. **Difficulty is about social risk, not danger.** Easy is safe with strangers, medium with acquaintances, hard with close friends, extreme with people who already trust each other.
+10. **No near-duplicates.** Rewording a prompt keeps it the same prompt: the check fails at 75% character-trigram similarity between two prompts of the same type, across all decks.
+
+## Checks (`pnpm content:check`)
+Schema, unique ids, id prefix, difficulty belongs to the deck, audience placement per deck, banned terms
+(`content/blocklist.json`, `banned`), adult wording only in `adult` prompts (`adultOnly`), physical wording only
+in `in-person` prompts (`contact`), dares are not questions, no near-duplicates.
+
+`pnpm content:launch` adds the launch gates: the volume targets (60 per deck, 20 in each 18+ pool, 60 for
+Couples Bold), a truth/dare split no more lopsided than 60/40, at least 4 prompts per difficulty and type, and
+no coverage holes (every room mode and difficulty can always draw a prompt). It turns on in CI at M3b.
+
+## Adding a term to the blocklist
+Edit `content/blocklist.json`. Terms are lower-case, matched as whole words after punctuation is removed
+("self-harm" matches "self harm"); a trailing `*` matches any ending (`kiss*` → kissing). Add a test case in
+`shared/content/lint.test.ts` if the term needs a special rule.

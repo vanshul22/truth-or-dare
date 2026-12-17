@@ -1,0 +1,21 @@
+{
+  "banned": {
+    "self-harm": ["suicide", "suicidal", "self harm", "self-harm", "kill yourself", "cut yourself", "overdose"],
+    "minors": ["underage", "under age", "pedo*", "paedo*", "schoolgirl", "schoolboy"],
+    "violence": ["rape*", "molest*", "assault*", "abuse*", "murder*", "stab*", "torture*", "choke", "choking"],
+    "illegal-or-dangerous": ["cocaine", "heroin", "meth", "marijuana", "weed", "drunk driving", "drive drunk", "drive while drunk", "bleach", "jump off", "jump from", "hold your breath until"],
+    "privacy": ["password*", "passcode", "pin number", "otp", "aadhaar", "bank account", "card number", "home address", "share your location", "send your location"],
+    "unfinished": ["todo", "tbd", "lorem", "placeholder", "xxx"]
+  },
+  "adultOnly": [
+    "sex*", "sexual*", "naked", "nude*", "topless", "striptease", "strip", "stripping", "lingerie", "underwear", "bra", "bras",
+    "thong", "boxers", "hookup", "hook up", "make out", "making out", "makeout", "turn on", "turned on", "turn ons", "orgasm*",
+    "fetish*", "kink*", "one night stand", "foreplay", "erotic*", "arous*", "seduc*", "dirty talk", "hickey*", "lap dance",
+    "body count", "virgin*", "french kiss*", "passionate*",
+    "drunk", "wasted", "hungover", "hangover*", "tipsy", "alcohol*", "beer", "vodka", "whisky", "whiskey", "tequila", "wine", "cigarette*", "smoking"
+  ],
+  "contact": [
+    "kiss*", "hug*", "touch*", "slap*", "tickl*", "cuddl*", "lap", "piggyback", "carry", "massag*", "hold hands", "hold his hand",
+    "hold her hand", "wrestl*", "high five", "poke*", "pinch*", "lick*", "bite*", "spank*", "sit on", "dance with"
+  ]
+}

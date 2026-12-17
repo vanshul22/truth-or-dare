@@ -1,0 +1,85 @@
+{
+  "deck": "group-bold",
+  "prompts": [
+    {
+      "id": "group-bold-t-001",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "What is the biggest secret you have kept from this group?",
+      "tags": [
+        "confession"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "group-bold-t-002",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Who in this group would survive longest in a disaster, and who would be gone first?",
+      "tags": [
+        "opinion"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "group-bold-d-001",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Let the group choose a song and dance to it for thirty seconds.",
+      "tags": [
+        "dance"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "group-bold-d-002",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Call a friend who is not here and sing them happy birthday.",
+      "tags": [
+        "phone",
+        "singing"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "group-bold-t-003",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is the most reckless thing you have done after a night out?",
+      "tags": [
+        "night-out"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "group-bold-d-003",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 3,
+      "text": "Act out your most memorable night out, without speaking, until someone guesses it.",
+      "tags": [
+        "night-out",
+        "acting"
+      ],
+      "rev": 1
+    }
+  ]
+}

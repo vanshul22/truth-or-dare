@@ -1,0 +1,57 @@
+{
+  "deck": "friends-normal",
+  "prompts": [
+    {
+      "id": "friends-normal-t-001",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the most embarrassing song on your playlist?",
+      "tags": [
+        "music"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-002",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is a small lie you tell all the time without anyone noticing?",
+      "tags": [
+        "confession"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-001",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Speak in a dramatic movie-trailer voice until your next turn.",
+      "tags": [
+        "voice"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-002",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Sing the chorus of the last song you listened to, as loudly as you can.",
+      "tags": [
+        "music"
+      ],
+      "rev": 1
+    }
+  ]
+}

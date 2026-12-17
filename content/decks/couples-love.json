@@ -1,0 +1,58 @@
+{
+  "deck": "couples-love",
+  "prompts": [
+    {
+      "id": "couples-love-t-001",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What was your first impression of your partner?",
+      "tags": [
+        "partner",
+        "memories"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-002",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is one small thing your partner does that makes your whole day better?",
+      "tags": [
+        "partner"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-001",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Say three things you admire about your partner in under thirty seconds.",
+      "tags": [
+        "compliment"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-002",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Write a two-line poem about your partner and read it out loud.",
+      "tags": [
+        "creative"
+      ],
+      "rev": 1
+    }
+  ]
+}

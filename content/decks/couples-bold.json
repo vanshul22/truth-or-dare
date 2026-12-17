@@ -1,0 +1,58 @@
+{
+  "deck": "couples-bold",
+  "prompts": [
+    {
+      "id": "couples-bold-t-001",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is the most attractive thing your partner does without realising it?",
+      "tags": [
+        "partner"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-002",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is a fantasy date night you have never dared to suggest?",
+      "tags": [
+        "partner",
+        "dating"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-001",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Whisper something you love about your partner so quietly that only they can hear it.",
+      "tags": [
+        "whisper"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-002",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Give your partner a shoulder massage for one full minute.",
+      "tags": [
+        "massage"
+      ],
+      "rev": 1
+    }
+  ]
+}
