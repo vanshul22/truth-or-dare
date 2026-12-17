@@ -55,7 +55,7 @@ export default function DesignPage() {
         <Link href="/" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
           ← Back
         </Link>
-        <h1 className="font-display text-4xl font-extrabold tracking-tight">Look and feel</h1>
+        <h1 className="hero-title font-display text-5xl font-extrabold tracking-tight">Look and feel</h1>
         <p className="max-w-prose text-muted">Six themes in light and dark. Your choices are saved on this device only and apply across every open tab.</p>
       </header>
 

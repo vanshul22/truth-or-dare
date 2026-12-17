@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { BubbleField } from "@/components/BubbleField";
+import { ThemeBackdrop } from "@/components/ThemeBackdrop";
 import { publicEnv } from "@/config/env";
 import { PrefsEffects } from "@/prefs/PrefsEffects";
 import { THEME_INIT_SCRIPT_PATH } from "@/theme/constants";
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-dvh antialiased">
         <PrefsEffects />
+        <ThemeBackdrop />
         <BubbleField />
         <div className="relative z-10">{children}</div>
       </body>

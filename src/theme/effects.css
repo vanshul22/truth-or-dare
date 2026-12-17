@@ -58,6 +58,7 @@ body {
 /* In the components layer so Tailwind utilities (bg-truth, rounded-full...) can still override them. */
 @layer components {
   .card {
+    position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--r-card);
@@ -69,66 +70,298 @@ body {
   }
 }
 
-/* Neon: a soft aurora behind everything, gradient-lit primary buttons. */
-[data-theme="neon"] body,
-[data-theme="neon"].theme-scope {
-  background-image:
-    radial-gradient(60rem 30rem at 10% -10%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
-    radial-gradient(50rem 28rem at 100% 0%, color-mix(in srgb, var(--truth) 14%, transparent), transparent 70%);
-  background-attachment: fixed;
+/*
+ * Each theme gets three things the tokens cannot express: an atmosphere (a layer behind the page),
+ * a shape language (how cards and buttons are built) and a voice for big titles (`.hero-title`).
+ * Colours always come from the generated variables, so every rule works in light and dark.
+ */
+
+/* ---- Backdrops: decorative layers behind the page. Only the active theme's layers are shown. ---- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.backdrop > * {
+  display: none;
+  position: absolute;
+}
+[data-theme="neon"] .bd-orbs,
+[data-theme="neon"] .bd-floor,
+[data-theme="retro"] .bd-floor,
+[data-theme="retro"] .bd-stars,
+[data-theme="playful"] .bd-confetti {
+  display: block;
+}
+
+/* Soft glowing orbs (Neon). */
+.bd-orbs {
+  inset: -10%;
+  background:
+    radial-gradient(38rem 24rem at 12% 8%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 70%),
+    radial-gradient(34rem 22rem at 92% 16%, color-mix(in srgb, var(--truth) 20%, transparent), transparent 70%),
+    radial-gradient(40rem 26rem at 60% 105%, color-mix(in srgb, var(--dare) 18%, transparent), transparent 70%);
+  animation: orb-drift 22s ease-in-out infinite alternate;
+}
+@keyframes orb-drift {
+  to {
+    transform: translate3d(2%, 3%, 0) scale(1.06);
+  }
+}
+
+/* A grid floor that glides toward you (Neon, Retro). */
+.bd-floor {
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 46vh;
+  overflow: hidden;
+  transform: perspective(520px) rotateX(63deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 88%);
+  mask-image: linear-gradient(to top, #000 10%, transparent 88%);
+}
+.bd-floor::before {
+  content: "";
+  position: absolute;
+  inset: -56px 0 0;
+  background-image: linear-gradient(var(--floor) 2px, transparent 2px), linear-gradient(90deg, var(--floor) 2px, transparent 2px);
+  background-size: 56px 56px;
+  animation: floor-glide 2.6s linear infinite;
+}
+@keyframes floor-glide {
+  to {
+    transform: translate3d(0, 56px, 0);
+  }
+}
+[data-theme="neon"] .bd-floor {
+  --floor: color-mix(in srgb, var(--primary) 34%, transparent);
+}
+[data-theme="retro"] .bd-floor {
+  --floor: color-mix(in srgb, var(--dare) 42%, transparent);
+  height: 38vh;
+}
+
+/* Pixel stars (Retro). */
+.bd-stars {
+  inset: 0;
+  background: var(--text);
+  opacity: 0.32;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cpath d='M20 30h4v4h-4zM150 20h4v4h-4zM90 70h4v4h-4zM190 90h4v4h-4zM40 130h4v4h-4zM120 150h6v6h-6zM200 180h4v4h-4zM70 200h4v4h-4zM168 56h2v2h-2zM12 90h2v2h-2zM108 14h2v2h-2zM60 170h2v2h-2z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cpath d='M20 30h4v4h-4zM150 20h4v4h-4zM90 70h4v4h-4zM190 90h4v4h-4zM40 130h4v4h-4zM120 150h6v6h-6zM200 180h4v4h-4zM70 200h4v4h-4zM168 56h2v2h-2zM12 90h2v2h-2zM108 14h2v2h-2zM60 170h2v2h-2z'/%3E%3C/svg%3E");
+  animation: twinkle 3.2s steps(2, end) infinite;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.16;
+  }
+}
+
+/* Confetti (Playful): three tiles in the theme's three accents, bobbing at different speeds. */
+.bd-confetti {
+  inset: -24px;
+  opacity: 0.13;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  animation: confetti-bob 9s ease-in-out infinite alternate;
+}
+.bd-confetti-a {
+  background: var(--primary);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round'%3E%3Ccircle cx='40' cy='50' r='11' fill='%23000' stroke='none'/%3E%3Cpath d='M180 30v26M167 43h26'/%3E%3Ccircle cx='120' cy='150' r='15'/%3E%3Cpath d='M30 210l20-30 20 30z' fill='%23000' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round'%3E%3Ccircle cx='40' cy='50' r='11' fill='%23000' stroke='none'/%3E%3Cpath d='M180 30v26M167 43h26'/%3E%3Ccircle cx='120' cy='150' r='15'/%3E%3Cpath d='M30 210l20-30 20 30z' fill='%23000' stroke-linejoin='round'/%3E%3C/svg%3E");
+  -webkit-mask-size: 260px 260px;
+  mask-size: 260px 260px;
+}
+.bd-confetti-b {
+  background: var(--truth);
+  animation-duration: 12s;
+  animation-direction: alternate-reverse;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 90q15-20 30 0t30 0 30 0'/%3E%3Cpath d='M220 60l6 14 14 6-14 6-6 14-6-14-14-6 14-6z' fill='%23000' stroke='none'/%3E%3Ccircle cx='230' cy='210' r='9' fill='%23000' stroke='none'/%3E%3Cpath d='M90 240q15-20 30 0t30 0'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 90q15-20 30 0t30 0 30 0'/%3E%3Cpath d='M220 60l6 14 14 6-14 6-6 14-6-14-14-6 14-6z' fill='%23000' stroke='none'/%3E%3Ccircle cx='230' cy='210' r='9' fill='%23000' stroke='none'/%3E%3Cpath d='M90 240q15-20 30 0t30 0'/%3E%3C/svg%3E");
+  -webkit-mask-size: 300px 300px;
+  mask-size: 300px 300px;
+}
+.bd-confetti-c {
+  background: var(--dare);
+  animation-duration: 15s;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round'%3E%3Ccircle cx='70' cy='260' r='12'/%3E%3Cpath d='M250 120v22M239 131h22'/%3E%3Ccircle cx='290' cy='40' r='8' fill='%23000' stroke='none'/%3E%3Cpath d='M130 60l16 26-32 0z' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340' fill='none' stroke='%23000' stroke-width='6' stroke-linecap='round'%3E%3Ccircle cx='70' cy='260' r='12'/%3E%3Cpath d='M250 120v22M239 131h22'/%3E%3Ccircle cx='290' cy='40' r='8' fill='%23000' stroke='none'/%3E%3Cpath d='M130 60l16 26-32 0z' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+  -webkit-mask-size: 340px 340px;
+  mask-size: 340px 340px;
+}
+@keyframes confetti-bob {
+  to {
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+/* ---- Neon: an aurora, a glowing grid floor, gradient-lit edges and titles. ---- */
+[data-theme="neon"] .card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 85%, transparent), color-mix(in srgb, var(--truth) 35%, transparent) 55%, color-mix(in srgb, var(--dare) 70%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 [data-theme="neon"] .btn-primary {
-  background-image: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--dare)));
-  --btn-shadow: 0 6px 22px color-mix(in srgb, var(--primary) 40%, transparent);
+  background-image: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 50%, var(--dare)));
+  --btn-shadow: 0 6px 24px color-mix(in srgb, var(--primary) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+[data-theme="neon"] .hero-title {
+  background-image: linear-gradient(100deg, var(--primary), var(--truth) 55%, var(--dare));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--primary) 45%, transparent));
 }
 
-/* Minimal: hairlines, no decoration, generous space. */
+/* ---- Minimal: a faint dot grid, hairline cards, tight type. Restraint is the point. ---- */
+[data-theme="minimal"] body,
+[data-theme="minimal"].theme-scope {
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 11%, transparent) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
 [data-theme="minimal"] .card {
-  box-shadow: none;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent), 0 14px 28px -20px color-mix(in srgb, var(--text) 40%, transparent);
+}
+[data-theme="minimal"] .btn {
+  letter-spacing: -0.01em;
+}
+[data-theme="minimal"] .btn-primary {
+  --btn-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.25);
+}
+[data-theme="minimal"] .hero-title {
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+[data-theme="minimal"] .font-display {
+  letter-spacing: -0.02em;
 }
 
-/* Retro: pixel-sharp edges, hard offset shadows, a faint scanline. */
+/* ---- Retro: pixel-notched boxes, a grid horizon, twinkling stars, shouty buttons. ---- */
 [data-theme="retro"] body,
 [data-theme="retro"].theme-scope {
-  background-image: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--text) 4%, transparent) 3px 4px);
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--text) 5%, transparent) 3px 4px),
+    radial-gradient(70rem 26rem at 50% 118%, color-mix(in srgb, var(--dare) 24%, transparent), transparent 70%);
+  background-attachment: fixed, fixed;
 }
 [data-theme="retro"] .card {
-  border-width: 2px;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    -4px 0 0 0 var(--border),
+    4px 0 0 0 var(--border),
+    0 -4px 0 0 var(--border),
+    0 4px 0 0 var(--border),
+    10px 10px 0 0 color-mix(in srgb, var(--primary) 55%, transparent);
+  margin: 4px;
 }
 [data-theme="retro"] .btn {
-  border: 2px solid var(--border);
-  --btn-shadow: 3px 3px 0 var(--border);
+  border: 0;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.86em;
+  --btn-shadow: -3px 0 0 0 var(--text), 3px 0 0 0 var(--text), 0 -3px 0 0 var(--text), 0 3px 0 0 var(--text), 6px 6px 0 0 color-mix(in srgb, var(--text) 35%, transparent);
 }
 [data-theme="retro"] .btn:active {
-  transform: translate(2px, 2px);
-  --btn-shadow: 1px 1px 0 var(--border);
+  transform: translate(3px, 3px);
+  --btn-shadow: -3px 0 0 0 var(--text), 3px 0 0 0 var(--text), 0 -3px 0 0 var(--text), 0 3px 0 0 var(--text), 2px 2px 0 0 color-mix(in srgb, var(--text) 35%, transparent);
 }
 [data-theme="retro"] .font-display {
   font-size: 0.78em;
   line-height: 1.6;
   letter-spacing: 0.02em;
 }
+[data-theme="retro"] .hero-title {
+  text-shadow: 3px 3px 0 var(--dare);
+  line-height: 1.4;
+}
 
-/* Playful: chunky, bouncy, a little tilted. */
+/* ---- Playful: chunky outlines, hard colour shadows, bouncy buttons, confetti. ---- */
+[data-theme="playful"] .card {
+  border: 3px solid var(--text);
+  box-shadow: 6px 6px 0 var(--primary);
+}
 [data-theme="playful"] .btn {
-  --btn-shadow: 0 4px 0 color-mix(in srgb, var(--primary) 55%, black);
+  border: 3px solid var(--text);
   font-weight: 800;
+  --btn-shadow: 0 5px 0 var(--text);
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-theme="playful"] .btn:hover {
+  transform: translateY(-2px) rotate(-1deg);
 }
 [data-theme="playful"] .btn:active {
-  transform: translateY(3px);
-  --btn-shadow: 0 1px 0 color-mix(in srgb, var(--primary) 55%, black);
+  transform: translateY(4px);
+  --btn-shadow: 0 1px 0 var(--text);
 }
-[data-theme="playful"] .card {
-  border-width: 2px;
+[data-theme="playful"] .hero-title {
+  text-shadow: 3px 3px 0 var(--dare);
+  letter-spacing: 0.01em;
 }
 
-/* Classic: restrained, with a fine inner rule on cards. */
+/* ---- Classic: paper grain, a soft vignette, double-ruled cards with gold corners, small caps. ---- */
+[data-theme="classic"] body,
+[data-theme="classic"].theme-scope {
+  background-image:
+    radial-gradient(ellipse 120% 90% at 50% 20%, transparent 55%, color-mix(in srgb, var(--text) 11%, transparent) 130%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .36 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed, scroll;
+}
 [data-theme="classic"] .card {
-  outline: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
-  outline-offset: -6px;
+  outline: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  outline-offset: -7px;
+}
+[data-theme="classic"] .card::before,
+[data-theme="classic"] .card::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--primary);
+  pointer-events: none;
+}
+[data-theme="classic"] .card::before {
+  top: 3px;
+  left: 3px;
+  border-right: 0;
+  border-bottom: 0;
+}
+[data-theme="classic"] .card::after {
+  right: 3px;
+  bottom: 3px;
+  border-left: 0;
+  border-top: 0;
+}
+[data-theme="classic"] .btn {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.82em;
+  border: 1px solid color-mix(in srgb, var(--primary) 70%, var(--text));
+}
+[data-theme="classic"] .btn-primary {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--primary) 82%, white), var(--primary) 55%, color-mix(in srgb, var(--primary) 85%, black));
+  --btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 2px 6px -2px rgb(0 0 0 / 0.4);
 }
 [data-theme="classic"] .font-display {
   letter-spacing: 0.01em;
+}
+[data-theme="classic"] .hero-title {
+  font-style: italic;
+  letter-spacing: 0.01em;
+  background-image: linear-gradient(180deg, var(--text) 40%, color-mix(in srgb, var(--primary) 85%, var(--text)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Bubble: glossy highlights and a field of drifting bubbles. */
