@@ -167,7 +167,7 @@
 - **Bubble theme:** glossy surfaces, a pop on press, and ten drifting bubbles animated with transforms only; the bubbles stop in Reduced and Off motion.
 - **Pages:** the landing page now uses the hero and the theme; `/design` shows preferences, every theme, buttons, decks, illustrations and icons.
 
-**Verification:** 491 tests (about 100 more than M3b). `pnpm theme:screenshots <dir>` builds a screenshot of `/design` for every theme, mode (light/dark) and width (390 and 1280 px) in a real Chrome, and reports console errors and horizontal overflow: 24 screenshots, none found. I reviewed them by eye for all themes. Landing first-load JavaScript is 181.3 KB gzipped against 180.0 KB before M4.
+**Verification:** 492 tests (about 100 more than M3b). `pnpm theme:screenshots <dir>` builds a screenshot of `/design` for every theme, mode (light/dark) and width (390 and 1280 px) in a real Chrome, and reports console errors and horizontal overflow: 24 screenshots, none found. I reviewed them by eye for all themes. A real-Chrome check with two tabs confirmed that a theme and appearance change in one tab shows in the other within half a second and survives opening a fresh tab. Landing first-load JavaScript is 181.3 KB gzipped against 180.0 KB before M4.
 
 **Deviations and findings:**
 1. One plan colour changed: Bubble light truth is #0b7a6e (plan #0f9f8f), because the plan colour is below 3:1 on the Bubble light page (#eaf6ff). The other eleven palettes use the plan colours exactly; surfaces, borders and text colours were not specified in the plan and were chosen here.
