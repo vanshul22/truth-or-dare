@@ -4,11 +4,17 @@ export const HTTP_METHOD = { GET: "GET", POST: "POST", OPTIONS: "OPTIONS" } as c
 
 export const HTTP_STATUS = {
   SWITCHING_PROTOCOLS: 101,
+  OK: 200,
+  CREATED: 201,
   NO_CONTENT: 204,
+  BAD_REQUEST: 400,
   FORBIDDEN: 403,
   NOT_FOUND: 404,
+  PAYLOAD_TOO_LARGE: 413,
   UPGRADE_REQUIRED: 426,
-  OK: 200,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_ERROR: 500,
+  SERVICE_UNAVAILABLE: 503,
 } as const;
 
 export const HEADER = {
@@ -22,6 +28,8 @@ export const HEADER = {
   ALLOW_METHODS: "Access-Control-Allow-Methods",
   ALLOW_HEADERS: "Access-Control-Allow-Headers",
   MAX_AGE: "Access-Control-Max-Age",
+  CONNECTING_IP: "CF-Connecting-IP",
+  CONTENT_LENGTH: "Content-Length",
 } as const;
 
 export const HEADER_VALUE = {
@@ -52,3 +60,22 @@ export const DEV_ECHO_OBJECT_NAME = "dev-echo";
 export const OPAQUE_ORIGIN = "null";
 export const ORIGIN_WILDCARD = "*";
 export const ORIGIN_LIST_SEPARATOR = ",";
+
+/** Where a request with no client IP header is counted (local tools, tests). */
+export const UNKNOWN_CLIENT = "unknown";
+
+export const BASE_HEADERS = {
+  [HEADER.CACHE_CONTROL]: HEADER_VALUE.NO_STORE,
+  [HEADER.CONTENT_TYPE_OPTIONS]: HEADER_VALUE.NOSNIFF,
+} as const;
+
+export function jsonResponse(body: unknown, status: number, extra: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...BASE_HEADERS, ...extra, [HEADER.CONTENT_TYPE]: HEADER_VALUE.JSON },
+  });
+}
+
+export const errorBody = (code: string, message: string, details?: Record<string, unknown>) => ({
+  error: details === undefined ? { code, message } : { code, message, details },
+});

@@ -3,3 +3,4 @@
 # wrangler.jsonc ONLY on your machine. It is never deployed.
 ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ENABLE_DEV_ROUTES=true
+CREATE_ROOMS_ENABLED=true

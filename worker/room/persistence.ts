@@ -1,0 +1,228 @@
+import type { PlayerKind, RoomMode, RoomStatus } from "@shared/game/enums";
+import type { RoomSettings } from "@shared/game/settings";
+import type { PlayerStats } from "@shared/protocol/snapshot";
+import type { Player, RoomState, Turn, TurnResult } from "../engine/types";
+
+/**
+ * Durable Object SQLite storage for one room (PROJECT.md §3).
+ *
+ * Two tables: `room` (one row, everything about the game) and `players`. Memory is the working copy;
+ * every accepted change is written here first (write-through), inside one transaction, and only then
+ * becomes the live state. A save touches the room row plus the players whose data actually changed,
+ * which keeps rows written per action at about one (free tier: 100k rows/day).
+ */
+
+/** Bump when the tables change; `migrate` upgrades older databases step by step. */
+export const SCHEMA_VERSION = 1;
+const ROOM_ROW_ID = 1;
+
+export type TokenRecord = { hash: string; exp: number };
+/** Guest-token hashes by player id. Kept beside the engine state, never inside it. */
+export type TokenMap = Map<string, TokenRecord>;
+export type LoadedRoom = { state: RoomState; tokens: TokenMap };
+
+type Row = Record<string, SqlStorageValue>;
+
+const SCHEMA_VERSION_KEY = "schema_version";
+
+/** Durable Object SQLite does not allow `PRAGMA user_version`, so the version lives in a one-row `meta` table. */
+export function migrate(sql: SqlStorage): void {
+  sql.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
+  const stored = sql.exec("SELECT value FROM meta WHERE key = ?", SCHEMA_VERSION_KEY).toArray()[0];
+  const current = stored === undefined ? 0 : Number(stored["value"]);
+  if (current > SCHEMA_VERSION) {
+    throw new Error(`Room database is version ${current}, but this code only understands ${SCHEMA_VERSION}.`);
+  }
+  if (current < 1) {
+    sql.exec(`CREATE TABLE IF NOT EXISTS room (
+      id INTEGER PRIMARY KEY CHECK (id = ${ROOM_ROW_ID}),
+      code TEXT NOT NULL, epoch TEXT NOT NULL, version INTEGER NOT NULL,
+      status TEXT NOT NULL, mode TEXT NOT NULL, is_adult INTEGER NOT NULL,
+      host_id TEXT, settings_json TEXT NOT NULL, turn_json TEXT,
+      next_seat INTEGER NOT NULL, turn_counter INTEGER NOT NULL,
+      last_result_json TEXT, cursor_json TEXT NOT NULL,
+      used_prompts TEXT NOT NULL, recent_cmds TEXT NOT NULL,
+      host_offline_since INTEGER, all_offline_since INTEGER,
+      created_at INTEGER NOT NULL, last_activity_at INTEGER NOT NULL,
+      ended_at INTEGER, hard_expires_at INTEGER NOT NULL
+    )`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS players (
+      id TEXT PRIMARY KEY, seat INTEGER NOT NULL, nickname TEXT NOT NULL, color INTEGER NOT NULL,
+      kind TEXT NOT NULL, controller_id TEXT, device_hash TEXT, age_attested INTEGER NOT NULL,
+      joined_at INTEGER NOT NULL, online INTEGER NOT NULL, offline_since INTEGER,
+      stats_json TEXT NOT NULL, token_hash TEXT, token_exp INTEGER
+    )`);
+    sql.exec("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", SCHEMA_VERSION_KEY, String(SCHEMA_VERSION));
+  }
+}
+
+const bool = (value: boolean): number => (value ? 1 : 0);
+const json = (value: unknown): string => JSON.stringify(value);
+
+function roomValues(state: RoomState): SqlStorageValue[] {
+  return [
+    ROOM_ROW_ID,
+    state.code,
+    state.epoch,
+    state.version,
+    state.status,
+    state.mode,
+    bool(state.isAdult),
+    state.hostId,
+    json(state.settings),
+    state.turn === null ? null : json(state.turn),
+    state.nextSeat,
+    state.turnCounter,
+    state.lastResult === null ? null : json(state.lastResult),
+    json(state.cursor),
+    json(state.usedPrompts),
+    json(state.recentCmds),
+    state.hostOfflineSince,
+    state.allOfflineSince,
+    state.createdAt,
+    state.lastActivityAt,
+    state.endedAt,
+    state.hardExpiresAt,
+  ];
+}
+
+function playerValues(player: Player, token: TokenRecord | undefined): SqlStorageValue[] {
+  return [
+    player.id,
+    player.seat,
+    player.nickname,
+    player.color,
+    player.kind,
+    player.controllerId,
+    player.deviceHash,
+    bool(player.ageAttested),
+    player.joinedAt,
+    bool(player.online),
+    player.offlineSince,
+    json(player.stats),
+    token?.hash ?? null,
+    token?.exp ?? null,
+  ];
+}
+
+const ROOM_UPSERT = `INSERT OR REPLACE INTO room (
+  id, code, epoch, version, status, mode, is_adult, host_id, settings_json, turn_json,
+  next_seat, turn_counter, last_result_json, cursor_json, used_prompts, recent_cmds,
+  host_offline_since, all_offline_since, created_at, last_activity_at, ended_at, hard_expires_at
+) VALUES (${Array.from({ length: 22 }, () => "?").join(", ")})`;
+
+const PLAYER_UPSERT = `INSERT OR REPLACE INTO players (
+  id, seat, nickname, color, kind, controller_id, device_hash, age_attested,
+  joined_at, online, offline_since, stats_json, token_hash, token_exp
+) VALUES (${Array.from({ length: 14 }, () => "?").join(", ")})`;
+
+const str = (value: SqlStorageValue): string => String(value);
+const num = (value: SqlStorageValue): number => Number(value);
+const maybeNum = (value: SqlStorageValue): number | null => (value === null ? null : Number(value));
+const maybeStr = (value: SqlStorageValue): string | null => (value === null ? null : String(value));
+
+function rowToPlayer(row: Row): Player {
+  return {
+    id: str(row["id"]!),
+    seat: num(row["seat"]!),
+    nickname: str(row["nickname"]!),
+    color: num(row["color"]!),
+    kind: str(row["kind"]!) as PlayerKind,
+    controllerId: maybeStr(row["controller_id"]!),
+    deviceHash: maybeStr(row["device_hash"]!),
+    ageAttested: num(row["age_attested"]!) === 1,
+    joinedAt: num(row["joined_at"]!),
+    online: num(row["online"]!) === 1,
+    offlineSince: maybeNum(row["offline_since"]!),
+    stats: JSON.parse(str(row["stats_json"]!)) as PlayerStats,
+  };
+}
+
+function rowToState(row: Row, players: Player[]): RoomState {
+  return {
+    version: num(row["version"]!),
+    code: str(row["code"]!),
+    epoch: str(row["epoch"]!),
+    mode: str(row["mode"]!) as RoomMode,
+    isAdult: num(row["is_adult"]!) === 1,
+    status: str(row["status"]!) as RoomStatus,
+    hostId: maybeStr(row["host_id"]!),
+    settings: JSON.parse(str(row["settings_json"]!)) as RoomSettings,
+    players,
+    nextSeat: num(row["next_seat"]!),
+    turn: row["turn_json"] === null ? null : (JSON.parse(str(row["turn_json"]!)) as Turn),
+    turnCounter: num(row["turn_counter"]!),
+    lastResult: row["last_result_json"] === null ? null : (JSON.parse(str(row["last_result_json"]!)) as TurnResult),
+    cursor: JSON.parse(str(row["cursor_json"]!)) as RoomState["cursor"],
+    usedPrompts: JSON.parse(str(row["used_prompts"]!)) as string[],
+    recentCmds: JSON.parse(str(row["recent_cmds"]!)) as string[],
+    hostOfflineSince: maybeNum(row["host_offline_since"]!),
+    allOfflineSince: maybeNum(row["all_offline_since"]!),
+    createdAt: num(row["created_at"]!),
+    lastActivityAt: num(row["last_activity_at"]!),
+    endedAt: maybeNum(row["ended_at"]!),
+    hardExpiresAt: num(row["hard_expires_at"]!),
+  };
+}
+
+export class RoomStore {
+  /** Signature of each player's row as last written, so unchanged players are not rewritten. */
+  private readonly written = new Map<string, string>();
+
+  constructor(private readonly storage: DurableObjectStorage) {}
+
+  private get sql(): SqlStorage {
+    return this.storage.sql;
+  }
+
+  /** Whether this object has ever been given a room (an empty probe object has no tables at all). */
+  hasSchema(): boolean {
+    return this.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'room'").toArray().length > 0;
+  }
+
+  /** Creates the tables if needed (safe to call repeatedly, e.g. when a code is reused after expiry). */
+  migrate(): void {
+    migrate(this.sql);
+  }
+
+  /** The stored room, or null when this object has never been initialised (or has expired). */
+  load(): LoadedRoom | null {
+    this.written.clear();
+    const room = this.sql.exec("SELECT * FROM room WHERE id = ?", ROOM_ROW_ID).toArray()[0];
+    if (room === undefined) return null;
+    const rows = this.sql.exec("SELECT * FROM players ORDER BY seat").toArray();
+    const players = rows.map(rowToPlayer);
+    const tokens: TokenMap = new Map();
+    rows.forEach((row, index) => {
+      const player = players[index]!;
+      if (row["token_hash"] !== null) tokens.set(player.id, { hash: str(row["token_hash"]!), exp: num(row["token_exp"]!) });
+      this.written.set(player.id, json(playerValues(player, tokens.get(player.id))));
+    });
+    return { state: rowToState(room, players), tokens };
+  }
+
+  /**
+   * Writes the whole room durably, atomically. Throws if the write fails; the caller then keeps its
+   * previous in-memory state, so memory and storage never disagree.
+   */
+  save(state: RoomState, tokens: TokenMap): void {
+    const nextSignatures = new Map<string, string>();
+    for (const player of state.players) {
+      nextSignatures.set(player.id, json(playerValues(player, tokens.get(player.id))));
+    }
+    this.storage.transactionSync(() => {
+      this.sql.exec(ROOM_UPSERT, ...roomValues(state));
+      for (const player of state.players) {
+        const signature = nextSignatures.get(player.id)!;
+        if (this.written.get(player.id) !== signature) {
+          this.sql.exec(PLAYER_UPSERT, ...playerValues(player, tokens.get(player.id)));
+        }
+      }
+      for (const id of this.written.keys()) {
+        if (!nextSignatures.has(id)) this.sql.exec("DELETE FROM players WHERE id = ?", id);
+      }
+    });
+    this.written.clear();
+    for (const [id, signature] of nextSignatures) this.written.set(id, signature);
+  }
+}

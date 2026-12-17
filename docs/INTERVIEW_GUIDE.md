@@ -34,6 +34,7 @@
 | Launch content | 480 prompts (360 base + 120 in 18+ pools); long-term 1,200+ | Design |
 | Themes | 6 (Neon, Minimal, Retro, Playful, Classic, Bubble) × light/dark | Design |
 | Heavy-use estimate | 300 rooms × 8 players × 2 h/day → over the SQLite write and duration limits | Estimate [E] |
+| Room DO tests (M2) | 333 tests total; 58 run inside the Workers runtime (eviction, write failure, expiry, abuse) | Measured |
 | Engine tests (M1) | 255 total; engine coverage 98.5% statements, 95.7% branches (gate: 90%/85%); simulation = 50 games × 300 random inputs | Measured |
 | Measured results | **[RESULT: fill in at M10 from the dashboards]** | — |
 
@@ -162,6 +163,16 @@
 **55. (M1) How do you stop the server leaking private state to clients?** The snapshot is built as an allow-list: a function copies named fields into a new object, so a field added to the room state later is not sent until someone adds it on purpose. Tests serialise the snapshot and assert it contains no device hash, no idempotency ring and no prompt pool, and the simulation repeats that check after every step. The opposite approach (strip secrets from a copy of the state) fails open when someone adds a field.
 
 **56. (M1) What does 90% coverage prove?** Less than people think, which is why it is a floor and not the goal. It proves no engine branch is entirely unexercised and catches dead code. Whether the assertions are meaningful comes from the invariant checks and the rule-by-rule tests. The gate is in CI so it cannot quietly slip, and it covers only the pure game logic, where it is cheap to reach.
+
+**57. (M2) How can a Durable Object never disagree with its own database?** The write comes first. An input is run through the pure engine on a copy, the copy is written to SQLite in one transaction, and only if that succeeds does it replace the in-memory state and get broadcast. If the write throws, the command is rejected with a "degraded" error and nothing else changes. A test makes the store throw, checks that clients see no new snapshot, then evicts the object and confirms the reloaded state is the old one.
+
+**58. (M2) Two messages arrive at once. What stops them corrupting a room?** Each handler does its asynchronous work (hashing the token) first, then runs one synchronous block: read state, reduce, save, swap, broadcast. Durable Objects run JavaScript on one thread and only interleave at an `await`, so nothing else can run inside that block. The rule is "no await between reading the state and committing it".
+
+**59. (M2) What happens when the object is evicted mid-game?** The hibernatable sockets stay connected, the in-memory state is gone, and the next message wakes a fresh instance whose constructor reloads the room from SQLite and fixes each player's online flag against the sockets that really exist. Absolute timestamps (spin start and reveal) mean a spin in progress is unaffected, and the idempotency ring is persisted so a client retry is still applied once. Tests evict with sockets hibernated and with sockets closed.
+
+**60. (M2) How do you store secrets for people who have no accounts?** A random 128-bit token is shown to the browser once. The server stores only a SHA-256 hash salted with the room's epoch, compares in constant time, and deletes it when the player is kicked or leaves. A leaked database cannot be replayed, and a token from an old room never works in a reused room code.
+
+**61. (M2) What surprised you about Durable Object SQLite?** `PRAGMA user_version`, the usual way to version a schema, is not permitted (`SQLITE_AUTH`), and I only found out by running the real runtime in a test. The version now lives in a one-row table. Lesson: test against the production runtime early, not a mock.
 
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |

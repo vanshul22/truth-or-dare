@@ -1,24 +1,38 @@
+import { generateRoomCode, isValidRoomCode, normalizeRoomCode } from "@shared/game/room-code";
+import { cryptoRng } from "@shared/game/rng";
+import { ERROR_CODE, type ErrorCode, type ProtocolError } from "@shared/protocol/errors";
 import { healthResponseSchema, SERVICE_NAME, type HealthResponse } from "@shared/protocol/health";
-import { ROUTE } from "@shared/protocol/routes";
+import { createRoomRequestSchema, type CreateRoomResponse } from "@shared/protocol/rooms";
+import { ROOM_PATH_SUFFIX, ROUTE } from "@shared/protocol/routes";
 import { PROTOCOL_VERSION } from "@shared/protocol/version";
 import { EchoDO } from "./echo/EchoDO";
 import {
   DEV_ECHO_OBJECT_NAME,
   ENV_FLAG,
+  errorBody,
   HEADER,
   HEADER_VALUE,
   HTTP_ERROR,
   HTTP_METHOD,
   HTTP_STATUS,
+  jsonResponse as json,
+  BASE_HEADERS,
+  UNKNOWN_CLIENT,
 } from "./http";
 import { isOriginAllowed, parseAllowedOrigins } from "./origin";
+import { RoomDO } from "./room/RoomDO";
+import { CREATE_ROOM_BODY_MAX_BYTES, CREATE_ROOMS_PER_MINUTE, ROOM_CODE_ATTEMPTS } from "./room/limits";
+import { SlidingWindow } from "./room/rateLimit";
 
-export { EchoDO };
+export { EchoDO, RoomDO };
 
-const BASE_HEADERS = {
-  [HEADER.CACHE_CONTROL]: HEADER_VALUE.NO_STORE,
-  [HEADER.CONTENT_TYPE_OPTIONS]: HEADER_VALUE.NOSNIFF,
-} as const;
+const ERROR_STATUS: Partial<Record<ErrorCode, number>> = {
+  [ERROR_CODE.ROOM_NOT_FOUND]: HTTP_STATUS.NOT_FOUND,
+  [ERROR_CODE.RATE_LIMITED]: HTTP_STATUS.TOO_MANY_REQUESTS,
+  [ERROR_CODE.SERVICE_DEGRADED]: HTTP_STATUS.SERVICE_UNAVAILABLE,
+  [ERROR_CODE.INTERNAL]: HTTP_STATUS.INTERNAL_ERROR,
+};
+const statusFor = (code: ErrorCode): number => ERROR_STATUS[code] ?? HTTP_STATUS.BAD_REQUEST;
 
 function corsHeaders(origin: string | null, allowed: readonly string[]): Record<string, string> {
   if (origin !== null && isOriginAllowed(origin, allowed)) {
@@ -33,15 +47,84 @@ function corsHeaders(origin: string | null, allowed: readonly string[]): Record<
   return { [HEADER.VARY]: HEADER.ORIGIN };
 }
 
-function json(body: unknown, status: number, extra: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...BASE_HEADERS, ...extra, [HEADER.CONTENT_TYPE]: HEADER_VALUE.JSON },
-  });
+/**
+ * Per-IP room-creation limiter. It lives in the memory of one Worker isolate, so it is a loose,
+ * best-effort brake (the strict limits are inside each room). Bounded so it cannot grow forever.
+ */
+const creationLimiters = new Map<string, SlidingWindow>();
+const MAX_TRACKED_CLIENTS = 2000;
+
+function mayCreateRoom(client: string, now: number): boolean {
+  let limiter = creationLimiters.get(client);
+  if (limiter === undefined) {
+    if (creationLimiters.size >= MAX_TRACKED_CLIENTS) creationLimiters.clear();
+    limiter = new SlidingWindow(CREATE_ROOMS_PER_MINUTE, 60_000);
+    creationLimiters.set(client, limiter);
+  }
+  return limiter.allow(now);
 }
 
-function errorBody(code: string, message: string) {
-  return { error: { code, message } };
+/** `/v1/rooms/:code` or `/v1/rooms/:code/ws` -> the code and the optional suffix; null for anything else. */
+function matchRoomPath(pathname: string): { code: string; suffix: string | null } | null {
+  const prefix = `${ROUTE.ROOMS}/`;
+  if (!pathname.startsWith(prefix)) return null;
+  const parts = pathname.slice(prefix.length).split("/");
+  if (parts.length > 2 || parts[0] === undefined || parts[0] === "") return null;
+  return { code: parts[0], suffix: parts[1] ?? null };
+}
+
+async function createRoom(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+  if (env.CREATE_ROOMS_ENABLED !== ENV_FLAG.ON) {
+    return json(errorBody(ERROR_CODE.SERVICE_DEGRADED, "New rooms are paused right now."), HTTP_STATUS.SERVICE_UNAVAILABLE, cors);
+  }
+  const client = request.headers.get(HEADER.CONNECTING_IP) ?? UNKNOWN_CLIENT;
+  if (!mayCreateRoom(client, Date.now())) {
+    return json(errorBody(ERROR_CODE.RATE_LIMITED, "Too many rooms created. Try again in a minute."), HTTP_STATUS.TOO_MANY_REQUESTS, cors);
+  }
+
+  const declared = Number(request.headers.get(HEADER.CONTENT_LENGTH) ?? 0);
+  const text = declared > CREATE_ROOM_BODY_MAX_BYTES ? null : await request.text();
+  if (text === null || new TextEncoder().encode(text).byteLength > CREATE_ROOM_BODY_MAX_BYTES) {
+    return json(errorBody(ERROR_CODE.INVALID_PAYLOAD, "Request is too large."), HTTP_STATUS.PAYLOAD_TOO_LARGE, cors);
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return json(errorBody(ERROR_CODE.INVALID_PAYLOAD, "Body is not valid JSON."), HTTP_STATUS.BAD_REQUEST, cors);
+  }
+  const parsed = createRoomRequestSchema.safeParse(value);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const message = issue ? `${issue.path.join(".") || "body"}: ${issue.message}` : "Invalid request.";
+    return json(errorBody(ERROR_CODE.INVALID_PAYLOAD, message), HTTP_STATUS.BAD_REQUEST, cors);
+  }
+  const request_ = parsed.data;
+
+  const rng = cryptoRng();
+  for (let attempt = 0; attempt < ROOM_CODE_ATTEMPTS; attempt++) {
+    const code = generateRoomCode(rng);
+    const stub = env.ROOM.get(env.ROOM.idFromName(code));
+    const result = await stub.init({
+      code,
+      mode: request_.mode,
+      isAdult: request_.isAdult,
+      nickname: request_.nickname,
+      deviceId: request_.deviceId,
+      ageAttested: request_.ageAttested,
+      ...(request_.settings === undefined ? {} : { settings: request_.settings }),
+    });
+    if (result.ok) {
+      const body: CreateRoomResponse = { code, playerId: result.playerId, token: result.token, epoch: result.epoch };
+      return json(body, HTTP_STATUS.CREATED, cors);
+    }
+    if ("error" in result) {
+      const error = result.error as ProtocolError;
+      return json(errorBody(error.code, error.message, error.details), statusFor(error.code), cors);
+    }
+    // the code was already in use: try another
+  }
+  return json(errorBody(ERROR_CODE.SERVICE_DEGRADED, "Could not find a free room code. Please try again."), HTTP_STATUS.SERVICE_UNAVAILABLE, cors);
 }
 
 export default {
@@ -68,6 +151,38 @@ export default {
         protocolVersion: PROTOCOL_VERSION,
       });
       return json(body, HTTP_STATUS.OK, cors);
+    }
+
+    // Everything below needs a browser origin, so scripts and crawlers cannot create or probe rooms.
+    if (url.pathname === ROUTE.ROOMS && request.method === HTTP_METHOD.POST) {
+      if (origin === null) {
+        return json(errorBody(HTTP_ERROR.ORIGIN_REQUIRED, "Requests must come from the website."), HTTP_STATUS.FORBIDDEN, cors);
+      }
+      return createRoom(request, env, cors);
+    }
+
+    const room = matchRoomPath(url.pathname);
+    if (room !== null && request.method === HTTP_METHOD.GET) {
+      if (origin === null) {
+        return json(errorBody(HTTP_ERROR.ORIGIN_REQUIRED, "Requests must come from the website."), HTTP_STATUS.FORBIDDEN, cors);
+      }
+      const code = normalizeRoomCode(room.code);
+      if (!isValidRoomCode(code)) {
+        return json(errorBody(ERROR_CODE.ROOM_NOT_FOUND, "No such room."), HTTP_STATUS.NOT_FOUND, cors);
+      }
+      const stub = env.ROOM.get(env.ROOM.idFromName(code));
+      if (room.suffix === null) {
+        const info = await stub.info();
+        return info === null
+          ? json(errorBody(ERROR_CODE.ROOM_NOT_FOUND, "No such room."), HTTP_STATUS.NOT_FOUND, cors)
+          : json(info, HTTP_STATUS.OK, cors);
+      }
+      if (room.suffix === ROOM_PATH_SUFFIX.WS) {
+        if (request.headers.get(HEADER.UPGRADE)?.toLowerCase() !== HEADER_VALUE.WEBSOCKET) {
+          return json(errorBody(HTTP_ERROR.UPGRADE_REQUIRED, "Expected a WebSocket upgrade."), HTTP_STATUS.UPGRADE_REQUIRED, cors);
+        }
+        return stub.fetch(request);
+      }
     }
 
     if (url.pathname === ROUTE.DEV_ECHO && env.ENABLE_DEV_ROUTES === ENV_FLAG.ON) {

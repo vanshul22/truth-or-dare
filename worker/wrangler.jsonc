@@ -1,6 +1,6 @@
 {
   // Realtime server: one SQLite-backed Durable Object per room (ADR-001).
-  // M0 only ships a dev-only EchoDO spike; RoomDO replaces it in M2.
+  // EchoDO is a dev-only spike (its route is off in production); RoomDO is the game room.
   //
   // There is exactly ONE deployed environment: production (ADR-015). This file is
   // the production configuration. Local development overrides these values with
@@ -14,13 +14,21 @@
   "observability": { "enabled": true },
 
   "durable_objects": {
-    "bindings": [{ "name": "ECHO", "class_name": "EchoDO" }]
+    "bindings": [
+      { "name": "ECHO", "class_name": "EchoDO" },
+      { "name": "ROOM", "class_name": "RoomDO" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EchoDO"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["EchoDO"] },
+    { "tag": "v2", "new_sqlite_classes": ["RoomDO"] }
+  ],
 
   // ALLOWED_ORIGINS is a comma-separated list; a leading "*." matches subdomains.
   "vars": {
     "ALLOWED_ORIGINS": "https://truth-or-dare-nu-seven.vercel.app",
-    "ENABLE_DEV_ROUTES": "false"
+    "ENABLE_DEV_ROUTES": "false",
+    // Kill switch: set to "false" to stop new rooms being created (existing rooms keep working).
+    "CREATE_ROOMS_ENABLED": "true"
   }
 }

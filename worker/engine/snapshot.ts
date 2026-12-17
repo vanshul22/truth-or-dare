@@ -1,69 +1,14 @@
 import { ROOM_STATUS, SKIP_UNLIMITED, TURN_PHASE } from "@shared/game/enums";
-import type { PlayerKind, PromptType, RoomMode, RoomStatus, TurnOutcome, TurnPhase } from "@shared/game/enums";
-import type { RoomSettings } from "@shared/game/settings";
 import { expiryAt } from "./lifecycle";
 import { bySeat, isOnline } from "./state";
-import type { PlayerStats, RoomState, Turn } from "./types";
+import type { PublicTurn, RoomSnapshot } from "@shared/protocol/snapshot";
+import type { RoomState, Turn } from "./types";
 
 /**
  * What a client is allowed to see. Built fresh from the room state for every broadcast, so secrets
  * (device hashes, the idempotency ring, the no-repeat list) can never leak by accident: nothing is
  * copied over unless it is named here.
  */
-
-export type PublicPlayer = {
-  id: string;
-  seat: number;
-  nickname: string;
-  color: number;
-  kind: PlayerKind;
-  controllerId: string | null;
-  online: boolean;
-  isHost: boolean;
-  /** `passed` is hidden (0) when the host turned pass counts off. */
-  stats: PlayerStats;
-};
-
-export type PublicTurn = {
-  id: number;
-  /** Never "spinning" once the reveal time has passed, even if no input has settled the turn yet. */
-  phase: TurnPhase;
-  spinnerId: string | null;
-  targetId: string | null;
-  spin: { seatIds: string[]; startAt: number; revealAt: number; finalAngle: number } | null;
-  promptType: PromptType | null;
-  /** The current prompt only; earlier and future prompts are never sent. */
-  prompt: { id: string; text: string; type: PromptType } | null;
-  /** `null` means unlimited. */
-  skipsLeft: number | null;
-  respinsLeft: number;
-};
-
-export type PublicResult = {
-  turnId: number;
-  targetId: string;
-  targetNickname: string;
-  promptType: PromptType | null;
-  outcome: TurnOutcome;
-};
-
-export type RoomSnapshot = {
-  version: number;
-  epoch: string;
-  code: string;
-  mode: RoomMode;
-  isAdult: boolean;
-  status: RoomStatus;
-  hostId: string | null;
-  settings: RoomSettings;
-  players: PublicPlayer[];
-  turn: PublicTurn | null;
-  lastResult: PublicResult | null;
-  /** Server clock at the time the snapshot was built, for clients' clock-offset estimate. */
-  serverNow: number;
-  /** When the room closes if nothing happens (the UI shows a warning near the end). */
-  expiresAt: number;
-};
 
 function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
   const limit = state.settings.skipsPerTurn;
@@ -88,6 +33,8 @@ function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
     respinsLeft: Math.max(0, state.settings.respinsPerTurn - turn.respinsUsed),
   };
 }
+
+export type { PublicPlayer, PublicResult, PublicTurn, RoomSnapshot } from "@shared/protocol/snapshot";
 
 export function buildSnapshot(state: RoomState, now: number): RoomSnapshot {
   const hidePassed = !state.settings.showPassCounts;

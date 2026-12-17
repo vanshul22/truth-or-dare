@@ -1,0 +1,563 @@
+import { DurableObject } from "cloudflare:workers";
+import { HARD_MAX_PLAYERS } from "@shared/game/constants";
+import { PLAYER_KIND, ROOM_STATUS, type RoomMode } from "@shared/game/enums";
+import { cryptoRng } from "@shared/game/rng";
+import type { SettingsPatch } from "@shared/game/settings";
+import { CLOSE_CODES, ERROR_CODE, type CloseCode, type ErrorCode, type ProtocolError } from "@shared/protocol/errors";
+import {
+  CLIENT_MESSAGE,
+  parseClientFrame,
+  SERVER_MESSAGE,
+  type Hello,
+  type ServerMessage,
+} from "@shared/protocol/messages";
+import type { Notice } from "@shared/protocol/notices";
+import { ECHO_MESSAGE, WS_CLOSE } from "@shared/protocol/routes";
+import type { RoomInfoResponse } from "@shared/protocol/rooms";
+import { PROTOCOL_VERSION } from "@shared/protocol/version";
+import { EFFECT_TYPE, INPUT_TYPE } from "../engine/enums";
+import { createRoom, nextDeadline, reduce, type Effect, type EngineInput, type EngineResult, type RoomState } from "../engine";
+import { buildSnapshot } from "../engine/snapshot";
+import { errorBody, HEADER, HEADER_VALUE, HTTP_STATUS, jsonResponse } from "../http";
+import { PROMPT_CATALOG } from "../prompts/catalog";
+import {
+  EXTRA_SOCKETS,
+  HELLO_TIMEOUT_MS,
+  JOINS_PER_MINUTE,
+  MAX_RATE_STRIKES,
+  MESSAGE_BURST,
+  MESSAGES_PER_SECOND,
+} from "./limits";
+import { RoomStore, type TokenMap, type TokenRecord } from "./persistence";
+import { SlidingWindow, TokenBucket } from "./rateLimit";
+import {
+  constantTimeEqual,
+  generateEpoch,
+  generatePlayerId,
+  generateToken,
+  hashDevice,
+  hashToken,
+} from "./tokens";
+
+/** What is remembered about each socket across hibernation (max 16 KB). */
+type Attachment = { playerId: string | null; connectedAt: number };
+
+/** Close codes that are reserved and may not be sent in a Close frame. */
+const RESERVED_CLOSE_CODES: readonly number[] = [WS_CLOSE.NO_STATUS, WS_CLOSE.ABNORMAL, WS_CLOSE.TLS_FAILURE];
+const CLOSE_REASON = "closing";
+const SOCKET_OPEN = 1;
+
+export type InitInput = {
+  code: string;
+  mode: RoomMode;
+  isAdult: boolean;
+  nickname: string;
+  deviceId: string;
+  ageAttested: boolean;
+  settings?: SettingsPatch;
+};
+
+export type InitResult =
+  | { ok: true; playerId: string; token: string; epoch: string }
+  | { ok: false; taken: true }
+  | { ok: false; taken: false; error: ProtocolError };
+
+type ApplyResult = Extract<EngineResult, { ok: true }> | { ok: false; error: ProtocolError };
+
+type Limiter = { bucket: TokenBucket; strikes: number };
+
+/**
+ * One game room. A single-threaded actor: the pure engine decides, this class does the I/O.
+ *
+ * Rule for every handler: do the asynchronous work first (hashing), then run the synchronous
+ * "read state, reduce, write to SQLite, swap, broadcast" section with no `await` inside it. Other
+ * messages can run during an `await`, but never during that section, so a room can never be
+ * changed by two messages at once.
+ */
+export class RoomDO extends DurableObject<Env> {
+  private readonly store: RoomStore;
+  private state: RoomState | null = null;
+  private tokens: TokenMap = new Map();
+  /** The time the single alarm is set for (null = none). */
+  private armedAt: number | null = null;
+  private readonly limiters = new WeakMap<WebSocket, Limiter>();
+  private readonly joinWindow = new SlidingWindow(JOINS_PER_MINUTE, 60_000);
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.store = new RoomStore(ctx.storage);
+    // Answered by the runtime without waking the object (no duration charge).
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(ECHO_MESSAGE.PING, ECHO_MESSAGE.PONG));
+    void ctx.blockConcurrencyWhile(async () => {
+      if (!this.store.hasSchema()) return;
+      this.store.migrate();
+      const loaded = this.store.load();
+      if (loaded === null) return;
+      this.state = loaded.state;
+      this.tokens = loaded.tokens;
+      this.armedAt = await ctx.storage.getAlarm();
+      await this.reconcilePresence();
+    });
+  }
+
+  // ---------------------------------------------------------------- RPC (called by the Worker)
+
+  /** Creates the room in this (so far empty) object. Reports `taken` if the code is already in use. */
+  async init(input: InitInput): Promise<InitResult> {
+    if (this.state !== null) return { ok: false, taken: true };
+    const epoch = generateEpoch();
+    const [deviceHash, token] = [await hashDevice(epoch, input.deviceId), generateToken()];
+    const tokenHash = await hashToken(epoch, token);
+    // Synchronous from here: nothing else can touch the room.
+    if (this.state !== null) return { ok: false, taken: true };
+
+    const created = createRoom(
+      {
+        code: input.code,
+        epoch,
+        mode: input.mode,
+        isAdult: input.isAdult,
+        hostNickname: input.nickname,
+        hostDeviceHash: deviceHash,
+        ageAttested: input.ageAttested,
+        ...(input.settings === undefined ? {} : { settings: input.settings }),
+      },
+      this.engineContext(),
+    );
+    if (!created.ok) return { ok: false, taken: false, error: created.error };
+
+    const tokens: TokenMap = new Map([[created.hostId, { hash: tokenHash, exp: created.state.hardExpiresAt }]]);
+    try {
+      this.store.migrate();
+      this.store.save(created.state, tokens);
+    } catch (error) {
+      console.error("init: could not save the new room", error);
+      return { ok: false, taken: false, error: { code: ERROR_CODE.SERVICE_DEGRADED, message: "Could not save the room." } };
+    }
+    this.state = created.state;
+    this.tokens = tokens;
+    await this.arm();
+    return { ok: true, playerId: created.hostId, token, epoch };
+  }
+
+  /** What a visitor may know before joining, or null if there is no such room. */
+  info(): RoomInfoResponse | null {
+    const state = this.state;
+    if (state === null || state.status === ROOM_STATUS.EXPIRED) return null;
+    const maxPlayers = Math.min(state.settings.maxPlayers, HARD_MAX_PLAYERS);
+    const lobby = state.status === ROOM_STATUS.LOBBY;
+    return {
+      code: state.code,
+      mode: state.mode,
+      isAdult: state.isAdult,
+      status: state.status,
+      playerCount: state.players.length,
+      maxPlayers,
+      joinable: state.players.length < maxPlayers && (lobby || state.settings.lateJoin),
+    };
+  }
+
+  // ---------------------------------------------------------------- HTTP / WebSocket entry
+
+  override async fetch(request: Request): Promise<Response> {
+    const state = this.state;
+    if (state === null) {
+      return jsonResponse(errorBody(ERROR_CODE.ROOM_NOT_FOUND, "No such room."), HTTP_STATUS.NOT_FOUND);
+    }
+    if (request.headers.get(HEADER.UPGRADE)?.toLowerCase() !== HEADER_VALUE.WEBSOCKET) {
+      return jsonResponse(errorBody(ERROR_CODE.INVALID_PAYLOAD, "Expected a WebSocket upgrade."), HTTP_STATUS.UPGRADE_REQUIRED);
+    }
+    const socketLimit = Math.min(state.settings.maxPlayers, HARD_MAX_PLAYERS) + EXTRA_SOCKETS;
+    if (this.ctx.getWebSockets().length >= socketLimit) {
+      return jsonResponse(errorBody(ERROR_CODE.ROOM_FULL, "Too many connections to this room."), HTTP_STATUS.SERVICE_UNAVAILABLE);
+    }
+    const pair = new WebSocketPair();
+    const client = pair[0];
+    const server = pair[1];
+    this.ctx.acceptWebSocket(server);
+    const attachment: Attachment = { playerId: null, connectedAt: Date.now() };
+    server.serializeAttachment(attachment);
+    await this.arm();
+    return new Response(null, { status: HTTP_STATUS.SWITCHING_PROTOCOLS, webSocket: client });
+  }
+
+  override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
+    if (this.state === null) {
+      ws.close(CLOSE_CODES.ROOM_CLOSED, CLOSE_REASON);
+      return;
+    }
+    if (typeof message !== "string") {
+      this.sendError(ws, ERROR_CODE.INVALID_PAYLOAD, "Only text messages are supported.");
+      return;
+    }
+    if (!this.withinRateLimit(ws)) return;
+
+    const parsed = parseClientFrame(message);
+    if (!parsed.ok) {
+      this.sendError(ws, parsed.error.code, parsed.error.message);
+      return;
+    }
+    const frame = parsed.frame;
+    const attachment = this.attachmentOf(ws);
+
+    switch (frame.type) {
+      case CLIENT_MESSAGE.HELLO:
+        await this.handleHello(ws, attachment, frame);
+        return;
+      case CLIENT_MESSAGE.TIME_PING:
+        this.send(ws, { type: SERVER_MESSAGE.TIME_PONG, t: frame.t, serverNow: Date.now() });
+        return;
+      default: {
+        if (attachment.playerId === null) {
+          this.sendError(ws, ERROR_CODE.NOT_ALLOWED, "Say hello first.", undefined, frame.cmdId);
+          return;
+        }
+        const result = await this.apply({ type: INPUT_TYPE.COMMAND, actorId: attachment.playerId, command: frame });
+        if (!result.ok) {
+          this.sendError(ws, result.error.code, result.error.message, result.error.details, frame.cmdId);
+        } else {
+          this.send(ws, { type: SERVER_MESSAGE.ACK, cmdId: frame.cmdId, v: result.state.version });
+        }
+      }
+    }
+  }
+
+  override async webSocketClose(ws: WebSocket, code: number): Promise<void> {
+    await this.onSocketGone(ws);
+    try {
+      ws.close(RESERVED_CLOSE_CODES.includes(code) ? WS_CLOSE.NORMAL : code, CLOSE_REASON);
+    } catch {
+      // already closed
+    }
+  }
+
+  override async webSocketError(ws: WebSocket): Promise<void> {
+    await this.onSocketGone(ws);
+  }
+
+  /** The single alarm: every deadline the engine knows about, plus sockets that never said hello. */
+  override async alarm(): Promise<void> {
+    this.armedAt = null;
+    if (this.state === null) return;
+    const now = Date.now();
+    for (const ws of this.ctx.getWebSockets()) {
+      const attachment = this.attachmentOf(ws);
+      if (attachment.playerId === null && now - attachment.connectedAt >= HELLO_TIMEOUT_MS) {
+        this.closeQuietly(ws, CLOSE_CODES.HELLO_TIMEOUT);
+      }
+    }
+    await this.apply({ type: INPUT_TYPE.TICK });
+  }
+
+  // ---------------------------------------------------------------- handshake
+
+  private async handleHello(ws: WebSocket, attachment: Attachment, hello: Hello): Promise<void> {
+    if (attachment.playerId !== null) {
+      this.sendError(ws, ERROR_CODE.NOT_ALLOWED, "Already connected.");
+      return;
+    }
+    if (hello.protocol !== PROTOCOL_VERSION) {
+      this.sendError(ws, ERROR_CODE.PROTOCOL_OUTDATED, "Please reload the page to get the latest version.");
+      this.closeQuietly(ws, CLOSE_CODES.OUTDATED);
+      return;
+    }
+    const epoch = this.state?.epoch;
+    if (epoch === undefined) return;
+
+    if (hello.resume !== undefined) {
+      const tokenHash = await hashToken(epoch, hello.resume.token);
+      await this.resume(ws, hello.resume.playerId, tokenHash);
+      return;
+    }
+    if (hello.join !== undefined) {
+      if (!this.joinWindow.allow(Date.now())) {
+        this.sendError(ws, ERROR_CODE.RATE_LIMITED, "Too many people are joining at once. Try again in a moment.");
+        this.closeQuietly(ws, CLOSE_CODES.JOIN_REFUSED);
+        return;
+      }
+      const deviceHash = await hashDevice(epoch, hello.deviceId);
+      const token = generateToken();
+      const record: TokenRecord = { hash: await hashToken(epoch, token), exp: this.state?.hardExpiresAt ?? 0 };
+      await this.join(ws, hello.join.nickname, hello.join.ageAttested, deviceHash, token, record);
+    }
+  }
+
+  private async resume(ws: WebSocket, playerId: string, tokenHash: string): Promise<void> {
+    const state = this.state;
+    const record = this.tokens.get(playerId);
+    const known = state?.players.some((player) => player.id === playerId && player.kind === PLAYER_KIND.DEVICE);
+    if (state === null || !known || record === undefined || record.exp < Date.now() || !constantTimeEqual(record.hash, tokenHash)) {
+      this.sendError(ws, ERROR_CODE.PLAYER_NOT_FOUND, "That seat is no longer available.");
+      this.closeQuietly(ws, CLOSE_CODES.AUTH);
+      return;
+    }
+    // One socket per player: a newer connection replaces the older one.
+    for (const other of this.ctx.getWebSockets()) {
+      if (other !== ws && this.attachmentOf(other).playerId === playerId) this.closeQuietly(other, CLOSE_CODES.REPLACED);
+    }
+    ws.serializeAttachment({ ...this.attachmentOf(ws), playerId } satisfies Attachment);
+    await this.apply({ type: INPUT_TYPE.PRESENCE, playerId, online: true });
+    this.welcome(ws, playerId);
+  }
+
+  private async join(
+    ws: WebSocket,
+    nickname: string,
+    ageAttested: boolean,
+    deviceHash: string,
+    token: string,
+    record: TokenRecord,
+  ): Promise<void> {
+    const result = await this.apply({ type: INPUT_TYPE.JOIN, nickname, deviceHash, ageAttested }, record);
+    if (!result.ok) {
+      this.sendError(ws, result.error.code, result.error.message, result.error.details);
+      this.closeQuietly(ws, CLOSE_CODES.JOIN_REFUSED);
+      return;
+    }
+    const joined = result.effects.find((effect) => effect.type === EFFECT_TYPE.JOINED);
+    if (joined?.type !== EFFECT_TYPE.JOINED) return;
+    ws.serializeAttachment({ ...this.attachmentOf(ws), playerId: joined.playerId } satisfies Attachment);
+    this.welcome(ws, joined.playerId, token);
+  }
+
+  private welcome(ws: WebSocket, playerId: string, token?: string): void {
+    const state = this.state;
+    if (state === null) return;
+    this.send(ws, {
+      type: SERVER_MESSAGE.WELCOME,
+      protocol: PROTOCOL_VERSION,
+      playerId,
+      ...(token === undefined ? {} : { token }),
+      epoch: state.epoch,
+      serverNow: Date.now(),
+    });
+    this.sendSnapshot(ws, []);
+  }
+
+  // ---------------------------------------------------------------- the one place state changes
+
+  private engineContext() {
+    return {
+      now: Date.now(),
+      rng: cryptoRng(),
+      prompts: PROMPT_CATALOG,
+      newId: generatePlayerId,
+    };
+  }
+
+  /**
+   * Runs one input through the engine and, if it changed anything, writes it to SQLite BEFORE it becomes
+   * the live state. A failed write rejects the input with SERVICE_DEGRADED and leaves everything as it was.
+   * Everything up to the first `await` is synchronous.
+   */
+  private async apply(input: EngineInput, joinToken?: TokenRecord): Promise<ApplyResult> {
+    const state = this.state;
+    if (state === null) return { ok: false, error: { code: ERROR_CODE.ROOM_NOT_FOUND, message: "No such room." } };
+    const result = reduce(state, input, this.engineContext());
+    if (!result.ok) return { ok: false, error: result.error };
+
+    let expired = false;
+    if (result.changed) {
+      expired = result.effects.some((effect) => effect.type === EFFECT_TYPE.EXPIRED);
+      if (!expired) {
+        const tokens = this.nextTokens(result.state, result.effects, joinToken);
+        try {
+          this.store.save(result.state, tokens);
+        } catch (error) {
+          console.error("apply: could not save the room", error);
+          return {
+            ok: false,
+            error: { code: ERROR_CODE.SERVICE_DEGRADED, message: "The server could not save that. Please try again." },
+          };
+        }
+        this.tokens = tokens;
+      }
+      this.state = result.state;
+    }
+    this.runEffects(result.effects);
+    if (result.changed && !expired) this.broadcast(noticesOf(result.effects));
+    if (expired) {
+      await this.destroy();
+    } else {
+      await this.arm();
+    }
+    return result;
+  }
+
+  /** Token records after this change: a joiner gets theirs, players who left lose theirs. */
+  private nextTokens(state: RoomState, effects: readonly Effect[], joinToken: TokenRecord | undefined): TokenMap {
+    const tokens: TokenMap = new Map();
+    for (const player of state.players) {
+      const existing = this.tokens.get(player.id);
+      if (existing !== undefined) tokens.set(player.id, existing);
+    }
+    for (const effect of effects) {
+      if (effect.type === EFFECT_TYPE.JOINED && joinToken !== undefined) tokens.set(effect.playerId, joinToken);
+    }
+    return tokens;
+  }
+
+  private runEffects(effects: readonly Effect[]): void {
+    for (const effect of effects) {
+      if (effect.type !== EFFECT_TYPE.DISCONNECT) continue;
+      for (const ws of this.ctx.getWebSockets()) {
+        if (this.attachmentOf(ws).playerId === effect.playerId) this.closeQuietly(ws, effect.closeCode);
+      }
+    }
+  }
+
+  /** Tells everyone the room is over, then deletes all of its data and its alarm. */
+  private async destroy(): Promise<void> {
+    for (const ws of this.ctx.getWebSockets()) {
+      this.send(ws, { type: SERVER_MESSAGE.ROOM_CLOSED });
+      this.closeQuietly(ws, CLOSE_CODES.ROOM_CLOSED);
+    }
+    this.state = null;
+    this.tokens = new Map();
+    this.armedAt = null;
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+  }
+
+  // ---------------------------------------------------------------- alarm
+
+  /**
+   * Makes sure the single alarm fires no later than the next deadline. It is only ever moved earlier
+   * here (each `setAlarm` costs a row write); a stale, too-early alarm just ticks harmlessly and the
+   * handler re-arms for the real next deadline.
+   */
+  private async arm(): Promise<void> {
+    const state = this.state;
+    if (state === null) return;
+    const candidates: number[] = [];
+    const engineNext = nextDeadline(state);
+    if (engineNext !== null) candidates.push(engineNext);
+    for (const ws of this.ctx.getWebSockets()) {
+      const attachment = this.attachmentOf(ws);
+      if (attachment.playerId === null) candidates.push(attachment.connectedAt + HELLO_TIMEOUT_MS);
+    }
+    if (candidates.length === 0) return;
+    const target = Math.min(...candidates);
+    if (this.armedAt === null || target < this.armedAt) {
+      this.armedAt = target;
+      await this.ctx.storage.setAlarm(target);
+    }
+  }
+
+  // ---------------------------------------------------------------- presence
+
+  /** After a wake-up, make each device player's online flag match whether a live socket exists. */
+  private async reconcilePresence(): Promise<void> {
+    const state = this.state;
+    if (state === null) return;
+    const connected = new Set<string>();
+    for (const ws of this.ctx.getWebSockets()) {
+      const { playerId } = this.attachmentOf(ws);
+      if (playerId !== null) connected.add(playerId);
+    }
+    for (const player of state.players) {
+      if (player.kind === PLAYER_KIND.DEVICE && player.online !== connected.has(player.id)) {
+        await this.apply({ type: INPUT_TYPE.PRESENCE, playerId: player.id, online: connected.has(player.id) });
+      }
+    }
+  }
+
+  private async onSocketGone(ws: WebSocket): Promise<void> {
+    const { playerId } = this.attachmentOf(ws);
+    if (playerId === null || this.state === null) return;
+    const stillConnected = this.ctx
+      .getWebSockets()
+      .some((other) => other !== ws && other.readyState === SOCKET_OPEN && this.attachmentOf(other).playerId === playerId);
+    if (!stillConnected) await this.apply({ type: INPUT_TYPE.PRESENCE, playerId, online: false });
+  }
+
+  // ---------------------------------------------------------------- sending
+
+  private attachmentOf(ws: WebSocket): Attachment {
+    const value = ws.deserializeAttachment() as Attachment | null;
+    return value ?? { playerId: null, connectedAt: Date.now() };
+  }
+
+  private withinRateLimit(ws: WebSocket): boolean {
+    const now = Date.now();
+    let limiter = this.limiters.get(ws);
+    if (limiter === undefined) {
+      limiter = { bucket: new TokenBucket(MESSAGE_BURST, MESSAGES_PER_SECOND, now), strikes: 0 };
+      this.limiters.set(ws, limiter);
+    }
+    if (limiter.bucket.take(now)) {
+      limiter.strikes = 0;
+      return true;
+    }
+    limiter.strikes += 1;
+    if (limiter.strikes >= MAX_RATE_STRIKES) {
+      this.closeQuietly(ws, CLOSE_CODES.ABUSE);
+    } else {
+      this.sendError(ws, ERROR_CODE.RATE_LIMITED, "You are sending too fast.");
+    }
+    return false;
+  }
+
+  private send(ws: WebSocket, message: ServerMessage): void {
+    try {
+      ws.send(JSON.stringify(message));
+    } catch {
+      // the socket closed while we were answering
+    }
+  }
+
+  private sendError(ws: WebSocket, code: ErrorCode, message: string, details?: Record<string, unknown>, cmdId?: string): void {
+    this.send(ws, {
+      type: SERVER_MESSAGE.ERROR,
+      code,
+      message,
+      ...(details === undefined ? {} : { details }),
+      ...(cmdId === undefined ? {} : { cmdId }),
+    });
+  }
+
+  private sendSnapshot(ws: WebSocket, notices: Notice[]): void {
+    const state = this.state;
+    if (state === null) return;
+    const now = Date.now();
+    this.send(ws, { type: SERVER_MESSAGE.SNAPSHOT, v: state.version, room: buildSnapshot(state, now), notices });
+  }
+
+  /** The same snapshot to every connected player (built and serialised once). */
+  private broadcast(notices: Notice[]): void {
+    const state = this.state;
+    if (state === null) return;
+    const text = JSON.stringify({
+      type: SERVER_MESSAGE.SNAPSHOT,
+      v: state.version,
+      room: buildSnapshot(state, Date.now()),
+      notices,
+    } satisfies ServerMessage);
+    for (const ws of this.ctx.getWebSockets()) {
+      if (this.attachmentOf(ws).playerId === null) continue;
+      try {
+        ws.send(text);
+      } catch {
+        // closed meanwhile
+      }
+    }
+  }
+
+  private closeQuietly(ws: WebSocket, code: CloseCode): void {
+    try {
+      ws.close(code, CLOSE_REASON);
+    } catch {
+      // already closed
+    }
+  }
+}
+
+function noticesOf(effects: readonly Effect[]): Notice[] {
+  const notices: Notice[] = [];
+  for (const effect of effects) {
+    if (effect.type === EFFECT_TYPE.NOTICE) {
+      notices.push(effect.params === undefined ? { code: effect.code } : { code: effect.code, params: effect.params });
+    }
+  }
+  return notices;
+}
