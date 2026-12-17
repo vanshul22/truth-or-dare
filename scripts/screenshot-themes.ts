@@ -4,10 +4,10 @@
  *
  *   pnpm theme:screenshots <output-dir>
  */
-import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
-import { extname, join, normalize } from "node:path";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { chromium } from "playwright-core";
+import { serveBuild } from "./lib/static-site";
 import { APPEARANCE, MODE, MODES, PREFS_STORAGE_KEY, THEMES } from "../src/theme/constants";
 
 const BUILD_DIR = "out";
@@ -17,35 +17,12 @@ const VIEWPORTS = [
   { name: "phone", width: 390, height: 844 },
   { name: "desktop", width: 1280, height: 900 },
 ] as const;
-const MIME: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".woff": "font/woff", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json", ".txt": "text/plain" };
-
-function serve(): Promise<{ url: string; close: () => void }> {
-  const server = createServer((request, response) => {
-    const path = normalize(decodeURIComponent((request.url ?? "/").split("?")[0] ?? "/"));
-    // Like the static host: "/design/" serves design.html, "/" serves index.html.
-    const base = join(BUILD_DIR, path.replace(/[\\/]+$/, ""));
-    const candidates = [join(base, "index.html"), `${base}.html`, base];
-    const file = candidates.find((candidate) => existsSync(candidate) && statSync(candidate).isFile()) ?? "";
-    if (!file) {
-      response.writeHead(404).end("not found");
-      return;
-    }
-    response.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
-  });
-  return new Promise((resolve) => {
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      const port = typeof address === "object" && address ? address.port : 0;
-      resolve({ url: `http://127.0.0.1:${port}`, close: () => server.close() });
-    });
-  });
-}
 
 async function main(): Promise<number> {
   const outDir = process.argv[2];
   if (!outDir) throw new Error("Usage: pnpm theme:screenshots <output-dir>");
   mkdirSync(outDir, { recursive: true });
-  const site = await serve();
+  const site = await serveBuild({ dir: BUILD_DIR, port: 0 });
   const browser = await chromium.launch({ channel: "chrome" });
   const problems: string[] = [];
   try {
