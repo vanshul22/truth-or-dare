@@ -1,0 +1,37 @@
+import { DECK_ICON } from "@/icons/icons";
+import { DECK_ID, type DeckId } from "../../shared/game/enums";
+import { DECKS } from "../../shared/game/decks";
+import { AdultBadge } from "./ui/Chips";
+import { Icon } from "./ui/Icon";
+
+type Accent = { fill: string; ink: string };
+const TRUTH: Accent = { fill: "bg-truth", ink: "text-on-truth" };
+const DARE: Accent = { fill: "bg-dare", ink: "text-on-dare" };
+const PRIMARY: Accent = { fill: "bg-primary", ink: "text-on-primary" };
+
+const ACCENT: Readonly<Record<DeckId, Accent>> = {
+  [DECK_ID.FRIENDS_NORMAL]: TRUTH,
+  [DECK_ID.FRIENDS_BOLD]: DARE,
+  [DECK_ID.COUPLES_LOVE]: DARE,
+  [DECK_ID.COUPLES_BOLD]: PRIMARY,
+  [DECK_ID.OPPOSITE_GENDER_FRIENDS]: PRIMARY,
+  [DECK_ID.GROUP_NORMAL]: TRUTH,
+  [DECK_ID.GROUP_BOLD]: DARE,
+};
+
+/** A deck's cover: its accent colour, a big icon and a few soft shapes. Decorative, so the label does the talking. */
+export function DeckCover({ deck }: { deck: DeckId }) {
+  const accent = ACCENT[deck];
+  const info = DECKS[deck];
+  return (
+    <div className={`card relative isolate flex aspect-[3/2] flex-col justify-end overflow-hidden p-4 ${accent.fill} ${accent.ink}`}>
+      <span className="absolute -top-8 -right-8 size-32 rounded-full bg-white/20" aria-hidden="true" />
+      <span className="absolute bottom-6 left-24 size-14 rounded-full bg-black/10" aria-hidden="true" />
+      <span className="absolute top-4 left-5" aria-hidden="true">
+        <Icon icon={DECK_ICON[deck]} size={44} />
+      </span>
+      {info.adultOnly || info.hasAdultPool ? <AdultBadge className="absolute top-4 right-4 border-current! text-current!" /> : null}
+      <span className="font-display text-lg leading-tight font-bold">{info.label}</span>
+    </div>
+  );
+}

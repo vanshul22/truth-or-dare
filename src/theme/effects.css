@@ -1,0 +1,198 @@
+/*
+ * Hand-written, per-theme character that tokens cannot express. Colours always come from the
+ * generated variables, so every rule here works in light and dark.
+ */
+
+html {
+  background: var(--bg);
+}
+html[data-text="large"] {
+  font-size: 118.75%; /* 19px: larger text for every rem-based size */
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-body);
+  line-height: 1.55;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* An element that previews another theme: its own colours and fonts, whatever the page uses. */
+.theme-scope {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-body);
+}
+
+.font-display {
+  font-family: var(--ff-display);
+}
+
+.icon {
+  stroke-width: var(--icon-stroke);
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* ---- Motion levels. `reduced` keeps short fades; `off` stops everything. ---- */
+[data-motion="reduced"] .motion-loop,
+[data-motion="off"] .motion-loop {
+  animation: none !important;
+}
+[data-motion="reduced"] .motion-lift {
+  transition-property: opacity, color, background-color, border-color;
+}
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---- Components that need a theme to decide how they look. ---- */
+/* In the components layer so Tailwind utilities (bg-truth, rounded-full...) can still override them. */
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--sh-card);
+  }
+  .btn {
+    border-radius: var(--r-control);
+    box-shadow: var(--btn-shadow, none);
+  }
+}
+
+/* Neon: a soft aurora behind everything, gradient-lit primary buttons. */
+[data-theme="neon"] body,
+[data-theme="neon"].theme-scope {
+  background-image:
+    radial-gradient(60rem 30rem at 10% -10%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%),
+    radial-gradient(50rem 28rem at 100% 0%, color-mix(in srgb, var(--truth) 14%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+[data-theme="neon"] .btn-primary {
+  background-image: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--dare)));
+  --btn-shadow: 0 6px 22px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+/* Minimal: hairlines, no decoration, generous space. */
+[data-theme="minimal"] .card {
+  box-shadow: none;
+}
+
+/* Retro: pixel-sharp edges, hard offset shadows, a faint scanline. */
+[data-theme="retro"] body,
+[data-theme="retro"].theme-scope {
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--text) 4%, transparent) 3px 4px);
+}
+[data-theme="retro"] .card {
+  border-width: 2px;
+}
+[data-theme="retro"] .btn {
+  border: 2px solid var(--border);
+  --btn-shadow: 3px 3px 0 var(--border);
+}
+[data-theme="retro"] .btn:active {
+  transform: translate(2px, 2px);
+  --btn-shadow: 1px 1px 0 var(--border);
+}
+[data-theme="retro"] .font-display {
+  font-size: 0.78em;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+/* Playful: chunky, bouncy, a little tilted. */
+[data-theme="playful"] .btn {
+  --btn-shadow: 0 4px 0 color-mix(in srgb, var(--primary) 55%, black);
+  font-weight: 800;
+}
+[data-theme="playful"] .btn:active {
+  transform: translateY(3px);
+  --btn-shadow: 0 1px 0 color-mix(in srgb, var(--primary) 55%, black);
+}
+[data-theme="playful"] .card {
+  border-width: 2px;
+}
+
+/* Classic: restrained, with a fine inner rule on cards. */
+[data-theme="classic"] .card {
+  outline: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  outline-offset: -6px;
+}
+[data-theme="classic"] .font-display {
+  letter-spacing: 0.01em;
+}
+
+/* Bubble: glossy highlights and a field of drifting bubbles. */
+[data-theme="bubble"] .card,
+[data-theme="bubble"] .btn {
+  background-image: radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.22), transparent 55%);
+}
+[data-theme="bubble"] .btn-primary {
+  --btn-shadow: inset 0 2px 0 rgb(255 255 255 / 0.4), 0 8px 18px -6px color-mix(in srgb, var(--primary) 70%, transparent);
+}
+[data-theme="bubble"] .btn:active {
+  transform: scale(0.94);
+}
+
+.bubble-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+}
+[data-theme="bubble"] .bubble-field {
+  display: block;
+}
+.bubble {
+  position: absolute;
+  bottom: -12vmin;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 28%, rgb(255 255 255 / 0.75) 0, rgb(255 255 255 / 0.14) 16%, color-mix(in srgb, var(--primary) 20%, transparent) 60%, transparent 76%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  opacity: 0.7;
+  animation: bubble-rise var(--duration) linear var(--delay) infinite;
+  will-change: transform;
+}
+@keyframes bubble-rise {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), -118vh, 0);
+  }
+}
+
+/* Illustrations: the hero bottle turns slowly, and stops with `reduced` or `off` motion. */
+.illo-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: illo-spin 12s ease-in-out infinite;
+}
+@keyframes illo-spin {
+  0%,
+  8% {
+    transform: rotate(0deg);
+  }
+  45%,
+  58% {
+    transform: rotate(250deg);
+  }
+  92%,
+  100% {
+    transform: rotate(360deg);
+  }
+}

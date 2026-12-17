@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M3b Launch library** built on branch `m3b-launch-content` (480 prompts, live in the Worker once merged). Next: **M4 Design system** |
+| Current milestone | **M4 Design system** built on branch `m4-design-system`. Next: **M5 Entry flows** (landing, create wizard, join gate, age gate) |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -19,7 +19,7 @@
 | M2 Room DO + persistence | Done: merged and deployed, 333 tests, production smoke test passed | v0.2.0 |
 | M3a Content system | Done: schema, lint, near-duplicate check, balance and coverage gates | v0.3.0 |
 | M3b Launch content (480 prompts) | Done: all seven decks, launch gates in CI, library served by the Worker, 388 tests; **owner review of wording pending** | v0.3.1 |
-| M4 Design system | Not started | — |
+| M4 Design system | Done: 6 themes x light/dark, contrast gate, fonts, icon map, illustrations, preferences synced across tabs | v0.4.0 |
 | M5 Entry flows | Not started | — |
 | M6 Lobby, seats, tab guard | Not started | — |
 | M7 Spinners | Not started | — |
@@ -154,6 +154,26 @@
 **Verification:** 388 tests. Writing the library caught three cross-deck near-duplicates in the first pass (for example "the one thing you would change about…" in two decks) and the blocklist already caught adult wording; all fixed before the gate went on.
 
 **Not yet done (needs the owner):** a human read of the wording. The checks guarantee structure, placement and similarity; they cannot judge taste or tone. The extreme truths and the 18+ pools deserve the closest read; any prompt can be reworded without changing its id behaviour (bump `rev`).
+
+### M4 Design system (built 2026-12-17)
+**What exists:**
+- **Six themes in light and dark** (12 palettes) in `src/theme/themes.ts`, one typed table of colours, radii, shadow, fonts and icon stroke. `pnpm theme:generate` turns it into `themes.generated.css` and a pre-paint script `public/theme-init.js`; a test fails if either drifts from the table. Any element can preview another theme by setting only `data-theme` (used by the theme picker and the "every theme at a glance" strip).
+- **Automatic contrast gate:** every theme in both modes must reach WCAG AA: body and muted text 4.5:1 on the page and on cards, labels on filled primary/truth/dare buttons 4.5:1 (the label colour is chosen automatically), accent colours 3:1 as icons and outlines. 77 theme tests, 12 combinations.
+- **Fonts:** eleven OFL families self-hosted through Fontsource. All faces are declared, but a browser downloads only the family the active theme uses.
+- **Personal preferences** (`src/prefs/`): theme, appearance (light/dark/auto), motion (full/reduced/off, starting reduced if the device asks), sound and volume, vibration, text size, "remember my last setup", last nickname. Saved in `localStorage`, mirrored to other tabs over a `BroadcastChannel`, and tolerant of blocked storage, a missing channel and corrupt data. The theme is applied before first paint, so there is no flash.
+- **Components:** Button (44 px minimum), Card, Truth/Dare chips (always icon + word + colour), 18+ badge, segmented control, switch, slider, the preferences panel, deck covers for all seven decks.
+- **Icons:** one `ICON` map (Lucide plus two custom, `BottleIcon` and `WheelIcon`) so a screen never imports Lucide directly. All plan names resolved, which closes that [V] item (Lucide renamed one: `MessageCircleQuestion` is now `MessageCircleQuestionMark`).
+- **Illustrations:** a shared `Illustration` frame that colours shapes from theme variables, plus the landing hero, "waiting for friends" and "room not found". The other illustrations come with the screens that need them (M5 to M9).
+- **Bubble theme:** glossy surfaces, a pop on press, and ten drifting bubbles animated with transforms only; the bubbles stop in Reduced and Off motion.
+- **Pages:** the landing page now uses the hero and the theme; `/design` shows preferences, every theme, buttons, decks, illustrations and icons.
+
+**Verification:** 491 tests (about 100 more than M3b). `pnpm theme:screenshots <dir>` builds a screenshot of `/design` for every theme, mode (light/dark) and width (390 and 1280 px) in a real Chrome, and reports console errors and horizontal overflow: 24 screenshots, none found. I reviewed them by eye for all themes. Landing first-load JavaScript is 181.3 KB gzipped against 180.0 KB before M4.
+
+**Deviations and findings:**
+1. One plan colour changed: Bubble light truth is #0b7a6e (plan #0f9f8f), because the plan colour is below 3:1 on the Bubble light page (#eaf6ff). The other eleven palettes use the plan colours exactly; surfaces, borders and text colours were not specified in the plan and were chosen here.
+2. **The plan's JavaScript budget (90 KB landing) cannot be met by this stack.** The unchanged M0 skeleton is already 180 KB gzipped, almost all of it the Next.js and React runtime. The budget needs re-baselining at M10 (a realistic target is the 180 KB baseline plus 20 KB per screen). Zod was kept out of the preferences code for this reason: it cost about 30 KB on every page.
+3. A CSS layering trap found in review: a hand-written `.card` rule outside Tailwind's layers silently beat `bg-truth` on the deck covers. Component classes now live in `@layer components`.
+4. The pre-paint script is a synchronous external file on purpose (it must run before first paint) and is served from the site itself, so the strict Content-Security-Policy at M10 needs no inline-script exception.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |

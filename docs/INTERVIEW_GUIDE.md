@@ -188,6 +188,16 @@
 
 **68. (M3b) How did you write 480 prompts without a pile of near-copies?** Each deck had a quota per difficulty and type, and the build had automatic gates: schema, placement of 18+ wording, banned terms, and near-duplicate detection across the whole library, not per deck. It still found three pairs I would not have noticed (for example two decks both asking what you would "change about yourself" in slightly different words). The gates made writing faster, because a failure named the two ids and the similarity, and I changed the wording instead of arguing with it.
 
+**69. (M4) How do you make six themes in light and dark without a mess of overrides?** One typed table holds each theme's colours, radius, shadow, fonts and icon weight. A generator turns it into CSS variables, so every component only says `bg-surface` or `text-truth` and never knows which theme is active. Anything a table cannot express (the Retro hard shadows, the Bubble floating bubbles) is a few hand-written rules keyed on one attribute. A test fails if the generated file drifts from the table, so the CSS and the table cannot disagree.
+
+**70. (M4) How do you prove the themes are readable?** The contrast ratio is computed in code (the WCAG formula) and tested for all 12 theme and mode combinations: text on the page and on cards, labels on every filled button, and accent colours as icons. The label colour on a filled button is not hand-picked: the code chooses black or white, whichever reads better. The test caught a real problem: one of the plan's colours was under the threshold on its light background and had to be darkened.
+
+**71. (M4) How do you avoid the flash of the wrong theme on load?** A tiny script in the head reads the saved preferences and sets the theme attributes before the first paint. It is generated from the same constants as the app, validates every value, and falls back to defaults on any problem. It is an external file rather than inline so a strict Content-Security-Policy does not need an exception.
+
+**72. (M4) How do preferences stay in sync across tabs?** Each change is validated, saved to localStorage and posted on a BroadcastChannel; other tabs validate the message and update without saving again, so there is no echo loop. Every storage and channel call is wrapped, so a private window or an old browser still works with in-memory preferences. The store is plain TypeScript with its storage and channel injected, so all of this is tested in Node with two fake tabs.
+
+**73. (M4) Did you hit a performance surprise?** Yes, twice. The plan said the landing page should ship under 90 KB of JavaScript; measuring the untouched skeleton showed 180 KB, nearly all framework, so the budget was never reachable and is now re-baselined. And importing Zod for six trivial checks added about 30 KB on every page, so the preferences use small hand-written checks. Lesson: measure the baseline before setting a budget, and watch what a convenience library costs on the first page.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

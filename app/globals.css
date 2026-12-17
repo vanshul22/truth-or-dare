@@ -1,20 +1,23 @@
 @import "tailwindcss";
+@import "../src/theme/themes.generated.css";
+@import "../src/theme/effects.css";
 
-/* Placeholder tokens for M0. The six-theme token system arrives in M4. */
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b0b14;
-    --foreground: #f4f4ff;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+/* Tailwind utilities read the theme variables, so `bg-surface` or `text-truth` follow the active theme. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-truth: var(--truth);
+  --color-on-truth: var(--on-truth);
+  --color-dare: var(--dare);
+  --color-on-dare: var(--on-dare);
+  --radius-card: var(--r-card);
+  --radius-control: var(--r-control);
+  --shadow-card: var(--sh-card);
+  --font-sans: var(--ff-body);
+  --font-display: var(--ff-display);
 }
