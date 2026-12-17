@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M4 Design system** built on branch `m4-design-system`. Next: **M5 Entry flows** (landing, create wizard, join gate, age gate) |
+| Current milestone | **M5 Entry flows** built on branch `m5-entry-flows`. Next: **M6 Lobby, seats, tab guard** (the room page is a stub until then) |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -20,7 +20,7 @@
 | M3a Content system | Done: schema, lint, near-duplicate check, balance and coverage gates | v0.3.0 |
 | M3b Launch content (480 prompts) | Done: all seven decks, launch gates in CI, library served by the Worker, 388 tests; **owner review of wording pending** | v0.3.1 |
 | M4 Design system | Done: 6 themes x light/dark, contrast gate, fonts, icon map, illustrations, preferences synced across tabs | v0.4.0 |
-| M5 Entry flows | Not started | — |
+| M5 Entry flows | Done: landing, create wizard, join flow, rules, privacy, SEO; 563 tests, 27 real-browser checks, axe clean; **Lighthouse performance 86 vs the plan's 90 (documented)** | v0.5.0 |
 | M6 Lobby, seats, tab guard | Not started | — |
 | M7 Spinners | Not started | — |
 | M8 Turn loop | Not started | — |
@@ -174,6 +174,27 @@
 2. **The plan's JavaScript budget (90 KB landing) cannot be met by this stack.** The unchanged M0 skeleton is already 180 KB gzipped, almost all of it the Next.js and React runtime. The budget needs re-baselining at M10 (a realistic target is the 180 KB baseline plus 20 KB per screen). Zod was kept out of the preferences code for this reason: it cost about 30 KB on every page.
 3. A CSS layering trap found in review: a hand-written `.card` rule outside Tailwind's layers silently beat `bg-truth` on the deck covers. Component classes now live in `@layer components`.
 4. The pre-paint script is a synchronous external file on purpose (it must run before first paint) and is served from the site itself, so the strict Content-Security-Policy at M10 needs no inline-script exception.
+
+### M5 Entry flows (built 2026-12-17 to 2026-12-18)
+**What exists:**
+- **Pages (all static):** landing (hero, quick-join box, "resume your room" banner, how it works, the seven decks, promises, JSON-LD), `/create`, `/join`, `/room` (stub), `/rules`, `/privacy`, plus `robots`, `sitemap`, a web manifest and a generated 1200 x 630 share image (`pnpm og:generate`). `/join` and `/room` are `noindex`.
+- **Create wizard (five steps):** mode (Local or Remote; Mixed is not offered until its UI exists) → audience (all ages, or an 18+ room with host attestation) → nickname → deck → settings. It is pre-filled from the saved setup when "remember my last setup" is on. The adult-only deck is shown but locked in all-ages rooms, and turning 18+ off drops it. Every step validates before moving on; the final step sends the strict `POST /v1/rooms` request.
+- **Join flow:** accepts a code or a pasted invite link, asks the Worker about the room (status, mode, 18+, seat count), requires a confirmation for an 18+ room, and stores a join intent. The real seat-taking over WebSocket arrives in M6.
+- **Same-browser seat reuse:** the room seat (`playerId`, token, epoch) is kept per room code in `localStorage` (with an in-memory fallback). A browser that already holds a seat is offered "Go to the room" instead of a second seat.
+- **Room page (stub):** confirms the room, shows the invite link with copy and share buttons, and says the lobby is next.
+- **Zod-free client:** the browser never imports Zod. Defaults and choices live in `shared/game/settings-options.ts`, the device-id rule in `shared/protocol/ids.ts`, and the API and storage validators are hand-written. Drift tests compare them with the real Zod schemas, so they cannot diverge silently.
+- **Hydration-safe stored values:** `useIsClient()` plus a `key` remount lets the first render match the server HTML and then switch to the stored values, without a hydration mismatch or a setState-in-effect.
+- **Themes got their own character** after owner feedback ("theme does not look good enough apart from bubble"). Neon, Minimal, Retro, Playful and Classic now differ in atmosphere and shape, not only hue: layered backdrops (orbs, perspective grid floor, pixel stars, confetti shapes), gradient-lit or hairline or pixel-notched or outlined or double-rule cards, and a distinct title style. Rules live in `src/theme/effects.css` and `ThemeBackdrop`, never set `background-color` (so tokens and the contrast gate stay true), and motion stops in Reduced and Off.
+- **Scripts:** `pnpm e2e:entry` (real Chrome against a local Worker and the static site), `pnpm audit:a11y` (axe over 6 themes x 2 modes x 11 screens), `pnpm serve:build` (compressing static server for Lighthouse), `pnpm og:generate`. The static server is shared in `scripts/lib/static-site.ts`.
+
+**Verification:** 563 unit tests in 41 files (up from 492). **End-to-end, 27 of 27 checks** in real Chrome: landing, rules and privacy; creating an all-ages and an 18+ room; the seat key stored; the room page; remembered nickname and deck; deck lock and unlock; attestation blocking; joining by invite link; 18+ join blocked without confirmation; short and unknown codes; a host browser offered "Go to the room"; the server refusing an 18+ room without attestation (400 `AGE_ATTESTATION_REQUIRED`) and the adult-only deck in an all-ages room; no console or network errors. **Accessibility:** axe over 132 page states reports nothing at any severity after fixes. The audit found real problems (the 18+ badge over a deck cover, error text below 4.5:1 in light themes, a heading-order skip); all are fixed. **Lighthouse (mobile, simulated, compressed local build):** Accessibility, Best Practices and SEO are 100 on all four pages. Prompt-leak check: 480 prompts against 68 built files, none found.
+
+**Deviations and findings:**
+1. **Lighthouse performance is below the plan's 90:** landing 86, create 86, rules about 91 (the gate says at least 90). The real LCP was 1.5 s; Lighthouse's simulated 4x CPU throttle gives about 3.3 s, and the cost is framework JavaScript on the main thread (total blocking time about 280 ms). What was done: font preload, a lazy-loaded preferences panel, immutable caching and compression in the local server. The rest needs the JavaScript budget re-baselined at M10 (see M4 finding 2). Accepted for now.
+2. **The plan's "age gate" is host and guest attestation** (a self-declaration), not a separate gate page, and the wording says plainly that it is not age verification (ADR-014).
+3. **The room page is a stub.** Joining stores an intent; the lobby, seats and WebSocket arrive in M6.
+4. **Static-export prefetch quirk [C, measured]:** Next requests `/x/__next.x.__PAGE__.txt`, but the export writes `x/__next.x/__PAGE__.txt`. Vercel serves the dotted path (200); local servers need a mapping (applied before path normalising, because Windows flips slashes).
+5. Still open [V]: Workers Rate Limiting binding on Free (not used), the output-gate wording, and whether a Vercel Hobby pause covers the whole team. Owner review of the 480-prompt wording is still pending.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -625,6 +646,11 @@ There is **one deployed environment: production** (ADR-015).
 - Every variable is validated with Zod at startup. A missing one fails the build, not the user.
 - **HTTPS/domain:** automatic TLS on both default domains. A custom domain is optional (about ₹700–1,200 a year) and is not needed.
 
+### 16.1a Local checks added at M5
+- `pnpm dev:worker` then `pnpm build` and `pnpm serve:build` (port 4173) or any static server on 127.0.0.1:3000, then `pnpm e2e:entry` runs the real-browser entry checks (the local Worker allows `http://127.0.0.1:3000` through `worker/.dev.vars`).
+- `pnpm audit:a11y` runs axe over every theme, mode and screen. `pnpm og:generate` rebuilds the share image.
+- Stop the servers afterwards: stopping `npx` can leave the child Node or `workerd` process holding the port.
+
 ### 16.2 Deploy
 1. Merge to `main` (after the phase gate, §13).
 2. Vercel builds the static export automatically.
@@ -678,6 +704,8 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 014 | 18+ as an immutable room-level flag, enforced on the server | Adult content stays available but inaccessible to non-18+ rooms | Self-declaration, not age verification |
 | 015 | **Single deployed environment (production)**: no staging, no preview deployments, one Worker config | Owner decision. Fewer moving parts, fewer variables, no environment drift, less quota use | No soak before production; mitigated by the CI gate, rollbacks, and local/test-only overrides that are not environments. Dev-only routes are code-gated and always off when deployed |
 | 016 | **No magic strings**: all identifiers come from `as const` objects, used as `CONSTANT.KEY`, enforced by ESLint | Owner rule. Typos become compile errors, renames are one-line, and the wire values stay stable | A little more import ceremony; enum-like objects must be kept in sync with Zod schemas (Zod 4 accepts them directly) |
+| 017 | **Zod-free client:** the browser imports no Zod; shared defaults and rules live in small Zod-free modules, with drift tests against the real schemas | Zod cost about 30 KB gzipped on every page | Some rules exist twice (client and server); the drift tests guard them |
+| 018 | **Theme character through decoration layers, never colours:** backdrops, shapes and title styles are CSS layers using masks, pseudo-elements and shadows, and never set `background-color` | Owner feedback at M5; keeps tokens and the AA contrast gate authoritative | A little more CSS; motion layers must honour Reduced and Off |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.
