@@ -10,13 +10,13 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M2 Room Durable Object** built on branch `m2-room-do` (PR pending). M0 heartbeat billing reading still open. Next: **M3a/b content system and launch library** |
+| Current milestone | **M2 Room Durable Object** merged and live (v0.2.0). Next: **M3a/b content system and launch library** |
 
 | Milestone | Status | Tag |
 |---|---|---|
-| M0 Foundation | Done except the heartbeat billing reading (owner reads the dashboard) | v0.0.0 |
+| M0 Foundation | Done (heartbeat billing measured: free) | v0.0.0 |
 | M1 Pure engine | Done: 255 tests, engine coverage 98.5% statements / 95.7% branches | v0.1.0 |
-| M2 Room DO + persistence | Built on branch `m2-room-do` (333 tests); merge and tag `v0.2.0` pending | — |
+| M2 Room DO + persistence | Done: merged and deployed, 333 tests, production smoke test passed | v0.2.0 |
 | M3a/b Content system and launch content | Not started | — |
 | M4 Design system | Not started | — |
 | M5 Entry flows | Not started | — |
@@ -70,7 +70,7 @@
 | Rate Limiting binding on the Free plan | **Still not stated** in the docs. Decide at M2 by trying it on a real deployment. The in-room limits (token bucket, join caps) do not depend on it. |
 
 **Still open (need a dashboard reading or later milestones):**
-- Are `setWebSocketAutoResponse` heartbeat replies billed as DO requests? Probe sent; waiting for the dashboard reading (see "Heartbeat billing probe" below).
+- Are `setWebSocketAutoResponse` heartbeat replies billed as DO requests? **Measured: no.** 2,000 pings produced about 8 Durable Object requests in 24 hours (see "Heartbeat billing probe" below).
 - Does a Vercel Hobby pause affect the whole team? Not stated; keep treating it as team-wide.
 - Output-gate wording (M2), Lucide icon names (M4).
 
@@ -79,7 +79,7 @@
 |---|---|---|
 | Web (Vercel, production) | https://truth-or-dare-nu-seven.vercel.app | The name `truth-or-dare` was already taken on Vercel, so this is the assigned domain. Public (the per-deployment URLs sit behind Vercel login by default). |
 | Realtime (Cloudflare, production) | https://tod-realtime.truth-or-dare.workers.dev | Dev routes **disabled**; only `GET /v1/health` is live |
-| Realtime (Cloudflare, temporary staging) | https://tod-realtime-staging.truth-or-dare.workers.dev | **To be deleted.** Kept only until the owner reads the heartbeat metric below; no longer deployed by CI |
+| Realtime (Cloudflare, temporary staging) | https://tod-realtime-staging.truth-or-dare.workers.dev | **Deleted on 2026-12-17** after the heartbeat measurement below |
 
 - Vercel project `truth-or-dare` (framework Next.js, production branch `main`) with `NEXT_PUBLIC_REALTIME_URL` and `NEXT_PUBLIC_SITE_URL` set for Production. An "ignored build step" (`[ "$VERCEL_GIT_COMMIT_REF" != "main" ]`) skips every build that is not from `main`, so no preview deployments exist. (`$VERCEL_ENV` is **not** available when that command runs: the first attempt cancelled the production build too and had to be redeployed.)
 - GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set; CI deploys the Worker **only from `main`**. Branches run CI (verify and build) but never deploy.
@@ -87,9 +87,10 @@
 
 **Live checks run after deployment (all passed):** the production site embeds the production Worker URL and no localhost URL; production `/v1/health` returns 200 for the site's origin and for no origin, and 403 for an unknown origin; the production dev route returns 404; the (now temporary) staging WebSocket echoed and answered heartbeat pings over the real internet.
 
-**Heartbeat billing probe (open, needs a dashboard reading):**
+**Heartbeat billing probe (done, 2026-12-17):**
 - Ran `node scripts/heartbeat-probe.mjs` against the staging Worker: 1 WebSocket + 2,000 pings, 2,000 pongs received, between **17:43:14 and 17:44:24 UTC** on 2026-12-16.
 - In the Cloudflare dashboard, open the staging Durable Object's Requests metric for that window. Increase of about **1** means heartbeat replies are free; about **100** means they are billed at 20:1; about **2,000** means 1:1. Record the result in §5.5, then delete the staging Worker. If the reading is not taken, re-measure at M2 on the real room object (the probe now targets a local Worker by default, and the production Worker has no dev route).
+- **Result (owner's dashboard reading):** the staging Durable Object showed **8 requests in the last 24 hours** (3 in the Requests chart), with 0 errors and 0 storage operations. That is far below the ~100 (billed 20:1) or ~2,000 (billed 1:1) that billing would have produced, so **auto-response heartbeat replies are not billed as requests [C, measured]**. The few requests counted are the upgrade and the real (non-heartbeat) messages. The staging Worker has been deleted.
 
 ### M1 Pure engine (done, 2026-12-17)
 **What exists (all pure TypeScript, no I/O; runs in Node and, in M2, inside the Durable Object):**
@@ -289,7 +290,7 @@ The server checks the command, then picks the target with a cryptographic random
 - Reconnect retries back off over 0.5 s, 1 s, 2 s, 4 s and 8 s (capped at 10 s, with jitter), and also fire on `online` and `visibilitychange` events.
 - The reconnecting client sends `hello {resume:{playerId, token, epoch}, deviceId}` and receives the full snapshot.
 - Unacknowledged commands are re-sent with the **same `cmdId`**.
-- **Heartbeat:** a `"ping"` every 30 s while the tab is visible, answered by `setWebSocketAutoResponse` without waking the DO **[C]**. Whether these replies are billed as requests is **[V]**.
+- **Heartbeat:** a `"ping"` every 30 s while the tab is visible, answered by `setWebSocketAutoResponse` without waking the DO **[C]**. Measured at M0: these replies are **not** billed as requests **[C]**.
 
 ### 5.6 WebSocket contracts
 - **Client → server:**

@@ -174,6 +174,8 @@
 
 **61. (M2) What surprised you about Durable Object SQLite?** `PRAGMA user_version`, the usual way to version a schema, is not permitted (`SQLITE_AUTH`), and I only found out by running the real runtime in a test. The version now lives in a one-row table. Lesson: test against the production runtime early, not a mock.
 
+**62. (M0/M2) How did you verify that heartbeats are free instead of trusting the docs?** I deployed a throwaway Worker with the same hibernation auto-response, sent one WebSocket and 2,000 pings, and read the Durable Object Requests metric for that window. Billing at 20:1 would have shown about 100 and at 1:1 about 2,000; it showed about 8 (the upgrade plus a few real messages). The measurement turned a documented-but-uncertain claim into a measured one, and I deleted the throwaway Worker afterwards.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
