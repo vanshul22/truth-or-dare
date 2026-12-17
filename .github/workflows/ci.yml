@@ -37,6 +37,8 @@ jobs:
       - run: pnpm verify
       - run: pnpm test:coverage
       - run: pnpm build
+      # The prompt library must exist only in the Worker bundle, never in the static web build.
+      - run: pnpm content:check-web
 
   # Deploys only run when the Cloudflare secrets exist, so forks and fresh
   # clones stay green. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in

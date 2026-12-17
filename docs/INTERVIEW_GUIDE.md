@@ -184,6 +184,10 @@
 
 **66. (M3a) Why did a plain word-list filter produce false alarms, and what did you change?** Substring matching flags innocent words: "bra" inside "brave", "strip" inside "stripe". Matching whole words after normalising punctuation removes that class of error, and an explicit `*` marks the few terms that should match any ending (`kiss*`). The lesson is general: a filter's false positives teach people to ignore it, so tune it until a failure always means something.
 
+**67. (M3b) How do you keep adult content out of the browser entirely?** The library is imported only by the Worker, and a CI step scans the built static site for every one of the 480 prompt texts and fails if any is found. The client only ever receives the single prompt being played, inside a snapshot the server builds. A rule that "adult text never reaches static assets" is easy to break by accident with one wrong import, so it is enforced mechanically instead of by review.
+
+**68. (M3b) How did you write 480 prompts without a pile of near-copies?** Each deck had a quota per difficulty and type, and the build had automatic gates: schema, placement of 18+ wording, banned terms, and near-duplicate detection across the whole library, not per deck. It still found three pairs I would not have noticed (for example two decks both asking what you would "change about yourself" in slightly different words). The gates made writing faster, because a failure named the two ids and the similarity, and I changed the wording instead of arguing with it.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

@@ -18,9 +18,10 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest run --project unit --coverage",
-    "verify": "pnpm typecheck && pnpm lint && pnpm content:check && pnpm test",
+    "verify": "pnpm typecheck && pnpm lint && pnpm content:launch && pnpm test",
     "content:check": "tsx scripts/validate-content.ts",
-    "content:launch": "tsx scripts/validate-content.ts --launch"
+    "content:launch": "tsx scripts/validate-content.ts --launch",
+    "content:check-web": "tsx scripts/check-web-bundle.ts"
   },
   "dependencies": {
     "next": "16.5.1",

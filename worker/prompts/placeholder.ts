@@ -3,9 +3,8 @@ import { DECK_IDS, PROMPT_AUDIENCE, PROMPT_SETTING } from "@shared/game/enums";
 import { PROMPT_TYPES, type Prompt } from "@shared/game/prompts";
 
 /**
- * Stand-in prompts so the whole game can be played before the real library exists (M3).
- * One small set covers every deck, type and difficulty, plus an 18+ pool where a deck has one.
- * Also used as the engine tests' fixture. Replaced by the curated catalogue at M3.
+ * Synthetic prompts covering every deck, type and difficulty (plus an 18+ pool where a deck has one).
+ * Used as the engine tests' fixture, so those tests do not depend on the curated library's wording.
  */
 export function placeholderPrompts(perCombination = 3): Prompt[] {
   const prompts: Prompt[] = [];
