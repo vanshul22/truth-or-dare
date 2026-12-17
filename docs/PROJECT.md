@@ -10,13 +10,13 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M1 Pure engine** complete on branch `m1-engine` (PR pending merge, tag `v0.1.0`). M0 heartbeat billing reading still open (see §0.3). Next: **M2 Room Durable Object + persistence** |
+| Current milestone | **M2 Room Durable Object** built on branch `m2-room-do` (PR pending). M0 heartbeat billing reading still open. Next: **M3a/b content system and launch library** |
 
 | Milestone | Status | Tag |
 |---|---|---|
 | M0 Foundation | Done except the heartbeat billing reading (owner reads the dashboard) | v0.0.0 |
 | M1 Pure engine | Done: 255 tests, engine coverage 98.5% statements / 95.7% branches | v0.1.0 |
-| M2 Room DO + persistence | Not started | — |
+| M2 Room DO + persistence | Built on branch `m2-room-do` (333 tests); merge and tag `v0.2.0` pending | — |
 | M3a/b Content system and launch content | Not started | — |
 | M4 Design system | Not started | — |
 | M5 Entry flows | Not started | — |
@@ -109,6 +109,23 @@
 - In Local mode the game pauses the moment the host disconnects; in Remote and Mixed modes the host keeps the role for 30 s first.
 - Absence (60 s offline during a turn) only runs while the game is playing, and every pause restarts the offline clocks so a pause is never held against a player.
 
+### M2 Room Durable Object + persistence (built 2026-12-17)
+**What exists:**
+- `RoomDO` (`worker/room/`): one SQLite-backed Durable Object per room, a thin I/O shell around the pure engine. Rule for every handler: do async work (hashing) first, then one synchronous section: read state, `reduce`, write to SQLite in one transaction, swap the state, broadcast. Nothing can interleave inside it.
+- **Write-through:** an accepted change is saved (room row plus only the players whose data changed) before it becomes the live state. A failed write rejects the command with `SERVICE_DEGRADED` and leaves memory, storage and clients as they were.
+- **Recovery:** the constructor reloads the room from SQLite, then reconciles each device player's online flag with the sockets that actually survived (hibernated sockets stay connected). Handled command ids are in the persisted idempotency ring, so a retry after eviction is still applied once.
+- **Alarm:** one alarm for the engine's deadlines plus the 10 s hello timeout. It is only ever moved earlier (each `setAlarm` is a row write); a too-early alarm ticks harmlessly and re-arms. Expiry broadcasts `room.closed`, closes sockets with 4002, then `deleteAlarm` and `deleteAll`; the code can be reused with a new epoch.
+- **Identity:** guest token (128 bits) shown once; only salted SHA-256 hashes of the token and of the device id are stored, salted with the room epoch. Resume checks the hash in constant time; kicked or departed players lose their token; one socket per player (a newer one replaces the older with 4004).
+- **HTTP:** `POST /v1/rooms` (validated body, 4 KB cap, room-code allocation with up to 5 collision retries, per-IP brake of 10/min kept in Worker memory, `CREATE_ROOMS_ENABLED` kill switch), `GET /v1/rooms/:code` (no nicknames), `GET /v1/rooms/:code/ws`. All three need a browser Origin on the allow-list.
+- **Abuse limits (L2):** 10 messages/s with burst 20 per socket (then `RATE_LIMITED`, closed with 4008 after 5 strikes in a row), 20 joins/min per room, sockets at most max players + 4.
+- Placeholder prompts (`worker/prompts/placeholder.ts`) make the game playable now; M3 replaces them.
+
+**Verification:** 333 tests (78 more than M1), 58 of them inside the real Workers runtime: create and join over HTTP/WebSocket, auth failures, device binding, eviction with sockets hibernated and closed, idempotency across eviction, write failure with rollback, expiry and host promotion with a controlled clock, rate limits, persistence round trip and minimal row writes.
+
+**Found while building:** (1) Durable Object SQLite rejects `PRAGMA user_version` (`SQLITE_AUTH`), so the schema version is a row in a `meta` table. (2) A reconnect counts as activity, so it bumps the room version even if nothing visible changed. (3) The RPC type of `init()` loses the error type, so the Worker narrows with `"error" in result`.
+
+**Decisions / open [V]:** the Workers Rate Limiting binding is not used: the per-IP creation brake is best effort in one isolate and the strict limits are inside each room. Whether the binding is available on Free is still [V]. Output-gate wording is still [V]; the code relies on SQLite writes being durable before any message leaves.
+
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
 |---|---|---|
@@ -172,7 +189,7 @@ flowchart LR
 - **Not persisted:** presence (rebuilt from `ctx.getWebSockets()` plus attachments), heartbeats, clock pings, and Phase 2 chat (memory only; the BRD excludes permanent chat history).
 
 ```sql
-PRAGMA user_version = 1;
+-- (as built) the schema version lives in a one-row meta table: DO SQLite forbids PRAGMA user_version
 CREATE TABLE IF NOT EXISTS room (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   code TEXT NOT NULL, epoch TEXT NOT NULL, version INTEGER NOT NULL,
@@ -285,9 +302,9 @@ The server checks the command, then picks the target with a cryptographic random
   - `turn.spin`, `turn.respin`, `turn.choose`, `turn.skip`, `turn.pass`, `turn.done`, `turn.markAbsent`;
   - `room.leave`;
   - Phase 2: `chat.send`, `reaction.send`, `player.nudge` (memory only).
-- **Server → client:** `welcome`, `snapshot {v, room}` (full public state; current prompt only), `ack {cmdId, v}`, `error {code}`, `time.pong`, `kicked`, `room.closed`.
+- **Server → client (as built):** `welcome {playerId, token?, epoch, serverNow}` (the token only on first join), `snapshot {v, room, notices}` (full public state; current prompt only), `ack {cmdId, v}`, `error {code, message, details?, cmdId?}`, `time.pong {t, serverNow}`, `room.closed`. A kick is signalled by close code 4001.
 - **Errors:** `ROOM_NOT_FOUND, ROOM_FULL, ROOM_EXPIRED, LATE_JOIN_DISABLED, AGE_ATTESTATION_REQUIRED, ALREADY_IN_ROOM, NICKNAME_INVALID, NOT_HOST, NOT_ALLOWED, INVALID_PHASE, STALE_TURN, SKIP_LIMIT, RESPIN_LIMIT, RATE_LIMITED, INVALID_PAYLOAD, PROTOCOL_OUTDATED, SERVICE_DEGRADED, INTERNAL`.
-- **Close codes:** 4000 leave · 4001 kicked · 4002 closed · 4003 auth · 4004 replaced · 4008 abuse · 4009 outdated.
+- **Close codes:** 4000 leave · 4001 kicked · 4002 closed · 4003 auth · 4004 replaced · 4005 join refused · 4006 hello timeout · 4008 abuse · 4009 outdated.
 - **HTTP:** `POST /v1/rooms`, `GET /v1/rooms/:code` (status, mode, isAdult, counts; no nicknames), `GET /v1/rooms/:code/ws`, `GET /v1/health`.
 
 ## 6. UI/UX design system: 6 themes, icons and illustrations
