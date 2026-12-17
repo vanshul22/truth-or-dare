@@ -24,5 +24,5 @@ export function DareChip({ className = "" }: ChipProps) {
 
 /** Marks 18+ decks and rooms. */
 export function AdultBadge({ className = "" }: ChipProps) {
-  return <span className={`rounded-control border border-dare px-2 py-0.5 text-xs font-extrabold tracking-wide text-dare ${className}`}>18+</span>;
+  return <span className={`rounded-control border-2 border-dare bg-surface px-2 py-0.5 text-xs font-extrabold tracking-wide text-text ${className}`}>18+</span>;
 }

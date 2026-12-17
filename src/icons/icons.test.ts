@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DECK_IDS, SPINNER } from "../../shared/game/enums";
-import { DECK_ICON, ICON, ICON_SIZE, SPINNER_ICON } from "./icons";
+import { DECK_IDS, ROOM_MODE, SPINNER } from "../../shared/game/enums";
+import { DECK_ICON, ICON, ICON_SIZE, MODE_ICON, SPINNER_ICON } from "./icons";
 
 const isRenderable = (icon: unknown) => typeof icon === "function" || (typeof icon === "object" && icon !== null);
 
@@ -12,6 +12,10 @@ describe("icon map", () => {
   it("has an icon for every deck and every spinner", () => {
     for (const deck of DECK_IDS) expect(isRenderable(DECK_ICON[deck]), deck).toBe(true);
     for (const spinner of Object.values(SPINNER)) expect(isRenderable(SPINNER_ICON[spinner]), spinner).toBe(true);
+  });
+
+  it("has an icon for every room mode", () => {
+    for (const mode of Object.values(ROOM_MODE)) expect(isRenderable(MODE_ICON[mode]), mode).toBe(true);
   });
 
   it("never uses one icon for both truth and dare", () => {

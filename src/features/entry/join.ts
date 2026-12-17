@@ -60,13 +60,18 @@ export function saveJoinIntent(storage: KeyValueStorage | null, intent: JoinInte
   return writeJson(storage, STORAGE_KEY.JOIN_INTENT, intent);
 }
 
-/** Reads and removes the intent for `code`, so a refresh does not replay it. */
-export function takeJoinIntent(storage: KeyValueStorage | null, code: string): JoinIntent | null {
+/** Reads the intent for `code` without removing it (for showing "joining as ..."). */
+export function peekJoinIntent(storage: KeyValueStorage | null, code: string): JoinIntent | null {
   const value = readJson(storage, STORAGE_KEY.JOIN_INTENT);
   if (typeof value !== "object" || value === null) return null;
   const record = value as Record<string, unknown>;
   const valid = record.code === code && typeof record.nickname === "string" && typeof record.ageAttested === "boolean";
-  if (!valid) return null;
-  removeKey(storage, STORAGE_KEY.JOIN_INTENT);
-  return { code, nickname: record.nickname as string, ageAttested: record.ageAttested as boolean };
+  return valid ? { code, nickname: record.nickname as string, ageAttested: record.ageAttested as boolean } : null;
+}
+
+/** Reads and removes the intent for `code`, so a refresh does not replay it. */
+export function takeJoinIntent(storage: KeyValueStorage | null, code: string): JoinIntent | null {
+  const intent = peekJoinIntent(storage, code);
+  if (intent) removeKey(storage, STORAGE_KEY.JOIN_INTENT);
+  return intent;
 }

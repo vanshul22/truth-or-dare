@@ -1,0 +1,343 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AgeAttestation, ATTESTATION_ROLE } from "@/components/AgeAttestation";
+import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
+import { AdultBadge } from "@/components/ui/Chips";
+import { Segmented, Slider, Toggle } from "@/components/ui/Controls";
+import { TextField } from "@/components/ui/Field";
+import { Icon } from "@/components/ui/Icon";
+import { ICON, MODE_ICON, SPINNER_ICON } from "@/icons/icons";
+import { getPrefsStore, usePrefs } from "@/prefs/usePrefs";
+import { useIsClient } from "@/hooks/useIsClient";
+import { publicEnv } from "@/config/env";
+import { DECKS } from "../../../shared/game/decks";
+import { HARD_MAX_PLAYERS, MIN_PLAYERS, NICKNAME_MAX_LENGTH } from "../../../shared/game/constants";
+import { DIFFICULTY, PROMPT_TYPE_RULE, ROOM_MODE, SKIP_UNLIMITED, SPINNER, type Difficulty, type PromptTypeRule, type RoomMode, type Spinner } from "../../../shared/game/enums";
+import { ERROR_CODE } from "../../../shared/protocol/errors";
+import { RESPIN_CHOICES, SKIP_CHOICES } from "../../../shared/game/settings-options";
+import { API_FAILURE, createRoomsApi, describeFailure, type ApiFailure } from "./api";
+import { currentDeviceId, localStore, rememberSeat } from "./browser";
+import { roomHref } from "./constants";
+import { DeckPicker } from "./DeckPicker";
+import { MODE_COPY } from "./copy";
+import { loadSavedSetup, saveSetup } from "./setup";
+import { StepIndicator } from "./StepIndicator";
+import {
+  buildCreateRequest,
+  initialWizardState,
+  SELECTABLE_MODES,
+  selectDeck,
+  setAdult,
+  stepProblem,
+  updateSettings,
+  WIZARD_STEP,
+  WIZARD_STEPS,
+  type WizardState,
+  type WizardStep,
+} from "./wizard";
+
+const STEP_TITLE: Record<WizardStep, string> = {
+  [WIZARD_STEP.MODE]: "How are you playing?",
+  [WIZARD_STEP.AUDIENCE]: "Who is this room for?",
+  [WIZARD_STEP.NICKNAME]: "What should we call you?",
+  [WIZARD_STEP.DECK]: "Pick a deck",
+  [WIZARD_STEP.SETTINGS]: "Set the rules",
+};
+
+const STEP_HELP: Record<WizardStep, string> = {
+  [WIZARD_STEP.MODE]: "You can't change this once the room exists.",
+  [WIZARD_STEP.AUDIENCE]: "This is also fixed for the life of the room.",
+  [WIZARD_STEP.NICKNAME]: "No account needed. This is the name other players will see.",
+  [WIZARD_STEP.DECK]: "You can switch decks between turns in the lobby too.",
+  [WIZARD_STEP.SETTINGS]: "Everything here can be changed again in the lobby.",
+};
+
+const PROMPT_TYPE_OPTIONS = [
+  { value: PROMPT_TYPE_RULE.BOTH, label: "Truth or dare" },
+  { value: PROMPT_TYPE_RULE.TRUTH, label: "Truth only" },
+  { value: PROMPT_TYPE_RULE.DARE, label: "Dare only" },
+] as const;
+
+const SPINNER_OPTIONS = [
+  { value: SPINNER.BOTTLE, label: "Bottle", icon: <Icon icon={SPINNER_ICON.bottle} /> },
+  { value: SPINNER.PEN, label: "Pen", icon: <Icon icon={SPINNER_ICON.pen} /> },
+  { value: SPINNER.WHEEL, label: "Wheel", icon: <Icon icon={SPINNER_ICON.wheel} /> },
+] as const;
+
+const SKIP_OPTIONS = SKIP_CHOICES.map((value) => ({ value: String(value), label: value === SKIP_UNLIMITED ? "No limit" : String(value) }));
+const RESPIN_OPTIONS = RESPIN_CHOICES.map((value) => ({ value: String(value), label: String(value) }));
+
+const LEVEL_LABEL: Record<Difficulty, string> = {
+  [DIFFICULTY.EASY]: "Easy",
+  [DIFFICULTY.MEDIUM]: "Medium",
+  [DIFFICULTY.HARD]: "Hard",
+  [DIFFICULTY.EXTREME]: "Extreme",
+};
+
+type Start = { lastNickname: string; rememberSetup: boolean; saved: ReturnType<typeof loadSavedSetup> };
+const BLANK_START: Start = { lastNickname: "", rememberSetup: false, saved: null };
+
+/** What this browser remembers: the last nickname and, if allowed, the last game setup. */
+function readStoredStart(): Start {
+  const prefs = getPrefsStore().getState();
+  return { lastNickname: prefs.lastNickname, rememberSetup: prefs.rememberSetup, saved: loadSavedSetup(localStore()) };
+}
+
+function ChoiceCard({ checked, onChange, name, value, icon, title, body }: { checked: boolean; onChange: () => void; name: string; value: string; icon: ReactNode; title: string; body: string }) {
+  return (
+    <label className="card motion-lift flex cursor-pointer items-start gap-4 p-4 transition-transform has-checked:ring-4 has-checked:ring-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary">
+      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="sr-only" />
+      <span className="mt-0.5 rounded-control bg-primary p-2.5 text-on-primary">{icon}</span>
+      <span className="grid gap-1">
+        <span className="font-display text-lg font-bold">{title}</span>
+        <span className="text-muted">{body}</span>
+      </span>
+    </label>
+  );
+}
+
+function LevelPicker({ levels, selected, onChange }: { levels: readonly Difficulty[]; selected: readonly Difficulty[]; onChange: (levels: Difficulty[]) => void }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-semibold text-muted">Difficulty levels (pick at least one)</legend>
+      <div className="flex flex-wrap gap-2">
+        {levels.map((level) => {
+          const on = selected.includes(level);
+          const onlyOne = on && selected.length === 1;
+          return (
+            <label
+              key={level}
+              className={`btn motion-lift inline-flex min-h-11 items-center gap-2 border border-border bg-surface px-4 text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${onlyOne ? "cursor-not-allowed" : "cursor-pointer"}`}
+            >
+              <input
+                type="checkbox"
+                checked={on}
+                disabled={onlyOne}
+                onChange={() => onChange(levels.filter((candidate) => (candidate === level ? !on : selected.includes(candidate))))}
+                className="sr-only"
+              />
+              {LEVEL_LABEL[level]}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+function Summary({ state }: { state: WizardState }) {
+  const deck = DECKS[state.settings.deck];
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-control bg-surface px-4 py-3 text-sm" aria-label="Summary of your choices">
+      <strong>{MODE_COPY[state.mode].title}</strong>
+      <span aria-hidden="true">·</span>
+      <span>{deck.label}</span>
+      <span aria-hidden="true">·</span>
+      <span>{state.nickname.trim() || "no nickname yet"}</span>
+      {state.isAdult ? <AdultBadge /> : null}
+    </p>
+  );
+}
+
+function WizardBody({ useStored }: { useStored: boolean }) {
+  const router = useRouter();
+  const { prefs, setPrefs } = usePrefs();
+  const [state, setState] = useState<WizardState>(() => initialWizardState(useStored ? readStoredStart() : BLANK_START));
+  const [step, setStep] = useState<WizardStep>(WIZARD_STEP.MODE);
+  const [attempted, setAttempted] = useState<ReadonlySet<WizardStep>>(new Set());
+  const [creating, setCreating] = useState(false);
+  const [failure, setFailure] = useState<ApiFailure | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+  const radioName = "wizard-mode";
+
+  useEffect(() => {
+    // Move keyboard and screen-reader focus to the new step's heading, but not on the very first render.
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    heading.current?.focus();
+  }, [step]);
+
+  const index = WIZARD_STEPS.indexOf(step);
+  const isLast = index === WIZARD_STEPS.length - 1;
+  const problem = stepProblem(state, step);
+  const shownProblem = attempted.has(step) ? problem : null;
+
+  function goTo(next: WizardStep) {
+    setFailure(null);
+    setStep(next);
+  }
+
+  function markAttempted(target: WizardStep) {
+    setAttempted((previous) => new Set(previous).add(target));
+  }
+
+  function onNext() {
+    if (problem) return markAttempted(step);
+    const next = WIZARD_STEPS[index + 1];
+    if (next) goTo(next);
+  }
+
+  async function onCreate() {
+    if (creating) return;
+    const blocked = WIZARD_STEPS.find((candidate) => stepProblem(state, candidate) !== null);
+    if (blocked) {
+      markAttempted(blocked);
+      return goTo(blocked);
+    }
+    setCreating(true);
+    setFailure(null);
+    const api = createRoomsApi(publicEnv.realtimeUrl);
+    const result = await api.createRoom(buildCreateRequest(state, currentDeviceId()));
+    if (result.ok) {
+      const { code, playerId, token, epoch } = result.data;
+      rememberSeat({ code, playerId, token, epoch, isHost: true });
+      if (prefs.rememberSetup) saveSetup(localStore(), { mode: state.mode, settings: state.settings });
+      setPrefs({ lastNickname: state.nickname.trim().slice(0, NICKNAME_MAX_LENGTH) });
+      router.push(roomHref(code));
+      return; // leave `creating` on: the page is about to change
+    }
+    setCreating(false);
+    setFailure(result.failure);
+    if (result.failure.kind === API_FAILURE.SERVER) {
+      if (result.failure.code === ERROR_CODE.AGE_ATTESTATION_REQUIRED) goTo(WIZARD_STEP.AUDIENCE);
+      if (result.failure.code === ERROR_CODE.NICKNAME_INVALID) goTo(WIZARD_STEP.NICKNAME);
+    }
+  }
+
+  const { settings } = state;
+  const deckLevels = DECKS[settings.deck].difficulties;
+  const seatsLabel = state.mode === ROOM_MODE.LOCAL ? "Seats" : "Players";
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (isLast) void onCreate();
+        else onNext();
+      }}
+      noValidate
+      className="mx-auto grid w-full max-w-2xl gap-5"
+    >
+      <StepIndicator current={step} />
+      <div className="grid gap-1">
+        <h1 ref={heading} tabIndex={-1} className="font-display text-3xl font-extrabold tracking-tight outline-none sm:text-4xl">
+          {STEP_TITLE[step]}
+        </h1>
+        <p className="text-muted">{STEP_HELP[step]}</p>
+      </div>
+
+      {step === WIZARD_STEP.MODE ? (
+        <div className="grid gap-4">
+          {SELECTABLE_MODES.map((mode: RoomMode) => (
+            <ChoiceCard
+              key={mode}
+              name={radioName}
+              value={mode}
+              checked={state.mode === mode}
+              onChange={() => setState({ ...state, mode })}
+              icon={<Icon icon={MODE_ICON[mode]} size={28} />}
+              title={MODE_COPY[mode].title}
+              body={MODE_COPY[mode].body}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {step === WIZARD_STEP.AUDIENCE ? (
+        <div className="grid gap-4">
+          <div className="card p-4 sm:p-5">
+            <Toggle
+              label="18+ room"
+              description="Unlock adult prompts and the Couples (Bold) deck. Off by default."
+              checked={state.isAdult}
+              onChange={(isAdult) => setState(setAdult(state, isAdult))}
+              icon={<Icon icon={ICON.SHIELD} size={24} />}
+            />
+          </div>
+          {state.isAdult ? (
+            <AgeAttestation role={ATTESTATION_ROLE.HOST} checked={state.ageAttested} onChange={(ageAttested) => setState({ ...state, ageAttested })} error={shownProblem} />
+          ) : (
+            <p className="rounded-control bg-surface px-4 py-3 text-muted">All-ages room: only family-friendly prompts are used, and the adult-only deck stays locked.</p>
+          )}
+        </div>
+      ) : null}
+
+      {step === WIZARD_STEP.NICKNAME ? (
+        <TextField
+          label="Nickname"
+          value={state.nickname}
+          onValueChange={(nickname) => setState({ ...state, nickname })}
+          error={shownProblem}
+          hint="2 to 20 characters. Letters, numbers and emoji are fine."
+          aside={`${Array.from(state.nickname).length}/${NICKNAME_MAX_LENGTH}`}
+          autoComplete="nickname"
+          autoCapitalize="words"
+          spellCheck={false}
+          enterKeyHint="next"
+          autoFocus
+        />
+      ) : null}
+
+      {step === WIZARD_STEP.DECK ? <DeckPicker selected={settings.deck} isAdult={state.isAdult} onSelect={(deck) => setState(selectDeck(state, deck))} /> : null}
+
+      {step === WIZARD_STEP.SETTINGS ? (
+        <div className="grid gap-6">
+          <Summary state={state} />
+          <LevelPicker levels={deckLevels} selected={settings.difficulties} onChange={(difficulties) => setState(updateSettings(state, { difficulties }))} />
+          <Segmented<PromptTypeRule> label="What can players be given?" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => setState(updateSettings(state, { promptTypes }))} />
+          <Segmented<Spinner> label="Spinner" value={settings.spinner} options={SPINNER_OPTIONS} onChange={(spinner) => setState(updateSettings(state, { spinner }))} />
+          <Segmented<string>
+            label="Skips per turn"
+            value={String(settings.skipsPerTurn)}
+            options={SKIP_OPTIONS}
+            onChange={(value) => setState(updateSettings(state, { skipsPerTurn: SKIP_CHOICES.find((choice) => String(choice) === value) ?? settings.skipsPerTurn }))}
+          />
+          <Segmented<string>
+            label="Re-spins per turn"
+            value={String(settings.respinsPerTurn)}
+            options={RESPIN_OPTIONS}
+            onChange={(value) => setState(updateSettings(state, { respinsPerTurn: RESPIN_CHOICES.find((choice) => String(choice) === value) ?? settings.respinsPerTurn }))}
+          />
+          <Slider label={seatsLabel} value={settings.maxPlayers} min={MIN_PLAYERS} max={HARD_MAX_PLAYERS} onChange={(maxPlayers) => setState(updateSettings(state, { maxPlayers }))} />
+          <Toggle label="Allow late joiners" description="People can still join after the game starts" checked={settings.lateJoin} onChange={(lateJoin) => setState(updateSettings(state, { lateJoin }))} />
+        </div>
+      ) : null}
+
+      {failure ? (
+        <p role="alert" className="rounded-control border-2 border-dare bg-surface px-4 py-3 font-semibold">
+          {describeFailure(failure)}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        {index > 0 ? (
+          <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => goTo(WIZARD_STEPS[index - 1] ?? WIZARD_STEP.MODE)} icon={<Icon icon={ICON.ARROW_BACK} />} disabled={creating}>
+            Back
+          </Button>
+        ) : (
+          <span />
+        )}
+        {isLast ? (
+          <Button type="submit" disabled={creating} icon={creating ? <Icon icon={ICON.LOADING} className="motion-loop animate-spin" /> : <Icon icon={ICON.DOOR} />}>
+            {creating ? "Creating your room…" : "Create room"}
+          </Button>
+        ) : (
+          <Button type="submit" icon={<Icon icon={ICON.ARROW_RIGHT} />} className="flex-row-reverse">
+            Next
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+/** The create-a-room wizard. It starts blank (so the server and first client render agree), then restarts once with what this browser remembers. */
+export function CreateWizard() {
+  const client = useIsClient();
+  return <WizardBody key={client ? "stored" : "blank"} useStored={client} />;
+}
