@@ -12,7 +12,7 @@ import {
   type DeckId,
   type RoomMode,
 } from "../../../shared/game/enums";
-import { defaultSettings, RESPIN_CHOICES, SKIP_CHOICES } from "../../../shared/game/settings-options";
+import { defaultSettings, RESPIN_CHOICES, SKIP_CHOICES, TURN_TIMER_CHOICES } from "../../../shared/game/settings-options";
 import type { RoomSettings } from "../../../shared/game/settings";
 import { STORAGE_KEY } from "./constants";
 import { readJson, writeJson, type KeyValueStorage } from "./storage";
@@ -45,6 +45,7 @@ const SETTING_CHECKS: { [K in keyof RoomSettings]: (value: unknown) => value is 
   whoCanSpin: oneOf(WHO_CAN_SPIN),
   skipsPerTurn: isOneOfList(SKIP_CHOICES),
   respinsPerTurn: isOneOfList(RESPIN_CHOICES),
+  turnTimerSec: isOneOfList(TURN_TIMER_CHOICES),
   maxPlayers: isIntegerBetween(MIN_PLAYERS, HARD_MAX_PLAYERS),
   lateJoin: isBoolean,
   showPassCounts: isBoolean,

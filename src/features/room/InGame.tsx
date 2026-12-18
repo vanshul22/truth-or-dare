@@ -54,7 +54,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs }: Props) {
         </header>
         <section aria-label="Spinner" className="card grid gap-4 p-4 sm:p-5">
           <SpinnerStage players={room.players} turn={turn} tool={room.settings.spinner} clockOffsetMs={clockOffsetMs} motion={prefs.motion} />
-          <TurnPanel room={room} me={me} send={send} onError={setError} />
+          <TurnPanel room={room} me={me} send={send} onError={setError} clockOffsetMs={clockOffsetMs} />
         </section>
         <section aria-label="Players" className="grid gap-3">
           <h2 className="font-display text-xl font-bold">Players</h2>

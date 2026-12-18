@@ -11,18 +11,58 @@ import { PROMPT_TYPE, type PromptType } from "../../../shared/game/enums";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "../room/copy";
-import { describeResult, skipLabel, TURN_STEP, turnView } from "./turnView";
+import { announcementFor, formatClock, isUrgent, secondsLeft, timerFraction } from "./timerMath";
+import { useCountdown } from "./useCountdown";
+import { describeResult, skipLabel, TURN_STEP, turnView, type TurnView } from "./turnView";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
-type Props = { room: RoomSnapshot; me: string | null; send: Send; onError: (message: string | null) => void };
+type Props = { room: RoomSnapshot; me: string | null; send: Send; onError: (message: string | null) => void; clockOffsetMs: number | null };
 
 const PROMPT_STYLE: Record<PromptType, { border: string; chip: React.ReactNode }> = {
   [PROMPT_TYPE.TRUTH]: { border: "border-truth", chip: <TruthChip /> },
   [PROMPT_TYPE.DARE]: { border: "border-dare", chip: <DareChip /> },
 };
 
+/**
+ * The countdown for the prompt on screen. Every device shows the same seconds because it counts down to the
+ * server's end time. Screen readers hear it at a few checkpoints only; at zero nothing happens by itself and
+ * the host decides.
+ */
+function PromptTimer({ view, isHost, name, clockOffsetMs }: { view: TurnView; isHost: boolean; name: string; clockOffsetMs: number | null }) {
+  const left = useCountdown(view.promptEndsAt, view.promptLeftMs, clockOffsetMs);
+  if (view.timedOut) {
+    return (
+      <p className="rounded-card border-2 border-dare bg-surface px-4 py-3 font-semibold" role="status">
+        {isHost ? `Time's up! Choose Done or Pass for ${name}.` : "Time's up! Waiting for the host to decide."}
+      </p>
+    );
+  }
+  if (left === null) return null;
+  const seconds = secondsLeft(left);
+  const urgent = isUrgent(left);
+  const frozen = view.promptLeftMs !== null;
+  return (
+    <div className="grid w-full max-w-sm gap-1">
+      <div role="timer" aria-label="Time left" className={`flex items-center justify-between gap-3 text-sm font-bold ${urgent ? "text-dare" : "text-muted"}`}>
+        <span aria-hidden="true" className="font-display text-xl tabular-nums">
+          {formatClock(seconds)}
+        </span>
+        <span className="h-2 flex-1 overflow-hidden rounded-full bg-border" aria-hidden="true">
+          <span
+            className={`block h-full rounded-full ${urgent ? "bg-dare" : "bg-primary"} transition-[width] duration-1000 ease-linear motion-reduce:transition-none`}
+            style={{ width: `${Math.round(timerFraction(left, view.timerSec) * 100)}%` }}
+          />
+        </span>
+      </div>
+      <p className="sr-only" role="status">
+        {frozen ? "" : (announcementFor(seconds, view.timerSec) ?? "")}
+      </p>
+    </div>
+  );
+}
+
 /** Everything under the spinner: spin, choose, the prompt and what to do with it, and how the last turn ended. */
-export function TurnPanel({ room, me, send, onError }: Props) {
+export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
   const [busy, setBusy] = useState(false);
   const view = turnView(room, me);
   const name = view.target?.nickname ?? "";
@@ -112,6 +152,8 @@ export function TurnPanel({ room, me, send, onError }: Props) {
           </p>
         </article>
       ) : null}
+
+      {view.step === TURN_STEP.PROMPT && view.timerSec > 0 ? <PromptTimer view={view} isHost={room.hostId === me} name={name} clockOffsetMs={clockOffsetMs} /> : null}
 
       {view.step === TURN_STEP.PROMPT && !view.canDone && !view.canPass ? <p className="text-muted">{name} is on it…</p> : null}
 

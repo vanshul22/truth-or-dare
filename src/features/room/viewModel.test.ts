@@ -39,7 +39,7 @@ describe("settingsPhaseOf", () => {
     expect(settingsPhaseOf(room())).toBe(SETTINGS_PHASE.LOBBY);
     expect(settingsPhaseOf(room({ status: ROOM_STATUS.PAUSED }))).toBe(SETTINGS_PHASE.PAUSED);
     expect(settingsPhaseOf(room({ status: ROOM_STATUS.ENDED }))).toBe(SETTINGS_PHASE.LOCKED);
-    const turn = { id: 1, phase: TURN_PHASE.AWAITING_SPIN, spinnerId: null, targetId: null, spin: null, promptType: null, prompt: null, skipsLeft: 2, respinsLeft: 1 };
+    const turn = { id: 1, phase: TURN_PHASE.AWAITING_SPIN, spinnerId: null, targetId: null, spin: null, promptType: null, prompt: null, skipsLeft: 2, respinsLeft: 1, promptEndsAt: null, promptLeftMs: null, timedOut: false };
     expect(settingsPhaseOf(room({ status: ROOM_STATUS.PLAYING, turn }))).toBe(SETTINGS_PHASE.AWAITING_SPIN);
     expect(settingsPhaseOf(room({ status: ROOM_STATUS.PLAYING, turn: { ...turn, phase: TURN_PHASE.PROMPT } }))).toBe(SETTINGS_PHASE.LOCKED);
   });

@@ -37,6 +37,8 @@ export function describeNotice(notice: Notice): string {
       return "Back in the lobby.";
     case NOTICE_CODE.TURN_ABSENT:
       return `${name} was away, so their turn was skipped.`;
+    case NOTICE_CODE.TURN_TIME_UP:
+      return `Time is up for ${name}. The host decides what happens next.`;
     case NOTICE_CODE.ROOM_NOT_ENOUGH_PLAYERS:
       return "Not enough players to keep going.";
     case NOTICE_CODE.SETTINGS_CHANGED: {

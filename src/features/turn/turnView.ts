@@ -32,6 +32,13 @@ export type TurnView = {
   canMarkAbsent: boolean;
   promptType: PromptType | null;
   promptText: string | null;
+  /** Seconds the room gives for a prompt; 0 means no timer. */
+  timerSec: number;
+  promptEndsAt: number | null;
+  /** Time left while paused. */
+  promptLeftMs: number | null;
+  /** Time ran out: the host decides (Done or Pass), and Skip is gone. */
+  timedOut: boolean;
 };
 
 const STEP_OF_PHASE = {
@@ -62,6 +69,7 @@ export function turnView(room: RoomSnapshot, me: string | null): TurnView {
   const active = !paused && turn !== null;
   const skipsLeft = turn?.skipsLeft ?? null;
   const mayChooseOrPass = active && targetActs;
+  const timedOut = turn?.timedOut ?? false;
 
   return {
     step,
@@ -75,13 +83,18 @@ export function turnView(room: RoomSnapshot, me: string | null): TurnView {
     respinsLeft: turn?.respinsLeft ?? 0,
     choices: choicesFor(room.settings.promptTypes),
     canChoose: mayChooseOrPass && step === TURN_STEP.CHOOSE,
-    canPass: mayChooseOrPass && (step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT),
-    canSkip: mayChooseOrPass && step === TURN_STEP.PROMPT && (skipsLeft === null || skipsLeft > 0),
+    // When time is up the host may pass for the player, as the server allows.
+    canPass: (mayChooseOrPass && (step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT)) || (active && step === TURN_STEP.PROMPT && timedOut && isHost),
+    canSkip: mayChooseOrPass && step === TURN_STEP.PROMPT && !timedOut && (skipsLeft === null || skipsLeft > 0),
     skipsLeft,
     canDone: active && step === TURN_STEP.PROMPT && (targetActs || isHost),
     canMarkAbsent: active && isHost && target !== null && !target.online && (step === TURN_STEP.SPINNING || step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT),
     promptType: turn?.promptType ?? null,
     promptText: turn?.prompt?.text ?? null,
+    timerSec: room.settings.turnTimerSec,
+    promptEndsAt: turn?.promptEndsAt ?? null,
+    promptLeftMs: turn?.promptLeftMs ?? null,
+    timedOut,
   };
 }
 

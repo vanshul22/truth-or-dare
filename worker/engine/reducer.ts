@@ -23,7 +23,9 @@ import {
   handleRespin,
   handleSkip,
   handleSpin,
+  freezePromptClock,
   settleTurn,
+  thawPromptClock,
 } from "./turns";
 import type { EngineContext, EngineInput, EngineResult, Player, RoomState, Run } from "./types";
 
@@ -107,8 +109,13 @@ export function reduce(state: RoomState, input: EngineInput, ctx: EngineContext)
   const run: Run = { state: structuredClone(state), ctx, effects: [] };
   try {
     settleTurn(run);
+    const wasPlaying = run.state.status === ROOM_STATUS.PLAYING;
+    const wasPaused = run.state.status === ROOM_STATUS.PAUSED;
     dispatch(run, input);
     normalize(run);
+    // However the room got paused or resumed (host, no host, too few players), the prompt clock follows.
+    if (wasPlaying && run.state.status === ROOM_STATUS.PAUSED) freezePromptClock(run);
+    if (wasPaused && run.state.status === ROOM_STATUS.PLAYING) thawPromptClock(run);
   } catch (error) {
     if (error instanceof Rejection) return { ok: false, state, error: error.error };
     throw error;

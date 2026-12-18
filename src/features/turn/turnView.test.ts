@@ -28,6 +28,9 @@ const turn = (extra: Partial<PublicTurn> = {}): PublicTurn => ({
   prompt: { id: "p1", text: "Do ten jumping jacks.", type: PROMPT_TYPE.DARE },
   skipsLeft: 2,
   respinsLeft: 1,
+  promptEndsAt: null,
+  promptLeftMs: null,
+  timedOut: false,
   ...extra,
 });
 
@@ -46,6 +49,26 @@ const room = (extra: Partial<RoomSnapshot> = {}, players: PublicPlayer[] = [play
   serverNow: 0,
   expiresAt: 0,
   ...extra,
+});
+
+describe("turnView: the prompt timer", () => {
+  const timed = (extra: Partial<PublicTurn> = {}) => room({ turn: turn({ promptEndsAt: 5000, ...extra }), settings: { ...defaultSettings(), turnTimerSec: 60 } });
+  it("passes the timer through, including the frozen time while paused", () => {
+    expect(turnView(timed(), "b")).toMatchObject({ timerSec: 60, promptEndsAt: 5000, promptLeftMs: null, timedOut: false });
+    expect(turnView(timed({ promptEndsAt: null, promptLeftMs: 12_000 }), "b")).toMatchObject({ promptEndsAt: null, promptLeftMs: 12_000 });
+  });
+  it("is off when the room has no timer", () => {
+    expect(turnView(room(), "b").timerSec).toBe(0);
+  });
+  it("takes Skip away when time is up, and lets the host pass for the player", () => {
+    const out = timed({ promptEndsAt: null, timedOut: true });
+    expect(turnView(out, "b")).toMatchObject({ canSkip: false, canPass: true, canDone: true });
+    expect(turnView(out, "a")).toMatchObject({ canPass: true, canDone: true, canSkip: false });
+    expect(turnView(out, "c")).toMatchObject({ canPass: false, canDone: false });
+  });
+  it("keeps the host from passing for the player before time is up", () => {
+    expect(turnView(timed(), "a").canPass).toBe(false);
+  });
 });
 
 describe("turnView: who may do what", () => {

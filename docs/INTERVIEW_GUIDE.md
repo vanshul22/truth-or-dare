@@ -246,6 +246,14 @@
 
 **95. (M8) Why were settings locked during a turn?** Changing the deck or the kinds of prompts after a prompt was drawn would make the current turn inconsistent, so the server only allows changes in the lobby, when paused, or between turns. The interface shows the fields disabled instead of letting people try, and a real-browser test checks both states.
 
+**96. (M8b) How does the prompt timer stay in step on every phone?** The server stores an absolute end time with the prompt and sends it in the snapshot. Each device subtracts its own estimate of the server clock offset (the one the spinner already uses) and shows the seconds left, re-rendering once a second on the second boundary. Nothing counts down on the server: the end time is a deadline of the room's single alarm, so reloads, reconnects and late joiners all see the same number. The real-browser test checks three phones agree within a second.
+
+**97. (M8b) What happens to the clock when the game is paused?** The reducer compares the room's status before and after every input. Playing to paused stores the time left; paused to playing sets a new end time. Because it watches the status instead of the pause command, every way a room can pause is covered by one piece of code: the host pressing Pause, the host leaving, the shared-screen host going offline, or too few players. A pause of ten minutes costs the player nothing.
+
+**98. (M8b) Why does time running out not end the turn automatically?** It was the owner's decision: a timer that silently passes someone can feel unfair, and a party game is run by the people in the room. So at zero everyone is told, Skip disappears and the host chooses Done or Pass. That needed one engine change: the host may pass for the player, but only once time is up. Before that, Pass stays with the player.
+
+**99. (M8b) Why does the server check the timer on commands as well as on the alarm?** Alarms can arrive a little late. If a player pressed Skip a moment after their time ended but before the alarm ran, a clock that only the alarm moves would let it through. The engine settles any expired timer at the start of every input, the same trick used for the spin reveal, so the rule is the same whichever event arrives first.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

@@ -14,6 +14,8 @@ import type { Prompt } from "@shared/game/prompts";
 import { planSpin } from "@shared/game/spin";
 import type { COMMAND_TYPE, CommandOf } from "@shared/protocol/commands";
 import { ERROR_CODE, ERROR_DETAIL } from "@shared/protocol/errors";
+import { pushNotice } from "./effects";
+import { NOTICE_CODE, NOTICE_PARAM } from "./enums";
 import { reject } from "./errors";
 import { chooseTarget } from "./selection";
 import { bySeat, canActFor, getPlayer, isHost, isOnline, requirePlayer } from "./state";
@@ -35,15 +37,57 @@ export function startTurn(run: Run): void {
     prompt: null,
     skipsUsed: 0,
     respinsUsed: 0,
+    promptEndsAt: null,
+    promptLeftMs: null,
+    timedOut: false,
   };
 }
 
 /** The reveal time is absolute, so a spin finishes "by itself": any later input moves it to the choosing phase. */
 export function settleTurn(run: Run): void {
-  const turn = run.state.turn;
-  if (turn?.phase === TURN_PHASE.SPINNING && turn.spin !== null && run.ctx.now >= turn.spin.revealAt) {
+  const { state, ctx } = run;
+  const turn = state.turn;
+  if (turn === null) return;
+  if (turn.phase === TURN_PHASE.SPINNING && turn.spin !== null && ctx.now >= turn.spin.revealAt) {
     turn.phase = TURN_PHASE.CHOOSING;
   }
+  // The prompt timer ends the same way: it is an absolute time, so any later input notices it.
+  if (
+    state.status === ROOM_STATUS.PLAYING &&
+    turn.phase === TURN_PHASE.PROMPT &&
+    turn.promptEndsAt !== null &&
+    ctx.now >= turn.promptEndsAt
+  ) {
+    turn.promptEndsAt = null;
+    turn.timedOut = true;
+    const target = turn.targetId === null ? undefined : getPlayer(state, turn.targetId);
+    pushNotice(run, NOTICE_CODE.TURN_TIME_UP, {
+      ...(target ? { [NOTICE_PARAM.PLAYER_ID]: target.id, [NOTICE_PARAM.NICKNAME]: target.nickname } : {}),
+    });
+  }
+}
+
+/** Starts (or restarts, after a Skip) the countdown for the prompt on screen, when the room uses a timer. */
+function startPromptClock(run: Run, turn: Turn): void {
+  const seconds = run.state.settings.turnTimerSec;
+  turn.promptEndsAt = seconds > 0 ? run.ctx.now + seconds * 1000 : null;
+  turn.promptLeftMs = null;
+  turn.timedOut = false;
+}
+
+/** A pause stops the clock; the player keeps exactly the time they had. */
+export function freezePromptClock(run: Run): void {
+  const turn = run.state.turn;
+  if (turn?.promptEndsAt == null) return;
+  turn.promptLeftMs = Math.max(0, turn.promptEndsAt - run.ctx.now);
+  turn.promptEndsAt = null;
+}
+
+export function thawPromptClock(run: Run): void {
+  const turn = run.state.turn;
+  if (turn?.promptLeftMs == null) return;
+  turn.promptEndsAt = run.ctx.now + turn.promptLeftMs;
+  turn.promptLeftMs = null;
 }
 
 /** Validates "the game is running, this is the turn the client means, and it is in one of these phases". */
@@ -156,22 +200,26 @@ export function handleChoose(run: Run, actor: Player, command: CommandOf<typeof 
   turn.prompt = drawPrompt(run, command.promptType);
   turn.promptType = command.promptType;
   turn.phase = TURN_PHASE.PROMPT;
+  startPromptClock(run, turn);
 }
 
 export function handleSkip(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_SKIP>): void {
   const turn = currentTurn(run, command.turnId, [TURN_PHASE.PROMPT]);
   const target = targetOf(run, turn);
   requireCanAct(actor, target, "skip");
+  if (turn.timedOut) reject(ERROR_CODE.NOT_ALLOWED, "Time is up. The host decides what happens next.");
   const limit = run.state.settings.skipsPerTurn;
   if (limit !== SKIP_UNLIMITED && turn.skipsUsed >= limit) reject(ERROR_CODE.SKIP_LIMIT, "No skips left this turn.");
   turn.prompt = drawPrompt(run, turn.promptType as PromptType);
   turn.skipsUsed += 1;
   target.stats.skipped += 1;
+  startPromptClock(run, turn);
 }
 
 export function handlePass(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_PASS>): void {
   const turn = currentTurn(run, command.turnId, [TURN_PHASE.CHOOSING, TURN_PHASE.PROMPT]);
-  requireCanAct(actor, targetOf(run, turn), "pass");
+  // When time runs out the host decides, so the host may pass on the player's behalf.
+  if (!(turn.timedOut && isHost(run.state, actor.id))) requireCanAct(actor, targetOf(run, turn), "pass");
   resolveTurn(run, TURN_OUTCOME.PASSED);
 }
 
