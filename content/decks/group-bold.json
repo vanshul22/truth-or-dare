@@ -668,9 +668,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the craziest thing you have done on a night out with friends, and who else was involved?",
+      "text": "What is the craziest thing you have done on a night out, and did it end in someone's bed?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "group-bold-t-032",
@@ -679,9 +679,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the silliest or most scandalous thing you have said while tipsy?",
+      "text": "What is the silliest or most scandalous thing you have said while drunk?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "group-bold-t-033",
@@ -690,9 +690,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Who in this group would be the wildest person to go out partying with, and why?",
+      "text": "Who in this group do you think has the wildest side in bed? Say who and why, or pass.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "group-bold-t-034",
@@ -822,9 +822,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Demonstrate your most outrageous dance move from a party, hips included.",
+      "text": "Demonstrate your sexiest dance move from a party, hips included.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "group-bold-d-036",

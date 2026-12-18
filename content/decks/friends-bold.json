@@ -668,9 +668,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most daring thing you have ever done on a first date, and how did the night end?",
+      "text": "What is the most daring place you have ever had sex or fooled around?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-t-032",
@@ -679,9 +679,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most reckless hookup or near-hookup story you have from a night out?",
+      "text": "What is your most reckless hookup story from a night out?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-t-033",
@@ -690,9 +690,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Have you ever sent a flirty or risky message to the wrong person? What did it say?",
+      "text": "Have you ever sent a nude or a very risky message to the wrong person? What happened?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-t-034",
@@ -701,9 +701,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most embarrassing thing you have done after a few drinks, and who saw it?",
+      "text": "What is the most awkward moment you have ever had in bed, and how did you recover?",
       "tags": [],
-      "rev": 2
+      "rev": 4
     },
     {
       "id": "friends-bold-t-035",
@@ -712,9 +712,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "What is the wildest rumour you have heard about someone in this group, and do you believe it?",
+      "text": "What is the wildest sexual rumour you have heard about someone in this group, and do you believe it?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-t-036",
@@ -723,9 +723,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Who here would be the most fun to get stuck on a romantic holiday with, and what would you get up to?",
+      "text": "Who here would you most like to be stuck in a hotel room with, and what would you get up to?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-t-037",
@@ -734,9 +734,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the strangest place you have ever woken up after a wild night?",
+      "text": "What is the strangest place you have ever woken up after a hookup?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-t-038",
@@ -745,9 +745,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the biggest secret you have ever kept from a partner, and was it about another person?",
+      "text": "What is the biggest sexual secret you have ever kept from a partner?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-t-039",
@@ -756,9 +756,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Who here is the best flirt, and have you ever been tempted by their charm?",
+      "text": "Who here is the best flirt, and have you ever been tempted by them?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-t-040",
@@ -767,9 +767,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most scandalous thing you have done, in the bedroom or on a night out, that nobody here knows about?",
+      "text": "What is the most scandalous sexual thing you have done that nobody here knows about?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-031",
@@ -778,9 +778,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Tell the group about your worst hangover and the regrettable thing you did the night before.",
+      "text": "Tell the group the story of your worst walk of shame.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-032",
@@ -800,9 +800,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Do your best impression of how you flirt after a few drinks.",
+      "text": "Do your best impression of how you flirt after a few drinks, including the pick-up line.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-034",
@@ -811,9 +811,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Show the group your sexiest dance move, with total commitment.",
+      "text": "Show the group your sexiest dance move, with total commitment and a bit of a wiggle.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-035",
@@ -822,9 +822,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Give a cheeky, innuendo-filled toast to the group as if it were a wedding reception.",
+      "text": "Give an innuendo-filled toast to the group that includes at least three double meanings.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-036",
@@ -833,9 +833,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Tell the story of your most embarrassing date or hookup in exactly three sentences.",
+      "text": "Tell the story of your most embarrassing hookup in exactly three sentences.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-037",
@@ -844,9 +844,9 @@
       "setting": "in-person",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Let the group choose a seductive line for you to deliver, with a straight face, to the person on your left.",
+      "text": "Let the group choose a seductive line for you to whisper, with a straight face, to the person on your left.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-038",
@@ -855,9 +855,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Confess a guilty pleasure of the romantic kind and defend it like a lawyer in court.",
+      "text": "Confess your most shameless guilty pleasure and defend it like a lawyer in court.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-039",
@@ -866,9 +866,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Deliver the cheesiest, naughtiest pick-up line you know with total confidence.",
+      "text": "Deliver the dirtiest pick-up line you know with total confidence.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-040",
@@ -877,9 +877,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Tell the group which of them you would trust most with a juicy secret, and what kind of secret it would be.",
+      "text": "Tell the group which of them you would trust most with a juicy secret, and what the secret would be.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     }
   ]
 }
