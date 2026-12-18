@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8 Turn loop** built on branch `m8-turn-loop`. Next: player pictures (avatars and optional photos), then Hinglish prompts and a prompt timer (owner requests, see roadmap notes), then **M9 Results and polish** |
+| Current milestone | **M8b Prompt timer** built on branch `m8b-turn-timer` (plus two content passes making the 18+ prompts bolder, merged). Next: player pictures (avatars and optional photos), then Hinglish prompts, then **M9 Results and polish** |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -24,6 +24,7 @@
 | M6 Lobby, seats, tab guard | Done: realtime client, one-tab guard, lobby, seats, settings, mobile audit; 645 tests, 43 lobby and 27 entry real-browser checks, axe clean on room screens, 294 mobile visits clean | v0.6.0 |
 | M7 Spinners | Done: bottle, pen and wheel in six theme skins, server-clock sync, three motion levels; 33 real-browser checks across three themes and motion settings; mobile audit 348 visits clean | v0.7.0 |
 | M8 Turn loop | Done: choose truth or dare, prompt card, done/skip/pass, offline player skip, pause, host hand-over, reconnect mid-turn; 25 real-browser checks, mobile audit 372+ visits clean, axe clean | v0.8.0 |
+| M8b Prompt timer | Done: optional per-prompt countdown (Off, 30, 60, 90 s, 2 min); the host decides at zero; Skip restarts the clock; a pause freezes it; 13 engine, 4 view and 6 math tests; 15 real-browser checks; mobile audit 408 visits clean; axe 228 checks clean | v0.8.1 |
 | M9 Results and polish | Not started | — |
 | M10 Hardening | Not started | — |
 
@@ -256,6 +257,25 @@
 2. **Prompt text is in the snapshot for the current turn only,** as designed; both languages will travel together once Hinglish arrives.
 3. **Same finding as M7:** the target is in the snapshot from the moment of the spin; the interface shows it only after the reveal.
 4. A scene check found that two elements can say "The game is paused" (a heading and the panel); tests now pick the first match.
+
+### M8b Prompt timer (built 2026-12-19)
+**What exists:**
+- **Setting "Prompt timer"** (`turnTimerSec`: 0 = Off, 30, 60, 90, 120; default Off). Changeable in the lobby, when paused and between turns, like the other turn settings; locked mid-turn.
+- **Server-owned clock:** the prompt gets an absolute end time (`promptEndsAt`) when it is drawn, and a new one when the player Skips. It is a deadline of the room's single alarm (`DEADLINE_TYPE.PROMPT_TIME`), and, like the spin reveal, any later input also notices it (`settleTurn`), so a late alarm never lets a command through that should have been refused.
+- **A pause freezes it, however the pause happens:** the reducer compares the status before and after every input; playing to paused stores the time left (`promptLeftMs`), paused to playing sets a new end time. This covers the host's pause, no host, the shared-screen host going offline and too few players with one piece of code.
+- **At zero nothing happens by itself (owner decision):** the turn is marked `timedOut`, everyone gets a notice ("Time is up for X. The host decides what happens next."), Skip disappears, the player can still finish or pass, and the **host may Pass or Done for them** (the engine now lets the host pass only after time is up).
+- **Snapshot:** `promptEndsAt`, `promptLeftMs` and `timedOut` on the public turn. Rooms saved before the setting existed get defaults when loaded.
+- **Client:** `timerMath.ts` (pure), `useCountdown.ts` (one re-render per second on the second boundary, counts down to the server end time using the realtime clock offset), a `PromptTimer` in `TurnPanel` (time, bar, warning colour for the last 10 s, a status line for screen readers at 30, 10 and 5 seconds only, no animation under reduced motion) and the "Time's up!" banner (the host is asked to choose Done or Pass, others are told the host decides).
+- **Scripts:** `pnpm e2e:timer`; audit scenes `turn-timer` and `turn-timeup`.
+
+**Content in the same stretch (PRs #12 and #13):** the owner found the 18+ questions "not actually 18+". All 120 adult prompts were rewritten twice: first flirtier, then frank and sexual ("bold means bold", the players have already confirmed they are adults). Ids, types and difficulties are unchanged, `rev` is bumped, physical and clothing dares are `in-person`, and `content/GUIDELINES.md` rule 6 now says what 18+ means: sex, fantasies, positions, turn-ons, hookups and steamy dares are fair game; pornographic or anatomical description, coercion, minors, named real people and anything dangerous are not; every prompt can still be passed. The owner still reviews the wording.
+
+**Verification:** 13 engine tests (`worker/engine/timer.test.ts`), 6 `timerMath` tests, 4 `turnView` tests (692 in all with the Worker tests). **`e2e:timer` 15 of 15** in real Chrome with three browsers: every device shows the countdown within a second of the others, Skip gives a full clock, a pause of 6 seconds is not held against the player, at zero everyone is told and the host decides, Skip is gone, the host's Pass ends the turn and the next turn has no countdown. Regression on the same build: `e2e:turn` 25, `e2e:spinner` 33, `e2e:lobby` 43, `e2e:entry` 27; `audit:mobile` 408 visits clean (with the countdown and time-up scenes); `audit:a11y:rooms` 228 checks, nothing serious.
+
+**Deviations and findings:**
+1. The timer is one time for truths and dares (the optional separate dare time was not built).
+2. The countdown re-renders once a second; a device with a very wrong clock offset could be off by that offset, which is the same limit as the spinner.
+3. The timer is not shown while paused (the paused screen replaces the prompt); the time left is kept and is shown again on resume.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -648,7 +668,7 @@ truth-or-dare/
 | M9 | Results + polish | Results (celebration illustration), play again, sounds, haptics | End-to-end: play again keeps seats |
 | M10 | Hardening | CSP/headers, axe audit, capacity test vs §9.3, **Vercel usage check + Cloudflare static fallback rehearsal** | All BRD §10 criteria; axe finds 0 serious issues; fallback deployed and working |
 
-**Owner request, 2026-12-18 ("we want to give time as well"), interpretation to confirm:** a **countdown timer for each prompt**, so a truth or dare cannot drag on. Proposed design:
+**Owner request, 2026-12-18 ("we want to give time as well"), confirmed and built as M8b (v0.8.1):** a **countdown timer for each prompt**, so a truth or dare cannot drag on. Owner answers: *the host decides when time runs out* and *Skip resets the clock*. Original design notes (kept for the record; see the M8b log for what was built):
 - *Host setting* "Time to answer": Off, 30 s, 60 s, 90 s or 2 min (default Off), changeable between turns like the other turn settings; optionally a separate time for dares.
 - *Server-owned:* a deadline stored with the turn and handled by the room's single alarm, so every device shows the same remaining time (computed from the server clock like the spinner) and a reload or reconnect does not reset it. The skip button does not reset the clock unless the owner wants that.
 - *When time runs out (to decide):* either (a) the turn ends as "time up" and counts as a pass, or (b) everyone is told and the host decides (Done or Pass). Default proposal: (a) after a short grace of a few seconds, with a notice to everyone.
@@ -801,6 +821,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 020 | **Mobile is a tested property, not a review item:** `audit:mobile` fails on overflow, small tap targets, small fields and text, and a bad viewport meta, across six sizes and the stress screens in all themes | Owner request that every scene be mobile friendly; manual checking does not scale to 30 screens x 6 sizes x 6 themes | The audit needs a local Worker and a local build, so it is a manual gate (like Lighthouse), not part of CI |
 | 021 | **A spin is a pure function of the server's plan and the server clock:** no animation state is kept per device; frames are computed from time, and the final angle is the server's exact value in every tool, theme and motion level | Late joiners, reloads and sleeping tabs show the same picture with no catch-up logic; themes and tools cannot disagree about the result | The client needs a reasonable clock estimate (min-round-trip offset from M6); clients differ by the clock error (measured under 700 ms) |
 | 022 | **Turn buttons come from one pure function (`turnView`) that mirrors the server's rules; the server stays the only authority** | One tested place decides who sees Truth, Dare, Done, Skip, Pass, Re-spin and Skip-absent, so screens cannot drift from the rules, and the 11 tests read like the rulebook | A rule change needs both the engine and `turnView` updated; a failed command shows plain text instead of silently doing nothing |
+| 023 | **The prompt clock is an absolute server time that the reducer freezes and thaws around every pause; at zero the host decides** | Owner decision (no automatic pass). One mechanism for every way a room pauses; a late alarm cannot let a command through that the clock should have stopped | The host may Pass for a player only after time is up; a timer-less room is unchanged (all fields null) |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.
