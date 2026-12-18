@@ -21,7 +21,7 @@ export function NoticeToasts({ notices, onDismiss }: Props) {
   }, [newest, onDismiss]);
 
   return (
-    <div role="log" aria-live="polite" aria-label="Room updates" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 mx-auto grid w-full max-w-md gap-2 px-4">
+    <div role="log" aria-live="polite" aria-label="Room updates" className="pointer-events-none fixed inset-x-0 bottom-[calc(8rem+env(safe-area-inset-bottom))] z-30 mx-auto grid w-full max-w-md gap-2 px-4">
       {notices.slice(-VISIBLE).map((entry) => (
         <p key={entry.id} className="card pointer-events-auto flex items-center gap-2 px-4 py-2.5 text-sm font-semibold shadow-lg">
           <Icon icon={ICON.INFO} size={18} className="shrink-0 text-primary" />

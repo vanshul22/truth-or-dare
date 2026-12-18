@@ -429,3 +429,166 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* ---------------------------------------------------------------- spinner
+ * Geometry never changes between themes (the server decides the angle); only colour, outline and glow do.
+ */
+.spinner {
+  --sp-body: var(--primary);
+  --sp-cap: var(--text);
+  --sp-label: var(--surface);
+  --sp-outline: var(--text);
+  --sp-outline-w: 1.4px;
+  --sp-shine: 0;
+  --sp-glow: none;
+  --sp-slice-alpha: 0.85;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.spinner-stage {
+  position: relative;
+  width: min(100%, 18rem);
+  aspect-ratio: 1;
+  /* A turning box is wider at the corners than the picture inside it; do not let that scroll the page. */
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.spinner-ring {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spinner-chip {
+  position: absolute;
+  translate: -50% -50%;
+  transition: scale 0.25s ease, filter 0.25s ease;
+}
+.spinner-chip[data-picked="true"] {
+  scale: 1.3;
+  filter: drop-shadow(0 0 8px var(--primary));
+  z-index: 1;
+}
+.spinner-turner {
+  position: absolute;
+  inset: 20%;
+  will-change: transform;
+  filter: var(--sp-glow);
+}
+.spinner-turner-wheel {
+  inset: 2%;
+}
+.spinner-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.spinner-pointer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.spinner .sp-body {
+  fill: var(--sp-body);
+  stroke: var(--sp-outline);
+  stroke-width: var(--sp-outline-w);
+  stroke-linejoin: round;
+}
+.spinner .sp-cap {
+  fill: var(--sp-cap);
+  stroke: var(--sp-outline);
+  stroke-width: var(--sp-outline-w);
+  stroke-linejoin: round;
+}
+.spinner .sp-label {
+  fill: var(--sp-label);
+  stroke: var(--sp-outline);
+  stroke-width: calc(var(--sp-outline-w) * 0.6);
+}
+.spinner .sp-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: var(--sp-shine);
+}
+.spinner .sp-slice {
+  stroke: var(--sp-outline);
+  stroke-width: calc(var(--sp-outline-w) * 0.7);
+}
+.spinner .sp-slice-text {
+  fill: #fff;
+  font: 800 6px var(--ff-display);
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 1.2px;
+}
+.spinner .sp-hub {
+  fill: var(--sp-cap);
+  stroke: var(--sp-outline);
+  stroke-width: var(--sp-outline-w);
+}
+.spinner-caption {
+  min-height: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+[data-theme="neon"] .spinner {
+  --sp-body: color-mix(in srgb, var(--primary) 55%, transparent);
+  --sp-outline: var(--primary);
+  --sp-cap: var(--truth);
+  --sp-label: color-mix(in srgb, var(--primary) 20%, var(--surface));
+  --sp-shine: 0.5;
+  --sp-glow: drop-shadow(0 0 7px var(--primary));
+}
+[data-theme="minimal"] .spinner {
+  --sp-body: var(--surface);
+  --sp-outline: var(--text);
+  --sp-outline-w: 1.6px;
+  --sp-cap: var(--text);
+  --sp-slice-alpha: 0.7;
+}
+[data-theme="retro"] .spinner {
+  --sp-body: var(--primary);
+  --sp-outline: var(--text);
+  --sp-outline-w: 2.6px;
+  --sp-cap: var(--truth);
+  --sp-slice-alpha: 1;
+}
+[data-theme="retro"] .spinner-art {
+  shape-rendering: crispEdges;
+}
+[data-theme="playful"] .spinner {
+  --sp-body: color-mix(in srgb, var(--primary) 85%, #fff);
+  --sp-outline: var(--text);
+  --sp-outline-w: 2.4px;
+  --sp-cap: var(--dare);
+  --sp-shine: 0.7;
+  --sp-slice-alpha: 1;
+}
+[data-theme="classic"] .spinner {
+  --sp-body: color-mix(in srgb, var(--primary) 75%, #3b2a10);
+  --sp-outline: color-mix(in srgb, var(--primary) 50%, var(--text));
+  --sp-outline-w: 1.2px;
+  --sp-cap: var(--primary);
+  --sp-shine: 0.25;
+  --sp-slice-alpha: 0.8;
+}
+[data-theme="bubble"] .spinner {
+  --sp-body: color-mix(in srgb, var(--primary) 45%, transparent);
+  --sp-outline: color-mix(in srgb, var(--primary) 80%, #fff);
+  --sp-outline-w: 1.8px;
+  --sp-cap: var(--truth);
+  --sp-label: color-mix(in srgb, #fff 55%, transparent);
+  --sp-shine: 0.9;
+  --sp-glow: drop-shadow(0 4px 10px color-mix(in srgb, var(--primary) 45%, transparent));
+}
+html[data-motion="off"] .spinner-chip {
+  transition: none;
+}

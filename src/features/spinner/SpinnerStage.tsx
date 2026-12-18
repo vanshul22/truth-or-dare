@@ -1,0 +1,87 @@
+"use client";
+
+import { useMemo } from "react";
+import { MOTION, type Motion } from "@/theme/constants";
+import { SPINNER, type Spinner } from "../../../shared/game/enums";
+import type { PublicPlayer, PublicTurn } from "../../../shared/protocol/snapshot";
+import { Avatar } from "../room/Avatar";
+import { bySeat } from "../room/viewModel";
+import { SEAT_SIZE, SPINNER_DATA, SPIN_STATE } from "./constants";
+import { normalizeAngle, seatOffset, seatSize } from "./spinMath";
+import { POINTER_TOOLS, Wheel, WheelPointer } from "./tools";
+import { useSpin } from "./useSpin";
+
+type Props = {
+  players: readonly PublicPlayer[];
+  turn: PublicTurn | null;
+  tool: Spinner;
+  clockOffsetMs: number | null;
+  motion: Motion;
+};
+
+/** Where seat chips sit, as a share of the stage, and the radius the chip sizes are worked out for. */
+const RING_RADIUS = 0.4;
+const ASSUMED_STAGE_PX = 288;
+
+const percent = (unit: number) => `${(50 + unit * RING_RADIUS * 100).toFixed(3)}%`;
+
+/**
+ * The table: every seat on a ring and a spinner in the middle. The seat order comes from the server's plan
+ * when there is one, so the picture and the result always agree.
+ */
+export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Props) {
+  const plan = turn?.spin ?? null;
+  const { angle, state } = useSpin(plan, clockOffsetMs, motion);
+  const seats = useMemo(() => {
+    const ordered = bySeat(players);
+    if (plan === null) return ordered;
+    const byId = new Map(ordered.map((player) => [player.id, player] as const));
+    const planned = plan.seatIds.map((id) => byId.get(id)).filter((player): player is PublicPlayer => player !== undefined);
+    return planned.length === plan.seatIds.length ? planned : ordered;
+  }, [players, plan]);
+
+  const revealed = state === SPIN_STATE.SETTLED && turn?.targetId != null;
+  const target = revealed ? seats.find((player) => player.id === turn?.targetId) : undefined;
+  const size = seatSize(seats.length, ASSUMED_STAGE_PX * RING_RADIUS, SEAT_SIZE);
+  const isWheel = tool === SPINNER.WHEEL;
+  const PointerTool = isWheel ? null : POINTER_TOOLS[tool];
+  const turning = state === SPIN_STATE.SPINNING;
+
+  const announcement = turning ? "Spinning…" : target ? `${target.nickname} was picked.` : "";
+  const rotation = { transform: `rotate(${isWheel ? -angle : angle}deg)` };
+
+  return (
+    <div
+      className="spinner"
+      {...{
+        [SPINNER_DATA.TOOL]: tool,
+        [SPINNER_DATA.STATE]: state,
+        [SPINNER_DATA.ANGLE]: normalizeAngle(angle).toFixed(3),
+        [SPINNER_DATA.TARGET]: target?.id ?? "",
+      }}
+    >
+      <div className="spinner-stage" role="img" aria-label={`${tool} spinner with ${seats.length} players`}>
+        {isWheel ? null : (
+          <ul className="spinner-ring" aria-hidden="true">
+            {seats.map((player, index) => {
+              const { x, y } = seatOffset(index, seats.length);
+              const picked = target?.id === player.id;
+              return (
+                <li key={player.id} className="spinner-chip" data-picked={picked ? "true" : undefined} {...{ [SPINNER_DATA.SEAT]: index }} style={{ left: percent(x), top: percent(y) }}>
+                  <Avatar nickname={player.nickname} color={player.color} size={size} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <div className={isWheel ? "spinner-turner spinner-turner-wheel" : "spinner-turner"} style={rotation}>
+          {isWheel ? <Wheel names={seats.map((player) => player.nickname)} colors={seats.map((player) => player.color)} /> : PointerTool ? <PointerTool /> : null}
+        </div>
+        {isWheel ? <WheelPointer /> : null}
+      </div>
+      <p className="spinner-caption" aria-live="polite" data-motion-aware={motion === MOTION.OFF ? "off" : undefined}>
+        {announcement}
+      </p>
+    </div>
+  );
+}
