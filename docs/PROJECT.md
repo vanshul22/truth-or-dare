@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M7 Spinners** built on branch `m7-spinners`. Next: **M8 Turn loop** (choosing truth or dare, prompts, done/pass/skip) |
+| Current milestone | **M8 Turn loop** built on branch `m8-turn-loop`. Next: player pictures (avatars and optional photos), then Hinglish prompts and a prompt timer (owner requests, see roadmap notes), then **M9 Results and polish** |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -23,7 +23,7 @@
 | M5 Entry flows | Done: landing, create wizard, join flow, rules, privacy, SEO; 563 tests, 27 real-browser checks, axe clean; **Lighthouse performance 86 vs the plan's 90 (documented)** | v0.5.0 |
 | M6 Lobby, seats, tab guard | Done: realtime client, one-tab guard, lobby, seats, settings, mobile audit; 645 tests, 43 lobby and 27 entry real-browser checks, axe clean on room screens, 294 mobile visits clean | v0.6.0 |
 | M7 Spinners | Done: bottle, pen and wheel in six theme skins, server-clock sync, three motion levels; 33 real-browser checks across three themes and motion settings; mobile audit 348 visits clean | v0.7.0 |
-| M8 Turn loop | Not started | — |
+| M8 Turn loop | Done: choose truth or dare, prompt card, done/skip/pass, offline player skip, pause, host hand-over, reconnect mid-turn; 25 real-browser checks, mobile audit 372+ visits clean, axe clean | v0.8.0 |
 | M9 Results and polish | Not started | — |
 | M10 Hardening | Not started | — |
 
@@ -238,6 +238,24 @@
 3. **Stepper presses are sent from the last value the server confirmed**, so fast repeated presses (a test pressing "More" eight times) do not add up; the scene waits between presses. Worth remembering for any scripted setting change.
 4. **Target visible in the snapshot:** the snapshot already carries the target id and final angle from the moment of the spin, so a technically minded player could read the result a few seconds early. This is the same trade-off as ADR-006 (full snapshots); the interface shows nothing before the reveal. Noted for M10 review.
 5. **Game screens still incomplete:** after the reveal there is no truth or dare choice yet (M8).
+
+### M8 Turn loop (built 2026-12-18)
+**What exists:**
+- **The server already ran the whole loop** (choose, skip with a limit, pass, done, mark absent, automatic absence after 60 s offline, next turn, last result). M8 is the client for it: `src/features/turn/`.
+- **`turnView.ts` (pure, 11 tests):** decides what one person is offered from the snapshot, mirroring the server's rules: the picked player (or the device that controls their seat) chooses, skips and passes; the host can also finish a turn; Skip disappears at the limit and Pass never does; the host can skip an offline player; nothing is offered while paused. The server still checks every command.
+- **`TurnPanel`:** Spin (host or the current player, as the room allows), the choosing step ("Truth" / "Dare" only for the picked player and only the kinds the room allows, "X is choosing…" for everyone else), the prompt card (truth or dare chip with icon and word, large text, "For X"), Done, Skip (n left), Pass, Re-spin, an offline notice with "Skip X now" for the host, a paused state, and a one-line result of the last turn ("Zoya did the dare.", "Aman passed.", "Zoya was away, so their turn was skipped.").
+- **State illustrations:** Choosing (speech bubble), Turn finished (burst with check) and Paused (sleeping bottle and a clock) in `src/illustrations/TurnStates.tsx`, theme-aware like the rest.
+- **Friendly error text** for stale turns, skip and re-spin limits, no prompts and nobody to pick.
+- **Settings during a turn:** unchanged from M6: locked while a turn is under way, open again between turns (now covered by a real-browser check).
+- **Scripts:** `pnpm e2e:turn`; the connection-drop helper (`Link`) moved into the shared e2e kit; the audit scenes now include the choosing, prompt and paused states.
+
+**Verification:** 11 new unit tests (669 in total). **`e2e:turn` 25 of 25** in real Chrome with three browsers: only the picked player gets Truth and Dare; everyone sees the same dare; the host can finish but not skip or pass for someone else; other players have no turn buttons; settings are locked mid-turn and open again after; two skips then Skip disappears and Pass stays; the turn result shows for everyone; passing before choosing; a dropped connection mid-prompt returns to the same prompt and can finish it; the host skips an offline player; the host leaves and the next player becomes host at once, can spin, pause and resume. **Mobile:** all scenes at six sizes (including a 16-seat table, the prompt card and the paused state) no problems. **Accessibility:** axe over the room screens, 204 checks across six themes and two modes, nothing serious or critical.
+
+**Deviations and findings:**
+1. **The timer is not in this milestone.** The only clock in a turn is the 60-second absence rule that already existed. The owner asked for time to be added; the proposed design (a per-prompt countdown, host setting) is in the roadmap notes and needs the owner's answers first.
+2. **Prompt text is in the snapshot for the current turn only,** as designed; both languages will travel together once Hinglish arrives.
+3. **Same finding as M7:** the target is in the snapshot from the moment of the spin; the interface shows it only after the reveal.
+4. A scene check found that two elements can say "The game is paused" (a heading and the panel); tests now pick the first match.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -630,6 +648,19 @@ truth-or-dare/
 | M9 | Results + polish | Results (celebration illustration), play again, sounds, haptics | End-to-end: play again keeps seats |
 | M10 | Hardening | CSP/headers, axe audit, capacity test vs §9.3, **Vercel usage check + Cloudflare static fallback rehearsal** | All BRD §10 criteria; axe finds 0 serious issues; fallback deployed and working |
 
+**Owner request, 2026-12-18 ("we want to give time as well"), interpretation to confirm:** a **countdown timer for each prompt**, so a truth or dare cannot drag on. Proposed design:
+- *Host setting* "Time to answer": Off, 30 s, 60 s, 90 s or 2 min (default Off), changeable between turns like the other turn settings; optionally a separate time for dares.
+- *Server-owned:* a deadline stored with the turn and handled by the room's single alarm, so every device shows the same remaining time (computed from the server clock like the spinner) and a reload or reconnect does not reset it. The skip button does not reset the clock unless the owner wants that.
+- *When time runs out (to decide):* either (a) the turn ends as "time up" and counts as a pass, or (b) everyone is told and the host decides (Done or Pass). Default proposal: (a) after a short grace of a few seconds, with a notice to everyone.
+- *UI:* a ring or bar with the number of seconds, colour change in the last 10 seconds, text for screen readers at a few checkpoints rather than every second, and reduced-motion friendly (no pulsing).
+- *Tests:* engine tests for the deadline, skip, pause (the clock pauses and resumes with the game) and host change; a real-browser check that two devices show the same time left and that time-up ends the turn.
+
+**Owner request, 2026-12-18 (after M8 and the player pictures): question text in English and Hinglish, chosen by each player.** Hinglish means Hindi written in Roman letters. Design to confirm with the owner:
+- *Per player, not per room:* a personal preference "Question language" (English or Hinglish, maybe "Both") in My preferences, so two friends in one room can read different languages. The server sends the current prompt in both languages; the client shows the chosen one. Only the current prompt is ever sent, as today, and adult text still exists only in the Worker bundle.
+- *Content:* every one of the 480 prompts needs a Hinglish version (`textHinglish` beside `text`, same id and rules). The content gates apply to both: schema, length 12 to 180, banned terms, near-duplicate check, adult text only where allowed, and a new gate that fails when either language is missing. Natural wording, not word-for-word translation; owner review of the Hinglish wording is needed in the same pass as the English review.
+- *Not in scope:* translating the interface (buttons and headings stay English) unless the owner asks.
+- *Tests:* a prompt with only one language fails CI; the snapshot carries both texts for the current prompt; the preference persists and syncs across tabs; both languages render in every theme without overflow on a 320 px phone.
+
 **Owner request, 2026-12-18 (planned for the last module, M10; results screen basics land in M9):** a **shareable result card** in the style of Ludo King's win screen, so players post it and bring new users. After the game ends, the results page shows the winner and the ranking with how much each player won, with the Truth or Dare logo and branding, and a **Share** button that produces a picture (and a link to the site) for any app. Working notes, to confirm with the owner before building:
 - *How much they win* needs a scoring rule, because the product has none yet. Candidate: points from the per-player stats the engine already keeps (done, passed, skipped, absent), for example Done = 1 point with a "Truth Master / Dare Devil" style title per player. Needs an owner decision (it also affects the M9 results screen).
 - *Image:* generated in the browser (SVG or canvas to PNG, original art and the app logo, theme-aware, 1080 x 1350 for stories and 1200 x 630 for link previews), shared with the Web Share API with files where supported, and a download button as the fallback. No server, no paid service, no image storage.
@@ -742,6 +773,9 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 ### 16.1c Local checks added at M7
 - `pnpm e2e:spinner` (same setup as `e2e:lobby`: local Worker, clean build against it) checks that bottle, pen and wheel show the same result on devices with different themes and motion settings. It needs port 3000 free and about two minutes.
 
+### 16.1d Local checks added at M8
+- `pnpm e2e:turn` (same setup as `e2e:lobby`) plays full turns with three browsers, including a dropped connection and a host who leaves. About three minutes. Run `e2e:spinner`, `e2e:lobby`, `e2e:entry` and `e2e:turn` one after another: they all use port 3000.
+
 ## 17. Architecture decision records (ADRs)
 | ADR | Decision | Why | Consequence |
 |---|---|---|---|
@@ -766,6 +800,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 019 | **Tab guard = Web Locks queue with steal, BroadcastChannel election as fallback:** the active tab holds `tod:room:<code>`; other tabs queue a waiting request and are promoted automatically; "Use here" steals the lock | The lock is released by the browser when a tab dies, so there is no heartbeat or stale-owner problem; the queue gives automatic promotion for free | Best-effort only (another browser or a private window bypasses it, ADR-013); the fallback needs a 250 ms election wait |
 | 020 | **Mobile is a tested property, not a review item:** `audit:mobile` fails on overflow, small tap targets, small fields and text, and a bad viewport meta, across six sizes and the stress screens in all themes | Owner request that every scene be mobile friendly; manual checking does not scale to 30 screens x 6 sizes x 6 themes | The audit needs a local Worker and a local build, so it is a manual gate (like Lighthouse), not part of CI |
 | 021 | **A spin is a pure function of the server's plan and the server clock:** no animation state is kept per device; frames are computed from time, and the final angle is the server's exact value in every tool, theme and motion level | Late joiners, reloads and sleeping tabs show the same picture with no catch-up logic; themes and tools cannot disagree about the result | The client needs a reasonable clock estimate (min-round-trip offset from M6); clients differ by the clock error (measured under 700 ms) |
+| 022 | **Turn buttons come from one pure function (`turnView`) that mirrors the server's rules; the server stays the only authority** | One tested place decides who sees Truth, Dare, Done, Skip, Pass, Re-spin and Skip-absent, so screens cannot drift from the rules, and the 11 tests read like the rulebook | A rule change needs both the engine and `turnView` updated; a failed command shows plain text instead of silently doing nothing |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.

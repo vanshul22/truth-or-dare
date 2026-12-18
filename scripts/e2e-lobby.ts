@@ -9,13 +9,12 @@
  * people; a dropped connection comes back; a second tab of one browser is held back until "Use here";
  * and one browser cannot take two seats. A shared-screen room is checked too.
  */
-import { chromium, type Page, type WebSocketRoute } from "playwright-core";
-import { appears, BUILD_DIR, checks, createRoom, joinByInvite, newPage, open, record, SITE_PORT, watch, widest } from "./lib/e2e-kit";
+import { chromium, type Page } from "playwright-core";
+import { appears, BUILD_DIR, checks, createRoom, joinByInvite, Link, newPage, open, record, SITE_PORT, watch, widest } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 import { STORAGE_KEY } from "../src/features/entry/constants";
 
 const REALTIME = "http://localhost:8787";
-const SOCKET_URL = /\/v1\/rooms\/[A-Z0-9]{6}\/ws/;
 const PHONE = { width: 390, height: 844 };
 const SMALL_PHONE = { width: 320, height: 640 };
 
@@ -37,31 +36,6 @@ async function listIs(page: Page, expected: string[], timeout = 8000): Promise<b
 
 async function overflow(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-}
-
-/** Lets a test cut a page's room connection (both ends) and refuse new ones for a while. */
-class Link {
-  private pairs: Array<{ page: WebSocketRoute; server: WebSocketRoute }> = [];
-  private refusing = false;
-  async install(page: Page): Promise<void> {
-    await page.routeWebSocket(SOCKET_URL, (route) => {
-      if (this.refusing) {
-        void route.close();
-        return;
-      }
-      this.pairs.push({ page: route, server: route.connectToServer() });
-    });
-  }
-  async outage(): Promise<void> {
-    this.refusing = true;
-    for (const pair of this.pairs.splice(0)) {
-      void pair.server.close();
-      void pair.page.close();
-    }
-  }
-  restore(): void {
-    this.refusing = false;
-  }
 }
 
 async function main(): Promise<number> {

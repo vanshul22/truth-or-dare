@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
 import { usePrefs } from "@/prefs/usePrefs";
-import { ROOM_STATUS, TURN_PHASE, WHO_CAN_SPIN, type RoomStatus } from "../../../shared/game/enums";
+import { ROOM_STATUS, type RoomStatus } from "../../../shared/game/enums";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "./copy";
@@ -14,7 +14,8 @@ import { PlayerList } from "./PlayerList";
 import { SettingsSheet } from "./SettingsSheet";
 import { ActionBar, LeaveButton } from "./Lobby";
 import { SpinnerStage } from "../spinner/SpinnerStage";
-import { findPlayer, isHostPlayer } from "./viewModel";
+import { TurnPanel } from "../turn/TurnPanel";
+import { isHostPlayer } from "./viewModel";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
 type Props = { room: RoomSnapshot; me: string | null; send: Send; onLeave: () => Promise<void>; clockOffsetMs: number | null };
@@ -36,13 +37,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const isHost = isHostPlayer(room, me);
-  const turn = room.status === ROOM_STATUS.PLAYING ? room.turn : null;
-  const spinner = findPlayer(room, turn?.spinnerId ?? null);
-  const mayControlSpinner = me !== null && spinner !== null && (spinner.id === me || spinner.controllerId === me);
-  const canSpin = isHost || (room.settings.whoCanSpin === WHO_CAN_SPIN.HOST_AND_CURRENT && mayControlSpinner);
-  const target = findPlayer(room, turn?.targetId ?? null);
-  const spinning = turn?.phase === TURN_PHASE.SPINNING;
-  const settled = turn?.phase === TURN_PHASE.CHOOSING && target !== null;
+  const turn = room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED ? room.turn : null;
 
   async function run(command: CommandInput) {
     const result = await send(command);
@@ -59,31 +54,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs }: Props) {
         </header>
         <section aria-label="Spinner" className="card grid gap-4 p-4 sm:p-5">
           <SpinnerStage players={room.players} turn={turn} tool={room.settings.spinner} clockOffsetMs={clockOffsetMs} motion={prefs.motion} />
-          {turn?.phase === TURN_PHASE.AWAITING_SPIN ? (
-            <div className="grid justify-items-center gap-2">
-              {canSpin ? (
-                <Button onClick={() => run({ type: COMMAND_TYPE.TURN_SPIN, turnId: turn.id })} icon={<Icon icon={ICON.RESPIN} />}>
-                  Spin
-                </Button>
-              ) : (
-                <p className="font-semibold" aria-live="polite">
-                  Waiting for {room.settings.whoCanSpin === WHO_CAN_SPIN.HOST ? "the host" : (spinner?.nickname ?? "the host")} to spin…
-                </p>
-              )}
-            </div>
-          ) : null}
-          {spinning ? <p className="text-center text-muted">Everyone sees the same spin at the same moment.</p> : null}
-          {settled ? (
-            <div className="grid justify-items-center gap-2 text-center">
-              <p className="font-display text-xl font-extrabold">{target.nickname}</p>
-              <p className="text-muted">Choosing truth or dare comes in the next update.</p>
-              {isHost && turn.respinsLeft > 0 ? (
-                <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => run({ type: COMMAND_TYPE.TURN_RESPIN, turnId: turn.id })} icon={<Icon icon={ICON.RESPIN} />}>
-                  Re-spin ({turn.respinsLeft} left)
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
+          <TurnPanel room={room} me={me} send={send} onError={setError} />
         </section>
         <section aria-label="Players" className="grid gap-3">
           <h2 className="font-display text-xl font-bold">Players</h2>

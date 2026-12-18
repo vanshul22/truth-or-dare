@@ -1,0 +1,106 @@
+import { PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN, type PromptType } from "../../../shared/game/enums";
+import type { PublicPlayer, PublicResult, RoomSnapshot } from "../../../shared/protocol/snapshot";
+import { findPlayer, isHostPlayer } from "../room/viewModel";
+
+/**
+ * What the turn screen offers one person, worked out from the room snapshot. The server checks every
+ * command again; these rules only decide which buttons to show, and they mirror the server's rules:
+ * the picked player (or the device that controls their seat) chooses, skips and passes; the host can also
+ * mark them finished or skip them when they are offline.
+ */
+
+export const TURN_STEP = { NONE: "none", SPIN: "spin", SPINNING: "spinning", CHOOSE: "choose", PROMPT: "prompt" } as const;
+export type TurnStep = (typeof TURN_STEP)[keyof typeof TURN_STEP];
+
+export type TurnView = {
+  step: TurnStep;
+  turnId: number | null;
+  paused: boolean;
+  spinner: PublicPlayer | null;
+  target: PublicPlayer | null;
+  targetOffline: boolean;
+  canSpin: boolean;
+  canRespin: boolean;
+  respinsLeft: number;
+  choices: PromptType[];
+  canChoose: boolean;
+  canPass: boolean;
+  canSkip: boolean;
+  /** `null` means unlimited. */
+  skipsLeft: number | null;
+  canDone: boolean;
+  canMarkAbsent: boolean;
+  promptType: PromptType | null;
+  promptText: string | null;
+};
+
+const STEP_OF_PHASE = {
+  [TURN_PHASE.AWAITING_SPIN]: TURN_STEP.SPIN,
+  [TURN_PHASE.SPINNING]: TURN_STEP.SPINNING,
+  [TURN_PHASE.CHOOSING]: TURN_STEP.CHOOSE,
+  [TURN_PHASE.PROMPT]: TURN_STEP.PROMPT,
+} as const;
+
+/** The person at this seat, or someone whose device controls it (the host's device for shared-screen seats). */
+const actsFor = (me: string | null, player: PublicPlayer | null): boolean => me !== null && player !== null && (player.id === me || player.controllerId === me);
+
+export function choicesFor(rule: RoomSnapshot["settings"]["promptTypes"]): PromptType[] {
+  if (rule === PROMPT_TYPE_RULE.TRUTH) return [PROMPT_TYPE.TRUTH];
+  if (rule === PROMPT_TYPE_RULE.DARE) return [PROMPT_TYPE.DARE];
+  return [PROMPT_TYPE.TRUTH, PROMPT_TYPE.DARE];
+}
+
+export function turnView(room: RoomSnapshot, me: string | null): TurnView {
+  const live = room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED;
+  const turn = live ? room.turn : null;
+  const paused = room.status === ROOM_STATUS.PAUSED;
+  const step = turn === null ? TURN_STEP.NONE : STEP_OF_PHASE[turn.phase];
+  const isHost = isHostPlayer(room, me);
+  const spinner = findPlayer(room, turn?.spinnerId ?? null);
+  const target = step === TURN_STEP.SPIN || turn === null ? null : findPlayer(room, turn.targetId);
+  const targetActs = actsFor(me, target);
+  const active = !paused && turn !== null;
+  const skipsLeft = turn?.skipsLeft ?? null;
+  const mayChooseOrPass = active && targetActs;
+
+  return {
+    step,
+    turnId: turn?.id ?? null,
+    paused,
+    spinner,
+    target,
+    targetOffline: target !== null && !target.online,
+    canSpin: active && step === TURN_STEP.SPIN && (isHost || (room.settings.whoCanSpin === WHO_CAN_SPIN.HOST_AND_CURRENT && actsFor(me, spinner))),
+    canRespin: active && step === TURN_STEP.CHOOSE && isHost && (turn?.respinsLeft ?? 0) > 0,
+    respinsLeft: turn?.respinsLeft ?? 0,
+    choices: choicesFor(room.settings.promptTypes),
+    canChoose: mayChooseOrPass && step === TURN_STEP.CHOOSE,
+    canPass: mayChooseOrPass && (step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT),
+    canSkip: mayChooseOrPass && step === TURN_STEP.PROMPT && (skipsLeft === null || skipsLeft > 0),
+    skipsLeft,
+    canDone: active && step === TURN_STEP.PROMPT && (targetActs || isHost),
+    canMarkAbsent: active && isHost && target !== null && !target.online && (step === TURN_STEP.SPINNING || step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT),
+    promptType: turn?.promptType ?? null,
+    promptText: turn?.prompt?.text ?? null,
+  };
+}
+
+/** One plain sentence about how the last turn ended, for everyone. */
+export function describeResult(result: PublicResult): string {
+  const who = result.targetNickname;
+  switch (result.outcome) {
+    case TURN_OUTCOME.DONE:
+      return result.promptType === PROMPT_TYPE.DARE ? `${who} did the dare.` : `${who} answered the truth.`;
+    case TURN_OUTCOME.PASSED:
+      return `${who} passed.`;
+    case TURN_OUTCOME.ABSENT:
+      return `${who} was away, so their turn was skipped.`;
+    case TURN_OUTCOME.LEFT:
+      return `${who} left, so their turn was skipped.`;
+    default:
+      return `${who}'s turn ended.`;
+  }
+}
+
+/** What to say about skips left on the Skip button. */
+export const skipLabel = (skipsLeft: number | null): string => (skipsLeft === null ? "Skip" : `Skip (${skipsLeft} left)`);
