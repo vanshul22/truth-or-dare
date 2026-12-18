@@ -39,6 +39,7 @@
 | Entry-flow checks (M5) | 563 unit tests; 27 real-browser checks; axe clean over 132 page states; Lighthouse A11y, Best Practices, SEO 100 and performance 86 on landing (gate was 90) | Measured |
 | Lobby and mobile checks (M6) | 645 unit tests; 43 lobby and 27 entry real-browser checks; 294 mobile visits (6 sizes) with no problems; axe 144 room-screen checks clean | Measured |
 | Spinner checks (M7) | 33 real-browser checks; 13 spin-math tests; 348 mobile visits including a 16-seat table | Measured |
+| Turn-loop checks (M8) | 25 real-browser checks, 11 rule tests, axe 204 room-screen checks, mobile audit with prompt and paused states | Measured |
 | Measured results | **[RESULT: fill in at M10 from the dashboards]** | — |
 
 ## 4. Questions and answers
@@ -236,6 +237,14 @@
 **90. (M7) Wheel, bottle and pen look different. How do you keep one source of truth?** They are only drawings. The pointer angle is the same number for all three; the wheel simply turns the other way so the picked slice ends under a fixed pointer. Colours, outlines and glow come from CSS variables per theme, never geometry, so a theme cannot change the answer.
 
 **91. (M7) Your layout checker passed, but a screenshot showed a problem. What was it?** With a full table of sixteen, notices appeared over the bottom action buttons. The numbers could not see it because it was a stacking order issue rather than overflow or size. Separately, my checks reported false problems for the wheel (SVG text measured in drawing units and a turning box whose corners stuck out), which I fixed in the check or the stage instead of switching the check off. Lesson: use screenshots and numbers together, and explain every failure before silencing it.
+
+**92. (M8) Where do the rules for who can press what live?** In two places that must agree. The server enforces them on every command, so a hacked client gets nothing. The browser has one small pure function that decides which buttons to show, written to mirror the server's rules, with a unit test per rule. The picked player (or the device controlling their shared-screen seat) chooses, skips and passes; the host can also mark a turn done; Skip vanishes at the limit but Pass never does, so nobody can be trapped.
+
+**93. (M8) What happens when a player's phone loses signal during their turn?** Everyone else sees that the player is offline and the host gets a "Skip them now" button; if the player does not return within a minute the server skips the turn by itself. If the player comes back in time, the app resumes with the same prompt on screen and they can finish it. I tested both paths with a deliberately cut connection.
+
+**94. (M8) What happens if the host leaves in the middle of a game?** Leaving on purpose hands the room to the next player straight away, with no grace period. They immediately get the host controls, can spin, pause and resume, and the turn in progress carries on. A host who only loses signal gets a 30-second grace before the room moves on, so a short drop does not take away their role.
+
+**95. (M8) Why were settings locked during a turn?** Changing the deck or the kinds of prompts after a prompt was drawn would make the current turn inconsistent, so the server only allows changes in the lobby, when paused, or between turns. The interface shows the fields disabled instead of letting people try, and a real-browser test checks both states.
 
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
