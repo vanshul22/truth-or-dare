@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M6 Lobby, seats, tab guard** built on branch `m6-lobby-seats`. Next: **M7 Spinners** (the in-game screen is a placeholder until M7/M8) |
+| Current milestone | **M7 Spinners** built on branch `m7-spinners`. Next: **M8 Turn loop** (choosing truth or dare, prompts, done/pass/skip) |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -22,7 +22,7 @@
 | M4 Design system | Done: 6 themes x light/dark, contrast gate, fonts, icon map, illustrations, preferences synced across tabs | v0.4.0 |
 | M5 Entry flows | Done: landing, create wizard, join flow, rules, privacy, SEO; 563 tests, 27 real-browser checks, axe clean; **Lighthouse performance 86 vs the plan's 90 (documented)** | v0.5.0 |
 | M6 Lobby, seats, tab guard | Done: realtime client, one-tab guard, lobby, seats, settings, mobile audit; 645 tests, 43 lobby and 27 entry real-browser checks, axe clean on room screens, 294 mobile visits clean | v0.6.0 |
-| M7 Spinners | Not started | — |
+| M7 Spinners | Done: bottle, pen and wheel in six theme skins, server-clock sync, three motion levels; 33 real-browser checks across three themes and motion settings; mobile audit 348 visits clean | v0.7.0 |
 | M8 Turn loop | Not started | — |
 | M9 Results and polish | Not started | — |
 | M10 Hardening | Not started | — |
@@ -218,6 +218,26 @@
 5. **Intermittent test failures under load** (one simulation test and two `worker/room/socket.test.ts` tests failed once each during full-suite runs at M5, passing alone and on re-run). Not reproduced at M6; to be investigated at M10.
 6. **Game screens are placeholders:** the spinner arrives at M7 and the turn loop at M8.
 7. Still open [V]: Workers Rate Limiting binding on Free (not used), the output-gate wording, and whether a Vercel Hobby pause covers the whole team. Owner review of the 480-prompt wording is still pending.
+
+### M7 Spinners (built 2026-12-18)
+**What exists:**
+- **One pointer angle for every tool (`src/features/spinner/`):** the server already plans each spin (`startAt`, `revealAt`, `finalAngle`, seat order). `spinMath.ts` turns that plan and the server clock into the pointer angle at any moment: rest angle before the start, an ease-out curve (1 - (1 - t)^4) to the server's exact final angle, then that angle from the reveal on. It is a pure function of the time, so a device that reloads, joins or wakes mid-spin lands on the same frame as everyone else, with no per-device state.
+- **Server clock:** the realtime client's min-round-trip clock offset (M6) is passed to the stage; `useSpin` drives frames with `requestAnimationFrame` (Full and Reduced) or two timeouts (Off).
+- **Motion levels:** Full runs the whole spin; Reduced turns the pointer quickly (450 ms) to the final angle and then waits for the reveal; Off jumps to the final angle at the start. The reveal time is the server's in all three, so everybody learns the result at the same moment.
+- **Three tools, one geometry:** Bottle and Pen turn in the middle of a ring of player chips (seat 0 at the top, clockwise); the Wheel has one slice per player centred on the seat angle, turns the opposite way, and has a fixed pointer on top. Seats come from the server's plan, chips shrink from 44 to 30 px so 16 players fit a 320 px phone, and the picked player's chip is highlighted after the reveal.
+- **Six theme skins:** colours, outline weight, glow and shine are CSS variables per theme (Neon glow, Minimal line, Retro hard outline with crisp edges, Playful thick outline, Classic warm metal, Bubble glossy). Skins never change geometry, so the same angle appears in every theme.
+- **Controls:** the host (or the current player when "who can spin" allows it, including a device that controls a shared-screen seat) sees **Spin**; others see who they are waiting for. After the reveal the host can **Re-spin** while re-spins remain. Choosing truth or dare and prompts are the turn loop (M8).
+- **Accessibility:** the drawing is decorative (`aria-hidden`) with a labelled stage and a live caption ("Spinning…", "Tom was picked."). Data attributes (`data-spin-state`, `data-spinner-angle`, `data-spin-target`) let tests read the result.
+- **Scripts:** `pnpm e2e:spinner`; the shared scenes now include a 16-seat table and the three tools for `audit:mobile` and `audit:a11y:rooms`.
+
+**Verification:** 13 new unit tests for the spin math (monotonic, exact final angle, every table size 2 to 16 lands on the planned seat in all three motion settings). **`e2e:spinner` 33 of 33** in real Chrome: three profiles with different themes and motion settings (Neon/Full, Retro/Reduced, Bubble/Off) show the same picked player and the same angle for bottle, pen and wheel; reveal times within 700 ms; a reload in the middle of a spin agrees afterwards; only the host sees Spin and Re-spin; a re-spin never picks the player just picked; play again returns to the lobby. **Mobile:** 348 visits at six sizes, including a full table of sixteen, no problems.
+
+**Deviations and findings:**
+1. **Audit false positives fixed, not ignored:** the wheel's letters are SVG text in the drawing's own units, which the text-size check misread; decorative drawn art is now skipped (the names are real text in the player list). A rotating wheel's box is wider at the corners than its picture and made the page scroll sideways by 12 to 15 px; the stage now clips it.
+2. **Toasts overlapped the action bar** when it wrapped to two rows (found by the 16-seat screenshot); they now sit higher.
+3. **Stepper presses are sent from the last value the server confirmed**, so fast repeated presses (a test pressing "More" eight times) do not add up; the scene waits between presses. Worth remembering for any scripted setting change.
+4. **Target visible in the snapshot:** the snapshot already carries the target id and final angle from the moment of the spin, so a technically minded player could read the result a few seconds early. This is the same trade-off as ADR-006 (full snapshots); the interface shows nothing before the reveal. Noted for M10 review.
+5. **Game screens still incomplete:** after the reveal there is no truth or dare choice yet (M8).
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -609,6 +629,13 @@ truth-or-dare/
 | M8 | Turn loop | Action rules, between-turn settings changes, pause, absent, reconnect UX, state illustrations | End-to-end: socket killed mid-turn → resume; host promotion; Pass always available; settings blocked mid-turn |
 | M9 | Results + polish | Results (celebration illustration), play again, sounds, haptics | End-to-end: play again keeps seats |
 | M10 | Hardening | CSP/headers, axe audit, capacity test vs §9.3, **Vercel usage check + Cloudflare static fallback rehearsal** | All BRD §10 criteria; axe finds 0 serious issues; fallback deployed and working |
+
+**Owner request, 2026-12-18 (planned for the last module, M10; results screen basics land in M9):** a **shareable result card** in the style of Ludo King's win screen, so players post it and bring new users. After the game ends, the results page shows the winner and the ranking with how much each player won, with the Truth or Dare logo and branding, and a **Share** button that produces a picture (and a link to the site) for any app. Working notes, to confirm with the owner before building:
+- *How much they win* needs a scoring rule, because the product has none yet. Candidate: points from the per-player stats the engine already keeps (done, passed, skipped, absent), for example Done = 1 point with a "Truth Master / Dare Devil" style title per player. Needs an owner decision (it also affects the M9 results screen).
+- *Image:* generated in the browser (SVG or canvas to PNG, original art and the app logo, theme-aware, 1080 x 1350 for stories and 1200 x 630 for link previews), shared with the Web Share API with files where supported, and a download button as the fallback. No server, no paid service, no image storage.
+- *Privacy and safety:* nicknames only; no prompt text (never any 18+ text), no room code or invite link on the card, a plain "Play free at <site>" call to action; the host can hide names ("share without names"). Same wording rules as ADR-014.
+- *Growth hooks:* a short link to the landing page, Open Graph preview unchanged, and a "Play again with these friends" button on the results page.
+- *Tests:* card renders for 2 to 16 players, long names, ties and every theme; the exported image has the expected size and is not blank; Share falls back to download without Web Share.
 | Opt. | Mixed mode UI | Per-device seat manager | End-to-end: 2 devices + 2 local seats |
 | P2 | Social | P2-1 chat (memory only) · P2-2 reactions · P2-3 notifications | Each with its own end-to-end tests and flood/abuse tests |
 | P3 | Advanced | P3-1 voice/video spike (TURN costs; go/no-go) · P3-2 animations · P3-3 profiles (new database/auth decision) · P3-4 statistics | Decided per item |
@@ -712,6 +739,9 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 - With `pnpm dev:worker` running, build against it (`NEXT_PUBLIC_REALTIME_URL=http://localhost:8787 NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000 pnpm build`, after `rm -rf .next out`), then run `pnpm e2e:lobby`, `pnpm audit:mobile` (screenshots go to `%TEMP%\mobile-audit`) and `pnpm audit:a11y:rooms`. The scripts serve the build on port 3000 themselves, so nothing else may hold that port.
 - Scripts must call `process.exit`; a script left running keeps its static server and port.
 
+### 16.1c Local checks added at M7
+- `pnpm e2e:spinner` (same setup as `e2e:lobby`: local Worker, clean build against it) checks that bottle, pen and wheel show the same result on devices with different themes and motion settings. It needs port 3000 free and about two minutes.
+
 ## 17. Architecture decision records (ADRs)
 | ADR | Decision | Why | Consequence |
 |---|---|---|---|
@@ -735,6 +765,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 018 | **Theme character through decoration layers, never colours:** backdrops, shapes and title styles are CSS layers using masks, pseudo-elements and shadows, and never set `background-color` | Owner feedback at M5; keeps tokens and the AA contrast gate authoritative | A little more CSS; motion layers must honour Reduced and Off |
 | 019 | **Tab guard = Web Locks queue with steal, BroadcastChannel election as fallback:** the active tab holds `tod:room:<code>`; other tabs queue a waiting request and are promoted automatically; "Use here" steals the lock | The lock is released by the browser when a tab dies, so there is no heartbeat or stale-owner problem; the queue gives automatic promotion for free | Best-effort only (another browser or a private window bypasses it, ADR-013); the fallback needs a 250 ms election wait |
 | 020 | **Mobile is a tested property, not a review item:** `audit:mobile` fails on overflow, small tap targets, small fields and text, and a bad viewport meta, across six sizes and the stress screens in all themes | Owner request that every scene be mobile friendly; manual checking does not scale to 30 screens x 6 sizes x 6 themes | The audit needs a local Worker and a local build, so it is a manual gate (like Lighthouse), not part of CI |
+| 021 | **A spin is a pure function of the server's plan and the server clock:** no animation state is kept per device; frames are computed from time, and the final angle is the server's exact value in every tool, theme and motion level | Late joiners, reloads and sleeping tabs show the same picture with no catch-up logic; themes and tools cannot disagree about the result | The client needs a reasonable clock estimate (min-round-trip offset from M6); clients differ by the clock error (measured under 700 ms) |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.

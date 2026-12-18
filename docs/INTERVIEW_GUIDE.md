@@ -38,6 +38,7 @@
 | Engine tests (M1) | 255 total; engine coverage 98.5% statements, 95.7% branches (gate: 90%/85%); simulation = 50 games × 300 random inputs | Measured |
 | Entry-flow checks (M5) | 563 unit tests; 27 real-browser checks; axe clean over 132 page states; Lighthouse A11y, Best Practices, SEO 100 and performance 86 on landing (gate was 90) | Measured |
 | Lobby and mobile checks (M6) | 645 unit tests; 43 lobby and 27 entry real-browser checks; 294 mobile visits (6 sizes) with no problems; axe 144 room-screen checks clean | Measured |
+| Spinner checks (M7) | 33 real-browser checks; 13 spin-math tests; 348 mobile visits including a 16-seat table | Measured |
 | Measured results | **[RESULT: fill in at M10 from the dashboards]** | — |
 
 ## 4. Questions and answers
@@ -226,13 +227,23 @@
 
 **86. (M6) Your accessibility check failed in light themes but the page looked fine. What was it?** The failures were false. I switched the theme by changing attributes on a page that was in a background tab, and Chrome does not advance CSS transitions there, so colours were half-switched when the checker measured them. A screenshot, which forces a frame, showed the mix of dark background and light cards. I turned transitions off in the audit and the failures vanished. The same run also found one real problem: a read-only, scrollable settings panel with nothing focusable in it, which keyboard users could not scroll. Lesson: check whether a failure is in the product or in the measurement before fixing anything.
 
+**87. (M7) How do all players see the same spin, even with different themes and devices?** The server decides everything once: the target, the start time, the reveal time and the exact final angle. Each device then computes where the pointer is as a pure function of that plan and its estimate of the server clock. Nothing is animated from per-device state, so a different theme, tool or motion setting can change how it looks but never where it ends. I tested it with three real browsers on different themes and motion settings and compared the final angle and the picked player.
+
+**88. (M7) What happens if someone reloads or opens the room in the middle of a spin?** Because the picture is computed from the time, they land on the right frame immediately: still spinning if it is early, already settled if it is late. There is no catch-up code. The test reloads one browser during a spin and checks that it ends on the same player and the same angle as the others.
+
+**89. (M7) How does it respect people who dislike motion?** There are three levels. Full runs the whole spin. Reduced turns the pointer quickly to the final angle and waits. Off jumps straight there. The reveal still happens at the server's time in all three, so nobody learns the result earlier or later because of a setting.
+
+**90. (M7) Wheel, bottle and pen look different. How do you keep one source of truth?** They are only drawings. The pointer angle is the same number for all three; the wheel simply turns the other way so the picked slice ends under a fixed pointer. Colours, outlines and glow come from CSS variables per theme, never geometry, so a theme cannot change the answer.
+
+**91. (M7) Your layout checker passed, but a screenshot showed a problem. What was it?** With a full table of sixteen, notices appeared over the bottom action buttons. The numbers could not see it because it was a stacking order issue rather than overflow or size. Separately, my checks reported false problems for the wheel (SVG text measured in drawing units and a turning box whose corners stuck out), which I fixed in the check or the stage instead of switching the check off. Lesson: use screenshots and numbers together, and explain every failure before silencing it.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
 | M2 Room DO | Rooms must survive eviction without corrupting a game | Persist and recover state with free-tier write limits | Write-through to one hot row; `cmdId` results in the same write | **[RESULT]** |
 | M5 Entry flows | The owner found five of six themes flat; the first Lighthouse run scored 66-74 | Make the themes distinctive without breaking contrast, and bring performance up | Decoration layers via masks and pseudo-elements, axe over every theme, font preload, lazy panel, compressed local server | Themes reviewed in 24 screenshots, axe clean, performance 86 (gate 90, documented) |
 | M6 Tab guard and mobile | One browser could act as two players; the site had never been checked on small phones | Prevent double seats without accounts, and prove every screen works on a phone | Web Locks queue with steal, device binding, a 30-screen mobile audit across six sizes and six themes, axe on room screens | Second tab held back and promoted correctly, 43 of 43 lobby checks, 294 mobile visits clean, 144 room accessibility checks clean |
-| M7 Spinners | Devices must show the same result | Synchronized animation | Server-set angle and start time, clock offset, fast-forward | **[RESULT]** |
+| M7 Spinners | Devices must show the same result in different themes and motion settings | Synchronized animation | Server-set angle and times, a pure time-to-angle function, clock offset, three skins | Same player and angle on three devices for all three tools (33 of 33 checks), reveal within 700 ms, reload mid-spin agrees |
 | M10 Capacity | Estimates may be wrong | Compare estimates to dashboards | Capacity test (load script against a local Worker, then production smoke) | **[RESULT]** |
 
 ## 6. Glossary
