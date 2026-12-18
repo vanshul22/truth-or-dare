@@ -1,0 +1,235 @@
+/**
+ * The screens of the site, set up with real rooms on a local game server, so audits can visit every one
+ * of them: public pages, each create step, and the lobby from the host's, a guest's and a shared-screen
+ * point of view, with dialogs open, a held-back tab, a removed player, and a game in progress.
+ */
+import type { Browser, Page } from "playwright-core";
+import { createRoom, joinByInvite, newPage, next, open, ROOM_URL_PATTERN, SITE_PORT } from "./e2e-kit";
+
+export type Scene = {
+  name: string;
+  /** The page that shows it. */
+  page: Page;
+  /** Gets the page into this state. */
+  enter: (page: Page) => Promise<void>;
+  /** Undoes `enter`, so the next scene starts clean. */
+  leave?: (page: Page) => Promise<void>;
+};
+
+const LONG_NAME = "Maximilian-Alexander";
+const HOST = "Riya";
+const SITE = `http://127.0.0.1:${SITE_PORT}`;
+
+const goto = (path: string) => (page: Page) => open(page, path);
+const closeDialog = async (page: Page) => {
+  const dialog = page.getByRole("dialog");
+  if (await dialog.count()) await dialog.getByRole("button", { name: "Done" }).click();
+};
+
+export type SceneSet = { scenes: Scene[]; startLocalGame: () => Promise<Scene>; close: () => Promise<void> };
+
+/** Builds every scene. Rooms are created through the real create wizard and joined through the real invite flow. */
+export async function buildScenes(browser: Browser, problems: string[]): Promise<SceneSet> {
+  const phone = { width: 390, height: 844 };
+  const contexts: Array<() => Promise<void>> = [];
+  const keep = async (page: Page) => {
+    contexts.push(() => page.context().close());
+    return page;
+  };
+
+  // A page that only visits public pages.
+  const visitor = await keep(await newPage(browser, problems, "visitor", phone));
+
+  // A remote room: the host and two guests, one with the longest allowed name.
+  const host = await keep(await newPage(browser, problems, "host", phone));
+  const code = await createRoom(host, { adult: false, attest: false, nickname: HOST, deck: /Friends \(Normal\)/ });
+  if (code === null) throw new Error("scenes: the remote room was not created");
+  const guest = await keep(await joinByInvite(browser, problems, code, LONG_NAME, "guest"));
+  const kicked = await keep(await joinByInvite(browser, problems, code, "Zoya", "kicked"));
+
+  // A shared-screen room with a crowd of seats.
+  const local = await keep(await newPage(browser, problems, "local", phone));
+  const localCode = await createRoom(local, { adult: false, attest: false, nickname: "Mira", deck: /Friends \(Normal\)/, mode: /Local group/ });
+  if (localCode === null) throw new Error("scenes: the local room was not created");
+  for (const name of ["Dev", LONG_NAME, "Åsa Lindqvist", "Sana", "Tom"]) {
+    await local.getByLabel("Name", { exact: true }).fill(name);
+    await local.getByRole("button", { name: "Add", exact: true }).click();
+    await local.getByText(name, { exact: true }).first().waitFor();
+  }
+
+  // An 18+ room, to see the join form with the confirmation.
+  const adultHost = await keep(await newPage(browser, problems, "adult", phone));
+  const adultCode = await createRoom(adultHost, { adult: true, attest: true, nickname: "Kabir", deck: /Couples \(Bold\)/ });
+  if (adultCode === null) throw new Error("scenes: the 18+ room was not created");
+  const stranger = await keep(await newPage(browser, problems, "stranger", phone));
+  const strangerAdult = await keep(await newPage(browser, problems, "strangerAdult", phone));
+
+  const second = await host.context().newPage();
+  contexts.push(() => second.close());
+
+  const manage = (page: Page, who: string) => async () => {
+    await page.getByRole("button", { name: `Manage ${who}` }).click();
+  };
+  const settings = (page: Page, label: string) => async () => {
+    await page.getByRole("button", { name: label }).click();
+    await page.getByRole("dialog").waitFor();
+  };
+
+  const scenes: Scene[] = [
+    { name: "landing", page: visitor, enter: goto("/") },
+    { name: "create-1-mode", page: visitor, enter: goto("/create") },
+    {
+      name: "create-2-audience",
+      page: visitor,
+      enter: async (page) => {
+        await open(page, "/create");
+        await next(page);
+      },
+    },
+    {
+      name: "create-2-audience-18plus",
+      page: visitor,
+      enter: async (page) => {
+        await open(page, "/create");
+        await next(page);
+        await page.getByRole("switch", { name: /18\+ room/ }).click();
+      },
+    },
+    {
+      name: "create-3-nickname-error",
+      page: visitor,
+      enter: async (page) => {
+        await open(page, "/create");
+        await next(page);
+        await next(page);
+        await next(page);
+      },
+    },
+    {
+      name: "create-4-deck",
+      page: visitor,
+      enter: async (page) => {
+        await open(page, "/create");
+        await next(page);
+        await next(page);
+        await page.getByLabel("Nickname").fill(LONG_NAME);
+        await next(page);
+      },
+    },
+    {
+      name: "create-5-settings",
+      page: visitor,
+      enter: async (page) => {
+        await open(page, "/create");
+        await next(page);
+        await next(page);
+        await page.getByLabel("Nickname").fill(LONG_NAME);
+        await next(page);
+        await next(page);
+      },
+    },
+    { name: "join", page: visitor, enter: goto("/join") },
+    { name: "join-found", page: visitor, enter: goto(`/join?code=${code}`) },
+    { name: "join-unknown", page: visitor, enter: goto("/join?code=ZZZZZZ") },
+    { name: "rules", page: visitor, enter: goto("/rules") },
+    { name: "privacy", page: visitor, enter: goto("/privacy") },
+    { name: "design", page: visitor, enter: goto("/design") },
+    { name: "status", page: visitor, enter: goto("/status") },
+    { name: "room-closed", page: visitor, enter: goto("/room?code=ZZZZZZ") },
+    { name: "room-bad-link", page: visitor, enter: goto("/room?code=x") },
+    {
+      name: "header-preferences",
+      page: visitor,
+      enter: async (page) => {
+        await open(page, "/");
+        await page.getByRole("button", { name: "Look and settings" }).click();
+        await page.getByRole("dialog").waitFor();
+      },
+      leave: async (page) => {
+        await page.keyboard.press("Escape");
+      },
+    },
+    { name: "join-form-in-room", page: stranger, enter: goto(`/room?code=${code}`) },
+    { name: "join-form-in-room-18plus", page: strangerAdult, enter: goto(`/room?code=${adultCode}`) },
+    { name: "lobby-host", page: host, enter: async (page) => void (await page.getByRole("heading", { name: "Lobby" }).waitFor()) },
+    {
+      name: "lobby-host-manage",
+      page: host,
+      enter: manage(host, LONG_NAME),
+      leave: manage(host, LONG_NAME),
+    },
+    { name: "lobby-guest", page: guest, enter: async (page) => void (await page.getByRole("heading", { name: "Lobby" }).waitFor()) },
+    {
+      name: "settings-host-game",
+      page: host,
+      enter: settings(host, "Game settings"),
+      leave: closeDialog,
+    },
+    {
+      name: "settings-host-preferences",
+      page: host,
+      enter: async () => {
+        await settings(host, "Game settings")();
+        await host.getByRole("tab", { name: "My preferences" }).click();
+      },
+      leave: closeDialog,
+    },
+    {
+      name: "settings-guest",
+      page: guest,
+      enter: settings(guest, "View settings"),
+      leave: closeDialog,
+    },
+    {
+      name: "tab-takeover",
+      page: second,
+      enter: async (page) => {
+        await page.goto(`${SITE}/room?code=${code}`, { waitUntil: "networkidle" });
+        await page.getByRole("heading", { name: "This room is open in another tab" }).waitFor();
+      },
+    },
+    { name: "lobby-local", page: local, enter: async (page) => void (await page.getByRole("heading", { name: "Lobby" }).waitFor()) },
+    {
+      name: "lobby-local-manage",
+      page: local,
+      enter: manage(local, "Åsa Lindqvist"),
+      leave: manage(local, "Åsa Lindqvist"),
+    },
+    {
+      name: "settings-local-game",
+      page: local,
+      enter: settings(local, "Game settings"),
+      leave: closeDialog,
+    },
+  ];
+
+  // The removed player's screen is last of the remote scenes: removing them changes the room for the others.
+  scenes.push({
+    name: "removed-from-room",
+    page: kicked,
+    enter: async () => {
+      await host.getByRole("button", { name: "Manage Zoya" }).click();
+      await host.getByRole("button", { name: "Remove from room" }).click();
+      await host.getByRole("button", { name: "Tap again to confirm" }).click();
+      await kicked.getByRole("heading", { name: "You were removed from the room" }).waitFor();
+    },
+  });
+
+  return {
+    scenes,
+    /** Starts the shared-screen game: a scene for after the lobby scenes are done. */
+    startLocalGame: async () => ({
+      name: "in-game",
+      page: local,
+      enter: async (page) => {
+        await page.getByRole("button", { name: "Start game" }).click();
+        await page.getByRole("heading", { name: "The game is on" }).waitFor();
+      },
+    }),
+    close: async () => {
+      for (const close of contexts.reverse()) await close().catch(() => undefined);
+    },
+  };
+}
+
+export { ROOM_URL_PATTERN };

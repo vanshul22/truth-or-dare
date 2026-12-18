@@ -3,7 +3,7 @@ import { ROUTES } from "@/features/entry/constants";
 
 export const REPOSITORY_URL = "https://github.com/vanshul22/truth-or-dare";
 
-const LINK = "inline-flex min-h-11 items-center underline-offset-4 hover:underline";
+const LINK = "inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline";
 
 export function SiteFooter() {
   return (

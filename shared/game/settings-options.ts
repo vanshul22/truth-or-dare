@@ -1,7 +1,18 @@
 import { DEFAULT_MAX_PLAYERS } from "./constants";
 import { DECKS } from "./decks";
-import { DECK_ID, PROMPT_TYPE_RULE, SELECTION_MODE, SKIP_UNLIMITED, SPIN_LENGTH, SPINNER, WHO_CAN_SPIN, type DeckId } from "./enums";
-import type { RoomSettings } from "./settings";
+import {
+  DECK_ID,
+  PROMPT_TYPE_RULE,
+  SELECTION_MODE,
+  SETTINGS_PHASE,
+  SKIP_UNLIMITED,
+  SPIN_LENGTH,
+  SPINNER,
+  WHO_CAN_SPIN,
+  type DeckId,
+  type SettingsPhase,
+} from "./enums";
+import type { RoomSettings, SettingKey } from "./settings";
 
 /*
  * The pure half of the settings module: defaults and the choices a person can pick from. It has no
@@ -29,4 +40,29 @@ export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSett
     lateJoin: true,
     showPassCounts: true,
   };
+}
+
+const { LOBBY, PAUSED, AWAITING_SPIN, LOCKED } = SETTINGS_PHASE;
+const EDITABLE_BETWEEN_TURNS: readonly SettingsPhase[] = [LOBBY, PAUSED, AWAITING_SPIN];
+const ANYTIME: readonly SettingsPhase[] = [LOBBY, PAUSED, AWAITING_SPIN, LOCKED];
+
+/** In which phases each setting may change (PROJECT.md §7.1). The server enforces it; the UI uses it to disable controls. */
+const CHANGEABLE_IN: Readonly<Record<SettingKey, readonly SettingsPhase[]>> = {
+  deck: EDITABLE_BETWEEN_TURNS,
+  difficulties: EDITABLE_BETWEEN_TURNS,
+  promptTypes: EDITABLE_BETWEEN_TURNS,
+  selection: EDITABLE_BETWEEN_TURNS,
+  avoidRepeat: EDITABLE_BETWEEN_TURNS,
+  spinner: EDITABLE_BETWEEN_TURNS,
+  spinLength: EDITABLE_BETWEEN_TURNS,
+  whoCanSpin: EDITABLE_BETWEEN_TURNS,
+  skipsPerTurn: EDITABLE_BETWEEN_TURNS,
+  respinsPerTurn: EDITABLE_BETWEEN_TURNS,
+  maxPlayers: [LOBBY],
+  lateJoin: ANYTIME,
+  showPassCounts: ANYTIME,
+};
+
+export function canChangeSetting(key: SettingKey, phase: SettingsPhase): boolean {
+  return CHANGEABLE_IN[key].includes(phase);
 }

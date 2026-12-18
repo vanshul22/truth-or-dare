@@ -8,81 +8,11 @@
  * It starts a static server for out/ on 127.0.0.1:3000, drives the create wizard and the join page,
  * and also pokes the server directly to prove the 18+ rules are enforced there, not just in the UI.
  */
-import { chromium, type Browser, type Locator, type Page } from "playwright-core";
+import { chromium } from "playwright-core";
 import { ERROR_CODE } from "../shared/protocol/errors";
 import { STORAGE_KEY } from "../src/features/entry/constants";
+import { appears, BUILD_DIR, createRoom, DEVICE_ID, HOST_NICKNAME, checks, heading, newPage, next, open, post, record, REALTIME, ROOM_URL_PATTERN, SITE_PORT } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
-
-const BUILD_DIR = "out";
-const SITE_PORT = 3000;
-const SITE = `http://127.0.0.1:${SITE_PORT}`;
-const REALTIME = "http://localhost:8787";
-const CONSOLE_ERROR = "error";
-const GENERIC_LOAD_ERROR = "Failed to load resource";
-const HTTP_ERROR_FROM = 400;
-/** The unknown-room lookup is expected to answer 404; the page turns it into friendly text. */
-const IGNORED_URLS = /\/v1\/rooms\/ZZZZZZ$/;
-const ROOM_URL_PATTERN = /\/room\/?\?code=([A-Z0-9]{6})/;
-const DEVICE_ID = "e2e-device-0123456789abcdef";
-const HOST_NICKNAME = "Riya";
-
-type Check = { name: string; ok: boolean; detail?: string };
-const checks: Check[] = [];
-const record = (name: string, ok: boolean, detail?: string) => {
-  checks.push({ name, ok, ...(detail === undefined ? {} : { detail }) });
-  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok || !detail ? "" : `  -> ${detail}`}`);
-};
-
-/** True when the element shows up within a few seconds (pages render a moment after navigation). */
-async function appears(locator: Locator, timeout = 5000): Promise<boolean> {
-  try {
-    await locator.first().waitFor({ state: "visible", timeout });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function newPage(browser: Browser, problems: string[], label: string): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width: 420, height: 900 } });
-  const page = await context.newPage();
-  // A failed request already says which URL it was; the browser's generic "Failed to load resource" line adds nothing.
-  page.on("console", (message) => message.type() === CONSOLE_ERROR && !message.text().startsWith(GENERIC_LOAD_ERROR) && problems.push(`${label}: console error: ${message.text()}`));
-  page.on("response", (response) => response.status() >= HTTP_ERROR_FROM && !IGNORED_URLS.test(response.url()) && problems.push(`${label}: ${response.status()} for ${response.url()}`));
-  page.on("pageerror", (error) => problems.push(`${label}: page error: ${error.message}`));
-  return page;
-}
-
-/** Opens a page and waits for hydration; the wizard restarts once with remembered values right after. */
-async function open(page: Page, path: string): Promise<void> {
-  await page.goto(`${SITE}${path}`, { waitUntil: "networkidle" });
-  await page.waitForTimeout(400);
-}
-
-const next = (page: Page) => page.getByRole("button", { name: "Next" }).click();
-const heading = (page: Page) => page.getByRole("heading", { level: 1 });
-
-async function createRoom(page: Page, options: { adult: boolean; attest: boolean; nickname: string; deck: RegExp }): Promise<string | null> {
-  await open(page, "/create");
-  await next(page); // mode: remote is pre-selected
-  if (options.adult) await page.getByRole("switch", { name: /18\+ room/ }).click();
-  if (options.adult && options.attest) await page.getByRole("checkbox", { name: /18 or older/ }).check();
-  await next(page);
-  if (options.adult && !options.attest) return null;
-  await page.getByLabel("Nickname").fill(options.nickname);
-  await next(page);
-  await page.locator("label", { hasText: options.deck }).first().click();
-  await next(page);
-  await page.getByRole("button", { name: "Create room" }).click();
-  await page.waitForURL(ROOM_URL_PATTERN, { timeout: 15_000 });
-  return ROOM_URL_PATTERN.exec(page.url())?.[1] ?? null;
-}
-
-async function post(path: string, body: unknown): Promise<{ status: number; code: string | undefined }> {
-  const response = await fetch(`${REALTIME}${path}`, { method: "POST", headers: { "Content-Type": "application/json", Origin: SITE }, body: JSON.stringify(body) });
-  const json = (await response.json()) as { error?: { code?: string } };
-  return { status: response.status, code: json.error?.code };
-}
 
 async function main(): Promise<number> {
   const health = await fetch(`${REALTIME}/v1/health`).catch(() => null);
@@ -107,7 +37,7 @@ async function main(): Promise<number> {
     record("create: an all-ages room is made and the browser lands on /room", allAgesCode !== null, host.url());
     const seat = JSON.parse((await host.evaluate((key) => window.localStorage.getItem(key), `${STORAGE_KEY.SESSION_PREFIX}${allAgesCode}`)) ?? "null") as { isHost?: boolean; token?: string } | null;
     record("create: the host's seat key is kept in this browser", seat?.isHost === true && (seat.token?.length ?? 0) > 10);
-    record("room page: says you are the host", await appears(host.getByText("You're the host of this room.")));
+    record("room page: opens the lobby with you as the host", await appears(host.getByRole("heading", { name: "Lobby" })) && (await appears(host.getByText("Host", { exact: true }))));
     record("room page: shows the code and an invite link", (await host.getByRole("textbox", { name: /Invite link/ }).inputValue()).includes(`code=${allAgesCode}`));
 
     // --- Create: remembered setup and nickname ---------------------------------------------------
@@ -147,7 +77,7 @@ async function main(): Promise<number> {
     const adultHost = await newPage(browser, problems, "adultHost");
     const adultCode = await createRoom(adultHost, { adult: true, attest: true, nickname: "Kabir", deck: /Couples \(Bold\)/ });
     record("create: an 18+ room is made with the host's confirmation", adultCode !== null, adultHost.url());
-    record("room page: shows the 18+ badge", await appears(adultHost.getByLabel(`Room ${adultCode}`).getByText("18+")));
+    record("room page: shows the 18+ badge", await appears(adultHost.getByRole("heading", { name: "Lobby" }).locator("..").locator("..").getByText("18+")));
 
     // --- Join --------------------------------------------------------------------------------------
     const guest = await newPage(browser, problems, "guest");
@@ -156,7 +86,7 @@ async function main(): Promise<number> {
     await guest.getByLabel("Your nickname").fill("Aman");
     await guest.getByRole("button", { name: "Join room" }).click();
     await guest.waitForURL(ROOM_URL_PATTERN, { timeout: 15_000 });
-    record("join: lands on the room page as a joiner", await appears(guest.getByText("Ready to join as Aman.")));
+    record("join: lands in the lobby with a seat", await appears(guest.getByText("Aman")) && (await appears(guest.getByText("You", { exact: true }))));
 
     const adultGuest = await newPage(browser, problems, "adultGuest");
     await open(adultGuest, `/join?code=${adultCode}`);

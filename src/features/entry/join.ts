@@ -75,3 +75,8 @@ export function takeJoinIntent(storage: KeyValueStorage | null, code: string): J
   if (intent) removeKey(storage, STORAGE_KEY.JOIN_INTENT);
   return intent;
 }
+
+/** Removes the stored intent once it has been used (or can never be). */
+export function dropJoinIntent(storage: KeyValueStorage | null): void {
+  removeKey(storage, STORAGE_KEY.JOIN_INTENT);
+}

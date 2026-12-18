@@ -2,22 +2,12 @@ import { z } from "zod";
 import type { ValueOf } from "../game/enums";
 import { commandSchema, MAX_FRAME_BYTES, type Command } from "./commands";
 import { ERROR_CODE, type ErrorCode, type ProtocolError } from "./errors";
+import { CLIENT_MESSAGE, SERVER_MESSAGE } from "./frames";
 import { DEVICE_ID_LENGTH } from "./ids";
 import type { Notice } from "./notices";
 import type { RoomSnapshot } from "./snapshot";
 
-/** Non-command messages a client may send. Commands are in `commands.ts`. */
-export const CLIENT_MESSAGE = { HELLO: "hello", TIME_PING: "time.ping" } as const;
-
-/** Messages the server sends. */
-export const SERVER_MESSAGE = {
-  WELCOME: "welcome",
-  SNAPSHOT: "snapshot",
-  ACK: "ack",
-  ERROR: "error",
-  TIME_PONG: "time.pong",
-  ROOM_CLOSED: "room.closed",
-} as const;
+export { CLIENT_MESSAGE, SERVER_MESSAGE } from "./frames";
 
 const urlSafe = (min: number, max: number) => z.string().regex(new RegExp(`^[A-Za-z0-9_-]{${min},${max}}$`));
 
