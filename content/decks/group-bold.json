@@ -668,9 +668,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the craziest thing you have done on a night out with friends?",
+      "text": "What is the craziest thing you have done on a night out with friends, and who else was involved?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-032",
@@ -679,9 +679,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the silliest thing you have ever said while tipsy?",
+      "text": "What is the silliest or most scandalous thing you have said while tipsy?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-033",
@@ -690,9 +690,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Who in this group would be the worst person to go out partying with, and why?",
+      "text": "Who in this group would be the wildest person to go out partying with, and why?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-034",
@@ -701,9 +701,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "What is the most embarrassing story you have heard about someone here?",
+      "text": "What is the most scandalous story you have heard about someone here?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-035",
@@ -712,9 +712,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most scandalous rumour you have started or spread?",
+      "text": "What is the juiciest rumour you have started or spread, and was it true?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-036",
@@ -723,9 +723,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is your most awkward moment at a wedding?",
+      "text": "What is your most awkward or scandalous moment at a wedding?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-037",
@@ -734,9 +734,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Have you ever lied about your age?",
+      "text": "Have you ever lied about your age, or about your number of partners?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-038",
@@ -745,9 +745,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the wildest thing you have done on holiday?",
+      "text": "What is the wildest thing you have done on holiday, and how many people know about it?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-039",
@@ -756,9 +756,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is a secret from a night out that you have never shared with this group?",
+      "text": "What is a secret from a night out that you have never shared with this group, and that would make everyone gasp?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-040",
@@ -767,9 +767,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Which person here do you think has the most hidden wild side?",
+      "text": "Which person here do you think has the most hidden wild side, and what would it involve?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-031",
@@ -778,9 +778,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Tell the group the funniest thing that happened to you the morning after a party.",
+      "text": "Tell the group the funniest or most regrettable thing that happened the morning after a party.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-032",
@@ -789,9 +789,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Do an impression of the most embarrassing person at the last party you went to.",
+      "text": "Do an impression of the most dramatic drunk person at the last party you went to.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-033",
@@ -800,9 +800,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Tell the group the best party story you have, in exactly four sentences.",
+      "text": "Tell the group the wildest party story you have, in exactly four sentences.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-034",
@@ -811,9 +811,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Perform your best \"tipsy\" walk across the room, with full commitment.",
+      "text": "Perform your best drunken, flirty walk across the room, with full commitment.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-035",
@@ -822,9 +822,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Demonstrate the worst dance move you have ever seen at a party.",
+      "text": "Demonstrate your most outrageous dance move from a party, hips included.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-036",
@@ -833,9 +833,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Give a dramatic speech to the group as if you were the best man or maid of honour.",
+      "text": "Give a cheeky, innuendo-filled speech as if you were the best man or maid of honour.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-037",
@@ -844,9 +844,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Let the group decide a party-trick dare for you and perform it.",
+      "text": "Let the group decide a party-trick dare for you, nothing dangerous, and perform it.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-038",
@@ -866,9 +866,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Perform a toast in the style of a very drunk uncle at a wedding.",
+      "text": "Perform a toast in the style of a very drunk uncle at a wedding who has said too much.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-040",
@@ -877,9 +877,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Lead the group in a chant of your own invention, as if you were at a festival.",
+      "text": "Lead the group in a chant of your own invention, as if you were at a festival after midnight.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     }
   ]
 }
