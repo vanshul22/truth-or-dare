@@ -26,7 +26,7 @@ const closeDialog = async (page: Page) => {
   if (await dialog.count()) await dialog.getByRole("button", { name: "Done" }).click();
 };
 
-export type SceneSet = { scenes: Scene[]; startLocalGame: () => Promise<Scene>; close: () => Promise<void> };
+export type SceneSet = { scenes: Scene[]; startLocalGame: () => Promise<Scene[]>; close: () => Promise<void> };
 
 /** Builds every scene. Rooms are created through the real create wizard and joined through the real invite flow. */
 export async function buildScenes(browser: Browser, problems: string[]): Promise<SceneSet> {
@@ -217,15 +217,50 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
 
   return {
     scenes,
-    /** Starts the shared-screen game: a scene for after the lobby scenes are done. */
-    startLocalGame: async () => ({
-      name: "in-game",
-      page: local,
-      enter: async (page) => {
-        await page.getByRole("button", { name: "Start game" }).click();
-        await page.getByRole("heading", { name: "The game is on" }).waitFor();
-      },
-    }),
+    /** Starts the shared-screen game with a full table of sixteen: scenes for after the lobby scenes are done. */
+    startLocalGame: async () => {
+      const chooseTool = (tool: string) => async (page: Page) => {
+        await page.getByRole("button", { name: "Game settings" }).click();
+        const sheet = page.getByRole("dialog");
+        await sheet.locator("fieldset", { hasText: "Spinner" }).locator("label", { hasText: tool }).first().click();
+        await sheet.getByRole("button", { name: "Done" }).click();
+        await page.locator(`.spinner[data-spinner-tool="${tool.toLowerCase()}"]`).waitFor();
+      };
+      return [
+        {
+          name: "in-game",
+          page: local,
+          enter: async (page) => {
+            // The table holds eight by default; raise it to sixteen to see the busiest ring.
+            await page.getByRole("button", { name: "Game settings" }).click();
+            const sheet = page.getByRole("dialog");
+            for (let more = 0; more < 8; more += 1) {
+              await sheet.getByRole("button", { name: "More: Max players" }).click();
+              await page.waitForTimeout(300); // each press is sent from the value the server last confirmed
+            }
+            await sheet.getByRole("button", { name: "Done" }).click();
+            for (let seat = 7; seat <= 16; seat += 1) {
+              await page.getByLabel("Name", { exact: true }).fill(`Player ${seat}`);
+              await page.getByRole("button", { name: "Add", exact: true }).click();
+              await page.getByText(`Player ${seat}`, { exact: true }).first().waitFor();
+            }
+            await page.getByRole("button", { name: "Start game" }).click();
+            await page.getByRole("heading", { name: "The game is on" }).waitFor();
+            await page.locator('.spinner[data-spin-state="idle"]').waitFor();
+          },
+        },
+        { name: "spinner-pen-idle", page: local, enter: chooseTool("Pen") },
+        { name: "spinner-wheel-idle", page: local, enter: chooseTool("Wheel") },
+        {
+          name: "spinner-wheel-settled",
+          page: local,
+          enter: async (page) => {
+            await page.getByRole("button", { name: "Spin", exact: true }).click();
+            await page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 });
+          },
+        },
+      ] satisfies Scene[];
+    },
     close: async () => {
       for (const close of contexts.reverse()) await close().catch(() => undefined);
     },

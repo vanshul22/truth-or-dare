@@ -37,7 +37,7 @@ const SIZES = [
 ] as const;
 /** Themes are stress-tested where widths matter most. */
 const THEME_SIZES = SIZES.filter((size) => size.width <= 412 && size.height > size.width);
-const THEME_SCENES = new Set(["landing", "create-1-mode", "create-4-deck", "lobby-host", "lobby-local", "settings-host-game"]);
+const THEME_SCENES = new Set(["landing", "create-1-mode", "create-4-deck", "lobby-host", "lobby-local", "settings-host-game", "in-game", "spinner-wheel-settled"]);
 
 type Finding = { kind: string; detail: string };
 
@@ -94,6 +94,8 @@ function measure(limits: { minTap: number; minField: number; minText: number }):
     const parent = node.parentElement;
     if (!parent || seen.has(parent) || !(node.textContent ?? "").trim() || !visible(parent) || parent.closest("script, style, .backdrop")) continue;
     seen.add(parent);
+    // Drawn art (the wheel's letters) is aria-hidden and scaled with the picture; the names are real text in the list.
+    if (parent instanceof SVGElement) continue;
     const size = Number.parseFloat(getComputedStyle(parent).fontSize);
     if (size < minText) findings.push({ kind: "tiny-text", detail: `${describe(parent)} uses ${size}px` });
   }
@@ -172,13 +174,14 @@ async function main(): Promise<number> {
         console.log(`FAIL  ${scene.name}: ${error instanceof Error ? error.message.split("\n")[0] : "failed"}`);
       }
     }
-    const game = await sceneSet.startLocalGame();
-    try {
-      await run(game);
-      console.log(`done  ${game.name}`);
-    } catch (error) {
-      report.push({ scene: game.name, size: "-", theme: "-", finding: { kind: "scene", detail: error instanceof Error ? error.message.split("\n")[0] ?? "failed" : "failed" } });
-      console.log(`FAIL  ${game.name}`);
+    for (const game of await sceneSet.startLocalGame()) {
+      try {
+        await run(game);
+        console.log(`done  ${game.name}`);
+      } catch (error) {
+        report.push({ scene: game.name, size: "-", theme: "-", finding: { kind: "scene", detail: error instanceof Error ? error.message.split("\n")[0] ?? "failed" : "failed" } });
+        console.log(`FAIL  ${game.name}`);
+      }
     }
   } finally {
     await sceneSet?.close();

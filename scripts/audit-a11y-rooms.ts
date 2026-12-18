@@ -16,7 +16,7 @@ import { HTML_ATTRIBUTE, MODES, THEMES } from "../src/theme/constants";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const BLOCKING = new Set(["serious", "critical"]);
-const ROOM_SCENES = new Set(["join-form-in-room", "join-form-in-room-18plus", "lobby-host", "lobby-host-manage", "lobby-guest", "settings-host-game", "settings-host-preferences", "settings-guest", "tab-takeover", "lobby-local-manage", "removed-from-room", "in-game"]);
+const ROOM_SCENES = new Set(["join-form-in-room", "join-form-in-room-18plus", "lobby-host", "lobby-host-manage", "lobby-guest", "settings-host-game", "settings-host-preferences", "settings-guest", "tab-takeover", "lobby-local-manage", "removed-from-room"]);
 
 type AxeResult = { violations: { id: string; impact: string | null; help: string; nodes: { target: unknown[] }[] }[] };
 declare global {
@@ -73,7 +73,7 @@ async function main(): Promise<number> {
       await check(scene);
       console.log(`done  ${scene.name}`);
     }
-    await check(await sceneSet.startLocalGame());
+    for (const game of await sceneSet.startLocalGame()) await check(game);
   } finally {
     await sceneSet?.close();
     await browser.close();
