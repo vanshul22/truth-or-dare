@@ -1,5 +1,5 @@
 /** Shared pieces of the real-browser checks: recording results, opening pages, creating rooms. */
-import type { Browser, Locator, Page } from "playwright-core";
+import type { Browser, Locator, Page, WebSocketRoute } from "playwright-core";
 
 export const BUILD_DIR = "out";
 export const SITE_PORT = 3000;
@@ -99,4 +99,31 @@ export async function joinByInvite(browser: Browser, problems: string[], code: s
   await page.getByRole("button", { name: "Join room" }).click();
   await page.waitForURL(ROOM_URL_PATTERN, { timeout: 15_000 });
   return page;
+}
+
+const SOCKET_URL = /\/v1\/rooms\/[A-Z0-9]{6}\/ws/;
+
+/** Lets a test cut a page's room connection (both ends) and refuse new ones for a while. */
+export class Link {
+  private pairs: Array<{ page: WebSocketRoute; server: WebSocketRoute }> = [];
+  private refusing = false;
+  async install(page: Page): Promise<void> {
+    await page.routeWebSocket(SOCKET_URL, (route) => {
+      if (this.refusing) {
+        void route.close();
+        return;
+      }
+      this.pairs.push({ page: route, server: route.connectToServer() });
+    });
+  }
+  async outage(): Promise<void> {
+    this.refusing = true;
+    for (const pair of this.pairs.splice(0)) {
+      void pair.server.close();
+      void pair.page.close();
+    }
+  }
+  restore(): void {
+    this.refusing = false;
+  }
 }

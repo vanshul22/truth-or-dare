@@ -259,6 +259,22 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
             await page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 });
           },
         },
+        {
+          name: "turn-prompt",
+          page: local,
+          enter: async (page) => {
+            await page.getByRole("button", { name: "Dare", exact: true }).click();
+            await page.locator("article").first().waitFor();
+          },
+        },
+        {
+          name: "turn-paused",
+          page: local,
+          enter: async (page) => {
+            await page.getByRole("button", { name: "Pause", exact: true }).click();
+            await page.getByText("The game is paused.").first().waitFor();
+          },
+        },
       ] satisfies Scene[];
     },
     close: async () => {

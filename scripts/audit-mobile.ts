@@ -37,7 +37,7 @@ const SIZES = [
 ] as const;
 /** Themes are stress-tested where widths matter most. */
 const THEME_SIZES = SIZES.filter((size) => size.width <= 412 && size.height > size.width);
-const THEME_SCENES = new Set(["landing", "create-1-mode", "create-4-deck", "lobby-host", "lobby-local", "settings-host-game", "in-game", "spinner-wheel-settled"]);
+const THEME_SCENES = new Set(["landing", "create-1-mode", "create-4-deck", "lobby-host", "lobby-local", "settings-host-game", "in-game", "spinner-wheel-settled", "turn-prompt", "turn-paused"]);
 
 type Finding = { kind: string; detail: string };
 
