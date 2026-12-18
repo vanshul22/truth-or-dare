@@ -52,7 +52,7 @@ export default function DesignPage() {
   return (
     <main className="mx-auto grid max-w-5xl gap-12 px-4 py-10">
       <header className="grid gap-2">
-        <Link href="/" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href="/" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">
           ← Back
         </Link>
         <h1 className="hero-title font-display text-5xl font-extrabold tracking-tight">Look and feel</h1>

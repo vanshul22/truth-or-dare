@@ -21,7 +21,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
         {options.map((option) => (
           <label
             key={option.value}
-            className="btn motion-lift inline-flex min-h-11 cursor-pointer items-center gap-2 border border-border bg-surface px-4 text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+            className="btn motion-lift inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 border border-border bg-surface px-4 text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
           >
             <input type="radio" name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} className="sr-only" />
             {option.icon}
@@ -40,7 +40,7 @@ export function Toggle({ label, checked, onChange, description, icon }: TogglePr
   const id = useId();
   return (
     <div className="flex min-h-11 items-center justify-between gap-4">
-      <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+      <label htmlFor={id} className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2">
         {icon}
         <span>
           <span className="block font-semibold">{label}</span>

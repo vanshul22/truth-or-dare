@@ -23,7 +23,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESCRIPTION },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+/** `cover` lets the page use the whole screen on phones with a notch; the wrapper below pads the safe areas back in. */
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   preloadDefaultFonts();
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <PrefsEffects />
         <ThemeBackdrop />
         <BubbleField />
-        <div className="relative z-10 flex min-h-dvh flex-col">
+        <div className="relative z-10 flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
           <SiteHeader />
           <div className="flex-1">{children}</div>
           <SiteFooter />
