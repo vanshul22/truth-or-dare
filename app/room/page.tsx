@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { RoomView } from "@/features/entry/RoomView";
+import { RoomPage as RoomScreen } from "@/features/room/RoomPage";
 
 export const metadata: Metadata = {
   title: "Your room",
@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function RoomPage() {
   return (
-    <main className="px-4 py-6 sm:py-10">
+    <main>
       <Suspense fallback={null}>
-        <RoomView />
+        <RoomScreen />
       </Suspense>
     </main>
   );

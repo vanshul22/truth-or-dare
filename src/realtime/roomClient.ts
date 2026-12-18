@@ -81,7 +81,7 @@ export type ClientOptions = {
 
 type Pending = { frame: Command; createdAt: number; resolve: (result: CommandResult) => void };
 
-const INITIAL: ClientState = {
+export const INITIAL_CLIENT_STATE: ClientState = {
   connection: CONNECTION.IDLE,
   endReason: null,
   refusal: null,
@@ -125,7 +125,7 @@ export class RoomClient extends Emitter<ClientState> {
     private readonly options: ClientOptions,
     private readonly deps: ClientDeps,
   ) {
-    super(INITIAL);
+    super(INITIAL_CLIENT_STATE);
     if (options.entry.kind === ENTRY_KIND.RESUME) this.identity = { playerId: options.entry.playerId, token: options.entry.token };
   }
 

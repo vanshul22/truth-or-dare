@@ -17,12 +17,13 @@ import { ERROR_CODE } from "../../../shared/protocol/errors";
 import { API_FAILURE, describeFailure, isRetryable } from "./api";
 import { recallSeat, tabStore } from "./browser";
 import { QUERY, roomHref } from "./constants";
-import { codeProblem, extractRoomCode, joinProblem, roomAvailability, saveJoinIntent } from "./join";
+import { codeProblem, extractRoomCode, joinProblem, roomAvailability, saveJoinIntent, type JoinIntent } from "./join";
 import { RoomSummary } from "./RoomSummary";
 import { LOOKUP_PHASE, useRoomInfo } from "./useRoomInfo";
 import type { RoomInfoResponse } from "../../../shared/protocol/rooms";
 
-function JoinDetails({ info }: { info: RoomInfoResponse }) {
+/** The nickname (and, for 18+ rooms, the confirmation) a visitor fills in. `onReady` runs once the intent is stored; by default it opens the room page. */
+export function JoinDetails({ info, onReady }: { info: RoomInfoResponse; onReady?: (intent: JoinIntent) => void }) {
   const router = useRouter();
   const { setPrefs } = usePrefs();
   const [nickname, setNickname] = useState(() => getPrefsStore().getState().lastNickname);
@@ -35,9 +36,11 @@ function JoinDetails({ info }: { info: RoomInfoResponse }) {
 
   function onJoin() {
     if (problem) return setAttempted(true);
-    saveJoinIntent(tabStore(), { code: info.code, nickname: nickname.trim(), ageAttested: info.isAdult && ageAttested });
+    const intent: JoinIntent = { code: info.code, nickname: nickname.trim(), ageAttested: info.isAdult && ageAttested };
+    saveJoinIntent(tabStore(), intent);
     setPrefs({ lastNickname: nickname.trim().slice(0, NICKNAME_MAX_LENGTH) });
-    router.push(roomHref(info.code));
+    if (onReady) onReady(intent);
+    else router.push(roomHref(info.code));
   }
 
   return (

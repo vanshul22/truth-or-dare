@@ -1,66 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createHarness } from "./testing";
-import { ELECTION_WAIT_MS, lockName, TAB_STATE, TabGuard, type ChannelLike, type LockManagerLike } from "./tabGuard";
-
-/** A small model of `navigator.locks`: exclusive locks, a waiting queue, `ifAvailable`, `steal` and abort signals. */
-class FakeLocks implements LockManagerLike {
-  private holders = new Map<string, { fail: (error: Error) => void }>();
-  private queues = new Map<string, Array<() => void>>();
-
-  request(name: string, options: { ifAvailable?: boolean; steal?: boolean; signal?: AbortSignal }, callback: (lock: unknown) => unknown): Promise<unknown> {
-    return new Promise((resolve, reject) => {
-      const grant = () => {
-        const entry = { fail: reject };
-        this.holders.set(name, entry);
-        // The lock is released when the callback's promise settles, as in the real API.
-        const release = () => {
-          if (this.holders.get(name) !== entry) return; // it was stolen meanwhile
-          this.holders.delete(name);
-          this.queues.get(name)?.shift()?.();
-        };
-        Promise.resolve(callback({ name })).then(
-          (value) => {
-            resolve(value);
-            release();
-          },
-          (error: unknown) => {
-            reject(error);
-            release();
-          },
-        );
-      };
-      const taken = this.holders.has(name);
-      if (options.ifAvailable) {
-        if (taken) resolve(callback(null));
-        else grant();
-      } else if (options.steal) {
-        this.holders.get(name)?.fail(abortError());
-        this.holders.delete(name);
-        grant();
-      } else if (!taken) {
-        grant();
-      } else {
-        const queue = this.queues.get(name) ?? [];
-        queue.push(grant);
-        this.queues.set(name, queue);
-        options.signal?.addEventListener("abort", () => {
-          this.queues.set(name, (this.queues.get(name) ?? []).filter((entry) => entry !== grant));
-          reject(abortError());
-        });
-      }
-    });
-  }
-}
-
-function abortError(): Error {
-  const error = new Error("aborted");
-  error.name = "AbortError";
-  return error;
-}
-
-const settle = async () => {
-  for (let i = 0; i < 10; i += 1) await Promise.resolve();
-};
+import { createHarness, FakeLocks, settle } from "./testing";
+import { ELECTION_WAIT_MS, lockName, TAB_STATE, TabGuard, type ChannelLike } from "./tabGuard";
 
 class Hub {
   private channels = new Set<FakeChannel>();

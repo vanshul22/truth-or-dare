@@ -1,0 +1,152 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { Segmented, Toggle } from "@/components/ui/Controls";
+import { Icon } from "@/components/ui/Icon";
+import { ICON, SPINNER_ICON } from "@/icons/icons";
+import { HARD_MAX_PLAYERS, MIN_PLAYERS } from "../../../shared/game/constants";
+import { DECKS, isDeckAllowed } from "../../../shared/game/decks";
+import { DECK_IDS, DIFFICULTY, SKIP_UNLIMITED, type Difficulty } from "../../../shared/game/enums";
+import type { RoomSettings, SettingKey, SettingsPatch } from "../../../shared/game/settings";
+import { canChangeSetting, RESPIN_CHOICES, SKIP_CHOICES } from "../../../shared/game/settings-options";
+import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
+import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
+import type { CommandInput, CommandResult } from "@/realtime/roomClient";
+import { describeCommandError } from "./copy";
+import {
+  DIFFICULTY_LABEL,
+  PROMPT_TYPE_OPTIONS,
+  respinLabel,
+  SELECTION_OPTIONS,
+  SPIN_LENGTH_OPTIONS,
+  SPINNER_OPTIONS,
+  summarizeSettings,
+  skipLabel,
+  WHO_CAN_SPIN_OPTIONS,
+} from "./settingsOptions";
+import { Stepper } from "./Stepper";
+import { deckLabel, settingsPhaseOf } from "./viewModel";
+
+type Send = (command: CommandInput) => Promise<CommandResult>;
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-4">
+      <h3 className="font-display text-lg font-bold">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** What everyone but the host sees: the current settings, read only. */
+export function SettingsSummary({ room }: { room: RoomSnapshot }) {
+  return (
+    <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+      {summarizeSettings(room.settings, deckLabel(room)).map((row) => (
+        <div key={row.name} className="flex items-baseline justify-between gap-3 border-b border-border py-1.5">
+          <dt className="text-sm text-muted">{row.name}</dt>
+          <dd className="text-right font-semibold">{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The host's controls. Each change is sent at once; the screen updates when the room confirms it. */
+export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: Send }) {
+  const [error, setError] = useState<string | null>(null);
+  const phase = settingsPhaseOf(room);
+  const { settings } = room;
+  const locked = (key: SettingKey) => !canChangeSetting(key, phase);
+  const anyLocked = (["deck", "difficulties", "skipsPerTurn"] as const).some(locked);
+
+  async function change(patch: SettingsPatch) {
+    const result = await send({ type: COMMAND_TYPE.ROOM_UPDATE_SETTINGS, patch });
+    setError(result.ok ? null : describeCommandError(result.code));
+  }
+
+  const deckLevels = DECKS[settings.deck].difficulties;
+  function toggleDifficulty(level: Difficulty) {
+    const has = settings.difficulties.includes(level);
+    const next = has ? settings.difficulties.filter((entry) => entry !== level) : [...settings.difficulties, level];
+    // Keep the levels in their natural order, and always at least one.
+    const ordered = Object.values(DIFFICULTY).filter((entry) => next.includes(entry));
+    if (ordered.length > 0) void change({ difficulties: ordered });
+  }
+
+  return (
+    <div className="grid gap-7">
+      {anyLocked ? (
+        <p className="flex items-start gap-2 rounded-control border border-border bg-surface p-3 text-sm">
+          <Icon icon={ICON.LOCK} size={18} className="mt-0.5 shrink-0" />A turn is in progress, so some settings are locked until it ends.
+        </p>
+      ) : null}
+      <p role="alert" className="min-h-0 text-sm font-semibold empty:hidden">
+        {error}
+      </p>
+
+      <Group title="Cards">
+        <label className="grid gap-1.5">
+          <span className="text-sm font-semibold text-muted">Deck</span>
+          <select
+            value={settings.deck}
+            disabled={locked("deck")}
+            onChange={(event) => void change({ deck: event.target.value as RoomSettings["deck"] })}
+            className="min-h-12 w-full rounded-control border-2 border-border bg-surface px-3 text-base text-text disabled:opacity-50"
+          >
+            {DECK_IDS.map((deck) => (
+              <option key={deck} value={deck} disabled={!isDeckAllowed(deck, room.isAdult)}>
+                {DECKS[deck].label}
+                {isDeckAllowed(deck, room.isAdult) ? "" : " (18+ rooms only)"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <fieldset className="min-w-0">
+          <legend className="mb-2 text-sm font-semibold text-muted">Difficulty</legend>
+          <div className="flex flex-wrap gap-2">
+            {deckLevels.map((level) => (
+              <label key={level} className="btn motion-lift inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 border border-border bg-surface px-4 text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-disabled:opacity-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+                <input type="checkbox" checked={settings.difficulties.includes(level)} disabled={locked("difficulties")} onChange={() => toggleDifficulty(level)} className="sr-only" />
+                {DIFFICULTY_LABEL[level]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Segmented label="Truth or dare" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => void change({ promptTypes })} />
+        <Toggle label="Avoid repeating a player" description="Nobody is picked twice in a row." checked={settings.avoidRepeat} onChange={(avoidRepeat) => void change({ avoidRepeat })} />
+      </Group>
+
+      <Group title="Spinning">
+        <Segmented
+          label="Spinner"
+          value={settings.spinner}
+          options={SPINNER_OPTIONS.map((option) => ({ ...option, icon: <Icon icon={SPINNER_ICON[option.value]} size={18} /> }))}
+          onChange={(spinner) => void change({ spinner })}
+        />
+        <Segmented label="Spin length" value={settings.spinLength} options={SPIN_LENGTH_OPTIONS} onChange={(spinLength) => void change({ spinLength })} />
+        <Segmented label="Who's next" value={settings.selection} options={SELECTION_OPTIONS} onChange={(selection) => void change({ selection })} />
+        <Segmented label="Who can spin" value={settings.whoCanSpin} options={WHO_CAN_SPIN_OPTIONS} onChange={(whoCanSpin) => void change({ whoCanSpin })} />
+      </Group>
+
+      <Group title="Turns">
+        <Segmented label="Skips per turn" value={String(settings.skipsPerTurn)} options={SKIP_CHOICES.map((choice) => ({ value: String(choice), label: skipLabel(choice) }))} onChange={(value) => void change({ skipsPerTurn: value === SKIP_UNLIMITED ? SKIP_UNLIMITED : (Number(value) as 0 | 1 | 2 | 3 | 5) })} />
+        <Segmented label="Re-spins per turn" value={String(settings.respinsPerTurn)} options={RESPIN_CHOICES.map((choice) => ({ value: String(choice), label: respinLabel(choice) }))} onChange={(value) => void change({ respinsPerTurn: Number(value) })} />
+      </Group>
+
+      <Group title="The room">
+        <Stepper
+          label="Max players"
+          value={settings.maxPlayers}
+          min={Math.max(MIN_PLAYERS, room.players.length)}
+          max={HARD_MAX_PLAYERS}
+          disabled={locked("maxPlayers")}
+          hint={locked("maxPlayers") ? "Can only change in the lobby." : undefined}
+          onChange={(maxPlayers) => void change({ maxPlayers })}
+        />
+        <Toggle label="Allow late joining" description="Let people join after the game has started." checked={settings.lateJoin} onChange={(lateJoin) => void change({ lateJoin })} />
+        <Toggle label="Show pass counts in results" checked={settings.showPassCounts} onChange={(showPassCounts) => void change({ showPassCounts })} />
+      </Group>
+    </div>
+  );
+}
