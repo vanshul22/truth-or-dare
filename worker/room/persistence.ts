@@ -1,3 +1,4 @@
+import { defaultSettings } from "@shared/game/settings-options";
 import type { PlayerKind, RoomMode, RoomStatus } from "@shared/game/enums";
 import type { RoomSettings } from "@shared/game/settings";
 import type { PlayerStats } from "@shared/protocol/snapshot";
@@ -147,10 +148,14 @@ function rowToState(row: Row, players: Player[]): RoomState {
     isAdult: num(row["is_adult"]!) === 1,
     status: str(row["status"]!) as RoomStatus,
     hostId: maybeStr(row["host_id"]!),
-    settings: JSON.parse(str(row["settings_json"]!)) as RoomSettings,
+    // Rooms saved before a setting existed get its default (rooms live hours, so this is a short-lived concern).
+    settings: { ...defaultSettings(), ...(JSON.parse(str(row["settings_json"]!)) as RoomSettings) },
     players,
     nextSeat: num(row["next_seat"]!),
-    turn: row["turn_json"] === null ? null : (JSON.parse(str(row["turn_json"]!)) as Turn),
+    turn:
+      row["turn_json"] === null
+        ? null
+        : ({ promptEndsAt: null, promptLeftMs: null, timedOut: false, ...(JSON.parse(str(row["turn_json"]!)) as Partial<Turn>) } as Turn),
     turnCounter: num(row["turn_counter"]!),
     lastResult: row["last_result_json"] === null ? null : (JSON.parse(str(row["last_result_json"]!)) as TurnResult),
     cursor: JSON.parse(str(row["cursor_json"]!)) as RoomState["cursor"],

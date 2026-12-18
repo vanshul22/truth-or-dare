@@ -31,6 +31,9 @@ function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
     prompt: turn.prompt === null ? null : { id: turn.prompt.id, text: turn.prompt.text, type: turn.prompt.type },
     skipsLeft: limit === SKIP_UNLIMITED ? null : Math.max(0, limit - turn.skipsUsed),
     respinsLeft: Math.max(0, state.settings.respinsPerTurn - turn.respinsUsed),
+    promptEndsAt: turn.promptEndsAt,
+    promptLeftMs: turn.promptLeftMs,
+    timedOut: turn.timedOut,
   };
 }
 

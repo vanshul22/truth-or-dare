@@ -23,6 +23,8 @@ import type { RoomSettings, SettingKey } from "./settings";
 /** Skips per turn a host can choose. */
 export const SKIP_CHOICES = [0, 1, 2, 3, 5, SKIP_UNLIMITED] as const;
 export const RESPIN_CHOICES = [0, 1, 2, 3] as const;
+/** Seconds per prompt the host can choose; 0 turns the timer off. */
+export const TURN_TIMER_CHOICES = [0, 30, 60, 90, 120] as const;
 
 export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSettings {
   return {
@@ -36,6 +38,7 @@ export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSett
     whoCanSpin: WHO_CAN_SPIN.HOST_AND_CURRENT,
     skipsPerTurn: 2,
     respinsPerTurn: 1,
+    turnTimerSec: 0,
     maxPlayers: DEFAULT_MAX_PLAYERS,
     lateJoin: true,
     showPassCounts: true,
@@ -58,6 +61,7 @@ const CHANGEABLE_IN: Readonly<Record<SettingKey, readonly SettingsPhase[]>> = {
   whoCanSpin: EDITABLE_BETWEEN_TURNS,
   skipsPerTurn: EDITABLE_BETWEEN_TURNS,
   respinsPerTurn: EDITABLE_BETWEEN_TURNS,
+  turnTimerSec: EDITABLE_BETWEEN_TURNS,
   maxPlayers: [LOBBY],
   lateJoin: ANYTIME,
   showPassCounts: ANYTIME,

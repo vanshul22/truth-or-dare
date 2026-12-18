@@ -130,6 +130,10 @@ export function deadlines(state: RoomState): Deadline[] {
     list.push({ type: DEADLINE_TYPE.REVEAL, at: turn.spin.revealAt });
   }
 
+  if (state.status === ROOM_STATUS.PLAYING && turn?.phase === TURN_PHASE.PROMPT && turn.promptEndsAt !== null) {
+    list.push({ type: DEADLINE_TYPE.PROMPT_TIME, at: turn.promptEndsAt });
+  }
+
   if (state.hostId !== null && state.hostOfflineSince !== null) {
     list.push({ type: DEADLINE_TYPE.HOST_GRACE, at: state.hostOfflineSince + HOST_GRACE_MS, playerId: state.hostId });
   }

@@ -25,6 +25,7 @@ export const DEADLINE_TYPE = {
   REVEAL: "reveal",
   HOST_GRACE: "hostGrace",
   ABSENT: "absent",
+  PROMPT_TIME: "promptTime",
   EXPIRE: "expire",
 } as const;
 export type DeadlineType = ValueOf<typeof DEADLINE_TYPE>;

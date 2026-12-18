@@ -275,6 +275,31 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
             await page.getByText("The game is paused.").first().waitFor();
           },
         },
+        {
+          name: "turn-timer",
+          page: local,
+          enter: async (page) => {
+            // Back from the pause, finish this turn, switch the 30 second timer on between turns, and start a timed prompt.
+            await page.getByRole("button", { name: "Resume", exact: true }).click();
+            await page.getByRole("button", { name: "Done", exact: true }).click();
+            await page.getByRole("button", { name: "Spin", exact: true }).waitFor();
+            await page.getByRole("button", { name: "Game settings" }).click();
+            const sheet = page.getByRole("dialog");
+            await sheet.locator("fieldset", { hasText: "Prompt timer" }).locator("label", { hasText: "30 s" }).first().click();
+            await sheet.getByRole("button", { name: "Done" }).click();
+            await page.getByRole("button", { name: "Spin", exact: true }).click();
+            await page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 });
+            await page.getByRole("button", { name: "Truth", exact: true }).click();
+            await page.getByRole("timer").waitFor();
+          },
+        },
+        {
+          name: "turn-timeup",
+          page: local,
+          enter: async (page) => {
+            await page.getByText("Time's up!").first().waitFor({ timeout: 45_000 });
+          },
+        },
       ] satisfies Scene[];
     },
     close: async () => {

@@ -41,6 +41,12 @@ export type PublicTurn = {
   /** `null` means unlimited. */
   skipsLeft: number | null;
   respinsLeft: number;
+  /** Server time at which the prompt timer runs out; null when there is no timer, it is paused, or it ran out. */
+  promptEndsAt: number | null;
+  /** Milliseconds left while the game is paused (the timer is frozen); null otherwise. */
+  promptLeftMs: number | null;
+  /** The timer ran out. Nothing happens by itself: the host decides (Done or Pass). */
+  timedOut: boolean;
 };
 
 export type PublicResult = {

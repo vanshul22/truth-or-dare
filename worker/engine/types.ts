@@ -63,6 +63,12 @@ export type Turn = {
   prompt: Prompt | null;
   skipsUsed: number;
   respinsUsed: number;
+  /** Absolute server time the prompt timer runs out; null when off, frozen by a pause, or already out. */
+  promptEndsAt: number | null;
+  /** Remaining time while the game is paused. */
+  promptLeftMs: number | null;
+  /** The timer ran out; the host decides what happens (no automatic pass). */
+  timedOut: boolean;
 };
 
 export type TurnResult = {

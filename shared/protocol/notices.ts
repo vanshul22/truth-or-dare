@@ -16,6 +16,7 @@ export const NOTICE_CODE = {
   GAME_ENDED: "game.ended",
   GAME_RESTARTED: "game.restarted",
   TURN_ABSENT: "turn.absent",
+  TURN_TIME_UP: "turn.timeUp",
   ROOM_NOT_ENOUGH_PLAYERS: "room.notEnoughPlayers",
 } as const;
 export type NoticeCode = ValueOf<typeof NOTICE_CODE>;

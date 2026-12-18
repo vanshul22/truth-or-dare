@@ -29,6 +29,7 @@
     "e2e:lobby": "tsx scripts/e2e-lobby.ts",
     "e2e:spinner": "tsx scripts/e2e-spinner.ts",
     "e2e:turn": "tsx scripts/e2e-turn.ts",
+    "e2e:timer": "tsx scripts/e2e-timer.ts",
     "audit:mobile": "tsx scripts/audit-mobile.ts",
     "audit:a11y": "tsx scripts/audit-a11y.ts",
     "audit:a11y:rooms": "tsx scripts/audit-a11y-rooms.ts",

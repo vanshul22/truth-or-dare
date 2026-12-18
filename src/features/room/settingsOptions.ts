@@ -1,6 +1,6 @@
 import { DIFFICULTY, PROMPT_TYPE_RULE, SELECTION_MODE, SPIN_LENGTH, SPINNER, WHO_CAN_SPIN, SKIP_UNLIMITED } from "../../../shared/game/enums";
 import type { RoomSettings } from "../../../shared/game/settings";
-import { RESPIN_CHOICES, SKIP_CHOICES } from "../../../shared/game/settings-options";
+import { RESPIN_CHOICES, SKIP_CHOICES, TURN_TIMER_CHOICES } from "../../../shared/game/settings-options";
 
 /** Words for every setting, in the order the host sees them. */
 
@@ -15,6 +15,7 @@ export const SETTING_LABEL: Readonly<Record<keyof RoomSettings, string>> = {
   whoCanSpin: "who can spin",
   skipsPerTurn: "skips",
   respinsPerTurn: "re-spins",
+  turnTimerSec: "prompt timer",
   maxPlayers: "max players",
   lateJoin: "late join",
   showPassCounts: "pass counts",
@@ -57,6 +58,7 @@ export const WHO_CAN_SPIN_OPTIONS = [
 
 export const skipLabel = (choice: (typeof SKIP_CHOICES)[number]): string => (choice === SKIP_UNLIMITED ? "No limit" : String(choice));
 export const respinLabel = (choice: (typeof RESPIN_CHOICES)[number]): string => String(choice);
+export const timerLabel = (choice: (typeof TURN_TIMER_CHOICES)[number]): string => (choice === 0 ? "Off" : choice === 120 ? "2 min" : `${choice} s`);
 
 const labelOf = <T extends string>(options: readonly { value: T; label: string }[], value: T): string => options.find((option) => option.value === value)?.label ?? value;
 
@@ -73,6 +75,7 @@ export function summarizeSettings(settings: RoomSettings, deckName: string): Arr
     { name: "Who can spin", value: labelOf(WHO_CAN_SPIN_OPTIONS, settings.whoCanSpin) },
     { name: "Skips per turn", value: skipLabel(settings.skipsPerTurn) },
     { name: "Re-spins per turn", value: String(settings.respinsPerTurn) },
+    { name: "Prompt timer", value: timerLabel(settings.turnTimerSec) },
     { name: "Max players", value: String(settings.maxPlayers) },
     { name: "Late join", value: settings.lateJoin ? "On" : "Off" },
     { name: "Pass counts in results", value: settings.showPassCounts ? "Shown" : "Hidden" },
