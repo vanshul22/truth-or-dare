@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M5 Entry flows** built on branch `m5-entry-flows`. Next: **M6 Lobby, seats, tab guard** (the room page is a stub until then) |
+| Current milestone | **M6 Lobby, seats, tab guard** built on branch `m6-lobby-seats`. Next: **M7 Spinners** (the in-game screen is a placeholder until M7/M8) |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -21,7 +21,7 @@
 | M3b Launch content (480 prompts) | Done: all seven decks, launch gates in CI, library served by the Worker, 388 tests; **owner review of wording pending** | v0.3.1 |
 | M4 Design system | Done: 6 themes x light/dark, contrast gate, fonts, icon map, illustrations, preferences synced across tabs | v0.4.0 |
 | M5 Entry flows | Done: landing, create wizard, join flow, rules, privacy, SEO; 563 tests, 27 real-browser checks, axe clean; **Lighthouse performance 86 vs the plan's 90 (documented)** | v0.5.0 |
-| M6 Lobby, seats, tab guard | Not started | — |
+| M6 Lobby, seats, tab guard | Done: realtime client, one-tab guard, lobby, seats, settings, mobile audit; 645 tests, 43 lobby and 27 entry real-browser checks, axe clean on room screens, 294 mobile visits clean | v0.6.0 |
 | M7 Spinners | Not started | — |
 | M8 Turn loop | Not started | — |
 | M9 Results and polish | Not started | — |
@@ -195,6 +195,29 @@
 3. **The room page is a stub.** Joining stores an intent; the lobby, seats and WebSocket arrive in M6.
 4. **Static-export prefetch quirk [C, measured]:** Next requests `/x/__next.x.__PAGE__.txt`, but the export writes `x/__next.x/__PAGE__.txt`. Vercel serves the dotted path (200); local servers need a mapping (applied before path normalising, because Windows flips slashes).
 5. Still open [V]: Workers Rate Limiting binding on Free (not used), the output-gate wording, and whether a Vercel Hobby pause covers the whole team. Owner review of the 480-prompt wording is still pending.
+
+### M6 Lobby, seats, tab guard, mobile audit (built 2026-12-18)
+**What exists:**
+- **Realtime client (`src/realtime/`):** `RoomClient` owns one WebSocket: hello (join or resume), heartbeat every 30 s with a 10 s pong timeout, reconnect backoff 0.5/1/2/4/8 then 10 s with 25% jitter (never gives up once welcomed; reports unreachable after 8 failed first attempts), re-sending unacknowledged commands with the same `cmdId` (30 s lifetime), snapshot version ordering, a small notice queue and a clock offset from the lowest round-trip sample. Close codes map to end reasons (left, removed, room closed, replaced, refused, outdated). It takes its browser parts as injected dependencies, so 38 tests run against a fake socket and clock.
+- **Tab guard (`tabGuard.ts`, ADR-019):** one tab per browser per room through a Web Lock named `tod:room:<code>`. A second tab waits in the lock queue and shows "This room is open in another tab" with **Use here**, which steals the lock; the old tab goes back to waiting. Closing the active tab promotes the waiting one. Without Web Locks a BroadcastChannel election is used (probe, active, takeover, released). Without either, the tab is simply active.
+- **Room page:** looks the room up first, then resumes a stored seat, joins from a stored invite intent, or shows the join form inline (with the 18+ confirmation). Removed, room-closed, replaced and refused states have their own screens.
+- **Lobby:** code card with copy, player list with host and "You" badges and Away status, host controls behind **Manage** (make host, remove from room, remove seat; a second tap confirms), seat manager for local and mixed rooms (add and remove seats, names up to 20 characters), invite box (link, copy, share), connection banner, notice toasts, sticky action bar (Start game for the host, waiting line for guests, Leave with a second tap).
+- **Settings sheet:** a dialog (bottom sheet on phones) with **Game** (editable by the host while the phase allows, read-only for others) and **My preferences** tabs.
+- **In-game shell:** pause, resume, end and play again work end to end; the spinner and turns are placeholders until M7 and M8.
+- **Shared Zod-free frames:** frame names live in `shared/protocol/frames.ts`, and `canChangeSetting` with its phase table in `shared/game/settings-options.ts`, so the browser still imports no Zod.
+- **Mobile audit (owner request: "mobile friendly in all scenes"):** `pnpm audit:mobile` visits about 31 real screens (public pages, five create steps, join states, header preferences, join form in a room, lobby as host and guest, manage panel, settings, tab takeover, local lobby with long names, removed, in-game) at 320x568, 360x740, 412x915, 844x390 landscape, 768x1024 and 1280x800, and all six themes at phone sizes for the stress screens. It checks horizontal overflow, tap targets of at least 44 px (a label counts for switches and radios), form fields of at least 16 px, text of at least 12 px, and the viewport meta (pinch zoom allowed, `viewport-fit=cover`). Screenshots are saved for review.
+- **Scripts:** `pnpm e2e:lobby`, `pnpm audit:mobile`, `pnpm audit:a11y:rooms`; shared helpers in `scripts/lib/e2e-kit.ts` and the scene library `scripts/lib/scenes.ts`.
+
+**Verification:** 645 unit tests in 46 files (up from 563). **`e2e:entry` 27 of 27** and **`e2e:lobby` 43 of 43** in real Chrome against a local Worker: three browser profiles in sync, toasts, host-only settings, two-tap removal, host transfer, a dropped socket (simulated with `routeWebSocket`) reconnecting and showing Away, the second tab held back then swapped with Use here, the second tab promoted when the active one closes, a second join from the same browser refused with the "already in this room" copy, start, pause, end and play again, local-room seats surviving a refresh, no console or page errors. **Accessibility:** axe over the room screens, 144 checks (12 screens x 6 themes x 2 modes), reports nothing serious or critical. **Mobile:** 294 visits, no problems after fixes.
+
+**Deviations and findings:**
+1. **Mobile findings fixed:** the header overflowed at 320 px (now wraps); switch labels were 25 px tall; one-character segmented options were 39 to 43 px wide; the footer "Privacy" link was 43 px wide; the design page Back link was 20 px tall; there was no `viewport-fit=cover` and no safe-area padding; the sticky "Start game" label wrapped to two lines at 320 px (Leave now reads "Leave" on phones and "Leave room" from the small breakpoint up, with the full name kept for screen readers).
+2. **axe found a real problem:** a read-only settings panel was a scrollable region with nothing focusable in it, so keyboard users could not scroll it. It is now a focusable labelled region.
+3. **Harness artefact, not an app bug:** switching the theme attributes on a page in a background tab left CSS transitions half done (Chrome does not advance them), which produced false contrast failures. The room audit now turns transitions off before measuring.
+4. **Clean build requirement:** `next build` can fail on `/_global-error` ("Cannot read properties of null (reading 'useContext')") when a stale `.next` folder exists. `rm -rf .next` fixes it; CI always starts clean.
+5. **Intermittent test failures under load** (one simulation test and two `worker/room/socket.test.ts` tests failed once each during full-suite runs at M5, passing alone and on re-run). Not reproduced at M6; to be investigated at M10.
+6. **Game screens are placeholders:** the spinner arrives at M7 and the turn loop at M8.
+7. Still open [V]: Workers Rate Limiting binding on Free (not used), the output-gate wording, and whether a Vercel Hobby pause covers the whole team. Owner review of the 480-prompt wording is still pending.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -685,6 +708,10 @@ There is no user data to back up: rooms are temporary by design. The code and th
 ### 16.7 Monitoring
 Workers Logs (structured JSON: room code, event, latency; routine events sampled at 10%, errors at 100%; 0.5 GB/day free **[C]**), the Cloudflare and Vercel dashboards, and `GET /v1/health`. No paid monitoring.
 
+### 16.1b Local checks added at M6
+- With `pnpm dev:worker` running, build against it (`NEXT_PUBLIC_REALTIME_URL=http://localhost:8787 NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000 pnpm build`, after `rm -rf .next out`), then run `pnpm e2e:lobby`, `pnpm audit:mobile` (screenshots go to `%TEMP%\mobile-audit`) and `pnpm audit:a11y:rooms`. The scripts serve the build on port 3000 themselves, so nothing else may hold that port.
+- Scripts must call `process.exit`; a script left running keeps its static server and port.
+
 ## 17. Architecture decision records (ADRs)
 | ADR | Decision | Why | Consequence |
 |---|---|---|---|
@@ -706,6 +733,8 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 016 | **No magic strings**: all identifiers come from `as const` objects, used as `CONSTANT.KEY`, enforced by ESLint | Owner rule. Typos become compile errors, renames are one-line, and the wire values stay stable | A little more import ceremony; enum-like objects must be kept in sync with Zod schemas (Zod 4 accepts them directly) |
 | 017 | **Zod-free client:** the browser imports no Zod; shared defaults and rules live in small Zod-free modules, with drift tests against the real schemas | Zod cost about 30 KB gzipped on every page | Some rules exist twice (client and server); the drift tests guard them |
 | 018 | **Theme character through decoration layers, never colours:** backdrops, shapes and title styles are CSS layers using masks, pseudo-elements and shadows, and never set `background-color` | Owner feedback at M5; keeps tokens and the AA contrast gate authoritative | A little more CSS; motion layers must honour Reduced and Off |
+| 019 | **Tab guard = Web Locks queue with steal, BroadcastChannel election as fallback:** the active tab holds `tod:room:<code>`; other tabs queue a waiting request and are promoted automatically; "Use here" steals the lock | The lock is released by the browser when a tab dies, so there is no heartbeat or stale-owner problem; the queue gives automatic promotion for free | Best-effort only (another browser or a private window bypasses it, ADR-013); the fallback needs a 250 ms election wait |
+| 020 | **Mobile is a tested property, not a review item:** `audit:mobile` fails on overflow, small tap targets, small fields and text, and a bad viewport meta, across six sizes and the stress screens in all themes | Owner request that every scene be mobile friendly; manual checking does not scale to 30 screens x 6 sizes x 6 themes | The audit needs a local Worker and a local build, so it is a manual gate (like Lighthouse), not part of CI |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.

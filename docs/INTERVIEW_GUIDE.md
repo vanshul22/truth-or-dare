@@ -37,6 +37,7 @@
 | Room DO tests (M2) | 333 tests total; 58 run inside the Workers runtime (eviction, write failure, expiry, abuse) | Measured |
 | Engine tests (M1) | 255 total; engine coverage 98.5% statements, 95.7% branches (gate: 90%/85%); simulation = 50 games × 300 random inputs | Measured |
 | Entry-flow checks (M5) | 563 unit tests; 27 real-browser checks; axe clean over 132 page states; Lighthouse A11y, Best Practices, SEO 100 and performance 86 on landing (gate was 90) | Measured |
+| Lobby and mobile checks (M6) | 645 unit tests; 43 lobby and 27 entry real-browser checks; 294 mobile visits (6 sizes) with no problems; axe 144 room-screen checks clean | Measured |
 | Measured results | **[RESULT: fill in at M10 from the dashboards]** | — |
 
 ## 4. Questions and answers
@@ -215,12 +216,22 @@
 
 **81. (M5) A test showed 404 errors in the console that production does not have. How did you find out?** The static export writes its prefetch files at one path but Next asks for a slightly different one. Vercel maps it, my local test server did not, so every page logged missing files. I confirmed on the live site that the requested path returns 200, then taught the local server the same mapping. A Windows detail cost one more attempt: path normalising flips slashes, so the mapping has to run before it. Lesson: when a test environment differs from production, prove what production does before changing the app.
 
+**82. (M6) How do you stop one browser from acting as two players?** Three layers, and I say plainly that it is best-effort. The server stores a hash of a random per-browser id and refuses a second seat from the same browser in the same room. In the browser, a Web Lock named after the room lets only one tab hold the connection; other tabs wait and show "Use here". And a newer connection for the same player closes the older one. A private window or another browser bypasses all of it, and real identity would need accounts, which this product deliberately does not have.
+
+**83. (M6) Why a lock queue instead of tabs messaging each other?** A message-based election needs timeouts and has to guess when an owner has died. The browser releases a Web Lock the moment its tab closes or crashes, and a queued request is granted automatically. So a waiting tab is promoted with no heartbeat at all, and "Use here" is one request with the steal option. I kept a BroadcastChannel election only as a fallback for browsers without Web Locks, and the fallback had a real bug that tests caught: the tab that was stopping answered its own "who is active?" probe, so I clear its message handler before announcing that it has left.
+
+**84. (M6) How does the client survive a dropped connection mid-command?** Every command carries an id. If the socket drops before the acknowledgement, the client reconnects with backoff and jitter, resumes with its stored seat and re-sends the pending command with the same id, so the server applies it once. Commands older than 30 seconds are dropped rather than replayed late. After it has been welcomed once, the client never gives up; it shows a banner and keeps trying. A bug I found with a test: the backoff stayed at 8 seconds forever because I looked up the next step past the end of the list instead of using the cap.
+
+**85. (M6) How did you make sure the whole site works on a phone?** I turned it into a test. A script builds about 30 real screens (it creates real rooms and joins them), visits each at six sizes including 320 px wide and landscape, and fails on horizontal overflow, tap targets under 44 px, form fields under 16 px (which makes iOS zoom), tiny text and a viewport that blocks zoom. The first run found 31 problems, among them a header that overflowed at 320 px, switches 25 px tall, one-letter buttons 39 px wide and no safe-area handling for notches. Then I looked at the screenshots, which found something the numbers could not: the sticky Start button label wrapped onto two lines.
+
+**86. (M6) Your accessibility check failed in light themes but the page looked fine. What was it?** The failures were false. I switched the theme by changing attributes on a page that was in a background tab, and Chrome does not advance CSS transitions there, so colours were half-switched when the checker measured them. A screenshot, which forces a frame, showed the mix of dark background and light cards. I turned transitions off in the audit and the failures vanished. The same run also found one real problem: a read-only, scrollable settings panel with nothing focusable in it, which keyboard users could not scroll. Lesson: check whether a failure is in the product or in the measurement before fixing anything.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
 | M2 Room DO | Rooms must survive eviction without corrupting a game | Persist and recover state with free-tier write limits | Write-through to one hot row; `cmdId` results in the same write | **[RESULT]** |
 | M5 Entry flows | The owner found five of six themes flat; the first Lighthouse run scored 66-74 | Make the themes distinctive without breaking contrast, and bring performance up | Decoration layers via masks and pseudo-elements, axe over every theme, font preload, lazy panel, compressed local server | Themes reviewed in 24 screenshots, axe clean, performance 86 (gate 90, documented) |
-| M6 Tab guard | One browser could act as two players | Prevent it without accounts | Web Locks + BroadcastChannel + device binding | **[RESULT]** |
+| M6 Tab guard and mobile | One browser could act as two players; the site had never been checked on small phones | Prevent double seats without accounts, and prove every screen works on a phone | Web Locks queue with steal, device binding, a 30-screen mobile audit across six sizes and six themes, axe on room screens | Second tab held back and promoted correctly, 43 of 43 lobby checks, 294 mobile visits clean, 144 room accessibility checks clean |
 | M7 Spinners | Devices must show the same result | Synchronized animation | Server-set angle and start time, clock offset, fast-forward | **[RESULT]** |
 | M10 Capacity | Estimates may be wrong | Compare estimates to dashboards | Capacity test (load script against a local Worker, then production smoke) | **[RESULT]** |
 
