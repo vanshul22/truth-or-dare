@@ -1,0 +1,102 @@
+/** Shared pieces of the real-browser checks: recording results, opening pages, creating rooms. */
+import type { Browser, Locator, Page } from "playwright-core";
+
+export const BUILD_DIR = "out";
+export const SITE_PORT = 3000;
+export const SITE = `http://127.0.0.1:${SITE_PORT}`;
+export const REALTIME = "http://localhost:8787";
+const CONSOLE_ERROR = "error";
+const GENERIC_LOAD_ERROR = "Failed to load resource";
+const HTTP_ERROR_FROM = 400;
+/** The unknown-room lookup is expected to answer 404; the page turns it into friendly text. */
+const IGNORED_URLS = /\/v1\/rooms\/ZZZZZZ$/;
+export const ROOM_URL_PATTERN = /\/room\/?\?code=([A-Z0-9]{6})/;
+export const DEVICE_ID = "e2e-device-0123456789abcdef";
+export const HOST_NICKNAME = "Riya";
+
+export type Check = { name: string; ok: boolean; detail?: string };
+export const checks: Check[] = [];
+export const record = (name: string, ok: boolean, detail?: string) => {
+  checks.push({ name, ok, ...(detail === undefined ? {} : { detail }) });
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok || !detail ? "" : `  -> ${detail}`}`);
+};
+
+/** True when the element shows up within a few seconds (pages render a moment after navigation). */
+export async function appears(locator: Locator, timeout = 5000): Promise<boolean> {
+  try {
+    await locator.first().waitFor({ state: "visible", timeout });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Records console errors, page errors and failed requests of a page under `label`. */
+export function watch(page: Page, problems: string[], label: string): Page {
+  // A failed request already says which URL it was; the browser's generic "Failed to load resource" line adds nothing.
+  page.on("console", (message) => message.type() === CONSOLE_ERROR && !message.text().startsWith(GENERIC_LOAD_ERROR) && problems.push(`${label}: console error: ${message.text()}`));
+  page.on("response", (response) => response.status() >= HTTP_ERROR_FROM && !IGNORED_URLS.test(response.url()) && problems.push(`${label}: ${response.status()} for ${response.url()}`));
+  page.on("pageerror", (error) => problems.push(`${label}: page error: ${error.message}`));
+  return page;
+}
+
+/** A page in a brand-new browser profile (its own storage), phone-sized. */
+export async function newPage(browser: Browser, problems: string[], label: string, viewport = { width: 420, height: 900 }): Promise<Page> {
+  const context = await browser.newContext({ viewport });
+  return watch(await context.newPage(), problems, label);
+}
+
+/** Opens a page and waits for hydration; the wizard restarts once with remembered values right after. */
+export async function open(page: Page, path: string): Promise<void> {
+  await page.goto(`${SITE}${path}`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(400);
+}
+
+export const next = (page: Page) => page.getByRole("button", { name: "Next" }).click();
+export const heading = (page: Page) => page.getByRole("heading", { level: 1 });
+
+export async function createRoom(page: Page, options: { adult: boolean; attest: boolean; nickname: string; deck: RegExp; mode?: RegExp }): Promise<string | null> {
+  await open(page, "/create");
+  if (options.mode) await page.locator("label", { hasText: options.mode }).first().click(); // remote is pre-selected
+  await next(page);
+  if (options.adult) await page.getByRole("switch", { name: /18\+ room/ }).click();
+  if (options.adult && options.attest) await page.getByRole("checkbox", { name: /18 or older/ }).check();
+  await next(page);
+  if (options.adult && !options.attest) return null;
+  await page.getByLabel("Nickname").fill(options.nickname);
+  await next(page);
+  await page.locator("label", { hasText: options.deck }).first().click();
+  await next(page);
+  await page.getByRole("button", { name: "Create room" }).click();
+  await page.waitForURL(ROOM_URL_PATTERN, { timeout: 15_000 });
+  return ROOM_URL_PATTERN.exec(page.url())?.[1] ?? null;
+}
+
+export async function post(path: string, body: unknown): Promise<{ status: number; code: string | undefined }> {
+  const response = await fetch(`${REALTIME}${path}`, { method: "POST", headers: { "Content-Type": "application/json", Origin: SITE }, body: JSON.stringify(body) });
+  const json = (await response.json()) as { error?: { code?: string } };
+  return { status: response.status, code: json.error?.code };
+}
+
+/** The widest elements on the page, for finding what makes it scroll sideways. */
+export async function widest(page: Page, limit = 5): Promise<string[]> {
+  return page.evaluate((count) => {
+    const viewport = window.innerWidth;
+    return [...document.querySelectorAll<HTMLElement>("body *")]
+      .map((element) => ({ element, right: element.getBoundingClientRect().right }))
+      .filter((entry) => entry.right > viewport + 0.5)
+      .sort((a, b) => b.right - a.right)
+      .slice(0, count)
+      .map(({ element, right }) => `${element.tagName.toLowerCase()}.${String(element.className).split(" ").slice(0, 3).join(".")} right=${Math.round(right)} text="${(element.textContent ?? "").slice(0, 30)}"`);
+  }, limit);
+}
+
+/** A guest in a new browser profile opens the invite link, picks a nickname and lands in the room. */
+export async function joinByInvite(browser: Browser, problems: string[], code: string, nickname: string, label: string, viewport = { width: 390, height: 844 }): Promise<Page> {
+  const page = await newPage(browser, problems, label, viewport);
+  await open(page, `/join?code=${code}`);
+  await page.getByLabel("Your nickname").fill(nickname);
+  await page.getByRole("button", { name: "Join room" }).click();
+  await page.waitForURL(ROOM_URL_PATTERN, { timeout: 15_000 });
+  return page;
+}

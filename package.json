@@ -26,7 +26,10 @@
     "theme:screenshots": "tsx scripts/screenshot-themes.ts",
     "og:generate": "tsx scripts/generate-og-image.ts",
     "e2e:entry": "tsx scripts/e2e-entry.ts",
+    "e2e:lobby": "tsx scripts/e2e-lobby.ts",
+    "audit:mobile": "tsx scripts/audit-mobile.ts",
     "audit:a11y": "tsx scripts/audit-a11y.ts",
+    "audit:a11y:rooms": "tsx scripts/audit-a11y-rooms.ts",
     "serve:build": "tsx scripts/serve-build.ts"
   },
   "dependencies": {
