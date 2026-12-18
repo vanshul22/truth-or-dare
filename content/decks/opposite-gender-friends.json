@@ -668,9 +668,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Have you ever had a crush on someone in this group? You do not have to say who.",
+      "text": "Have you ever had a crush on someone in this group, or imagined something more? You do not have to say who.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-032",
@@ -679,9 +679,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most romantic thing you have ever done for someone?",
+      "text": "What is the most romantic or seductive thing you have ever done for someone?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-033",
@@ -690,9 +690,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the biggest dating mistake you have made?",
+      "text": "What is the biggest dating or hookup mistake you have made?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-034",
@@ -701,9 +701,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most flirtatious thing a friend has ever said to you?",
+      "text": "What is the most flirtatious thing a friend has ever said to you, and did you flirt back?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-035",
@@ -712,9 +712,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Have you ever been interested in a friend, and did you tell them?",
+      "text": "Have you ever made a move on a friend, or wanted to? What happened?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-036",
@@ -723,9 +723,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is your idea of a perfect first date?",
+      "text": "What does your perfect first date look like, and how far does it go by the end of the night?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-037",
@@ -734,9 +734,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What would make you instantly lose interest in someone?",
+      "text": "What would make you instantly lose interest in someone, even if the chemistry was strong?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-038",
@@ -745,9 +745,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most embarrassing text you have sent to someone you liked?",
+      "text": "What is the most embarrassing flirty text you have sent to someone you liked?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-039",
@@ -756,9 +756,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the longest you have waited for someone to reply, and what did you do in the meantime?",
+      "text": "What is the longest you have waited for a late-night reply, and what did you do in the meantime?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-040",
@@ -767,9 +767,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is something about dating that you find completely confusing?",
+      "text": "What is something that turns you on that most people would not expect from you?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-031",
@@ -778,9 +778,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Tell the group your most embarrassing romantic story in exactly three sentences.",
+      "text": "Tell the group your most embarrassing romantic or steamy story in exactly three sentences.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-032",
@@ -789,9 +789,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Deliver your best pick-up line to the room, with full commitment.",
+      "text": "Deliver your best, boldest pick-up line to the room, with full commitment.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-033",
@@ -800,9 +800,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Describe your ideal partner as if you were writing a dating profile.",
+      "text": "Describe your ideal partner, including what you find hottest, as if writing a dating profile.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-034",
@@ -811,9 +811,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Act out a terrible first date in thirty seconds.",
+      "text": "Act out a first date that ends with a very awkward goodnight, in thirty seconds.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-035",
@@ -822,9 +822,9 @@
       "setting": "in-person",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Say something nice to the person on your left as if you were a film star.",
+      "text": "Say something flirty to the person on your left as if you were a film star.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-036",
@@ -833,9 +833,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Give a one-minute dramatic speech about love in a voice of your choosing.",
+      "text": "Give a one-minute dramatic speech about desire in a voice of your choosing.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-037",
@@ -844,9 +844,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Raise a toast to romance, with a speech.",
+      "text": "Raise a toast to flirting, chemistry and bad decisions, with a speech.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-038",
@@ -855,9 +855,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Recreate your most awkward flirting moment.",
+      "text": "Recreate your most awkward flirting moment, then show how you would do it now.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-039",
@@ -866,9 +866,9 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Write a short love poem about a vegetable and read it with feeling.",
+      "text": "Write a short, cheeky love poem about a piece of fruit and read it with feeling.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-040",
