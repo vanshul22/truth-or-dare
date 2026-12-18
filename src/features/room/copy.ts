@@ -70,6 +70,16 @@ export function describeCommandError(code: ErrorCode | typeof COMMAND_OFFLINE, d
       return details?.[ERROR_DETAIL.FIELDS] ? "That can't be changed during a turn." : "That can't be done right now.";
     case ERROR_CODE.INVALID_PAYLOAD:
       return "Those settings don't fit together. Try a different choice.";
+    case ERROR_CODE.STALE_TURN:
+      return "That turn has already moved on.";
+    case ERROR_CODE.SKIP_LIMIT:
+      return "No skips left this turn.";
+    case ERROR_CODE.RESPIN_LIMIT:
+      return "No re-spins left this turn.";
+    case ERROR_CODE.NO_PROMPTS:
+      return "There are no prompts for these settings. Ask the host to change the deck or levels.";
+    case ERROR_CODE.NO_ELIGIBLE_PLAYER:
+      return "Nobody is available to pick right now.";
     case ERROR_CODE.RATE_LIMITED:
       return "Too fast. Wait a moment and try again.";
     case ERROR_CODE.SERVICE_DEGRADED:
