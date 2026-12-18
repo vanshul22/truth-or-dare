@@ -10,6 +10,7 @@ import type { PublicPlayer, RoomSnapshot } from "../../../shared/protocol/snapsh
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
 import { describeCommandError } from "./copy";
 import { Avatar } from "./Avatar";
+import { PictureEditor } from "./PictureEditor";
 import { actionsFor, bySeat, PLAYER_ACTION, type PlayerAction } from "./viewModel";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
@@ -18,6 +19,7 @@ const ACTION_LABEL: Record<PlayerAction, string> = {
   [PLAYER_ACTION.MAKE_HOST]: "Make host",
   [PLAYER_ACTION.KICK]: "Remove from room",
   [PLAYER_ACTION.REMOVE_SEAT]: "Remove seat",
+  [PLAYER_ACTION.REMOVE_PHOTO]: "Remove photo",
 };
 
 function commandFor(action: PlayerAction, playerId: string): CommandInput {
@@ -26,6 +28,8 @@ function commandFor(action: PlayerAction, playerId: string): CommandInput {
       return { type: COMMAND_TYPE.HOST_TRANSFER, playerId };
     case PLAYER_ACTION.KICK:
       return { type: COMMAND_TYPE.PLAYER_KICK, playerId };
+    case PLAYER_ACTION.REMOVE_PHOTO:
+      return { type: COMMAND_TYPE.PLAYER_REMOVE_PHOTO, playerId };
     default:
       return { type: COMMAND_TYPE.SEAT_REMOVE, playerId };
   }
@@ -36,12 +40,14 @@ type RowProps = { room: RoomSnapshot; player: PublicPlayer; me: string | null; o
 function PlayerRow({ room, player, me, open, onToggle, send, onError }: RowProps) {
   const actions = actionsFor(room, me, player);
   const [confirming, setConfirming] = useState<PlayerAction | null>(null);
+  const [editing, setEditing] = useState(false);
   const isMe = player.id === me;
   const shared = player.kind === PLAYER_KIND.LOCAL;
+  const canEditPicture = isMe || (shared && player.controllerId === me);
 
   async function run(action: PlayerAction) {
     // Removing someone takes a second tap, so a slip does not remove a friend.
-    if (action !== PLAYER_ACTION.MAKE_HOST && confirming !== action) return setConfirming(action);
+    if (action !== PLAYER_ACTION.MAKE_HOST && action !== PLAYER_ACTION.REMOVE_PHOTO && confirming !== action) return setConfirming(action);
     setConfirming(null);
     const result = await send(commandFor(action, player.id));
     if (!result.ok) onError(describeCommandError(result.code));
@@ -51,7 +57,7 @@ function PlayerRow({ room, player, me, open, onToggle, send, onError }: RowProps
   return (
     <li className="grid gap-2 rounded-control border border-border bg-surface p-3">
       <div className="flex items-center gap-3">
-        <Avatar nickname={player.nickname} color={player.color} />
+        <Avatar player={player} />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-semibold">
             <span data-player-name className="min-w-0 break-words">
@@ -73,16 +79,22 @@ function PlayerRow({ room, player, me, open, onToggle, send, onError }: RowProps
             ) : null}
           </p>
         </div>
+        {canEditPicture ? (
+          <Button variant={BUTTON_VARIANT.GHOST} aria-expanded={editing} aria-label={`Change picture for ${player.nickname}`} onClick={() => setEditing(!editing)} className="px-3">
+            Picture
+          </Button>
+        ) : null}
         {actions.length > 0 ? (
           <Button variant={BUTTON_VARIANT.GHOST} aria-expanded={open} aria-label={`Manage ${player.nickname}`} onClick={onToggle} className="px-3">
             Manage
           </Button>
         ) : null}
       </div>
+      {editing && canEditPicture ? <PictureEditor player={player} send={send} /> : null}
       {open && actions.length > 0 ? (
         <div className="flex flex-wrap gap-2 border-t border-border pt-3">
           {actions.map((action) => (
-            <Button key={action} variant={action === PLAYER_ACTION.MAKE_HOST ? BUTTON_VARIANT.SECONDARY : BUTTON_VARIANT.DARE} onClick={() => run(action)} icon={action === PLAYER_ACTION.MAKE_HOST ? <Icon icon={ICON.HOST} size={18} /> : <Icon icon={ICON.KICK} size={18} />}>
+            <Button key={action} variant={action === PLAYER_ACTION.MAKE_HOST || action === PLAYER_ACTION.REMOVE_PHOTO ? BUTTON_VARIANT.SECONDARY : BUTTON_VARIANT.DARE} onClick={() => run(action)} icon={action === PLAYER_ACTION.MAKE_HOST ? <Icon icon={ICON.HOST} size={18} /> : <Icon icon={ICON.KICK} size={18} />}>
               {confirming === action ? `Tap again to confirm` : ACTION_LABEL[action]}
             </Button>
           ))}

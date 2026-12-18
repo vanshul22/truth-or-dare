@@ -3,6 +3,7 @@ import { cryptoRng } from "@shared/game/rng";
 import { ERROR_CODE, type ErrorCode, type ProtocolError } from "@shared/protocol/errors";
 import { healthResponseSchema, SERVICE_NAME, type HealthResponse } from "@shared/protocol/health";
 import { createRoomRequestSchema, type CreateRoomResponse } from "@shared/protocol/rooms";
+import { PHOTO_MAX_BYTES } from "@shared/game/constants";
 import { ROOM_PATH_SUFFIX, ROUTE } from "@shared/protocol/routes";
 import { PROTOCOL_VERSION } from "@shared/protocol/version";
 import { EchoDO } from "./echo/EchoDO";
@@ -64,13 +65,52 @@ function mayCreateRoom(client: string, now: number): boolean {
   return limiter.allow(now);
 }
 
-/** `/v1/rooms/:code` or `/v1/rooms/:code/ws` -> the code and the optional suffix; null for anything else. */
-function matchRoomPath(pathname: string): { code: string; suffix: string | null } | null {
+/** `/v1/rooms/:code`, `/v1/rooms/:code/ws` or `/v1/rooms/:code/photos/:playerId` -> its parts; null for anything else. */
+function matchRoomPath(pathname: string): { code: string; suffix: string | null; id: string | null } | null {
   const prefix = `${ROUTE.ROOMS}/`;
   if (!pathname.startsWith(prefix)) return null;
   const parts = pathname.slice(prefix.length).split("/");
-  if (parts.length > 2 || parts[0] === undefined || parts[0] === "") return null;
-  return { code: parts[0], suffix: parts[1] ?? null };
+  if (parts.length > 3 || parts[0] === undefined || parts[0] === "") return null;
+  return { code: parts[0], suffix: parts[1] ?? null, id: parts[2] ?? null };
+}
+
+const PLAYER_ID_PATTERN = /^[A-Za-z0-9_-]{6,32}$/;
+
+/** A browser fetches photos with plain `<img>` tags, which send no Origin header; the player id is the secret. */
+async function servePhoto(stub: DurableObjectStub<RoomDO>, playerId: string): Promise<Response> {
+  const photo = PLAYER_ID_PATTERN.test(playerId) ? await stub.photo(playerId) : null;
+  if (photo === null) return json(errorBody(HTTP_ERROR.NOT_FOUND, "No such photo."), HTTP_STATUS.NOT_FOUND);
+  return new Response(photo.bytes, {
+    status: HTTP_STATUS.OK,
+    headers: {
+      [HEADER.CONTENT_TYPE]: photo.mime,
+      [HEADER.CONTENT_TYPE_OPTIONS]: HEADER_VALUE.NOSNIFF,
+      [HEADER.CACHE_CONTROL]: HEADER_VALUE.CACHE_PHOTO,
+      [HEADER.RESOURCE_POLICY]: HEADER_VALUE.CROSS_ORIGIN,
+    },
+  });
+}
+
+async function receivePhoto(request: Request, stub: DurableObjectStub<RoomDO>, playerId: string, cors: Record<string, string>): Promise<Response> {
+  const authorization = request.headers.get(HEADER.AUTHORIZATION) ?? "";
+  const actorId = request.headers.get(HEADER.PLAYER_ID) ?? "";
+  if (!authorization.startsWith(HEADER_VALUE.BEARER_PREFIX) || !PLAYER_ID_PATTERN.test(actorId) || !PLAYER_ID_PATTERN.test(playerId)) {
+    return json(errorBody(ERROR_CODE.NOT_ALLOWED, "Sign in to the room first."), HTTP_STATUS.FORBIDDEN, cors);
+  }
+  const declared = Number(request.headers.get(HEADER.CONTENT_LENGTH) ?? 0);
+  if (declared > PHOTO_MAX_BYTES) {
+    return json(errorBody(ERROR_CODE.INVALID_PAYLOAD, "The photo is too large."), HTTP_STATUS.PAYLOAD_TOO_LARGE, cors);
+  }
+  const bytes = await request.arrayBuffer();
+  if (bytes.byteLength > PHOTO_MAX_BYTES) {
+    return json(errorBody(ERROR_CODE.INVALID_PAYLOAD, "The photo is too large."), HTTP_STATUS.PAYLOAD_TOO_LARGE, cors);
+  }
+  const result = await stub.uploadPhoto({ actorId, token: authorization.slice(HEADER_VALUE.BEARER_PREFIX.length), playerId, bytes });
+  if ("error" in result) {
+    const error = result.error as ProtocolError;
+    return json(errorBody(error.code, error.message, error.details), statusFor(error.code), cors);
+  }
+  return json({ rev: result.rev }, HTTP_STATUS.OK, cors);
 }
 
 async function createRoom(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
@@ -162,7 +202,20 @@ export default {
     }
 
     const room = matchRoomPath(url.pathname);
-    if (room !== null && request.method === HTTP_METHOD.GET) {
+    // Photos: GET is open to `<img>` tags (no Origin), PUT is a browser request from the website.
+    if (room !== null && room.suffix === ROOM_PATH_SUFFIX.PHOTOS && room.id !== null) {
+      const code = normalizeRoomCode(room.code);
+      if (!isValidRoomCode(code)) return json(errorBody(ERROR_CODE.ROOM_NOT_FOUND, "No such room."), HTTP_STATUS.NOT_FOUND, cors);
+      const stub = env.ROOM.get(env.ROOM.idFromName(code));
+      if (request.method === HTTP_METHOD.GET) return servePhoto(stub, room.id);
+      if (request.method === HTTP_METHOD.PUT) {
+        if (origin === null) {
+          return json(errorBody(HTTP_ERROR.ORIGIN_REQUIRED, "Requests must come from the website."), HTTP_STATUS.FORBIDDEN, cors);
+        }
+        return receivePhoto(request, stub, room.id, cors);
+      }
+    }
+    if (room !== null && room.suffix !== ROOM_PATH_SUFFIX.PHOTOS && request.method === HTTP_METHOD.GET) {
       if (origin === null) {
         return json(errorBody(HTTP_ERROR.ORIGIN_REQUIRED, "Requests must come from the website."), HTTP_STATUS.FORBIDDEN, cors);
       }

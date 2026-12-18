@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AVATAR_COUNT } from "../game/constants";
 import { PROMPT_TYPE } from "../game/enums";
 import { settingsPatchSchema } from "../game/settings";
 import { COMMAND_TYPE as T } from "./command-types";
@@ -23,6 +24,8 @@ export const commandSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal(T.SEAT_REMOVE), cmdId, playerId }),
   z.strictObject({ type: z.literal(T.PLAYER_KICK), cmdId, playerId }),
   z.strictObject({ type: z.literal(T.HOST_TRANSFER), cmdId, playerId }),
+  z.strictObject({ type: z.literal(T.PLAYER_SET_AVATAR), cmdId, playerId, avatar: z.number().int().min(0).max(AVATAR_COUNT - 1) }),
+  z.strictObject({ type: z.literal(T.PLAYER_REMOVE_PHOTO), cmdId, playerId }),
   simple(T.ROOM_LEAVE),
   simple(T.GAME_START),
   simple(T.GAME_PAUSE),

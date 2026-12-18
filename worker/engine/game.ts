@@ -55,6 +55,10 @@ export function handleUpdateSettings(
   }
   if (result.changed.length === 0) return;
   state.settings = result.settings;
+  // Turning photos off removes every photo (the stored bytes are deleted with the next save).
+  if (result.changed.includes("allowPhotos") && !result.settings.allowPhotos) {
+    for (const player of state.players) player.photoRev = 0;
+  }
   pushNotice(run, NOTICE_CODE.SETTINGS_CHANGED, { [NOTICE_PARAM.FIELDS]: result.changed.join(",") });
 }
 

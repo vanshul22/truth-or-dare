@@ -117,6 +117,8 @@ export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRo
       seat: 0,
       nickname: normalizeNickname(name.nickname),
       color: 0,
+      avatar: 0,
+      photoRev: 0,
       kind: PLAYER_KIND.DEVICE,
       controllerId: null,
       deviceHash: input.hostDeviceHash,

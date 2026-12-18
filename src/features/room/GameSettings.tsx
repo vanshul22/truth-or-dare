@@ -147,6 +147,7 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
           onChange={(maxPlayers) => void change({ maxPlayers })}
         />
         <Toggle label="Allow late joining" description="Let people join after the game has started." checked={settings.lateJoin} onChange={(lateJoin) => void change({ lateJoin })} />
+        <Toggle label="Allow player photos" description="Players can add a photo next to their avatar. Photos are not checked automatically, so turn this on only with people you trust. Turning it off deletes every photo." checked={settings.allowPhotos} onChange={(allowPhotos) => void change({ allowPhotos })} />
         <Toggle label="Show pass counts in results" checked={settings.showPassCounts} onChange={(showPassCounts) => void change({ showPassCounts })} />
       </Group>
     </div>

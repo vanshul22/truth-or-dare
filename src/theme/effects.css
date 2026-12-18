@@ -446,6 +446,13 @@ body {
   justify-items: center;
   gap: 0.75rem;
 }
+.spinner-matchup {
+  display: flex;
+  width: min(100%, 18rem);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
 .spinner-stage {
   position: relative;
   width: min(100%, 18rem);

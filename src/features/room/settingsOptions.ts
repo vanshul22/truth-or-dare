@@ -19,6 +19,7 @@ export const SETTING_LABEL: Readonly<Record<keyof RoomSettings, string>> = {
   maxPlayers: "max players",
   lateJoin: "late join",
   showPassCounts: "pass counts",
+  allowPhotos: "player photos",
 };
 
 export const DIFFICULTY_LABEL: Readonly<Record<(typeof DIFFICULTY)[keyof typeof DIFFICULTY], string>> = {
@@ -79,5 +80,6 @@ export function summarizeSettings(settings: RoomSettings, deckName: string): Arr
     { name: "Max players", value: String(settings.maxPlayers) },
     { name: "Late join", value: settings.lateJoin ? "On" : "Off" },
     { name: "Pass counts in results", value: settings.showPassCounts ? "Shown" : "Hidden" },
+    { name: "Player photos", value: settings.allowPhotos ? "Allowed" : "Off" },
   ];
 }

@@ -4,6 +4,8 @@ import { INITIAL_CLIENT_STATE, RoomClient, type ClientDeps, type CommandInput, t
 import { TAB_STATE, TabGuard, type TabGuardDeps, type TabState } from "@/realtime/tabGuard";
 import type { ClientState } from "@/realtime/roomClient";
 import type { RoomSession } from "../entry/session";
+import { photoUrl, putPhoto } from "./photoApi";
+import type { PhotoUploadOutcome } from "./photoContext";
 
 /** What the controller needs from this browser's storage. Injected so it can be tested. */
 export type SeatPersistence = {
@@ -62,6 +64,19 @@ export class RoomController extends Emitter<ControllerState> {
 
   send(command: CommandInput): Promise<CommandResult> {
     return this.client.send(command);
+  }
+
+  /** Where to load a player's photo from. */
+  photoUrlFor(playerId: string, rev: number): string {
+    return photoUrl(this.options.baseUrl, this.options.code, playerId, rev);
+  }
+
+  /** Sends a (already shrunk) photo for this device's player, or for a shared-screen seat it controls. */
+  async uploadPhoto(playerId: string, blob: Blob): Promise<PhotoUploadOutcome> {
+    const session = this.session;
+    if (session === null) return { ok: false, message: "You are not in the room yet." };
+    const outcome = await putPhoto({ baseUrl: this.options.baseUrl, code: this.options.code, actorId: session.playerId, token: session.token, playerId, blob });
+    return outcome.ok ? { ok: true } : outcome;
   }
 
   /** Leaves the room for good and forgets the seat. */

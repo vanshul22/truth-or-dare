@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
-import { HARD_MAX_PLAYERS } from "@shared/game/constants";
+import { HARD_MAX_PLAYERS, PHOTO_UPLOADS_PER_MINUTE } from "@shared/game/constants";
 import { PLAYER_KIND, ROOM_STATUS, type RoomMode } from "@shared/game/enums";
+import { checkPhotoBytes, type PhotoMime } from "@shared/game/photo";
 import { cryptoRng } from "@shared/game/rng";
 import type { SettingsPatch } from "@shared/game/settings";
 import { CLOSE_CODES, ERROR_CODE, type CloseCode, type ErrorCode, type ProtocolError } from "@shared/protocol/errors";
@@ -18,6 +19,7 @@ import { PROTOCOL_VERSION } from "@shared/protocol/version";
 import { EFFECT_TYPE, INPUT_TYPE } from "../engine/enums";
 import { createRoom, nextDeadline, reduce, type Effect, type EngineInput, type EngineResult, type RoomState } from "../engine";
 import { buildSnapshot } from "../engine/snapshot";
+import { canActFor, getPlayer } from "../engine/state";
 import { errorBody, HEADER, HEADER_VALUE, HTTP_STATUS, jsonResponse } from "../http";
 import { PROMPT_CATALOG } from "../prompts/catalog";
 import {
@@ -66,6 +68,10 @@ type ApplyResult = Extract<EngineResult, { ok: true }> | { ok: false; error: Pro
 
 type Limiter = { bucket: TokenBucket; strikes: number };
 
+export type PhotoUpload = { actorId: string; token: string; playerId: string; bytes: ArrayBuffer };
+export type PhotoUploadResult = { ok: true; rev: number } | { ok: false; error: ProtocolError };
+export type PhotoDownload = { rev: number; mime: PhotoMime; bytes: ArrayBuffer };
+
 /**
  * One game room. A single-threaded actor: the pure engine decides, this class does the I/O.
  *
@@ -82,6 +88,7 @@ export class RoomDO extends DurableObject<Env> {
   private armedAt: number | null = null;
   private readonly limiters = new WeakMap<WebSocket, Limiter>();
   private readonly joinWindow = new SlidingWindow(JOINS_PER_MINUTE, 60_000);
+  private readonly photoWindow = new SlidingWindow(PHOTO_UPLOADS_PER_MINUTE, 60_000);
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -155,6 +162,59 @@ export class RoomDO extends DurableObject<Env> {
       maxPlayers,
       joinable: state.players.length < maxPlayers && (lobby || state.settings.lateJoin),
     };
+  }
+
+  /**
+   * Stores a player's photo thumbnail. The caller proves who they are with their guest token; they may
+   * set their own photo or the photo of a shared-screen seat they control, and only while the host allows
+   * photos. The bytes are checked again here (size and image type), written, and then the engine records
+   * the new version so every client learns about it in the next snapshot.
+   */
+  async uploadPhoto(input: PhotoUpload): Promise<PhotoUploadResult> {
+    const epoch = this.state?.epoch;
+    if (this.state === null || epoch === undefined) return fail(ERROR_CODE.ROOM_NOT_FOUND, "No such room.");
+    const tokenHash = await hashToken(epoch, input.token);
+    // Synchronous from here: nothing else can touch the room until the photo and the new version are saved.
+    const state = this.state;
+    if (state === null) return fail(ERROR_CODE.ROOM_NOT_FOUND, "No such room.");
+    const record = this.tokens.get(input.actorId);
+    const actor = getPlayer(state, input.actorId);
+    if (actor === undefined || record === undefined || record.exp < Date.now() || !constantTimeEqual(record.hash, tokenHash)) {
+      return fail(ERROR_CODE.NOT_ALLOWED, "Sign in to the room first.");
+    }
+    const target = getPlayer(state, input.playerId);
+    if (target === undefined) return fail(ERROR_CODE.PLAYER_NOT_FOUND, "No such player in this room.");
+    if (!canActFor(actor, target)) return fail(ERROR_CODE.NOT_ALLOWED, "You can only change your own picture.");
+    if (!state.settings.allowPhotos) return fail(ERROR_CODE.NOT_ALLOWED, "The host has not turned on player photos.");
+    if (!this.photoWindow.allow(Date.now())) return fail(ERROR_CODE.RATE_LIMITED, "Too many photos at once. Try again in a moment.");
+    const bytes = new Uint8Array(input.bytes);
+    const checked = checkPhotoBytes(bytes);
+    if (!checked.ok) return fail(ERROR_CODE.INVALID_PAYLOAD, checked.reason);
+
+    const rev = Math.max(Date.now(), target.photoRev + 1);
+    try {
+      this.store.putPhoto(target.id, { rev, mime: checked.mime, data: bytes });
+    } catch (error) {
+      console.error("uploadPhoto: could not save the photo", error);
+      return fail(ERROR_CODE.SERVICE_DEGRADED, "The server could not save that. Please try again.");
+    }
+    const result = await this.apply({ type: INPUT_TYPE.PHOTO, playerId: target.id, rev });
+    if (!result.ok) {
+      this.store.dropPhoto(target.id, rev);
+      return { ok: false, error: result.error };
+    }
+    return { ok: true, rev };
+  }
+
+  /** A player's photo, or null when there is none (or photos are off). Anyone holding the room code and the id may read it. */
+  photo(playerId: string): PhotoDownload | null {
+    const state = this.state;
+    if (state === null || !state.settings.allowPhotos) return null;
+    const player = getPlayer(state, playerId);
+    if (player === undefined || player.photoRev === 0) return null;
+    const stored = this.store.getPhoto(playerId);
+    if (stored === null || stored.rev !== player.photoRev) return null;
+    return { rev: stored.rev, mime: stored.mime, bytes: stored.data.slice().buffer };
   }
 
   // ---------------------------------------------------------------- HTTP / WebSocket entry
@@ -551,6 +611,8 @@ export class RoomDO extends DurableObject<Env> {
     }
   }
 }
+
+const fail = (code: ErrorCode, message: string): { ok: false; error: ProtocolError } => ({ ok: false, error: { code, message } });
 
 function noticesOf(effects: readonly Effect[]): Notice[] {
   const notices: Notice[] = [];

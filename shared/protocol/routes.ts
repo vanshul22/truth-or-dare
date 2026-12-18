@@ -27,6 +27,9 @@ export const WS_CLOSE = {
 export const WS_SCHEME = { HTTP: "http", WS: "ws" } as const;
 
 /** Paths under a room: `/v1/rooms/:code` (info) and `/v1/rooms/:code/ws` (WebSocket). */
-export const ROOM_PATH_SUFFIX = { WS: "ws" } as const;
+export const ROOM_PATH_SUFFIX = { WS: "ws", PHOTOS: "photos" } as const;
 export const roomInfoPath = (code: string): string => `${ROUTE.ROOMS}/${code}`;
+/** `PUT` uploads (and `GET` serves) one player's photo thumbnail. */
+export const roomPhotoPath = (code: string, playerId: string): string =>
+  `${ROUTE.ROOMS}/${code}/${ROOM_PATH_SUFFIX.PHOTOS}/${playerId}`;
 export const roomSocketPath = (code: string): string => `${ROUTE.ROOMS}/${code}/${ROOM_PATH_SUFFIX.WS}`;

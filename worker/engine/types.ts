@@ -31,6 +31,10 @@ export type Player = {
   nickname: string;
   /** Index into the theme's player palette. */
   color: number;
+  /** Index of the preset avatar. */
+  avatar: number;
+  /** Version (an upload time) of the player's photo; 0 = no photo. The bytes live in their own table. */
+  photoRev: number;
   kind: PlayerKind;
   /** For a local seat, the device player that controls it. */
   controllerId: string | null;
@@ -125,6 +129,8 @@ export type EngineInput =
   | { type: typeof INPUT_TYPE.JOIN; nickname: string; deviceHash: string | null; ageAttested: boolean }
   /** A socket opened or closed for a player. */
   | { type: typeof INPUT_TYPE.PRESENCE; playerId: string; online: boolean }
+  /** A photo was stored for a player (the Worker has already checked who may upload and the bytes). */
+  | { type: typeof INPUT_TYPE.PHOTO; playerId: string; rev: number }
   /** A deadline fired (alarm). Safe to send at any time. */
   | { type: typeof INPUT_TYPE.TICK };
 

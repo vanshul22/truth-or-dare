@@ -37,3 +37,12 @@ export const EXPIRY_IDLE_MS = 30 * 60_000; // lobby or paused with no activity
 export const EXPIRY_NO_SOCKETS_MS = 10 * 60_000; // nobody connected
 export const EXPIRY_AFTER_ENDED_MS = 15 * 60_000;
 export const EXPIRY_HARD_MS = 12 * 60 * 60_000;
+
+/** Preset avatars a player can pick (see `shared/game/avatars.ts`). */
+export const AVATAR_COUNT = 24;
+
+/** Player photos: tiny square thumbnails, so they stay cheap to store and to send (ADR-024). */
+export const PHOTO_SIZE_PX = 96;
+export const PHOTO_MAX_BYTES = 24_000;
+/** Photo uploads accepted per room per minute (a loose brake; each upload is also one SQLite write). */
+export const PHOTO_UPLOADS_PER_MINUTE = 12;
