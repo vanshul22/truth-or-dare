@@ -36,6 +36,8 @@ import {
   Smartphone,
   SkipForward,
   Smile,
+  Handshake,
+  Briefcase,
   Sparkles,
   Square,
   Sun,
@@ -108,6 +110,8 @@ export const DECK_ICON: Readonly<Record<DeckId, AppIcon>> = {
   [DECK_ID.OPPOSITE_GENDER_FRIENDS]: Users,
   [DECK_ID.GROUP_NORMAL]: PartyPopper,
   [DECK_ID.GROUP_BOLD]: Flame,
+  [DECK_ID.ICEBREAKERS]: Handshake,
+  [DECK_ID.OFFICE_MATES]: Briefcase,
 };
 
 export const MODE_ICON: Readonly<Record<RoomMode, AppIcon>> = {

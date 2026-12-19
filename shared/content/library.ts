@@ -6,6 +6,8 @@ import couplesBold from "../../content/decks/couples-bold.json";
 import oppositeGenderFriends from "../../content/decks/opposite-gender-friends.json";
 import groupNormal from "../../content/decks/group-normal.json";
 import groupBold from "../../content/decks/group-bold.json";
+import icebreakers from "../../content/decks/icebreakers.json";
+import officeMates from "../../content/decks/office-mates.json";
 import blocklistData from "../../content/blocklist.json";
 import { blocklistSchema, deckFileSchema, toEnginePrompt, type DeckFile } from "./schema";
 
@@ -18,6 +20,8 @@ const RAW_DECK_FILES: readonly unknown[] = [
   oppositeGenderFriends,
   groupNormal,
   groupBold,
+  icebreakers,
+  officeMates,
 ];
 
 /** Parses every deck file; throws with the schema's message if one is malformed. */

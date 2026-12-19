@@ -34,7 +34,7 @@ async function main(): Promise<number> {
     const both = [host, guest];
     const page = (name: string) => (name === HOST ? host : guest);
 
-    const code = await createRoom(host, { adult: false, attest: false, nickname: HOST, deck: /Friends \(Normal\)/ });
+    const code = await createRoom(host, { adult: false, attest: false, nickname: HOST, deck: /Icebreakers/ });
     record("setup: the host created a room", code !== null);
     if (code === null) return 1;
     await open(guest, `/join?code=${code}`);

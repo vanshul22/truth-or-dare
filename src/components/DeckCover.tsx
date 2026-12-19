@@ -17,6 +17,8 @@ const ACCENT: Readonly<Record<DeckId, Accent>> = {
   [DECK_ID.OPPOSITE_GENDER_FRIENDS]: PRIMARY,
   [DECK_ID.GROUP_NORMAL]: TRUTH,
   [DECK_ID.GROUP_BOLD]: DARE,
+  [DECK_ID.ICEBREAKERS]: PRIMARY,
+  [DECK_ID.OFFICE_MATES]: TRUTH,
 };
 
 /** A deck's cover: its accent colour, a big icon and a few soft shapes. Decorative, so the label does the talking. */
