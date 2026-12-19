@@ -43,7 +43,7 @@ const SETTING_CHECKS: { [K in keyof RoomSettings]: (value: unknown) => value is 
   spinner: oneOf(SPINNER),
   spinLength: oneOf(SPIN_LENGTH),
   whoCanSpin: oneOf(WHO_CAN_SPIN),
-  skipsPerTurn: isOneOfList(SKIP_CHOICES),
+  skipsPerGame: isOneOfList(SKIP_CHOICES),
   respinsPerTurn: isOneOfList(RESPIN_CHOICES),
   turnTimerSec: isOneOfList(TURN_TIMER_CHOICES),
   maxPlayers: isIntegerBetween(MIN_PLAYERS, HARD_MAX_PLAYERS),

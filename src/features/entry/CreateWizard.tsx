@@ -20,6 +20,7 @@ import { RESPIN_CHOICES, SKIP_CHOICES } from "../../../shared/game/settings-opti
 import { API_FAILURE, createRoomsApi, describeFailure, type ApiFailure } from "./api";
 import { currentDeviceId, localStore, rememberSeat } from "./browser";
 import { roomHref } from "./constants";
+import { useAdultAccess } from "./adultAccess";
 import { DeckPicker } from "./DeckPicker";
 import { MODE_COPY } from "./copy";
 import { loadSavedSetup, saveSetup } from "./setup";
@@ -33,7 +34,7 @@ import {
   stepProblem,
   updateSettings,
   WIZARD_STEP,
-  WIZARD_STEPS,
+  wizardSteps,
   type WizardState,
   type WizardStep,
 } from "./wizard";
@@ -141,7 +142,8 @@ function Summary({ state }: { state: WizardState }) {
   );
 }
 
-function WizardBody({ useStored }: { useStored: boolean }) {
+function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAccess: boolean }) {
+  const steps = wizardSteps(adultAccess);
   const router = useRouter();
   const { prefs, setPrefs } = usePrefs();
   const [state, setState] = useState<WizardState>(() => initialWizardState(useStored ? readStoredStart() : BLANK_START));
@@ -162,8 +164,8 @@ function WizardBody({ useStored }: { useStored: boolean }) {
     heading.current?.focus();
   }, [step]);
 
-  const index = WIZARD_STEPS.indexOf(step);
-  const isLast = index === WIZARD_STEPS.length - 1;
+  const index = steps.indexOf(step);
+  const isLast = index === steps.length - 1;
   const problem = stepProblem(state, step);
   const shownProblem = attempted.has(step) ? problem : null;
 
@@ -178,13 +180,13 @@ function WizardBody({ useStored }: { useStored: boolean }) {
 
   function onNext() {
     if (problem) return markAttempted(step);
-    const next = WIZARD_STEPS[index + 1];
+    const next = steps[index + 1];
     if (next) goTo(next);
   }
 
   async function onCreate() {
     if (creating) return;
-    const blocked = WIZARD_STEPS.find((candidate) => stepProblem(state, candidate) !== null);
+    const blocked = steps.find((candidate) => stepProblem(state, candidate) !== null);
     if (blocked) {
       markAttempted(blocked);
       return goTo(blocked);
@@ -204,7 +206,7 @@ function WizardBody({ useStored }: { useStored: boolean }) {
     setCreating(false);
     setFailure(result.failure);
     if (result.failure.kind === API_FAILURE.SERVER) {
-      if (result.failure.code === ERROR_CODE.AGE_ATTESTATION_REQUIRED) goTo(WIZARD_STEP.AUDIENCE);
+      if (result.failure.code === ERROR_CODE.AGE_ATTESTATION_REQUIRED && adultAccess) goTo(WIZARD_STEP.AUDIENCE);
       if (result.failure.code === ERROR_CODE.NICKNAME_INVALID) goTo(WIZARD_STEP.NICKNAME);
     }
   }
@@ -223,7 +225,7 @@ function WizardBody({ useStored }: { useStored: boolean }) {
       noValidate
       className="mx-auto grid w-full max-w-2xl gap-5"
     >
-      <StepIndicator current={step} />
+      <StepIndicator current={step} steps={steps} />
       <div className="grid gap-1">
         <h1 ref={heading} tabIndex={-1} className="font-display text-3xl font-extrabold tracking-tight outline-none sm:text-4xl">
           {STEP_TITLE[step]}
@@ -283,7 +285,7 @@ function WizardBody({ useStored }: { useStored: boolean }) {
         />
       ) : null}
 
-      {step === WIZARD_STEP.DECK ? <DeckPicker selected={settings.deck} isAdult={state.isAdult} onSelect={(deck) => setState(selectDeck(state, deck))} /> : null}
+      {step === WIZARD_STEP.DECK ? <DeckPicker selected={settings.deck} isAdult={state.isAdult} adultAccess={adultAccess} onSelect={(deck) => setState(selectDeck(state, deck))} /> : null}
 
       {step === WIZARD_STEP.SETTINGS ? (
         <div className="grid gap-6">
@@ -292,10 +294,10 @@ function WizardBody({ useStored }: { useStored: boolean }) {
           <Segmented<PromptTypeRule> label="What can players be given?" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => setState(updateSettings(state, { promptTypes }))} />
           <Segmented<Spinner> label="Spinner" value={settings.spinner} options={SPINNER_OPTIONS} onChange={(spinner) => setState(updateSettings(state, { spinner }))} />
           <Segmented<string>
-            label="Skips per turn"
-            value={String(settings.skipsPerTurn)}
+            label="Skips per player (whole game)"
+            value={String(settings.skipsPerGame)}
             options={SKIP_OPTIONS}
-            onChange={(value) => setState(updateSettings(state, { skipsPerTurn: SKIP_CHOICES.find((choice) => String(choice) === value) ?? settings.skipsPerTurn }))}
+            onChange={(value) => setState(updateSettings(state, { skipsPerGame: SKIP_CHOICES.find((choice) => String(choice) === value) ?? settings.skipsPerGame }))}
           />
           <Segmented<string>
             label="Re-spins per turn"
@@ -316,7 +318,7 @@ function WizardBody({ useStored }: { useStored: boolean }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         {index > 0 ? (
-          <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => goTo(WIZARD_STEPS[index - 1] ?? WIZARD_STEP.MODE)} icon={<Icon icon={ICON.ARROW_BACK} />} disabled={creating}>
+          <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => goTo(steps[index - 1] ?? WIZARD_STEP.MODE)} icon={<Icon icon={ICON.ARROW_BACK} />} disabled={creating}>
             Back
           </Button>
         ) : (
@@ -339,5 +341,6 @@ function WizardBody({ useStored }: { useStored: boolean }) {
 /** The create-a-room wizard. It starts blank (so the server and first client render agree), then restarts once with what this browser remembers. */
 export function CreateWizard() {
   const client = useIsClient();
-  return <WizardBody key={client ? "stored" : "blank"} useStored={client} />;
+  const adultAccess = useAdultAccess();
+  return <WizardBody key={`${client ? "stored" : "blank"}-${adultAccess ? "adult" : "plain"}`} useStored={client} adultAccess={adultAccess} />;
 }

@@ -79,7 +79,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
   if (view.paused) {
     return (
       <div className="grid justify-items-center gap-2 text-center">
-        <Paused className="max-w-48" />
+        <Paused className="max-w-24" />
         <p className="font-semibold">The game is paused.</p>
         <p className="text-muted">{view.target ? `${name}'s turn will carry on when the host resumes.` : "It carries on when the host resumes."}</p>
       </div>
@@ -87,7 +87,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
   }
 
   return (
-    <div className="grid justify-items-center gap-3 text-center">
+    <div className="grid w-full justify-items-center gap-1.5 text-center">
       {view.step === TURN_STEP.SPIN ? (
         <>
           {room.lastResult ? (
@@ -132,7 +132,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
             </>
           ) : (
             <>
-              <Choosing className="max-w-40" />
+              <Choosing className="max-w-24" />
               <p className="text-muted" aria-live="polite">
                 {name} is choosing{view.choices.length === 1 ? ` a ${view.choices[0]}` : " truth or dare"}…
               </p>
@@ -142,12 +142,12 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
       ) : null}
 
       {view.step === TURN_STEP.PROMPT && view.promptType && view.promptText ? (
-        <article className={`grid w-full gap-3 rounded-card border-2 bg-surface p-4 text-left sm:p-5 ${PROMPT_STYLE[view.promptType].border}`} aria-label={`${view.promptType === PROMPT_TYPE.TRUTH ? "Truth" : "Dare"} for ${name}`}>
+        <article className={`grid w-full gap-2 rounded-card border-2 bg-surface p-3 text-left sm:p-4 ${PROMPT_STYLE[view.promptType].border}`} aria-label={`${view.promptType === PROMPT_TYPE.TRUTH ? "Truth" : "Dare"} for ${name}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             {PROMPT_STYLE[view.promptType].chip}
             <span className="text-sm font-semibold text-muted">For {name}</span>
           </div>
-          <p className="font-display text-2xl font-bold leading-snug" aria-live="polite">
+          <p className="prompt-text font-display font-bold leading-snug" aria-live="polite">
             {view.promptText}
           </p>
         </article>

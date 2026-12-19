@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { MOTION, type Motion } from "@/theme/constants";
 import { SPINNER, type Spinner } from "../../../shared/game/enums";
 import type { PublicPlayer, PublicTurn } from "../../../shared/protocol/snapshot";
@@ -23,19 +23,21 @@ type Props = {
 const RING_RADIUS = 0.4;
 const ASSUMED_STAGE_PX = 288;
 
-/** One side of the "who spins, who is picked" strip: a picture, a role word and the name. */
+/** One side of the "who spins, who is picked" strip: a picture beside a role word and the name. */
 function Contender({ player, role }: { player: PublicPlayer | undefined; role: string }) {
   return (
-    <div className="grid min-w-0 flex-1 justify-items-center gap-0.5 text-center">
+    <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
       {player ? (
-        <Avatar player={player} size={56} />
+        <Avatar player={player} size={40} />
       ) : (
-        <span aria-hidden="true" className="inline-flex size-14 items-center justify-center rounded-full border-[3px] border-dashed border-border font-display text-2xl font-extrabold text-muted">
+        <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border-[3px] border-dashed border-border font-display text-xl font-extrabold text-muted">
           ?
         </span>
       )}
-      <span className="text-xs font-bold uppercase tracking-wide text-muted">{role}</span>
-      <span className="max-w-full break-words text-sm font-semibold">{player ? player.nickname : "Spinning…"}</span>
+      <span className="grid min-w-0 text-left leading-tight">
+        <span className="text-xs font-bold uppercase tracking-wide text-muted">{role}</span>
+        <span className="truncate text-sm font-semibold">{player ? player.nickname : "Spinning…"}</span>
+      </span>
     </div>
   );
 }
@@ -48,6 +50,14 @@ const percent = (unit: number) => `${(50 + unit * RING_RADIUS * 100).toFixed(3)}
  */
 export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Props) {
   const plan = turn?.spin ?? null;
+  // The board fills the space the screen leaves it, so the seat chips are sized from the real board width.
+  const [stagePx, setStagePx] = useState(ASSUMED_STAGE_PX);
+  const measure = useCallback((node: HTMLDivElement | null) => {
+    if (node === null) return;
+    const observer = new ResizeObserver(() => setStagePx(Math.max(node.clientWidth, 1)));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const { angle, state } = useSpin(plan, clockOffsetMs, motion);
   const seats = useMemo(() => {
     const ordered = bySeat(players);
@@ -59,7 +69,7 @@ export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Pro
 
   const revealed = state === SPIN_STATE.SETTLED && turn?.targetId != null;
   const target = revealed ? seats.find((player) => player.id === turn?.targetId) : undefined;
-  const size = seatSize(seats.length, ASSUMED_STAGE_PX * RING_RADIUS, SEAT_SIZE);
+  const size = seatSize(seats.length, stagePx * RING_RADIUS, SEAT_SIZE);
   const isWheel = tool === SPINNER.WHEEL;
   const PointerTool = isWheel ? null : POINTER_TOOLS[tool];
   const turning = state === SPIN_STATE.SPINNING;
@@ -87,7 +97,8 @@ export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Pro
           <Contender player={target} role="Picked" />
         </div>
       ) : null}
-      <div className="spinner-stage" role="img" aria-label={`${tool} spinner with ${seats.length} players`}>
+      <div className="spinner-fit">
+      <div ref={measure} className="spinner-stage" role="img" aria-label={`${tool} spinner with ${seats.length} players`}>
         {isWheel ? null : (
           <ul className="spinner-ring" aria-hidden="true">
             {seats.map((player, index) => {
@@ -105,6 +116,7 @@ export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Pro
           {isWheel ? <Wheel names={seats.map((player) => player.nickname)} colors={seats.map((player) => player.color)} /> : PointerTool ? <PointerTool /> : null}
         </div>
         {isWheel ? <WheelPointer /> : null}
+      </div>
       </div>
       <p className="spinner-caption" aria-live="polite" data-motion-aware={motion === MOTION.OFF ? "off" : undefined}>
         {announcement}

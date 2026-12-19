@@ -7,6 +7,7 @@ import { ICON } from "@/icons/icons";
 import { RoomNotFound } from "@/illustrations/RoomNotFound";
 import { END_REASON, type EndReason } from "@/realtime/constants";
 import type { ErrorCode } from "../../../shared/protocol/errors";
+import { SUPPORT_URL } from "@/components/SiteFooter";
 import { ROUTES, joinHref } from "../entry/constants";
 import { describeEnd } from "./copy";
 
@@ -49,12 +50,17 @@ export function EndScreen({ code, reason, refusal, onReconnect }: Props) {
             Join again
           </Link>
         ) : null}
-        <Link href={ROUTES.CREATE} className={reason === END_REASON.ROOM_CLOSED ? LINK_PRIMARY : LINK}>
+        <Link href={ROUTES.CREATE} className={reason === END_REASON.ROOM_CLOSED || reason === END_REASON.GAME_ENDED ? LINK_PRIMARY : LINK}>
           Create a room
         </Link>
         <Link href={ROUTES.HOME} className={LINK}>
           Home
         </Link>
+        {reason === END_REASON.GAME_ENDED ? (
+          <a href={SUPPORT_URL} className={LINK} target="_blank" rel="noopener noreferrer">
+            Buy me a coffee
+          </a>
+        ) : null}
       </div>
     </div>
   );

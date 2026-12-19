@@ -264,6 +264,14 @@
 
 **104. (M8c) Why is the "Kasam" oath not enforced by the server?** It is a social ritual, not a game rule: the server cannot know whether someone is honest. Making the game wait for every device to swear would add a new turn state and a rule for players who are offline, for no safety gain, so it is a dialog on each device that closes with one tap and appears only at the first turn.
 
+**105. (M8d) Why is the skip allowance counted from the player's stats rather than a per-turn counter?** The rule is "per player, per game", and the engine already keeps per-player, per-game stats that reset when a game starts. Reading the allowance from the same number that results will show means there is one source of truth and no second counter that could drift. The per-turn counter was removed.
+
+**106. (M8d) How does the server make "end game" exit everyone?** The reducer only changes state; the Durable Object adapter looks at the result. If the status became ended, it handles it like expiry: delete storage, close every socket with a dedicated close code (4010), and the client maps that code to a clear "The host ended the game" screen. A dedicated code, not the generic "room closed", lets the screen say who ended it and forget the saved seat.
+
+**107. (M8d) How do you hide 18+ options without making it a security feature?** The create page reads one private query parameter and shows the audience step and adult decks only then. It is a discoverability choice, so nobody who does not want 18+ is shown it. The real rules (immutable `isAdult`, attestation, deck lock, adult text only in the Worker) are enforced on the server and unchanged, so knowing the parameter grants nothing the toggle did not already.
+
+**108. (M8d) How do you make a game screen that fits any device without scrolling?** The screen is a four-row grid exactly as tall as the viewport (`dvh`, so mobile browser bars are counted). The one flexible row holds the board, which uses container-query units to become the largest square that fits; the turn zone has a fixed height and centres whatever phase it is showing. Because the zones never resize, the layout cannot jump between phases. On wide screens the grid becomes two columns. The audit enforces it by measuring `scrollHeight` and each zone's overflow at six sizes and six themes.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

@@ -11,15 +11,18 @@ import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "./copy";
 import { OathGate } from "./OathGate";
-import { PlayerList } from "./PlayerList";
+import { PlayersSheet } from "./PlayersSheet";
 import { SettingsSheet } from "./SettingsSheet";
-import { ActionBar, LeaveButton } from "./Lobby";
+import { LeaveButton } from "./Lobby";
 import { SpinnerStage } from "../spinner/SpinnerStage";
 import { TurnPanel } from "../turn/TurnPanel";
 import { isHostPlayer } from "./viewModel";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
 type Props = { room: RoomSnapshot; me: string | null; send: Send; onLeave: () => Promise<void>; clockOffsetMs: number | null };
+
+/** On the narrowest phones the action row shows icons only; the words stay for screen readers. */
+const FROM_PHONE = "sr-only min-[400px]:not-sr-only";
 
 const HEADING: Record<RoomStatus, string> = {
   [ROOM_STATUS.LOBBY]: "Lobby",
@@ -47,41 +50,45 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs }: Props) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <div className="game-shell">
       <OathGate room={room} me={me} />
-      <div className="grid gap-5">
-        <header className="card grid gap-2 p-4 sm:p-5">
-          <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{HEADING[room.status]}</h1>
-          {room.status === ROOM_STATUS.PLAYING ? null : <p className="text-muted">Your room, players and settings are kept.</p>}
-        </header>
-        <section aria-label="Spinner" className="card grid gap-4 p-4 sm:p-5">
-          <SpinnerStage players={room.players} turn={turn} tool={room.settings.spinner} clockOffsetMs={clockOffsetMs} motion={prefs.motion} />
-          <TurnPanel room={room} me={me} send={send} onError={setError} clockOffsetMs={clockOffsetMs} />
-        </section>
-        <section aria-label="Players" className="grid gap-3">
-          <h2 className="font-display text-xl font-bold">Players</h2>
-          <PlayerList room={room} me={me} send={send} onError={setError} />
-        </section>
-        <div>
-          <SettingsSheet room={room} isHost={isHost} send={send} />
+      <header className="game-bar flex min-h-[3.25rem] items-center justify-between gap-2">
+        <h1 className="min-w-0 truncate font-display text-lg font-extrabold sm:text-2xl">{HEADING[room.status]}</h1>
+        <div className="flex shrink-0 items-center gap-2">
+          <PlayersSheet room={room} me={me} send={send} />
+          <SettingsSheet room={room} isHost={isHost} send={send} compact />
         </div>
-      </div>
-
-      <ActionBar>
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+      </header>
+      <section aria-label="Spinner" className="game-stage flex flex-col">
+        <SpinnerStage players={room.players} turn={turn} tool={room.settings.spinner} clockOffsetMs={clockOffsetMs} motion={prefs.motion} />
+      </section>
+      <section aria-label="Your turn" className="game-turn">
+        <TurnPanel room={room} me={me} send={send} onError={setError} clockOffsetMs={clockOffsetMs} />
+      </section>
+      <div className="game-actions relative flex min-h-[3.75rem] items-center gap-3 border-t border-border py-2">
+        <p role="alert" className="absolute inset-x-0 bottom-full rounded-control bg-surface px-3 py-2 text-sm font-semibold shadow-card empty:hidden">
+          {error}
+        </p>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           {isHost && room.status === ROOM_STATUS.PLAYING ? (
             <Button onClick={() => run({ type: COMMAND_TYPE.GAME_PAUSE })} icon={<Icon icon={ICON.PAUSE} />}>
-              Pause
+              <span className={FROM_PHONE}>Pause</span>
             </Button>
           ) : null}
           {isHost && room.status === ROOM_STATUS.PAUSED ? (
             <Button onClick={() => run({ type: COMMAND_TYPE.GAME_RESUME })} icon={<Icon icon={ICON.PLAY} />}>
-              Resume
+              <span className={FROM_PHONE}>Resume</span>
             </Button>
           ) : null}
           {isHost && (room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED) ? (
-            <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => (confirmEnd ? void run({ type: COMMAND_TYPE.GAME_END }) : setConfirmEnd(true))} onBlur={() => setConfirmEnd(false)} icon={<Icon icon={ICON.STOP} />}>
-              {confirmEnd ? "Tap again to end" : "End game"}
+            <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => (confirmEnd ? void run({ type: COMMAND_TYPE.GAME_END }) : setConfirmEnd(true))} onBlur={() => setConfirmEnd(false)} icon={<Icon icon={ICON.STOP} />} className="whitespace-nowrap">
+              {confirmEnd ? (
+                <>
+                  Tap again<span className="sr-only min-[400px]:not-sr-only"> to end</span>
+                </>
+              ) : (
+                <span className={FROM_PHONE}>End game</span>
+              )}
             </Button>
           ) : null}
           {isHost && room.status === ROOM_STATUS.ENDED ? (
@@ -89,13 +96,10 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs }: Props) {
               Play again
             </Button>
           ) : null}
-          {!isHost ? <p className="text-sm font-semibold">Only the host can pause or end the game.</p> : null}
-          <p role="alert" className="w-full text-sm font-semibold empty:hidden">
-            {error}
-          </p>
+          {!isHost ? <p className="line-clamp-2 text-sm font-semibold">Only the host can pause or end the game.</p> : null}
         </div>
-        <LeaveButton onLeave={onLeave} />
-      </ActionBar>
+        <LeaveButton onLeave={onLeave} compact />
+      </div>
     </div>
   );
 }

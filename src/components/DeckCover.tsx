@@ -20,7 +20,7 @@ const ACCENT: Readonly<Record<DeckId, Accent>> = {
 };
 
 /** A deck's cover: its accent colour, a big icon and a few soft shapes. Decorative, so the label does the talking. */
-export function DeckCover({ deck }: { deck: DeckId }) {
+export function DeckCover({ deck, showAdultBadge = false }: { deck: DeckId; showAdultBadge?: boolean }) {
   const accent = ACCENT[deck];
   const info = DECKS[deck];
   return (
@@ -30,7 +30,7 @@ export function DeckCover({ deck }: { deck: DeckId }) {
       <span className="absolute top-4 left-5" aria-hidden="true">
         <Icon icon={DECK_ICON[deck]} size={44} />
       </span>
-      {info.adultOnly || info.hasAdultPool ? <AdultBadge className="absolute top-4 right-4 border-border!" /> : null}
+      {showAdultBadge && (info.adultOnly || info.hasAdultPool) ? <AdultBadge className="absolute top-4 right-4 border-border!" /> : null}
       <span className="font-display text-lg leading-tight font-bold">{info.label}</span>
     </div>
   );

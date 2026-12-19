@@ -377,6 +377,8 @@ export class RoomClient extends Emitter<ClientState> {
         return this.end(END_REASON.KICKED);
       case CLOSE_CODES.ROOM_CLOSED:
         return this.end(END_REASON.ROOM_CLOSED);
+      case CLOSE_CODES.GAME_ENDED:
+        return this.end(END_REASON.GAME_ENDED);
       case CLOSE_CODES.AUTH:
         return this.end(END_REASON.SEAT_GONE);
       case CLOSE_CODES.REPLACED:

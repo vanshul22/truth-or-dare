@@ -14,13 +14,13 @@ const PreferencesPanel = lazy(() => import("@/components/PreferencesPanel").then
 const TAB = { GAME: "game", PREFERENCES: "preferences" } as const;
 type Tab = (typeof TAB)[keyof typeof TAB];
 
-type Props = { room: RoomSnapshot; isHost: boolean; send: (command: CommandInput) => Promise<CommandResult> };
+type Props = { room: RoomSnapshot; isHost: boolean; send: (command: CommandInput) => Promise<CommandResult>; compact?: boolean };
 
 /**
  * Two tabs: the room's game settings (editable by the host, read only for everyone else) and this
  * person's own preferences. On a phone it rises from the bottom edge like a sheet.
  */
-export function SettingsSheet({ room, isHost, send }: Props) {
+export function SettingsSheet({ room, isHost, send, compact = false }: Props) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>(TAB.GAME);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -35,7 +35,7 @@ export function SettingsSheet({ room, isHost, send }: Props) {
   return (
     <>
       <Button variant={BUTTON_VARIANT.SECONDARY} aria-haspopup="dialog" onClick={() => setOpen(true)} icon={<Icon icon={ICON.SETTINGS} />}>
-        {isHost ? "Game settings" : "View settings"}
+        <span className={compact ? "sr-only min-[420px]:not-sr-only" : undefined}>{isHost ? "Game settings" : "View settings"}</span>
       </Button>
       <dialog
         ref={dialog}

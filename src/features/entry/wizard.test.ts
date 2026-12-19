@@ -132,10 +132,10 @@ describe("the create request", () => {
   });
 
   it("carries the chosen settings", () => {
-    const state = updateSettings(fresh(), { maxPlayers: 5, skipsPerTurn: 0 });
+    const state = updateSettings(fresh(), { maxPlayers: 5, skipsPerGame: 0 });
     const request = buildCreateRequest(state, DEVICE);
     expect(request.settings?.maxPlayers).toBe(5);
-    expect(request.settings?.skipsPerTurn).toBe(0);
+    expect(request.settings?.skipsPerGame).toBe(0);
     expect(createRoomRequestSchema.safeParse(request).success).toBe(true);
   });
 });

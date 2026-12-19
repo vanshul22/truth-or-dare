@@ -35,7 +35,6 @@ export function startTurn(run: Run): void {
     spin: null,
     promptType: null,
     prompt: null,
-    skipsUsed: 0,
     respinsUsed: 0,
     promptEndsAt: null,
     promptLeftMs: null,
@@ -208,10 +207,10 @@ export function handleSkip(run: Run, actor: Player, command: CommandOf<typeof CO
   const target = targetOf(run, turn);
   requireCanAct(actor, target, "skip");
   if (turn.timedOut) reject(ERROR_CODE.NOT_ALLOWED, "Time is up. The host decides what happens next.");
-  const limit = run.state.settings.skipsPerTurn;
-  if (limit !== SKIP_UNLIMITED && turn.skipsUsed >= limit) reject(ERROR_CODE.SKIP_LIMIT, "No skips left this turn.");
+  const limit = run.state.settings.skipsPerGame;
+  // The allowance is for the whole game, per player: skipping now leaves one fewer for every later turn.
+  if (limit !== SKIP_UNLIMITED && target.stats.skipped >= limit) reject(ERROR_CODE.SKIP_LIMIT, "You have used all your skips for this game.");
   turn.prompt = drawPrompt(run, turn.promptType as PromptType);
-  turn.skipsUsed += 1;
   target.stats.skipped += 1;
   startPromptClock(run, turn);
 }

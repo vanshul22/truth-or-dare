@@ -57,6 +57,8 @@ export const CLOSE_CODES = {
   HELLO_TIMEOUT: 4006,
   ABUSE: 4008,
   OUTDATED: 4009,
+  /** The host ended the game; the room is closed for everyone. */
+  GAME_ENDED: 4010,
 } as const;
 
 export type CloseCode = ValueOf<typeof CLOSE_CODES>;

@@ -74,7 +74,7 @@ describe("buildSnapshot", () => {
   });
 
   it("counts down the remaining skips and re-spins", () => {
-    const { game } = started({ settings: { skipsPerTurn: 2, respinsPerTurn: 1 } });
+    const { game } = started({ settings: { skipsPerGame: 2, respinsPerTurn: 1 } });
     const target = game.spinAndReveal();
     expect(buildSnapshot(game.state, game.now).turn).toMatchObject({ skipsLeft: 2, respinsLeft: 1 });
     game.must(game.command(target.id, COMMAND_TYPE.TURN_CHOOSE, { promptType: PROMPT_TYPE.TRUTH }));
@@ -83,7 +83,7 @@ describe("buildSnapshot", () => {
   });
 
   it("uses null for unlimited skips", () => {
-    const { game } = started({ settings: { skipsPerTurn: SKIP_UNLIMITED } });
+    const { game } = started({ settings: { skipsPerGame: SKIP_UNLIMITED } });
     expect(buildSnapshot(game.state, game.now).turn!.skipsLeft).toBeNull();
   });
 

@@ -67,16 +67,17 @@ async function main(): Promise<number> {
     const host = await profile(browser, problems, "host", THEME.NEON, MOTION.FULL);
     const aman = await profile(browser, problems, "aman", THEME.RETRO, MOTION.REDUCED);
     const zoya = await profile(browser, problems, "zoya", THEME.BUBBLE, MOTION.OFF);
-    const code = await createRoom(host, { adult: false, attest: false, nickname: "Riya", deck: /Friends \(Normal\)/ });
-    record("setup: the host created a room", code !== null);
-    if (code === null) return 1;
-    await joinAs(aman, code, "Aman");
-    await joinAs(zoya, code, "Zoya");
     const order = ["Riya", "Aman", "Zoya"];
     const everyone = [host, aman, zoya];
 
     let previousPick: string | null = null;
     for (const tool of TOOLS) {
+      // Ending a game closes its room, so every tool gets a fresh room.
+      const code = await createRoom(host, { adult: false, attest: false, nickname: "Riya", deck: /Friends \(Normal\)/ });
+      record("setup: the host created a room", code !== null);
+      if (code === null) return 1;
+      await joinAs(aman, code, "Aman");
+      await joinAs(zoya, code, "Zoya");
       // Choose the tool in the lobby, then start.
       await button(host, "Game settings").click();
       const sheet = host.getByRole("dialog");
@@ -118,11 +119,10 @@ async function main(): Promise<number> {
         record("re-spin: all devices settle again on one new player, never the one just picked", again.every((at) => at !== null) && after.every((result) => result.caption === after[0]?.caption) && !after[0]?.caption.startsWith(previousPick), JSON.stringify(after));
       }
 
-      // Back to the lobby for the next tool.
+      // Ending the game closes the room for everyone.
       await button(host, "End game").click();
       await button(host, "Tap again to end").click();
-      await button(host, "Play again").click();
-      record(`${tool}: playing again returns everyone to the lobby`, await appears(host.getByRole("heading", { name: "Lobby", level: 1 })));
+      record(`${tool}: ending the game closes the room on every device`, (await Promise.all(everyone.map((page) => appears(page.getByRole("heading", { name: "The host ended the game" }), 8000)))).every(Boolean));
     }
   } finally {
     await browser.close();

@@ -19,6 +19,8 @@ export const END_REASON = {
   LEFT: "left",
   KICKED: "kicked",
   ROOM_CLOSED: "roomClosed",
+  /** The host ended the game, which closes the room for everyone. */
+  GAME_ENDED: "gameEnded",
   /** The server no longer knows this seat (removed, or the room was reset). */
   SEAT_GONE: "seatGone",
   /** Another tab or device took over this seat. */

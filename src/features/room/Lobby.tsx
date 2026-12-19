@@ -33,11 +33,11 @@ export function ActionBar({ children }: { children: React.ReactNode }) {
 }
 
 /** Leaving takes a second tap, so a slip does not drop you out of the game. */
-export function LeaveButton({ onLeave }: { onLeave: () => Promise<void> }) {
+export function LeaveButton({ onLeave, compact = false }: { onLeave: () => Promise<void>; compact?: boolean }) {
   const [confirm, setConfirm] = useState(false);
   return (
     <Button variant={BUTTON_VARIANT.GHOST} onClick={() => (confirm ? void onLeave() : setConfirm(true))} onBlur={() => setConfirm(false)} icon={<Icon icon={ICON.LEAVE} />}>
-      <span className="whitespace-nowrap">
+      <span className={`whitespace-nowrap ${compact && !confirm ? "sr-only min-[400px]:not-sr-only" : ""}`}>
         {confirm ? "Tap again" : "Leave"}
         <span className="sr-only sm:not-sr-only">{confirm ? " to leave" : " room"}</span>
       </span>
@@ -108,7 +108,7 @@ export function Lobby({ room, me, send, onLeave }: Props) {
           <section aria-label="Settings" className="card grid gap-3 p-4 sm:p-5">
             <h2 className="font-display text-xl font-bold">How we&apos;re playing</h2>
             <p className="text-muted">
-              {deckLabel(room)}. Skips per turn: {skipLabel(room.settings.skipsPerTurn).toLowerCase()}.
+              {deckLabel(room)}. Skips per player: {skipLabel(room.settings.skipsPerGame).toLowerCase()}.
             </p>
             <div>
               <SettingsSheet room={room} isHost={isHost} send={send} />

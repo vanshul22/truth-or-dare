@@ -13,7 +13,7 @@ describe("describeNotice", () => {
     expect(describeNotice({ code: NOTICE_CODE.PLAYER_LEFT })).toBe("Someone left.");
   });
   it("turns changed settings into words", () => {
-    expect(describeNotice({ code: NOTICE_CODE.SETTINGS_CHANGED, params: { [NOTICE_PARAM.FIELDS]: "deck,skipsPerTurn" } })).toBe("Host changed: deck, skips.");
+    expect(describeNotice({ code: NOTICE_CODE.SETTINGS_CHANGED, params: { [NOTICE_PARAM.FIELDS]: "deck,skipsPerGame" } })).toBe("Host changed: deck, skips.");
     expect(describeNotice({ code: NOTICE_CODE.SETTINGS_CHANGED })).toBe("The host changed the settings.");
   });
   it("has copy for every notice code", () => {

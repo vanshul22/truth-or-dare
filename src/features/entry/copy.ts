@@ -4,12 +4,20 @@ import { DECK_ID, ROOM_MODE, type DeckId, type RoomMode } from "../../../shared/
 
 export const DECK_BLURB: Readonly<Record<DeckId, string>> = {
   [DECK_ID.FRIENDS_NORMAL]: "Light, funny questions and dares for any group of friends.",
-  [DECK_ID.FRIENDS_BOLD]: "Spicier, riskier and more embarrassing. 18+ rooms add an adult set.",
+  [DECK_ID.FRIENDS_BOLD]: "Spicier, riskier and more embarrassing.",
   [DECK_ID.COUPLES_LOVE]: "Sweet, romantic prompts for two.",
-  [DECK_ID.COUPLES_BOLD]: "Intimate and adult. Only available in 18+ rooms.",
-  [DECK_ID.OPPOSITE_GENDER_FRIENDS]: "Playful curiosity between friends. 18+ rooms add an adult set.",
+  [DECK_ID.COUPLES_BOLD]: "Intimate prompts for couples.",
+  [DECK_ID.OPPOSITE_GENDER_FRIENDS]: "Playful curiosity between friends.",
   [DECK_ID.GROUP_NORMAL]: "Easy party prompts that work for a big crowd.",
-  [DECK_ID.GROUP_BOLD]: "Louder and braver, for groups who like a challenge. 18+ rooms add an adult set.",
+  [DECK_ID.GROUP_BOLD]: "Louder and braver, for groups who like a challenge.",
+};
+
+/** Added to a deck's description only for visitors who opened the create page with the private 18+ link parameter. */
+export const ADULT_DECK_NOTE: Readonly<Partial<Record<DeckId, string>>> = {
+  [DECK_ID.FRIENDS_BOLD]: "18+ rooms add an adult set.",
+  [DECK_ID.COUPLES_BOLD]: "Adult deck: only available in 18+ rooms.",
+  [DECK_ID.OPPOSITE_GENDER_FRIENDS]: "18+ rooms add an adult set.",
+  [DECK_ID.GROUP_BOLD]: "18+ rooms add an adult set.",
 };
 
 export const MODE_COPY: Readonly<Record<RoomMode, { title: string; body: string }>> = {
