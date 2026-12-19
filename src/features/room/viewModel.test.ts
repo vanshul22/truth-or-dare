@@ -125,6 +125,14 @@ describe("small helpers", () => {
     expect(playerHue(16)).toBe(playerHue(0));
     expect(playerHue(-1)).toBe(playerHue(15));
   });
+  it("gives the first players clearly different colours", () => {
+    const apart = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+    for (const [count, least] of [[2, 170], [4, 85], [8, 40]] as const) {
+      const hues = Array.from({ length: count }, (_, color) => playerHue(color));
+      const closest = Math.min(...hues.flatMap((a, i) => hues.slice(i + 1).map((b) => apart(a, b))));
+      expect(closest).toBeGreaterThanOrEqual(least);
+    }
+  });
   it("counts seats left", () => {
     expect(seatsLeft(room())).toBe(6);
     expect(seatsLeft(room({ settings: { ...defaultSettings(), maxPlayers: 2 } }))).toBe(0);

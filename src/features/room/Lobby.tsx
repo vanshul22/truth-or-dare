@@ -121,7 +121,7 @@ export function Lobby({ room, me, send, onLeave, chat }: Props) {
 
       <ActionBar>
         {isHost ? (
-          <div className="grid min-w-0 flex-1 gap-1">
+          <div className="grid flex-[1_1_11rem] gap-1">
             <Button onClick={onStart} disabled={blocker !== null || starting} icon={<Icon icon={ICON.PLAY} />} className="w-full whitespace-nowrap sm:w-auto sm:min-w-48">
               Start game
             </Button>
@@ -130,13 +130,15 @@ export function Lobby({ room, me, send, onLeave, chat }: Props) {
             </p>
           </div>
         ) : (
-          <p className="min-w-0 flex-1 self-center text-sm font-semibold" aria-live="polite">
+          <p className="min-w-0 flex-[1_1_11rem] self-center text-sm font-semibold" aria-live="polite">
             {host ? `Waiting for ${host.nickname} to start the game…` : "Waiting for a host…"}
             {error ? <span className="block">{error}</span> : null}
           </p>
         )}
-        <ChatControls room={room} me={me} chat={chat} placement={PICKER_PLACEMENT.ABOVE} compact />
-        <LeaveButton onLeave={onLeave} />
+        <div className="ml-auto flex shrink-0 items-start gap-3">
+          <ChatControls room={room} me={me} chat={chat} placement={PICKER_PLACEMENT.ABOVE} compact />
+          <LeaveButton onLeave={onLeave} />
+        </div>
       </ActionBar>
     </div>
   );
