@@ -107,7 +107,28 @@
       "text": "What is your favourite way to spend a lazy day together?",
       "hinglish": "Saath mein ek aaram wala din bitane ka tumhara favourite tareeka kya hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Films in bed",
+            "hinglish": "Bed mein filmein"
+          },
+          {
+            "text": "A long drive",
+            "hinglish": "Lambi drive"
+          },
+          {
+            "text": "Cooking together",
+            "hinglish": "Saath mein cooking"
+          },
+          {
+            "text": "Doing nothing",
+            "hinglish": "Bas aalas karna"
+          }
+        ]
+      }
     },
     {
       "id": "couples-love-t-010",
@@ -179,7 +200,29 @@
       "text": "What is your favourite thing about the way your partner talks to you?",
       "hinglish": "Tumhara partner tumse jis tarah baat karta hai, usme tumhe sabse zyada kya pasand hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "They really listen",
+            "hinglish": "Poora dhyan se sunte hain"
+          },
+          {
+            "text": "They tease me",
+            "hinglish": "Mujhe chhedte hain"
+          },
+          {
+            "text": "They stay calm",
+            "hinglish": "Shaant rehte hain"
+          },
+          {
+            "text": "Sweet names",
+            "hinglish": "Pyaare naam"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "couples-love-t-016",
@@ -191,7 +234,29 @@
       "text": "What is something you have always wanted to do together but have not yet?",
       "hinglish": "Wo kaunsi cheez hai jo tum hamesha saath mein karna chahte the par abhi tak nahi ki?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "A big trip",
+            "hinglish": "Ek lambi trip"
+          },
+          {
+            "text": "Learn something new",
+            "hinglish": "Kuch naya seekhna"
+          },
+          {
+            "text": "Build a home",
+            "hinglish": "Apna ghar banana"
+          },
+          {
+            "text": "An adventure sport",
+            "hinglish": "Koi adventure sport"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "couples-love-t-017",
@@ -251,7 +316,28 @@
       "text": "What is one thing you want to be better at as a partner?",
       "hinglish": "Ek partner ke roop mein tum kaunsi ek cheez mein behtar hona chahte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Listening",
+            "hinglish": "Dhyan se sunna"
+          },
+          {
+            "text": "Patience",
+            "hinglish": "Sabr rakhna"
+          },
+          {
+            "text": "Making time",
+            "hinglish": "Waqt nikalna"
+          },
+          {
+            "text": "Showing love",
+            "hinglish": "Pyaar jataana"
+          }
+        ]
+      }
     },
     {
       "id": "couples-love-t-022",
@@ -347,7 +433,28 @@
       "text": "What is one thing you would change about how you two spend your time?",
       "hinglish": "Tum dono apna waqt kaise bitate ho usme tum ek cheez kya badalna chahoge?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Less phone time",
+            "hinglish": "Phone kam"
+          },
+          {
+            "text": "More date nights",
+            "hinglish": "Zyada date nights"
+          },
+          {
+            "text": "More trips",
+            "hinglish": "Zyada ghoomna"
+          },
+          {
+            "text": "Nothing at all",
+            "hinglish": "Kuch bhi nahi"
+          }
+        ]
+      }
     },
     {
       "id": "couples-love-t-030",

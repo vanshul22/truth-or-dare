@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DECK_ID, DIFFICULTY, PROMPT_AUDIENCE, PROMPT_SETTING, PROMPT_TYPE } from "../game/enums";
+import { ANSWER_MODE, OPTION_MAX_CHARS } from "../game/answers";
 import { blocklistSchema, contentPromptSchema, deckFileSchema, toEnginePrompt, TEXT_MAX_LENGTH, TEXT_MIN_LENGTH } from "./schema";
 
 const valid = {
@@ -88,6 +89,33 @@ describe("toEnginePrompt", () => {
       minPlayers: valid.minPlayers,
       text: valid.text,
       hinglish: valid.hinglish,
+      answer: { mode: ANSWER_MODE.TEXT },
     });
+  });
+
+  it("gives a truth its options, and a dare no answer at all", () => {
+    const answer = { mode: ANSWER_MODE.SINGLE, options: [{ text: "Tea", hinglish: "Chai" }, { text: "Coffee", hinglish: "Coffee" }] };
+    expect(toEnginePrompt(DECK_ID.FRIENDS_NORMAL, { ...valid, answer }).answer).toEqual(answer);
+    expect(toEnginePrompt(DECK_ID.FRIENDS_NORMAL, { ...valid, type: PROMPT_TYPE.DARE }).answer).toBeNull();
+  });
+});
+
+describe("answer options", () => {
+  const option = (text: string) => ({ text, hinglish: text });
+  const accepts = (answer: unknown) => contentPromptSchema.safeParse({ ...valid, answer }).success;
+
+  it("needs two to four short options", () => {
+    const single = (options: unknown[]) => ({ mode: ANSWER_MODE.SINGLE, options });
+    expect(accepts(single([option("Tea"), option("Coffee")]))).toBe(true);
+    expect(accepts(single([option("Tea")]))).toBe(false);
+    expect(accepts(single(["a", "b", "c", "d", "e"].map(option)))).toBe(false);
+    expect(accepts(single([option("Tea"), option("x".repeat(OPTION_MAX_CHARS + 1))]))).toBe(false);
+  });
+
+  it("needs a sensible limit for a multiple pick", () => {
+    const multi = (max: number) => ({ mode: ANSWER_MODE.MULTI, max, options: [option("Tea"), option("Coffee")] });
+    expect(accepts(multi(2))).toBe(true);
+    expect(accepts(multi(1))).toBe(false);
+    expect(accepts(multi(3))).toBe(false);
   });
 });

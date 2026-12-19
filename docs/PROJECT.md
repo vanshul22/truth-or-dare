@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8i Hinglish** built on branch `m8i-hinglish` (every prompt in English and Hinglish, a language toggle above the question, a saved per-device choice). Next, queued by the owner: answer options and text answers (plan written in the M8j section), +50 prompts in every deck (with Hinglish) and more decks, extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
+| Current milestone | **M8j answer options** built on branch `m8j-answer-options` (text box or tap-to-pick answers for truths, shown to everyone). Next, queued by the owner: +50 prompts in every deck (with Hinglish and more option questions) and more decks, extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -32,7 +32,7 @@
 | M8g More decks | Done on its branch: Icebreakers and Office mates, 9 decks and 600 prompts | v0.8.6 |
 | M8h Interface fixes, matrimony deck, DPDP review | Done on its branch: locked settings disabled, sticky error, chat preview and quick replies, "Getting to know you" deck (10 decks, 660 prompts), privacy page updated | v0.8.7 |
 | M8i Hinglish | Done on its branch: all 660 prompts in English and Hinglish, a language toggle above the question, a saved per-device language choice, Hinglish lint and Hindi blocklist terms; 800 tests, 28 turn checks | v0.8.8 |
-| M8j Answer options (plan written) | Planned: single-choice, multi-choice and free-text answers for truths, shown to everyone | — |
+| M8j Answer options | Done on its branch: the picked player answers a truth by typing or tapping options (46 option questions), everyone sees it, nothing outlives the room; four interface fixes | v0.8.9 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -382,33 +382,24 @@
 - **Checks.** Unit tests for the schema, both wordings in lint, the snapshot, `turnView` and the preference; the turn script has three new checks (a reader flips to Hinglish, nobody else's prompt changes, switching back restores English).
 - **Owner review still needed:** the Hinglish was written by the assistant; spelling and tone (for example "tum" against "aap", "garm" against "hot") are the owner's call, and the wording is easy to change in one place per prompt (bump `rev`).
 
-### M8j Plan: answer options and free-text answers (planned, owner request 2026-12-19)
-**Request:** "plan for options to provide when asking questions: select any one or multiple according to the question, where we can provide options; else provide the text box. Use the UI/UX skill."
+### M8j Answer options and text answers (built 2026-12-19 to 2026-12-20)
+**Owner request:** where a question allows it, give options to pick (one or several); otherwise give a text box, so everyone can interact. **Owner decisions:** only the picked player answers, answers are deleted when the room closes, and an answer cannot be changed.
 
-**Behaviour.** Every truth prompt gets an `answer` mode. Dares stay as they are (Done, Skip, Pass).
-| Mode | When | What the picked player sees |
-|---|---|---|
-| `single` | "Pick one" questions (favourite, which of these) | 2 to 4 option cards, one can be selected |
-| `multi` | "Pick all that apply" | 2 to 4 option cards, up to a stated number can be selected |
-| `text` | Open questions (default for truths with no options) | one text box, 140 characters |
-
-**Flow.** The picked player answers instead of pressing Done; submitting the answer completes the turn as done. Everyone else sees "Zoya is answering…", then the answer appears on the prompt card on every device (chosen options highlighted, or the text in a bubble) for a few seconds, with the reaction row already available underneath. Skip and Pass still work before answering. The timer applies. The Hinglish toggle applies to the options too.
-
-**Data.** `answer: { mode, options?: [{ text, hinglish }], max? }` on authored prompts (options at most 4 and 28 characters, because of the one-screen layout). The turn holds the submitted answer (option ids or text) in the turn row, which is one extra write per answered truth; the snapshot carries it to everyone; text goes through the existing chat word and link filter. New command `turn.answer { turnId, optionIds | text }` (idempotent by `cmdId`, only the picked player or the controller of their seat, only while the prompt is showing).
-
-**Interface (from the UI/UX rules: accessibility first, 44 px touch targets, no layout shift, reduced motion respected).**
-- Options are large cards, at least 48 px tall with an 8 px gap, in a `radiogroup` (single) or checkbox group (multi) inside a `fieldset` whose legend is the question. The selected state is shown by a tick icon, a thicker border and a fill, never by colour alone.
-- Multi shows "Pick up to N" with a live count; the Submit button stays disabled until the answer is valid and says what it will do ("Send answer").
-- The text box has a visible label, a live counter (`aria-live` only near the limit), Enter sends and Shift+Enter adds a line, and the keyboard never covers the Send button (the card scrolls inside itself).
-- The one-screen game never scrolls: four options fit as a 2 x 2 grid on a 320 x 568 phone; longer prompts use the existing smaller font.
-- The reveal fades in (no movement) and is skipped entirely with motion off; screen readers hear "Zoya answered: …" once, politely.
-- Keyboard: focus moves to the first option or the text box for the picked player only, never for others.
-
-**Content.** About 40 percent of truths get options (around 130 prompts, each with Hinglish options); the rest use the text box. Delivered in two steps: the mechanism with about 30 sample prompts first, then the rest together with the "+50 prompts per deck" milestone. New content gate: option counts, lengths, Hinglish present and different, and the same blocklist.
-
-**Open decisions for the owner** (defaults in brackets): (1) only the picked player answers, others react [default], or everyone answers as a poll with live tallies; (2) the answer stays private to the room only, never saved after the room closes [default]; (3) can the picked player change an answer once sent [no, default].
-
-**Tests planned:** engine (answer accepted once, wrong player and wrong phase refused, limits per mode, text filter), snapshot, `turnView` (who sees options, who sees the reveal), content gate, a turn e2e with an options prompt and a text prompt on three devices, mobile audit scenes for options and text on all six sizes, axe on both.
+- **Behaviour.** Truths only; dares are unchanged. The picked player sees **Answer** instead of Done. It opens a bottom sheet with either a 140-character text box or two to four option cards (pick one, or pick up to N), the language switch, and **I said it out loud** for people who would rather talk. Sending ends the turn as done. Skip and Pass work as before.
+- **Reveal.** Before the next spin every device shows "Zoya answered:", the answer and the question, in that reader's language. After the last turn the same block is on the results screen.
+- **Content.** 46 truths across the ten decks have options in English and Hinglish (13 in "Getting to know you"); every other truth gets the text box. A prompt's optional `answer` field is checked by the schema (2 to 4 options of at most 28 characters) and by the lint (truths only, no two alike, the same word lists as prompt text).
+- **Server.** New command `turn.answer { turnId, choices | text }`: the picked player or the device holding their seat, truths only, while the prompt is up. The shared `checkAnswer` rule runs on both sides. Typed text goes through the chat cleaner (no links or invisible characters) and the self-harm, minors and privacy word lists (`ANSWER_REFUSED`). The answer is stored only on the last result, so it is one field in a row that was already being written, the next turn replaces it, and it goes with the room.
+- **Choices made while building.** A sheet rather than cards inside the game screen, because the no-scroll layout has no room for them. Typed answers work even when the host has turned chat off. Reactions are still one tap away through the React button.
+- **Fixed in the same release (owner reports).**
+  - The first players' colours were 22 degrees apart, so they all looked alike; colour slots now jump around the wheel.
+  - When the spinner was also the picked player, the strip showed one picture twice as "X vs X"; it now shows one labelled "Spun and picked".
+  - The two-word language toggle took too much room; it is now a small "EN | HI" pill with 44 px tap areas.
+  - On phones "Start game" overlapped the chat, emoji and leave buttons in the lobby. The mobile audit gained an overlap check, which reproduces the bug on the old layout.
+  - The host saw the same bright Spin button on every turn, so it felt as if the spin kept coming back to them. When it is someone else's turn the host's button now reads "Spin for Aman", in the quieter style.
+  - Turns per game are now all even (4, 6, 10, 16, 20, 30, 50; 5 and 15 are gone), so two players always get the same number.
+  - A long answer in the retro theme pushed Spin under the bottom bar on a 320 px phone; long answers now use smaller type.
+- **Checks.** 830 unit and worker tests; browser checks for turns (29), answers (19, on a laptop and a 320 px phone), results, timer (15), pictures (16), spinner (35), chat (23) and lobby (41); the mobile audit and both accessibility audits clean.
+- **Still open.** More option questions come with the "+50 prompts per deck" work. The Hinglish options need the owner's review like the rest of the wording.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -969,6 +960,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 025 | **Ending a game closes the room (switchable):** the Worker deletes the room and closes every socket with 4010 as soon as the state becomes ended | Owner decision: end game should exit everybody from every device. It also frees the free-tier storage at once | No in-room results or play-again until M9 decides; one constant (`CLOSE_ROOM_WHEN_GAME_ENDS`) restores the old behaviour |
 | 027 | **Chat is memory-only in the room's Durable Object, relayed and never stored; reactions are fire-and-forget** | Free tier: SQLite rows written are the tightest limit (100k a day), the BRD excludes chat history, and a message that arrives late is worse than one that is missing | History can vanish when the object is evicted; the sender must wait for the echo to know a message went through; no moderation beyond filters, rate limits and per-player mute |
 | 029 | **Every prompt carries both wordings; the reader's device picks one:** `text` and `hinglish` travel together for the current prompt, and the language is a per-device preference | Owner decision: any player can switch for themselves, above the question. No round trip on switching; the pool is still never sent; a game can mix readers | A prompt message is about 100 bytes larger; two wordings per prompt to review and keep in step; the Hinglish blocklist must be kept as carefully as the English one |
+| 030 | **An answer is part of the turn's result, not a chat message:** one validated `turn.answer` command ends the turn, and the answer rides on the last result in the snapshot | Only one player answers and cannot edit it (owner decisions), so there is nothing to collect, tally or order | No new table or extra write path; the answer lasts until the next turn's result replaces it, so a late joiner sees only the latest one |
 | 028 | **A game has a fixed length and ends by itself with results; passes are rationed like skips** | Owner decisions: no infinite games, and unlimited passes make the game pointless | Natural endings keep the room open for 15 minutes (host End game still closes it at once); an old room without `totalTurns` reads the default of 15 |
 
 ## 18. Glossary

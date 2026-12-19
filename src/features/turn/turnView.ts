@@ -1,4 +1,5 @@
 import { PROMPT_LANGUAGE, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN, type PromptLanguage, type PromptType } from "../../../shared/game/enums";
+import type { AnswerSpec } from "../../../shared/game/answers";
 import type { PublicPlayer, PublicResult, RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { findPlayer, isHostPlayer } from "../room/viewModel";
 
@@ -20,6 +21,8 @@ export type TurnView = {
   target: PublicPlayer | null;
   targetOffline: boolean;
   canSpin: boolean;
+  /** The host may spin, but it is this other player's turn to: the button says so. */
+  spinningFor: string | null;
   canRespin: boolean;
   respinsLeft: number;
   choices: PromptType[];
@@ -33,6 +36,14 @@ export type TurnView = {
   canMarkAbsent: boolean;
   promptType: PromptType | null;
   promptText: string | null;
+  /** How this truth can be answered on screen; null for dares and outside the prompt step. */
+  answerSpec: AnswerSpec | null;
+  /** This person is the one answering (their own turn, or a seat their device controls). */
+  canAnswer: boolean;
+  /** Changes whenever a new prompt appears, so a half-made answer never carries over. */
+  promptKey: string;
+  /** The last answer, on show until the next turn's prompt. */
+  reveal: Reveal | null;
   /** Seconds the room gives for a prompt; 0 means no timer. */
   timerSec: number;
   promptEndsAt: number | null;
@@ -64,6 +75,16 @@ export function promptTextIn(prompt: { text: string; hinglish: string } | null |
   return language === PROMPT_LANGUAGE.HINGLISH ? prompt.hinglish : prompt.text;
 }
 
+export type Reveal = { name: string; question: string; answer: string };
+
+/** The finished turn's answer in the reader's language; null when nothing was answered on screen. */
+export function revealOf(result: PublicResult | null, language: PromptLanguage): Reveal | null {
+  const answer = result?.answer;
+  if (!result || !answer) return null;
+  const word = (entry: { text: string; hinglish: string }) => promptTextIn(entry, language) ?? entry.text;
+  return { name: result.targetNickname, question: word(answer.question), answer: answer.picked.length > 0 ? answer.picked.map(word).join(", ") : answer.text };
+}
+
 export function turnView(room: RoomSnapshot, me: string | null, language: PromptLanguage = PROMPT_LANGUAGE.ENGLISH): TurnView {
   const live = room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED;
   const turn = live ? room.turn : null;
@@ -78,6 +99,8 @@ export function turnView(room: RoomSnapshot, me: string | null, language: Prompt
   const passesLeft = turn?.passesLeft ?? 0;
   const mayChooseOrPass = active && targetActs;
   const timedOut = turn?.timedOut ?? false;
+  const answerSpec = step === TURN_STEP.PROMPT ? (turn?.prompt?.answer ?? null) : null;
+  const betweenPrompts = step === TURN_STEP.SPIN || step === TURN_STEP.SPINNING;
 
   return {
     step,
@@ -87,6 +110,7 @@ export function turnView(room: RoomSnapshot, me: string | null, language: Prompt
     target,
     targetOffline: target !== null && !target.online,
     canSpin: active && step === TURN_STEP.SPIN && (isHost || (room.settings.whoCanSpin === WHO_CAN_SPIN.HOST_AND_CURRENT && actsFor(me, spinner))),
+    spinningFor: isHost && room.settings.whoCanSpin === WHO_CAN_SPIN.HOST_AND_CURRENT && spinner !== null && !actsFor(me, spinner) ? spinner.nickname : null,
     canRespin: active && step === TURN_STEP.CHOOSE && isHost && (turn?.respinsLeft ?? 0) > 0,
     respinsLeft: turn?.respinsLeft ?? 0,
     choices: choicesFor(room.settings.promptTypes),
@@ -100,6 +124,10 @@ export function turnView(room: RoomSnapshot, me: string | null, language: Prompt
     canMarkAbsent: active && isHost && target !== null && !target.online && (step === TURN_STEP.SPINNING || step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT),
     promptType: turn?.promptType ?? null,
     promptText: promptTextIn(turn?.prompt, language),
+    answerSpec,
+    canAnswer: answerSpec !== null && mayChooseOrPass,
+    promptKey: `${turn?.id ?? 0}:${turn?.prompt?.id ?? ""}`,
+    reveal: betweenPrompts ? revealOf(room.lastResult, language) : null,
     timerSec: room.settings.turnTimerSec,
     promptEndsAt: turn?.promptEndsAt ?? null,
     promptLeftMs: turn?.promptLeftMs ?? null,

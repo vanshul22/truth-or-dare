@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ANSWER_MODE, OPTION_MAX_CHARS, OPTIONS_MAX, OPTIONS_MIN, type AnswerSpec } from "../game/answers";
 import { HARD_MAX_PLAYERS, MIN_PLAYERS } from "../game/constants";
 import { DECK_ID, DIFFICULTY, PROMPT_AUDIENCE, PROMPT_SETTING, PROMPT_TYPE } from "../game/enums";
 import type { Prompt } from "../game/prompts";
@@ -24,6 +25,21 @@ const textSchema = z
   .refine((text) => codePointLength(text) <= TEXT_MAX_LENGTH, `must be at most ${TEXT_MAX_LENGTH} characters`)
   .refine((text) => TERMINAL_PUNCTUATION.test(text), "must end with . ? ! or …");
 
+const optionText = z
+  .string()
+  .refine((text) => text === text.trim() && !/\s{2,}/.test(text), "must not have extra spaces")
+  .refine((text) => !CONTROL_CHARACTERS.test(text), "must not contain control or invisible characters")
+  .refine((text) => codePointLength(text) >= 1 && codePointLength(text) <= OPTION_MAX_CHARS, `must be 1 to ${OPTION_MAX_CHARS} characters`);
+const optionList = z.array(z.strictObject({ text: optionText, hinglish: optionText })).min(OPTIONS_MIN).max(OPTIONS_MAX);
+
+/** Options for a truth that can be answered by picking. A truth without this gets a text box. */
+const answerSchema = z.discriminatedUnion("mode", [
+  z.strictObject({ mode: z.literal(ANSWER_MODE.SINGLE), options: optionList }),
+  z
+    .strictObject({ mode: z.literal(ANSWER_MODE.MULTI), options: optionList, max: z.number().int().min(2).max(OPTIONS_MAX) })
+    .refine((answer) => answer.max <= answer.options.length, "max cannot exceed the number of options"),
+]);
+
 /** One authored prompt. `deck` comes from the file it lives in. */
 export const contentPromptSchema = z
   .object({
@@ -36,6 +52,7 @@ export const contentPromptSchema = z
     text: textSchema,
     /** The same prompt in Hinglish: Hindi written in Roman letters, the way friends text each other. */
     hinglish: textSchema,
+    answer: answerSchema.optional(),
     tags: z.array(z.string().regex(SLUG).max(24)).max(TAGS_MAX),
     /** Bumped whenever the wording changes; the id stays stable so no-repeat history keeps working. */
     rev: z.number().int().min(1),
@@ -64,6 +81,11 @@ export const blocklistSchema = z
   .strict();
 export type Blocklist = z.infer<typeof blocklistSchema>;
 
+function answerOf(prompt: ContentPrompt): AnswerSpec | null {
+  if (prompt.type !== PROMPT_TYPE.TRUTH) return null;
+  return prompt.answer ?? { mode: ANSWER_MODE.TEXT };
+}
+
 /** The engine's view of an authored prompt: the deck is filled in and editorial fields are dropped. */
 export function toEnginePrompt(deck: DeckFile["deck"], prompt: ContentPrompt): Prompt {
   return {
@@ -76,5 +98,6 @@ export function toEnginePrompt(deck: DeckFile["deck"], prompt: ContentPrompt): P
     minPlayers: prompt.minPlayers,
     text: prompt.text,
     hinglish: prompt.hinglish,
+    answer: answerOf(prompt),
   };
 }

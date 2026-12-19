@@ -23,7 +23,28 @@
       "text": "What is your favourite way to spend a rainy day?",
       "hinglish": "Baarish ke din ko bitane ka tumhara favourite tareeka kya hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Chai and pakoras",
+            "hinglish": "Chai aur pakode"
+          },
+          {
+            "text": "Films in a blanket",
+            "hinglish": "Rajai mein filmein"
+          },
+          {
+            "text": "A long nap",
+            "hinglish": "Lambi neend"
+          },
+          {
+            "text": "A walk in the rain",
+            "hinglish": "Baarish mein ghoomna"
+          }
+        ]
+      }
     },
     {
       "id": "group-normal-t-003",
@@ -143,7 +164,28 @@
       "text": "Which decade would you most like to visit?",
       "hinglish": "Kaunse dashak (decade) mein tum sabse zyada jaana chahoge?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "The 1970s",
+            "hinglish": "1970 ka daur"
+          },
+          {
+            "text": "The 1990s",
+            "hinglish": "1990 ka daur"
+          },
+          {
+            "text": "The 2000s",
+            "hinglish": "2000 ka daur"
+          },
+          {
+            "text": "The 2050s",
+            "hinglish": "2050 ka daur"
+          }
+        ]
+      }
     },
     {
       "id": "group-normal-t-013",
@@ -167,7 +209,29 @@
       "text": "What small thing makes you happiest?",
       "hinglish": "Kaunsi chhoti si cheez tumhe sabse zyada khush karti hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Good food",
+            "hinglish": "Accha khana"
+          },
+          {
+            "text": "A kind message",
+            "hinglish": "Ek pyaara message"
+          },
+          {
+            "text": "Free time",
+            "hinglish": "Khaali waqt"
+          },
+          {
+            "text": "Music",
+            "hinglish": "Music"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "group-normal-t-015",

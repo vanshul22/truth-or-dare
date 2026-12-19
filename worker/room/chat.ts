@@ -1,24 +1,8 @@
 import { CHAT_HISTORY_SIZE, CHAT_REFUSAL, CHAT_REFUSAL_MESSAGE, cleanChatText, type ChatMessage, type ChatRefusal } from "@shared/game/chat";
-import { compile, findTerm } from "@shared/content/lint";
-import { normalizeForComparison } from "@shared/content/similarity";
-import { loadBlocklist } from "@shared/content/library";
+import { isBlockedPlayerText } from "@shared/content/chat-filter";
 import { ERROR_CODE, type ErrorCode } from "@shared/protocol/errors";
 import { CHAT_BURST, CHAT_PER_SECOND, REACTION_BURST, REACTION_PER_SECOND } from "./limits";
 import { TokenBucket } from "./rateLimit";
-
-/** Blocklist categories that apply to chat: self-harm, anything about minors, and scams that ask for private data. */
-const CHAT_CATEGORIES = ["self-harm", "minors", "privacy"] as const;
-
-let matchers: ReturnType<typeof compile> | null = null;
-
-/** True when the text contains a term from the chat blocklist (whole words, or word starts for terms ending in `*`). */
-export function isBlockedChat(text: string): boolean {
-  if (matchers === null) {
-    const banned = loadBlocklist().banned as Record<string, readonly string[]>;
-    matchers = compile(CHAT_CATEGORIES.flatMap((category) => banned[category] ?? []));
-  }
-  return findTerm(normalizeForComparison(text), matchers) !== undefined;
-}
 
 export type PostResult =
   | { ok: true; message: ChatMessage }
@@ -37,7 +21,7 @@ export class ChatHub {
   post(playerId: string, raw: string, now: number): PostResult {
     const cleaned = cleanChatText(raw);
     if (!cleaned.ok) return { ok: false, code: ERROR_CODE.CHAT_REFUSED, message: CHAT_REFUSAL_MESSAGE[cleaned.reason], reason: cleaned.reason };
-    if (isBlockedChat(cleaned.text)) {
+    if (isBlockedPlayerText(cleaned.text)) {
       return { ok: false, code: ERROR_CODE.CHAT_REFUSED, message: CHAT_REFUSAL_MESSAGE[CHAT_REFUSAL.BLOCKED], reason: CHAT_REFUSAL.BLOCKED };
     }
     if (!this.bucket(this.chatBuckets, playerId, CHAT_BURST, CHAT_PER_SECOND, now).take(now)) {

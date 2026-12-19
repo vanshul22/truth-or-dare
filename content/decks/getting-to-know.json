@@ -23,7 +23,29 @@
       "text": "What does a perfect Sunday look like for you?",
       "hinglish": "Aapke liye ek perfect Sunday kaisa hota hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Sleeping in",
+            "hinglish": "Der tak sona"
+          },
+          {
+            "text": "Going out",
+            "hinglish": "Bahar ghoomna"
+          },
+          {
+            "text": "Family time",
+            "hinglish": "Family ke saath"
+          },
+          {
+            "text": "My hobbies",
+            "hinglish": "Apne shauk"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "getting-to-know-t-003",
@@ -95,7 +117,24 @@
       "text": "Are you an early riser or a night owl?",
       "hinglish": "Aap subah jaldi uthne wale hain ya raat ke ullu?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Early riser",
+            "hinglish": "Subah jaldi uthna"
+          },
+          {
+            "text": "Night owl",
+            "hinglish": "Raat ko jaagna"
+          },
+          {
+            "text": "Depends on the day",
+            "hinglish": "Din par depend hai"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-009",
@@ -155,7 +194,24 @@
       "text": "How close are you with your family, and how often do you talk?",
       "hinglish": "Apne parivaar ke kitne kareeb hain aap, aur kitni baar baat hoti hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "We talk every day",
+            "hinglish": "Roz baat hoti hai"
+          },
+          {
+            "text": "A few times a week",
+            "hinglish": "Hafte mein kuch baar"
+          },
+          {
+            "text": "Now and then",
+            "hinglish": "Kabhi kabhi"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-014",
@@ -167,7 +223,29 @@
       "text": "Which qualities do you value most in a life partner?",
       "hinglish": "Life partner mein aap kaunsi khoobiyan sabse zyada maanti hain?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Honesty",
+            "hinglish": "Imaandari"
+          },
+          {
+            "text": "Kindness",
+            "hinglish": "Narmdili"
+          },
+          {
+            "text": "Ambition",
+            "hinglish": "Kuch banne ki chaah"
+          },
+          {
+            "text": "Sense of humour",
+            "hinglish": "Hansi mazaak"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "getting-to-know-t-015",
@@ -179,7 +257,28 @@
       "text": "How do you usually handle disagreements with people you love?",
       "hinglish": "Jinse pyaar karte hain unke saath asahmati hone par aap aam taur par kaise nipatte hain?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Talk it out at once",
+            "hinglish": "Turant baat karna"
+          },
+          {
+            "text": "Cool off first",
+            "hinglish": "Pehle shaant hona"
+          },
+          {
+            "text": "Let it pass",
+            "hinglish": "Jaane dena"
+          },
+          {
+            "text": "Ask someone I trust",
+            "hinglish": "Kisi apne se poochna"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-016",
@@ -203,7 +302,28 @@
       "text": "How do you like to split your time between friends and family?",
       "hinglish": "Doston aur parivaar ke beech apna waqt aap kaise baantna pasand karte hain?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Mostly family",
+            "hinglish": "Zyadatar family"
+          },
+          {
+            "text": "Mostly friends",
+            "hinglish": "Zyadatar dost"
+          },
+          {
+            "text": "Half and half",
+            "hinglish": "Aadha aadha"
+          },
+          {
+            "text": "Depends on the week",
+            "hinglish": "Hafte par depend hai"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-018",
@@ -287,7 +407,28 @@
       "text": "Where do you see yourself living in five years?",
       "hinglish": "Paanch saal baad aap khud ko kahan rehte hue dekhte hain?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "This city",
+            "hinglish": "Isi sheher mein"
+          },
+          {
+            "text": "My hometown",
+            "hinglish": "Apne hometown mein"
+          },
+          {
+            "text": "Another city",
+            "hinglish": "Kisi aur sheher mein"
+          },
+          {
+            "text": "Another country",
+            "hinglish": "Kisi aur desh mein"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-025",
@@ -299,7 +440,28 @@
       "text": "How do you imagine balancing career and family life?",
       "hinglish": "Career aur parivaar ki zindagi mein aap santulan kaise banana chahte hain?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Both of us work",
+            "hinglish": "Dono kaam karein"
+          },
+          {
+            "text": "Take turns",
+            "hinglish": "Baari baari sambhalein"
+          },
+          {
+            "text": "One focuses on home",
+            "hinglish": "Ek ghar sambhale"
+          },
+          {
+            "text": "Decide together later",
+            "hinglish": "Baad mein saath tay karein"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-026",
@@ -311,7 +473,28 @@
       "text": "What are your thoughts on saving, spending and planning money together?",
       "hinglish": "Saath mein bachat, kharch aur paise ki planning ke baare mein aapke kya vichar hain?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Save first",
+            "hinglish": "Pehle bachat"
+          },
+          {
+            "text": "Enjoy now",
+            "hinglish": "Abhi enjoy"
+          },
+          {
+            "text": "A bit of both",
+            "hinglish": "Dono thoda thoda"
+          },
+          {
+            "text": "Plan it together",
+            "hinglish": "Saath mein plan"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-027",
@@ -323,7 +506,28 @@
       "text": "How would you like to share household responsibilities?",
       "hinglish": "Ghar ki zimmedariyan aap kaise baantna chahenge?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Split it equally",
+            "hinglish": "Barabar baantein"
+          },
+          {
+            "text": "By who is better at it",
+            "hinglish": "Jo jisme accha ho"
+          },
+          {
+            "text": "Hire some help",
+            "hinglish": "Help rakh lein"
+          },
+          {
+            "text": "Decide as we go",
+            "hinglish": "Waqt ke saath tay karein"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-028",
@@ -335,7 +539,28 @@
       "text": "How involved would you like each family to be in your daily life?",
       "hinglish": "Aap chahte hain ki dono parivaar aapki rozmarra ki zindagi mein kitne shamil hon?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Very involved",
+            "hinglish": "Kaafi zyada"
+          },
+          {
+            "text": "Weekends and festivals",
+            "hinglish": "Weekend aur tyohaar par"
+          },
+          {
+            "text": "Only when we ask",
+            "hinglish": "Jab hum poochein"
+          },
+          {
+            "text": "Not much",
+            "hinglish": "Zyada nahi"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-029",
@@ -347,7 +572,28 @@
       "text": "What are your thoughts on having children, and when?",
       "hinglish": "Bachchon ke baare mein aapke kya vichar hain, aur kab?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Soon after marriage",
+            "hinglish": "Shaadi ke jaldi baad"
+          },
+          {
+            "text": "After a few years",
+            "hinglish": "Kuch saal baad"
+          },
+          {
+            "text": "Not sure yet",
+            "hinglish": "Abhi pata nahi"
+          },
+          {
+            "text": "Prefer not to",
+            "hinglish": "Nahi chahiye"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-030",
@@ -359,7 +605,28 @@
       "text": "What would you do if one of you got a great job offer in another city?",
       "hinglish": "Agar dono mein se kisi ko doosre sheher mein achhi job offer mile, toh aap kya karenge?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "We move together",
+            "hinglish": "Saath shift karein"
+          },
+          {
+            "text": "Try long distance",
+            "hinglish": "Long distance try karein"
+          },
+          {
+            "text": "Turn the offer down",
+            "hinglish": "Offer mana kar dein"
+          },
+          {
+            "text": "Talk it through",
+            "hinglish": "Baith kar sochein"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-031",
@@ -383,7 +650,29 @@
       "text": "What are your must-haves and deal-breakers for a marriage?",
       "hinglish": "Shaadi ke liye aapki must-haves aur deal-breakers kya hain?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Respect",
+            "hinglish": "Izzat"
+          },
+          {
+            "text": "Honesty",
+            "hinglish": "Imaandari"
+          },
+          {
+            "text": "Family values",
+            "hinglish": "Family values"
+          },
+          {
+            "text": "Money planning",
+            "hinglish": "Paison ki planning"
+          }
+        ],
+        "max": 3
+      }
     },
     {
       "id": "getting-to-know-t-033",

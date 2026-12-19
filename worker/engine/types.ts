@@ -1,3 +1,4 @@
+import type { RevealedAnswer } from "@shared/game/answers";
 import type {
   PlayerKind,
   PromptType,
@@ -80,6 +81,8 @@ export type TurnResult = {
   targetNickname: string;
   promptType: PromptType | null;
   outcome: TurnOutcome;
+  /** Only when the player answered on screen; deleted with the room like everything else. */
+  answer: RevealedAnswer | null;
 };
 
 export type RoomState = {

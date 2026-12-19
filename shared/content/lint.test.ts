@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DECK_ID, DIFFICULTY, PROMPT_AUDIENCE, PROMPT_SETTING, PROMPT_TYPE, type DeckId } from "../game/enums";
+import { ANSWER_MODE } from "../game/answers";
 import { ISSUE_CODE, type IssueCode } from "./issues";
 import { lintLibrary } from "./lint";
 import type { Blocklist, ContentPrompt, DeckFile } from "./schema";
@@ -113,6 +114,28 @@ describe("lintLibrary", () => {
     it("applies the dare rule to the Hinglish line too", () => {
       const dare = prompt(DECK_ID.GROUP_NORMAL, { type: PROMPT_TYPE.DARE, text: "Hop on one leg for ten seconds.", hinglish: "Kya tum ek pair par kud sakte ho?" });
       expect(codes([file(DECK_ID.GROUP_NORMAL, dare)])).toEqual([ISSUE_CODE.DARE_IS_QUESTION]);
+    });
+  });
+
+  describe("answer options", () => {
+    const normal = DECK_ID.FRIENDS_NORMAL;
+    const single = (...pairs: [string, string][]) => ({ mode: ANSWER_MODE.SINGLE, options: pairs.map(([text, hinglish]) => ({ text, hinglish })) });
+
+    it("allows them on truths only", () => {
+      const answer = single(["Tea", "Chai"], ["Coffee", "Coffee"]);
+      expect(codes([file(normal, prompt(normal, { answer }))])).toEqual([]);
+      const dare = prompt(normal, { type: PROMPT_TYPE.DARE, text: "Hop on one leg for ten seconds.", answer });
+      expect(codes([file(normal, dare)])).toEqual([ISSUE_CODE.ANSWER_ON_DARE]);
+    });
+
+    it("rejects options that read the same, in either language", () => {
+      const answer = single(["Tea", "Chai"], ["Coffee", "chai"]);
+      expect(codes([file(normal, prompt(normal, { answer }))])).toEqual([ISSUE_CODE.DUPLICATE_OPTION]);
+    });
+
+    it("holds options to the blocklists", () => {
+      expect(codes([file(normal, prompt(normal, { answer: single(["A password", "Chai"], ["Coffee", "Coffee"]) }))])).toEqual([ISSUE_CODE.BANNED_TERM]);
+      expect(codes([file(normal, prompt(normal, { answer: single(["Tea", "Chai"], ["Hangover", "Coffee"]) }))])).toEqual([ISSUE_CODE.ADULT_TERM_IN_ALL_AUDIENCE]);
     });
   });
 

@@ -1,3 +1,4 @@
+import type { AnswerSpec } from "./answers";
 import { isDeckAllowed } from "./decks";
 import {
   PROMPT_AUDIENCE,
@@ -26,6 +27,8 @@ export type Prompt = {
   text: string;
   /** The same prompt in Hinglish (Hindi in Roman letters). */
   hinglish: string;
+  /** How a truth is answered on screen; `null` for dares. */
+  answer: AnswerSpec | null;
 };
 
 export type PromptQuery = {

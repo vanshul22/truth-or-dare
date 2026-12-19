@@ -26,7 +26,7 @@ export const roomSettingsSchema = z.strictObject({
   spinLength: z.enum(SPIN_LENGTH),
   whoCanSpin: z.enum(WHO_CAN_SPIN),
   passesPerGame: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(5)]),
-  totalTurns: z.union([z.literal(5), z.literal(6), z.literal(10), z.literal(15), z.literal(20), z.literal(30), z.literal(50)]),
+  totalTurns: z.union([z.literal(4), z.literal(6), z.literal(10), z.literal(16), z.literal(20), z.literal(30), z.literal(50)]),
   skipsPerGame: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(5), z.literal(SKIP_UNLIMITED)]),
   respinsPerTurn: z.number().int().min(0).max(3),
   /** Seconds the player has to do a prompt; 0 = no timer. The host decides what happens at zero. */

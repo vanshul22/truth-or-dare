@@ -90,11 +90,18 @@ export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Pro
     >
       {spinner ? (
         <div className="spinner-matchup" aria-label="Who spins and who is picked">
-          <Contender player={spinner} role="Spins" />
-          <span aria-hidden="true" className="font-display text-lg font-extrabold text-muted">
-            vs
-          </span>
-          <Contender player={target} role="Picked" />
+          {target && target.id === spinner.id ? (
+            // The spin can land on the person who spun: show them once, not as their own opponent.
+            <Contender player={spinner} role="Spun and picked" />
+          ) : (
+            <>
+              <Contender player={spinner} role="Spins" />
+              <span aria-hidden="true" className="font-display text-lg font-extrabold text-muted">
+                vs
+              </span>
+              <Contender player={target} role="Picked" />
+            </>
+          )}
         </div>
       ) : null}
       <div className="spinner-fit">

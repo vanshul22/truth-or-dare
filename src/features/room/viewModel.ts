@@ -26,8 +26,14 @@ export const bySeat = (players: readonly PublicPlayer[]): PublicPlayer[] => [...
 
 export const initialOf = (nickname: string): string => Array.from(nickname.trim())[0]?.toUpperCase() ?? "?";
 
-/** Sixteen player colours spread around the colour wheel (the server hands out 0..15). */
-export const playerHue = (color: number): number => Math.round((((color % 16) + 16) % 16) * 22.5 + 8) % 360;
+/**
+ * Where each of the server's colour numbers (0..15, handed out in order) sits on the sixteen-step colour wheel.
+ * Walking the wheel in order made the first players all red and orange; this order keeps each new player as
+ * far as possible from the ones before.
+ */
+const HUE_STEPS = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15] as const;
+
+export const playerHue = (color: number): number => Math.round((HUE_STEPS[((color % 16) + 16) % 16] ?? 0) * 22.5 + 8) % 360;
 
 /** Why the host cannot start yet, or `null` when they can. */
 export function startBlocker(room: RoomSnapshot): string | null {

@@ -298,7 +298,15 @@
 
 **123. (M8i) How do you stop a second language from becoming a loophole in your content rules?** The lint treats the Hinglish line as a first-class prompt text: the same banned, adult-only and contact lists, the dare-is-not-a-question rule and a "must differ from the English" check all run on it, and the blocklist gained Hindi and Hinglish terms plus a Hindi-abuse category. Without that, a clean English line could carry a Hinglish line that the English word lists would never catch, so the safe-by-default rule would only hold in one language.
 
-**124. (Plan) How would answer options work without breaking a no-scroll game screen?** Options are capped at four short labels so they fit as a 2 x 2 grid on the smallest phone, the answer is a single idempotent command validated by the server (right player, right phase, right mode), and the reveal is a fade that is switched off with motion off. The design costs one extra database write per answered truth, which is why it is a plan with an explicit cost and not a chat-style relay.
+**124. (M8j) How do answer options work without breaking a no-scroll game screen?** They are not on the game screen at all: the picked player opens a bottom sheet. Options are capped at four short labels so they fit as a 2 x 2 grid on a 320 px phone, and the answer is a single idempotent command validated by the server. It costs no extra database write beyond ending the turn, because it travels on the turn's result.
+
+**125. (M8j) Why is an answer not just a chat message?** It has different rules. Only one person may send it, only while their truth is showing, exactly once, and it ends the turn. Putting it on the turn's result gives all of that from the existing turn guards (phase, turn id, "can this device act for that seat") and from command idempotency, and a reconnecting player gets it with the snapshot. A chat message would have needed every one of those checks added back.
+
+**126. (M8j) How do the client and server agree on what a valid answer is?** One pure function, `checkAnswer(spec, input)`, in the shared folder. The button stays disabled until it passes, and the server runs the same function again, because the client is never trusted. The content filter runs only on the server, so the refusal is returned as an error code and shown inside the sheet.
+
+**127. (M8j) What did testing find that the assertions did not?** Screenshots on a 320 px phone showed the language pill split into two halves, because the game screen pads every button class and squeezed the visible part, and the Close button wrapping onto its own row. All checks were green at the time. The tests prove behaviour; a picture is still needed to prove it looks right.
+
+**128. (M8j) Two players reported that everyone looked the same colour. What was wrong?** Each player got the next hue in a list of 16, 22 degrees apart, so the first four were all red to orange. The fix is an order that jumps around the wheel, so any small group is far apart, with no change to what is stored.
 
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |

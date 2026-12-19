@@ -40,7 +40,7 @@ const SIZES = [
 ] as const;
 /** Themes are stress-tested where widths matter most. */
 const THEME_SIZES = SIZES.filter((size) => size.width <= 412 && size.height > size.width);
-const THEME_SCENES = new Set(["landing", "create-1-mode", "create-4-deck", "lobby-host", "lobby-local", "settings-host-game", "in-game", "spinner-wheel-settled", "turn-prompt", "turn-paused"]);
+const THEME_SCENES = new Set(["landing", "create-1-mode", "create-4-deck", "lobby-host", "lobby-local", "settings-host-game", "in-game", "spinner-wheel-settled", "turn-prompt", "turn-paused", "turn-answer-sheet", "turn-answer-reveal"]);
 
 type Finding = { kind: string; detail: string };
 
@@ -101,6 +101,42 @@ function measure(limits: { minTap: number; minField: number; minText: number }):
       if (size < minField) findings.push({ kind: "field-font", detail: `${describe(element)} uses ${size}px` });
     }
   }
+
+  // Two controls must never sit on top of each other. Bars and popovers cover the page on purpose, so only
+  // controls in the same layer are compared (and only the open dialog's, when there is one).
+  const LAYERED = ["fixed", "sticky", "absolute"];
+  const layerOf = (element: Element): Element | null => {
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      if (LAYERED.includes(getComputedStyle(node).position)) return node;
+    }
+    return null;
+  };
+  // What is really on screen: a button scrolled out of a list is clipped away and covers nothing.
+  const UNCLIPPED = "visible";
+  const shownBox = (element: Element) => {
+    const box = element.getBoundingClientRect();
+    let { left, top, right, bottom } = box;
+    for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      const clip = node.getBoundingClientRect();
+      if (style.overflowX !== UNCLIPPED) [left, right] = [Math.max(left, clip.left), Math.min(right, clip.right)];
+      if (style.overflowY !== UNCLIPPED) [top, bottom] = [Math.max(top, clip.top), Math.min(bottom, clip.bottom)];
+    }
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  };
+  const dialog = document.querySelector("dialog[open]");
+  const controls = [...document.querySelectorAll<HTMLElement>("a[href], button, select, textarea")]
+    .filter((element) => visible(element) && element.checkVisibility() && (!dialog || dialog.contains(element)) && getComputedStyle(element).display !== INLINE)
+    .map((element) => ({ element, box: shownBox(element), layer: layerOf(element) }))
+    .filter(({ box }) => box.width > 4 && box.height > 4);
+  controls.forEach((first, index) => {
+    for (const second of controls.slice(index + 1)) {
+      if (first.layer !== second.layer || first.element.contains(second.element) || second.element.contains(first.element)) continue;
+      const wide = Math.min(first.box.right, second.box.right) - Math.max(first.box.left, second.box.left);
+      const tall = Math.min(first.box.bottom, second.box.bottom) - Math.max(first.box.top, second.box.top);
+      if (wide > 2 && tall > 2) findings.push({ kind: "overlap", detail: `${describe(first.element)} and ${describe(second.element)} overlap by ${Math.round(wide)}x${Math.round(tall)}` });
+    }
+  });
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const seen = new Set<Element>();
@@ -196,7 +232,7 @@ async function main(): Promise<number> {
         console.log(`done  ${game.name}`);
       } catch (error) {
         report.push({ scene: game.name, size: "-", theme: "-", finding: { kind: "scene", detail: error instanceof Error ? error.message.split("\n")[0] ?? "failed" : "failed" } });
-        console.log(`FAIL  ${game.name}`);
+        console.log(`FAIL  ${game.name}: ${error instanceof Error ? error.message.slice(0, 900) : "failed"}`);
       }
     }
   } finally {

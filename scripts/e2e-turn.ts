@@ -10,7 +10,7 @@
  * player's turn is skipped by the host; the host leaves, the next player takes over and can pause and resume.
  */
 import { chromium, type Page } from "playwright-core";
-import { appears, BUILD_DIR, checks, createRoom, Link, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT } from "./lib/e2e-kit";
+import { answerButton, answerDialog, appears, BUILD_DIR, checks, createRoom, Link, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 const PHONE = { width: 390, height: 844 };
@@ -59,8 +59,10 @@ async function main(): Promise<number> {
 
     /** The host spins; returns the name of the player who was picked once every device has settled. */
     async function spin(): Promise<string> {
-      await exactButton(page(HOST), "Spin").click();
+      await spinButton(page(HOST)).click();
       await Promise.all(everyone().map(settled));
+      // The wheel can still look settled from the last turn, so wait for the words that name this one.
+      await caption(page(HOST)).filter({ hasText: /was picked\./ }).waitFor({ timeout: 15_000 });
       const text = (await caption(page(HOST)).innerText()).trim();
       return text.replace(/ was picked\.$/, "");
     }
@@ -77,7 +79,7 @@ async function main(): Promise<number> {
           await exactButton(page(picked), "Dare").click();
           await exactButton(page(picked), "Done").click();
         }
-        await exactButton(page(HOST), "Spin").waitFor({ timeout: 8000 });
+        await spinButton(page(HOST)).waitFor({ timeout: 8000 });
       }
       throw new Error(`could not pick anyone but ${avoid}`);
     }
@@ -95,11 +97,11 @@ async function main(): Promise<number> {
     if (!reader) throw new Error("no watcher");
     const languageButton = (p: Page, name: RegExp) => p.getByRole("group", { name: "Prompt language" }).getByRole("button", { name });
     const english = await promptText(reader).innerText();
-    await languageButton(reader, /^Hinglish/).click();
+    await languageButton(reader, /^HI,/).click();
     const flipped = await reader.waitForFunction((was) => document.querySelector("article p")?.textContent !== was, english, { timeout: 5000 }).then(() => true, () => false);
-    record("language: a reader can switch the prompt to Hinglish", flipped && (await languageButton(reader, /^Hinglish/).getAttribute("aria-pressed")) === String(true));
+    record("language: a reader can switch the prompt to Hinglish", flipped && (await languageButton(reader, /^HI,/).getAttribute("aria-pressed")) === String(true));
     record("language: nobody else's prompt changes", (await promptText(target).innerText()) === english);
-    await languageButton(reader, /^English$/).click();
+    await languageButton(reader, /^EN,/).click();
     record("language: switching back restores the English wording", await reader.waitForFunction((was) => document.querySelector("article p")?.textContent === was, english, { timeout: 5000 }).then(() => true, () => false));
     const others = everyone().filter((p) => p !== target && p !== page(HOST));
     record("prompt: the picked player sees Done, Skip (1 left) and Pass", (await appears(exactButton(target, "Done"))) && (await appears(exactButton(target, "Skip (1 left)"))) && (await appears(passButton(target))));
@@ -119,7 +121,7 @@ async function main(): Promise<number> {
     record("skip: at the limit Skip disappears but Pass stays", skipped && (await passButton(target).isVisible()));
     await exactButton(target, "Done").click();
     record("done: everyone sees how the turn ended", (await Promise.all(everyone().map((p) => appears(p.getByText(`${first} did the dare.`))))).every(Boolean));
-    record("done: the next turn waits for the host to spin", await appears(exactButton(page(HOST), "Spin")));
+    record("done: the next turn waits for the host to spin", await appears(spinButton(page(HOST))));
     await button(page(HOST), "Game settings").click();
     record("settings: open again between turns", !(await page(HOST).getByRole("dialog").getByLabel("Deck").isDisabled()));
     await page(HOST).getByRole("dialog").getByRole("button", { name: "Done" }).click();
@@ -139,9 +141,11 @@ async function main(): Promise<number> {
     record("reconnect: the host is told the player is offline and may skip them", (await appears(page(HOST).getByText(`${third} is offline`), 8000)) && (await appears(button(page(HOST), `Skip ${third} now`))));
     links.get(third)?.restore();
     const back = await page(third).getByText(/Reconnecting/).waitFor({ state: "hidden", timeout: 30_000 }).then(() => true, () => false);
-    record("reconnect: the player is back on the same prompt and can finish it", back && (await promptText(page(third)).innerText()) === promptBefore && (await appears(exactButton(page(third), "Done"))));
-    await exactButton(page(third), "Done").click();
-    await appears(exactButton(page(HOST), "Spin"));
+    record("reconnect: the player is back on the same prompt and can finish it", back && (await promptText(page(third)).innerText()) === promptBefore && (await appears(answerButton(page(third)))));
+    await answerButton(page(third)).click();
+    await answerDialog(page(third)).getByRole("button", { name: "I said it out loud" }).click();
+    record("answer: saying it out loud finishes the truth for everyone", (await Promise.all(everyone().map((p) => appears(p.getByText(`${third} answered the truth.`), 8000)))).every(Boolean));
+    await appears(spinButton(page(HOST)));
 
     // --- Round 4: the host skips an offline player ---------------------------------------------------
     const fourth = await spinUntilNot(HOST);
@@ -158,13 +162,13 @@ async function main(): Promise<number> {
     await button(page(HOST), "Leave").click();
     await button(page(HOST), /Tap again/).click();
     record("host: leaving hands the room to the next player straight away", await appears(button(page(heir), "Pause"), 8000));
-    record("host: the new host can spin", await appears(exactButton(page(heir), "Spin")));
+    record("host: the new host can spin", await appears(spinButton(page(heir))));
     await button(page(heir), "Pause").click();
     const pausedSeen = await Promise.all(["Zoya", heir].map((name) => appears(page(name).getByText("The game is paused.").first(), 8000)));
-    const spinCount = await exactButton(page(heir), "Spin").count();
+    const spinCount = await spinButton(page(heir)).count();
     record("pause: everyone is told the game is paused and turn buttons are hidden", pausedSeen.every(Boolean) && spinCount === 0, `seen ${pausedSeen.join(",")}, spin buttons ${spinCount}`);
     await button(page(heir), "Resume").click();
-    record("pause: resuming brings the turn back", await appears(exactButton(page(heir), "Spin")));
+    record("pause: resuming brings the turn back", await appears(spinButton(page(heir))));
   } finally {
     await browser.close();
     site.close();

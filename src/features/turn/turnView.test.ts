@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { ANSWER_MODE } from "../../../shared/game/answers";
 import { PLAYER_KIND, PROMPT_LANGUAGE, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_MODE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN } from "../../../shared/game/enums";
 import { defaultSettings } from "../../../shared/game/settings";
 import type { PublicPlayer, PublicTurn, RoomSnapshot } from "../../../shared/protocol/snapshot";
-import { choicesFor, describeResult, skipLabel, TURN_STEP, turnView } from "./turnView";
+import { choicesFor, describeResult, revealOf, skipLabel, TURN_STEP, turnView } from "./turnView";
 
 const HOST_ID = "a";
 const player = (id: string, seat: number, extra: Partial<PublicPlayer> = {}): PublicPlayer => ({
@@ -27,7 +28,7 @@ const turn = (extra: Partial<PublicTurn> = {}): PublicTurn => ({
   targetId: "b",
   spin: null,
   promptType: PROMPT_TYPE.DARE,
-  prompt: { id: "p1", text: "Do ten jumping jacks.", hinglish: "Das jumping jacks karo.", type: PROMPT_TYPE.DARE },
+  prompt: { id: "p1", text: "Do ten jumping jacks.", hinglish: "Das jumping jacks karo.", type: PROMPT_TYPE.DARE, answer: null },
   skipsLeft: 2,
   passesLeft: 1,
   respinsLeft: 1,
@@ -108,6 +109,14 @@ describe("turnView: who may do what", () => {
     expect(turnView(hostOnly, "b").canSpin).toBe(false);
     expect(turnView(waiting, "c").canSpin).toBe(false);
   });
+  it("tells the host when they would be spinning in someone else's place", () => {
+    const waiting = room({ turn: turn({ phase: TURN_PHASE.AWAITING_SPIN, spinnerId: "b", prompt: null, promptType: null }) });
+    expect(turnView(waiting, "a")).toMatchObject({ canSpin: true, spinningFor: "B" });
+    expect(turnView(waiting, "b")).toMatchObject({ canSpin: true, spinningFor: null });
+    expect(turnView(waiting, "c")).toMatchObject({ canSpin: false, spinningFor: null });
+    expect(turnView({ ...waiting, settings: { ...waiting.settings, whoCanSpin: WHO_CAN_SPIN.HOST } }, "a").spinningFor).toBeNull();
+  });
+
   it("offers Re-spin to the host only while re-spins remain", () => {
     const choosing = room({ turn: turn({ phase: TURN_PHASE.CHOOSING, promptType: null, prompt: null }) });
     expect(turnView(choosing, "a").canRespin).toBe(true);
@@ -135,9 +144,49 @@ describe("turnView: who may do what", () => {
   });
 });
 
+describe("turnView: answering a truth", () => {
+  const options = [
+    { text: "Tea", hinglish: "Chai" },
+    { text: "Coffee", hinglish: "Coffee" },
+  ];
+  const spec = { mode: ANSWER_MODE.SINGLE, options };
+  const truth = () => room({ turn: turn({ promptType: PROMPT_TYPE.TRUTH, prompt: { id: "p2", text: "Tea or coffee?", hinglish: "Chai ya coffee?", type: PROMPT_TYPE.TRUTH, answer: spec } }) });
+  const answered = (picked: typeof options, text: string) => ({
+    turnId: 2,
+    targetId: "b",
+    targetNickname: "Zoya",
+    promptType: PROMPT_TYPE.TRUTH,
+    outcome: TURN_OUTCOME.DONE,
+    answer: { question: { text: "Tea or coffee?", hinglish: "Chai ya coffee?" }, picked, text },
+  });
+
+  it("offers the answer to the picked player only", () => {
+    expect(turnView(truth(), "b")).toMatchObject({ canAnswer: true, answerSpec: spec, promptKey: "3:p2" });
+    expect(turnView(truth(), "a").canAnswer).toBe(false);
+    expect(turnView(truth(), "c").canAnswer).toBe(false);
+  });
+  it("offers it to the device that holds a shared-screen seat", () => {
+    const players = [player("a", 0), player("b", 1, { kind: PLAYER_KIND.LOCAL, controllerId: "a" })];
+    expect(turnView({ ...truth(), players }, "a").canAnswer).toBe(true);
+  });
+  it("offers nothing on a dare, or while paused", () => {
+    expect(turnView(room(), "b")).toMatchObject({ canAnswer: false, answerSpec: null });
+    expect(turnView({ ...truth(), status: ROOM_STATUS.PAUSED }, "b").canAnswer).toBe(false);
+  });
+  it("shows the answer before the next spin, in the reader's wording", () => {
+    const next = room({ turn: turn({ phase: TURN_PHASE.AWAITING_SPIN, prompt: null, promptType: null }), lastResult: answered([options[0]!], "") });
+    expect(turnView(next, "c").reveal).toEqual({ name: "Zoya", question: "Tea or coffee?", answer: "Tea" });
+    expect(turnView(next, "c", PROMPT_LANGUAGE.HINGLISH).reveal).toEqual({ name: "Zoya", question: "Chai ya coffee?", answer: "Chai" });
+  });
+  it("shows typed words as they were written, and hides the last answer once a question is up", () => {
+    expect(revealOf(answered([], "Masala chai"), PROMPT_LANGUAGE.HINGLISH)?.answer).toBe("Masala chai");
+    expect(turnView({ ...truth(), lastResult: answered([], "Masala chai") }, "c").reveal).toBeNull();
+  });
+});
+
 describe("copy", () => {
   it("describes every way a turn can end", () => {
-    const base = { turnId: 1, targetId: "b", targetNickname: "Zoya" };
+    const base = { turnId: 1, targetId: "b", targetNickname: "Zoya", answer: null };
     expect(describeResult({ ...base, promptType: PROMPT_TYPE.DARE, outcome: TURN_OUTCOME.DONE })).toBe("Zoya did the dare.");
     expect(describeResult({ ...base, promptType: PROMPT_TYPE.TRUTH, outcome: TURN_OUTCOME.DONE })).toBe("Zoya answered the truth.");
     expect(describeResult({ ...base, promptType: null, outcome: TURN_OUTCOME.PASSED })).toBe("Zoya passed.");

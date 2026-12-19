@@ -5,6 +5,9 @@ import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
 import { SUPPORT_URL } from "@/components/SiteFooter";
+import { AnswerReveal } from "@/features/turn/AnswerReveal";
+import { revealOf } from "@/features/turn/turnView";
+import { usePrefs } from "@/prefs/usePrefs";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
@@ -22,6 +25,9 @@ const IMAGE_FILE = "truth-or-dare-results.png";
 export function ResultsPanel({ room, me, send }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { prefs } = usePrefs();
+  // The last turn ends the game at once, so its answer is shown here instead of before the next spin.
+  const reveal = revealOf(room.lastResult, prefs.language);
   const ranked = rankPlayers(room.players);
   const places = placesOf(ranked);
   const winners = winnersOf(room.players);
@@ -116,6 +122,12 @@ export function ResultsPanel({ room, me, send }: Props) {
           })}
         </ol>
       </section>
+
+      {reveal ? (
+        <div className="flex justify-center">
+          <AnswerReveal reveal={reveal} />
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap justify-center gap-3">
         <Button onClick={() => void share()} disabled={busy} icon={<Icon icon={ICON.SHARE} />}>

@@ -4,7 +4,7 @@
  * point of view, with dialogs open, a held-back tab, a removed player, and a game in progress.
  */
 import type { Browser, Page } from "playwright-core";
-import { ADULT_CREATE, acceptOathWhenBlocking, createRoom, joinByInvite, newPage, next, open, ROOM_URL_PATTERN, SITE_PORT } from "./e2e-kit";
+import { ADULT_CREATE, acceptOathWhenBlocking, createRoom, joinByInvite, newPage, next, open, ROOM_URL_PATTERN, SITE_PORT, SPIN_BUTTON } from "./e2e-kit";
 
 export type Scene = {
   name: string;
@@ -298,7 +298,7 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
           name: "spinner-wheel-settled",
           page: local,
           enter: async (page) => {
-            await page.getByRole("button", { name: "Spin", exact: true }).click();
+            await page.getByRole("button", { name: SPIN_BUTTON }).click();
             await page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 });
           },
         },
@@ -325,12 +325,12 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
             // Back from the pause, finish this turn, switch the 30 second timer on between turns, and start a timed prompt.
             await page.getByRole("button", { name: "Resume", exact: true }).click();
             await page.getByRole("button", { name: "Done", exact: true }).click();
-            await page.getByRole("button", { name: "Spin", exact: true }).waitFor();
+            await page.getByRole("button", { name: SPIN_BUTTON }).waitFor();
             await page.getByRole("button", { name: "Game settings" }).click();
             const sheet = page.getByRole("dialog");
             await sheet.locator("fieldset", { hasText: "Prompt timer" }).locator("label", { hasText: "30 s" }).first().click();
             await sheet.getByRole("button", { name: "Done" }).click();
-            await page.getByRole("button", { name: "Spin", exact: true }).click();
+            await page.getByRole("button", { name: SPIN_BUTTON }).click();
             await page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 });
             await page.getByRole("button", { name: "Truth", exact: true }).click();
             await page.getByRole("timer").waitFor();
@@ -341,6 +341,28 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
           page: local,
           enter: async (page) => {
             await page.getByText("Time's up!").first().waitFor({ timeout: 45_000 });
+          },
+        },
+        {
+          // The host's device answers for the shared-screen seat that was picked, with the timer already run out.
+          name: "turn-answer-sheet",
+          page: local,
+          enter: async (page) => {
+            await page.getByRole("button", { name: "Answer", exact: true }).click();
+            await page.getByRole("dialog", { name: "Your answer" }).waitFor();
+          },
+        },
+        {
+          name: "turn-answer-reveal",
+          page: local,
+          enter: async (page) => {
+            // Whichever kind of question came up, give the longest answer it takes.
+            const sheet = page.getByRole("dialog", { name: "Your answer" });
+            const box = sheet.getByRole("textbox");
+            if ((await box.count()) > 0) await box.fill("a long answer about my weekend ".repeat(5).slice(0, 140));
+            else await sheet.locator("fieldset label").first().click();
+            await sheet.getByRole("button", { name: "Send answer" }).click();
+            await page.getByRole("region", { name: "Last answer" }).waitFor();
           },
         },
         {

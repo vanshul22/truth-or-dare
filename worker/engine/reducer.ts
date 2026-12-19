@@ -20,6 +20,7 @@ import {
 import { requirePlayer } from "./state";
 import {
   handleChoose,
+  handleAnswer,
   handleDone,
   handleMarkAbsent,
   handlePass,
@@ -70,6 +71,8 @@ function runCommand(run: Run, actor: Player, command: Command): void {
       return handleSkip(run, actor, command);
     case C.TURN_PASS:
       return handlePass(run, actor, command);
+    case C.TURN_ANSWER:
+      return handleAnswer(run, actor, command);
     case C.TURN_DONE:
       return handleDone(run, actor, command);
     case C.TURN_MARK_ABSENT:

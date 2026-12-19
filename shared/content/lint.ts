@@ -74,6 +74,19 @@ export function lintLibrary(files: readonly DeckFile[], blocklist: Blocklist): I
         issues.push(issue(ISSUE_CODE.AUDIENCE_NOT_ALLOWED_IN_DECK, where, `${deck.label} has no 18+ pool: audience must be "all".`));
       }
 
+      if (prompt.answer) {
+        if (prompt.type === PROMPT_TYPE.DARE) issues.push(issue(ISSUE_CODE.ANSWER_ON_DARE, where, "Only truths take answer options."));
+        for (const language of [prompt.answer.options.map((option) => option.text), prompt.answer.options.map((option) => option.hinglish)]) {
+          const plain = language.map(normalizeForComparison);
+          if (new Set(plain).size !== plain.length) issues.push(issue(ISSUE_CODE.DUPLICATE_OPTION, where, "Two answer options read the same."));
+          for (const option of plain) {
+            const blocked = banned.map(({ matchers }) => findTerm(option, matchers)).find((hit) => hit !== undefined);
+            if (blocked !== undefined) issues.push(issue(ISSUE_CODE.BANNED_TERM, where, `An answer option contains "${blocked}", which is never allowed.`));
+            const adult = prompt.audience === PROMPT_AUDIENCE.ALL ? findTerm(option, adultOnly) : undefined;
+            if (adult !== undefined) issues.push(issue(ISSUE_CODE.ADULT_TERM_IN_ALL_AUDIENCE, where, `An answer option contains "${adult}": adult wording belongs in an "adult" prompt.`));
+          }
+        }
+      }
       if (normalizedHinglish === normalized) {
         issues.push(issue(ISSUE_CODE.HINGLISH_SAME_AS_ENGLISH, where, "The Hinglish wording is identical to the English one: translate it."));
       }

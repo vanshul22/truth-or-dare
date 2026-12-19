@@ -27,6 +27,8 @@ export const ERROR_CODE = {
   NO_PROMPTS: "NO_PROMPTS",
   /** A chat message was refused; `details.reason` says why (see `CHAT_REFUSAL`). */
   CHAT_REFUSED: "CHAT_REFUSED",
+  /** A typed or picked answer was refused: wrong shape for the question, a link or a blocked word. */
+  ANSWER_REFUSED: "ANSWER_REFUSED",
 } as const;
 
 export type ErrorCode = ValueOf<typeof ERROR_CODE>;

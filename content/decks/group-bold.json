@@ -83,7 +83,28 @@
       "text": "What is a compliment you secretly want to hear more often?",
       "hinglish": "Kaunsi tareef tum chupke se aur zyada sunna chahte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "About my looks",
+            "hinglish": "Mere looks par"
+          },
+          {
+            "text": "About my work",
+            "hinglish": "Mere kaam par"
+          },
+          {
+            "text": "About my humour",
+            "hinglish": "Mere mazaak par"
+          },
+          {
+            "text": "About my heart",
+            "hinglish": "Mere dil par"
+          }
+        ]
+      }
     },
     {
       "id": "group-bold-t-008",
@@ -191,7 +212,29 @@
       "text": "What are you most insecure about?",
       "hinglish": "Tum sabse zyada kis baat ko lekar insecure ho?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "My looks",
+            "hinglish": "Apne looks"
+          },
+          {
+            "text": "My career",
+            "hinglish": "Apna career"
+          },
+          {
+            "text": "Money",
+            "hinglish": "Paisa"
+          },
+          {
+            "text": "Being left out",
+            "hinglish": "Akela pad jaana"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "group-bold-t-017",
@@ -803,7 +846,28 @@
       "text": "Have you ever lied about your age, or about your number of partners?",
       "hinglish": "Kya tumne kabhi apni umar ya partners ki ginti ke baare mein jhooth bola hai?",
       "tags": [],
-      "rev": 2
+      "rev": 2,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "About my age",
+            "hinglish": "Umar ke baare mein"
+          },
+          {
+            "text": "About partners",
+            "hinglish": "Partners ke baare mein"
+          },
+          {
+            "text": "Both",
+            "hinglish": "Dono"
+          },
+          {
+            "text": "Neither",
+            "hinglish": "Dono nahi"
+          }
+        ]
+      }
     },
     {
       "id": "group-bold-t-038",

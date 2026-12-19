@@ -5,17 +5,17 @@
  *   2. pnpm dev:worker   (needs worker/.dev.vars)
  *   3. pnpm e2e:results
  *
- * The host picks 5 turns in the lobby; two players play them; the screen counts the turns, the game ends by itself,
+ * The host picks 4 turns in the lobby; two players play them; the screen counts the turns, the game ends by itself,
  * both players see the same results with a share button, the room stays open, and the host can play again.
  */
 import { chromium, type Page } from "playwright-core";
-import { appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT } from "./lib/e2e-kit";
+import { answerTruth, appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 const PHONE = { width: 390, height: 844 };
 const HOST = "Riya";
 const GUEST = "Aman";
-const TURNS = 5;
+const TURNS = 4;
 const FIRST_PLACE = "Place 1";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
@@ -56,20 +56,21 @@ async function main(): Promise<number> {
     await button(host, "Start game").click();
     record("setup: the game starts for both", (await Promise.all(both.map((p) => appears(p.getByRole("heading", { name: "The game is on" }))))).every(Boolean));
 
+    let lastAnswer = "";
     for (let turn = 1; turn <= TURNS; turn++) {
       const seen = await Promise.all(both.map((p) => appears(p.getByText(`Turn ${turn} of ${TURNS}`, { exact: true }).first())));
       record(`progress: both screens say Turn ${turn} of ${TURNS}`, seen.every(Boolean));
-      await exactButton(host, "Spin").click();
+      await spinButton(host).click();
       await Promise.all(both.map((p) => caption(p).filter({ hasText: /was picked\./ }).waitFor({ timeout: 15_000 })));
       const picked = (await caption(host).innerText()).trim().replace(/ was picked\.$/, "");
       await exactButton(page(picked), "Truth").click();
-      await appears(exactButton(page(picked), "Done"));
-      await exactButton(page(picked), "Done").click();
-      if (turn < TURNS) await appears(exactButton(host, "Spin"));
+      lastAnswer = await answerTruth(page(picked), `My answer number ${turn}`);
+      if (turn < TURNS) await appears(spinButton(host));
     }
 
     record("end: both players see the results when the last turn is done", (await Promise.all(both.map((p) => appears(p.getByRole("heading", { name: "Game over" }).first(), 10_000)))).every(Boolean));
     if (process.env.E2E_SHOTS) await host.screenshot({ path: `${process.env.E2E_SHOTS}/results-host.png` });
+    record("end: the results still show the answer to the last question", (await Promise.all(both.map((p) => appears(p.getByRole("region", { name: "Last answer" }).getByText(lastAnswer, { exact: true }))))).every(Boolean), lastAnswer);
     const rows = await Promise.all(both.map((p) => p.getByRole("list", { name: "Ranking" }).getByRole("listitem").count()));
     record("end: the ranking lists both players", rows.every((n) => n === 2), `rows ${rows.join(",")}`);
     const verdicts = await Promise.all(both.map((p) => p.getByText(/is the winner!|share the win!|Nobody won this time/).first().innerText().catch(() => "")));

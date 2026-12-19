@@ -251,7 +251,28 @@
       "text": "What is the one thing you would change about yourself if you could change only one?",
       "hinglish": "Agar sirf ek cheez badal sakte apne andar, toh kya badloge?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "My temper",
+            "hinglish": "Mera gussa"
+          },
+          {
+            "text": "My confidence",
+            "hinglish": "Mera confidence"
+          },
+          {
+            "text": "My laziness",
+            "hinglish": "Mera aalas"
+          },
+          {
+            "text": "My overthinking",
+            "hinglish": "Meri overthinking"
+          }
+        ]
+      }
     },
     {
       "id": "friends-bold-t-022",
@@ -347,7 +368,29 @@
       "text": "What is the thing you are most afraid people here think about you?",
       "hinglish": "Yahan ke log tumhare baare mein kya sochte hain, iska tumhe sabse zyada darr kis baat ka hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "That I am boring",
+            "hinglish": "Ki main boring hoon"
+          },
+          {
+            "text": "That I am selfish",
+            "hinglish": "Ki main selfish hoon"
+          },
+          {
+            "text": "That I am fake",
+            "hinglish": "Ki main fake hoon"
+          },
+          {
+            "text": "That I try too hard",
+            "hinglish": "Ki main dikhawa karta hoon"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "friends-bold-t-030",

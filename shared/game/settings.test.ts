@@ -185,10 +185,10 @@ describe("applySettingsPatch", () => {
 
 describe("limitsForTurns", () => {
   it("gives one skip per five turns and one pass per ten, never fewer than one", () => {
-    expect(limitsForTurns(5)).toEqual({ skipsPerGame: 1, passesPerGame: 1 });
+    expect(limitsForTurns(4)).toEqual({ skipsPerGame: 1, passesPerGame: 1 });
     expect(limitsForTurns(6)).toEqual({ skipsPerGame: 1, passesPerGame: 1 });
     expect(limitsForTurns(10)).toEqual({ skipsPerGame: 2, passesPerGame: 1 });
-    expect(limitsForTurns(15)).toEqual({ skipsPerGame: 3, passesPerGame: 2 });
+    expect(limitsForTurns(16)).toEqual({ skipsPerGame: 3, passesPerGame: 2 });
     expect(limitsForTurns(20)).toEqual({ skipsPerGame: 3, passesPerGame: 2 });
     expect(limitsForTurns(30)).toEqual({ skipsPerGame: 5, passesPerGame: 3 });
     expect(limitsForTurns(50)).toEqual({ skipsPerGame: 5, passesPerGame: 5 });
@@ -197,5 +197,11 @@ describe("limitsForTurns", () => {
     for (const turns of TURN_LIMIT_CHOICES) {
       expect(roomSettingsSchema.safeParse({ ...defaultSettings(), totalTurns: turns, ...limitsForTurns(turns) }).success).toBe(true);
     }
+  });
+});
+
+describe("game length choices", () => {
+  it("are all even, so two players always get the same number of turns", () => {
+    expect(TURN_LIMIT_CHOICES.filter((turns) => turns % 2 !== 0)).toEqual([]);
   });
 });

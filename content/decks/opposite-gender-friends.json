@@ -239,7 +239,29 @@
       "text": "What is the biggest red flag for you in any friendship?",
       "hinglish": "Kisi bhi dosti mein tumhare liye sabse badi red flag kya hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Lying",
+            "hinglish": "Jhooth bolna"
+          },
+          {
+            "text": "Gossiping",
+            "hinglish": "Chugli karna"
+          },
+          {
+            "text": "Only calls for help",
+            "hinglish": "Sirf kaam par yaad karna"
+          },
+          {
+            "text": "Jealousy",
+            "hinglish": "Jalan"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "opposite-gender-friends-t-021",
@@ -323,7 +345,28 @@
       "text": "What boundary matters most to you in a close friendship?",
       "hinglish": "Kareebi dosti mein tumhare liye sabse zaroori seema (boundary) kaunsi hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "My privacy",
+            "hinglish": "Meri privacy"
+          },
+          {
+            "text": "My time",
+            "hinglish": "Mera waqt"
+          },
+          {
+            "text": "No flirting",
+            "hinglish": "Flirting nahi"
+          },
+          {
+            "text": "Full honesty",
+            "hinglish": "Poori imaandari"
+          }
+        ]
+      }
     },
     {
       "id": "opposite-gender-friends-t-028",
@@ -359,7 +402,29 @@
       "text": "What do you think makes a friendship between a man and a woman last?",
       "hinglish": "Tumhe kya lagta hai ki ek ladke aur ladki ki dosti ko kya chalaye rakhta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Trust",
+            "hinglish": "Bharosa"
+          },
+          {
+            "text": "Clear boundaries",
+            "hinglish": "Saaf boundaries"
+          },
+          {
+            "text": "Honesty",
+            "hinglish": "Imaandari"
+          },
+          {
+            "text": "Humour",
+            "hinglish": "Hansi mazaak"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "opposite-gender-friends-d-001",
@@ -803,7 +868,29 @@
       "text": "What would make you instantly lose interest in someone in the bedroom?",
       "hinglish": "Bedroom mein aisi kaunsi cheez hai jo tumhe kisi mein ekdum se dilchaspi khatam kara de?",
       "tags": [],
-      "rev": 3
+      "rev": 3,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Bad hygiene",
+            "hinglish": "Safai na rakhna"
+          },
+          {
+            "text": "Being selfish",
+            "hinglish": "Sirf apna sochna"
+          },
+          {
+            "text": "Checking their phone",
+            "hinglish": "Phone dekhte rehna"
+          },
+          {
+            "text": "No chemistry",
+            "hinglish": "Chemistry na hona"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "opposite-gender-friends-t-038",

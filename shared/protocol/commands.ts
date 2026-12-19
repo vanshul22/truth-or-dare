@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OPTIONS_MAX } from "../game/answers";
 import { AVATAR_COUNT } from "../game/constants";
 import { PROMPT_TYPE } from "../game/enums";
 import { settingsPatchSchema } from "../game/settings";
@@ -38,6 +39,13 @@ export const commandSchema = z.discriminatedUnion("type", [
   turnCommand(T.TURN_SKIP),
   turnCommand(T.TURN_PASS),
   turnCommand(T.TURN_DONE),
+  z.strictObject({
+    type: z.literal(T.TURN_ANSWER),
+    cmdId,
+    turnId,
+    choices: z.array(z.number().int().min(0).max(OPTIONS_MAX - 1)).max(OPTIONS_MAX).optional(),
+    text: z.string().max(1000).optional(),
+  }),
   turnCommand(T.TURN_MARK_ABSENT),
 ]);
 

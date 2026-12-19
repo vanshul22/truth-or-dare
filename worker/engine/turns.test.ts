@@ -416,8 +416,8 @@ describe("skip", () => {
 
 describe("game length", () => {
   it("ends the game after the chosen number of turns and keeps the stats for the results", () => {
-    const { game } = startedGame(2, { settings: { totalTurns: 5 } });
-    for (let turn = 1; turn <= 4; turn++) {
+    const { game } = startedGame(2, { settings: { totalTurns: 4 } });
+    for (let turn = 1; turn <= 3; turn++) {
       game.playTurn();
       expect(game.state.status).toBe(ROOM_STATUS.PLAYING);
       expect(game.state.turn).not.toBeNull();
@@ -426,14 +426,14 @@ describe("game length", () => {
     expect(game.state.status).toBe(ROOM_STATUS.ENDED);
     expect(game.state.turn).toBeNull();
     expect(game.state.endedAt).not.toBeNull();
-    expect(game.state.players.reduce((sum, player) => sum + player.stats.done, 0)).toBe(5);
+    expect(game.state.players.reduce((sum, player) => sum + player.stats.done, 0)).toBe(4);
   });
 
   it("reports progress as turns played out of the total", () => {
-    const { game } = startedGame(2, { settings: { totalTurns: 5 } });
-    expect(buildSnapshot(game.state, game.now).progress).toEqual({ played: 0, total: 5 });
+    const { game } = startedGame(2, { settings: { totalTurns: 4 } });
+    expect(buildSnapshot(game.state, game.now).progress).toEqual({ played: 0, total: 4 });
     game.playTurn();
-    expect(buildSnapshot(game.state, game.now).progress).toEqual({ played: 1, total: 5 });
+    expect(buildSnapshot(game.state, game.now).progress).toEqual({ played: 1, total: 4 });
   });
 });
 
@@ -489,6 +489,7 @@ describe("pass and done", () => {
       targetNickname: target.nickname,
       promptType: PROMPT_TYPE.TRUTH,
       outcome: TURN_OUTCOME.DONE,
+      answer: null,
     });
     expect(game.player(target.id).stats).toMatchObject({ turns: 1, truths: 1, done: 1 });
     expect(game.state.turn).toMatchObject({ id: 2, phase: TURN_PHASE.AWAITING_SPIN, spinnerId: target.id });
