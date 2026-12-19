@@ -9,6 +9,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What was your first impression of your partner?",
+      "hinglish": "Apne partner ko dekh kar tumhara pehla impression kya tha?",
       "tags": [],
       "rev": 1
     },
@@ -20,6 +21,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is your favourite memory from your first month together?",
+      "hinglish": "Saath ke pehle mahine ki tumhari favourite yaad kaunsi hai?",
       "tags": [],
       "rev": 1
     },
@@ -31,6 +33,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What song reminds you most of your partner?",
+      "hinglish": "Kaunsa gaana tumhe sabse zyada apne partner ki yaad dilata hai?",
       "tags": [],
       "rev": 1
     },
@@ -42,6 +45,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the first thing you noticed about your partner?",
+      "hinglish": "Apne partner mein tumne sabse pehle kya notice kiya tha?",
       "tags": [],
       "rev": 1
     },
@@ -53,6 +57,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is your partner's most endearing habit?",
+      "hinglish": "Tumhare partner ki sabse pyaari aadat kaunsi hai?",
       "tags": [],
       "rev": 1
     },
@@ -64,6 +69,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What was the first place you went together that felt like a real date?",
+      "hinglish": "Saath mein pehli woh kaunsi jagah thi jahan jaana sach mein date jaisa laga?",
       "tags": [],
       "rev": 1
     },
@@ -75,6 +81,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which nickname for your partner do you like best?",
+      "hinglish": "Apne partner ke liye tumhe kaunsa nickname sabse pasand hai?",
       "tags": [],
       "rev": 1
     },
@@ -86,6 +93,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What was the most nervous moment of your first date?",
+      "hinglish": "Tumhari pehli date ka sabse nervous pal kaunsa tha?",
       "tags": [],
       "rev": 1
     },
@@ -97,6 +105,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is your favourite way to spend a lazy day together?",
+      "hinglish": "Saath mein ek aaram wala din bitane ka tumhara favourite tareeka kya hai?",
       "tags": [],
       "rev": 1
     },
@@ -108,6 +117,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What small thing does your partner do that always makes you laugh?",
+      "hinglish": "Tumhara partner aisi kaunsi chhoti cheez karta hai jo tumhe hamesha hansa deti hai?",
       "tags": [],
       "rev": 1
     },
@@ -119,6 +129,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is one small thing your partner does that makes your whole day better?",
+      "hinglish": "Tumhara partner aisi kaunsi ek chhoti cheez karta hai jisse tumhara poora din accha ho jata hai?",
       "tags": [],
       "rev": 1
     },
@@ -130,6 +141,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "When did you first realise you were falling for your partner?",
+      "hinglish": "Tumhe pehli baar kab laga ki tum apne partner ke pyaar mein pad rahe ho?",
       "tags": [],
       "rev": 1
     },
@@ -141,6 +153,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something your partner taught you that you are grateful for?",
+      "hinglish": "Tumhare partner ne tumhe kaunsi cheez sikhayi jiske liye tum shukraguzar ho?",
       "tags": [],
       "rev": 1
     },
@@ -152,6 +165,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is a moment when you felt really proud of your partner?",
+      "hinglish": "Wo kaunsa pal tha jab tumhe apne partner par sach mein garv hua?",
       "tags": [],
       "rev": 1
     },
@@ -163,6 +177,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is your favourite thing about the way your partner talks to you?",
+      "hinglish": "Tumhara partner tumse jis tarah baat karta hai, usme tumhe sabse zyada kya pasand hai?",
       "tags": [],
       "rev": 1
     },
@@ -174,6 +189,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something you have always wanted to do together but have not yet?",
+      "hinglish": "Wo kaunsi cheez hai jo tum hamesha saath mein karna chahte the par abhi tak nahi ki?",
       "tags": [],
       "rev": 1
     },
@@ -185,6 +201,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the best gift your partner has ever given you, and why?",
+      "hinglish": "Tumhare partner ne tumhe ab tak ka sabse accha gift kya diya hai, aur kyun?",
       "tags": [],
       "rev": 1
     },
@@ -196,6 +213,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the funniest difference between the two of you?",
+      "hinglish": "Tum dono ke beech sabse funny farak kya hai?",
       "tags": [],
       "rev": 1
     },
@@ -207,6 +225,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which of your partner's family members or friends do you admire most, and why?",
+      "hinglish": "Tumhare partner ke parivaar ya doston mein se kiski tum sabse zyada izzat karte ho, aur kyun?",
       "tags": [],
       "rev": 1
     },
@@ -218,6 +237,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most thoughtful thing your partner has done for you?",
+      "hinglish": "Tumhare partner ne tumhare liye sabse soch-samajh kar kya kiya hai?",
       "tags": [],
       "rev": 1
     },
@@ -229,6 +249,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is one thing you want to be better at as a partner?",
+      "hinglish": "Ek partner ke roop mein tum kaunsi ek cheez mein behtar hona chahte ho?",
       "tags": [],
       "rev": 1
     },
@@ -240,6 +261,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What was the hardest time you went through together, and what did it teach you?",
+      "hinglish": "Saath mein tum dono ne sabse mushkil waqt kaunsa dekha, aur usne kya sikhaya?",
       "tags": [],
       "rev": 1
     },
@@ -251,6 +273,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is a fear about the future that you have not fully shared?",
+      "hinglish": "Future ke baare mein aisa kaunsa darr hai jo tumne poori tarah share nahi kiya?",
       "tags": [],
       "rev": 1
     },
@@ -262,6 +285,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something you have been meaning to thank your partner for?",
+      "hinglish": "Aisi kaunsi baat hai jiske liye tum apne partner ko shukriya kehna chahte the?",
       "tags": [],
       "rev": 1
     },
@@ -273,6 +297,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What do you hope your relationship looks like in ten years?",
+      "hinglish": "Tum chahte ho ki das saal baad tumhara rishta kaisa dikhe?",
       "tags": [],
       "rev": 1
     },
@@ -284,6 +309,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something that once hurt you, which you have since forgiven?",
+      "hinglish": "Kabhi tumhe jis baat se dukh hua tha, par ab tumne maaf kar diya, wo kya thi?",
       "tags": [],
       "rev": 1
     },
@@ -295,6 +321,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is a dream of yours that you would like your partner to support more?",
+      "hinglish": "Tumhara kaunsa sapna hai jisme tum chahte ho ki partner aur zyada saath de?",
       "tags": [],
       "rev": 1
     },
@@ -306,6 +333,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What do you think your partner understands about you better than anyone?",
+      "hinglish": "Tumhe lagta hai ki tumhara partner tumhare baare mein kya sabse behtar samajhta hai?",
       "tags": [],
       "rev": 1
     },
@@ -317,6 +345,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is one thing you would change about how you two spend your time?",
+      "hinglish": "Tum dono apna waqt kaise bitate ho usme tum ek cheez kya badalna chahoge?",
       "tags": [],
       "rev": 1
     },
@@ -328,6 +357,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the bravest thing your partner has ever done for you?",
+      "hinglish": "Tumhare partner ne tumhare liye ab tak ka sabse himmat wala kaam kya kiya hai?",
       "tags": [],
       "rev": 1
     },
@@ -339,6 +369,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Say three things you admire about your partner in under thirty seconds.",
+      "hinglish": "Tees second se kam mein apne partner ki teen khoobiyan batao jo tumhe pasand hain.",
       "tags": [],
       "rev": 1
     },
@@ -350,6 +381,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Compliment your partner in the style of a dramatic poet.",
+      "hinglish": "Ek dramatic kavi ke style mein apne partner ki tareef karo.",
       "tags": [],
       "rev": 1
     },
@@ -361,6 +393,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe your partner using only three words, then explain each one.",
+      "hinglish": "Sirf teen shabdon mein apne partner ko describe karo, phir har ek ka matlab samjhao.",
       "tags": [],
       "rev": 1
     },
@@ -372,6 +405,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Draw a quick portrait of your partner in thirty seconds and show it off.",
+      "hinglish": "Tees second mein apne partner ki ek quick tasveer banao aur use dikhao.",
       "tags": [],
       "rev": 1
     },
@@ -383,6 +417,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Sing one line from a love song to your partner.",
+      "hinglish": "Kisi love song ki ek line apne partner ke liye gaao.",
       "tags": [],
       "rev": 1
     },
@@ -394,6 +429,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Act out how the two of you first met, in thirty seconds.",
+      "hinglish": "Tees second mein act karke dikhao ki tum dono pehli baar kaise mile the.",
       "tags": [],
       "rev": 1
     },
@@ -405,6 +441,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell your partner a joke that only the two of you would understand.",
+      "hinglish": "Apne partner ko ek aisa joke sunao jo sirf tum dono samjho.",
       "tags": [],
       "rev": 1
     },
@@ -416,6 +453,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Invent a nickname for your partner and use it for the next three rounds.",
+      "hinglish": "Apne partner ke liye ek naya nickname banao aur agle teen round tak usi se bulao.",
       "tags": [],
       "rev": 1
     },
@@ -427,6 +465,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Do your best impression of your partner and let them rate it.",
+      "hinglish": "Apne partner ki best nakal utaaro aur unhe rate karne do.",
       "tags": [],
       "rev": 1
     },
@@ -438,6 +477,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe your perfect weekend together in exactly three sentences.",
+      "hinglish": "Saath mein apna perfect weekend bilkul teen sentences mein describe karo.",
       "tags": [],
       "rev": 1
     },
@@ -449,6 +489,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Write a two-line poem about your partner and read it out loud.",
+      "hinglish": "Apne partner par do line ki kavita likho aur zor se padho.",
       "tags": [],
       "rev": 1
     },
@@ -460,6 +501,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Hold hands with your partner for the next two rounds.",
+      "hinglish": "Agle do round tak apne partner ka haath thaame raho.",
       "tags": [],
       "rev": 1
     },
@@ -471,6 +513,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Retell the story of your first date as if it were a film trailer.",
+      "hinglish": "Apni pehli date ki kahani film ke trailer ki tarah dobara sunao.",
       "tags": [],
       "rev": 1
     },
@@ -482,6 +525,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Plan a surprise date for the two of you and describe it in detail.",
+      "hinglish": "Apne partner ke liye ek surprise date plan karo aur use detail mein batao.",
       "tags": [],
       "rev": 1
     },
@@ -493,6 +537,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Look into your partner's eyes for fifteen seconds without laughing.",
+      "hinglish": "Apne partner ki aankhon mein pandrah second tak dekho bina hanse.",
       "tags": [],
       "rev": 1
     },
@@ -504,6 +549,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Write a short love note on paper and hand it to your partner.",
+      "hinglish": "Kagaz par ek chhota sa love note likho aur apne partner ko do.",
       "tags": [],
       "rev": 1
     },
@@ -515,6 +561,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Give your partner a sincere thank-you speech for something small they did this week.",
+      "hinglish": "Is hafte kiye gaye kisi chhote kaam ke liye apne partner ko dil se shukriya ka bhashan do.",
       "tags": [],
       "rev": 1
     },
@@ -526,6 +573,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Slow dance with your partner for twenty seconds.",
+      "hinglish": "Apne partner ke saath bees second tak slow dance karo.",
       "tags": [],
       "rev": 1
     },
@@ -537,6 +585,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Say \"I love you\" in three different languages, or invent one.",
+      "hinglish": "\"I love you\" teen alag bhashaon mein bolo, ya koi nayi bhasha banao.",
       "tags": [],
       "rev": 1
     },
@@ -548,6 +597,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell your partner what you would put on the movie poster of your relationship.",
+      "hinglish": "Apne partner ko batao ki tumhare rishte ke movie poster par tum kya likhoge.",
       "tags": [],
       "rev": 1
     },
@@ -559,6 +609,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell your partner one thing you love about them that you have never said out loud.",
+      "hinglish": "Apne partner ko wo ek baat batao jo tumhe unme pasand hai par tumne kabhi zor se nahi kahi.",
       "tags": [],
       "rev": 1
     },
@@ -570,6 +621,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Recreate the moment you first met as a short play with your partner.",
+      "hinglish": "Apne partner ke saath pehli mulaqat ka pal ek chhote natak ki tarah dobara karke dikhao.",
       "tags": [],
       "rev": 1
     },
@@ -581,6 +633,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Give your partner a hug and tell them one thing you are grateful for.",
+      "hinglish": "Apne partner ko gale lagao aur unhe ek cheez batao jiske liye tum shukraguzar ho.",
       "tags": [],
       "rev": 1
     },
@@ -592,6 +645,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Make a promise to your partner and say it like a formal vow.",
+      "hinglish": "Apne partner se ek wada karo aur use kisi aupchaarik kasam ki tarah bolo.",
       "tags": [],
       "rev": 1
     },
@@ -603,6 +657,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Write down a goal the two of you can reach in the next year and read it aloud.",
+      "hinglish": "Ek aisa goal likho jo tum dono agle saal tak pa sakte ho aur use zor se padho.",
       "tags": [],
       "rev": 1
     },
@@ -614,6 +669,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Apologise to your partner for something small and silly from the past, in full theatrical style.",
+      "hinglish": "Beete hue kal ki kisi chhoti aur funny baat ke liye apne partner se poore natakiya andaaz mein maafi maango.",
       "tags": [],
       "rev": 1
     },
@@ -625,6 +681,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Sing a verse of a love song to your partner without laughing, or start again.",
+      "hinglish": "Apne partner ke liye kisi love song ki ek line bina hanse gaao, warna dobara shuru karo.",
       "tags": [],
       "rev": 1
     },
@@ -636,6 +693,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe the moment you knew you wanted a future with your partner.",
+      "hinglish": "Wo pal batao jab tumhe pata chala ki tum apne partner ke saath future chahte ho.",
       "tags": [],
       "rev": 1
     },
@@ -647,6 +705,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell the group something your partner is brilliant at that nobody here knows about.",
+      "hinglish": "Group ko batao ki tumhara partner kis cheez mein kamaal hai jo yahan kisi ko nahi pata.",
       "tags": [],
       "rev": 1
     },
@@ -658,6 +717,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Give your partner a thirty-second hand massage.",
+      "hinglish": "Apne partner ke haathon ki tees second tak massage karo.",
       "tags": [],
       "rev": 1
     }

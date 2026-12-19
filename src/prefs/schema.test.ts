@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PROMPT_LANGUAGE } from "../../shared/game/enums";
 import { APPEARANCE, MOTION, TEXT_SIZE, THEME } from "../theme/constants";
 import { defaultPrefs, isValidPrefs, parsePrefs } from "./schema";
 
@@ -31,6 +32,12 @@ describe("parsePrefs", () => {
     expect(result.textSize).toBe(TEXT_SIZE.LARGE);
     expect(result.motion).toBe(DEFAULTS.motion);
     expect(result.volume).toBe(DEFAULTS.volume);
+  });
+
+  it("starts in English and keeps a saved language, ignoring an unknown one", () => {
+    expect(DEFAULTS.language).toBe(PROMPT_LANGUAGE.ENGLISH);
+    expect(parsePrefs({ language: PROMPT_LANGUAGE.HINGLISH }, DEFAULTS).language).toBe(PROMPT_LANGUAGE.HINGLISH);
+    expect(parsePrefs({ language: "klingon" }, DEFAULTS).language).toBe(PROMPT_LANGUAGE.ENGLISH);
   });
 
   it("fills in fields an older version never saved", () => {

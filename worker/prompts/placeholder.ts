@@ -22,6 +22,7 @@ export function placeholderPrompts(perCombination = 3): Prompt[] {
             audience: info.adultOnly ? PROMPT_AUDIENCE.ADULT : PROMPT_AUDIENCE.ALL,
             minPlayers: 2,
             text: `[placeholder] ${deck} ${type} ${difficulty} #${i}`,
+            hinglish: `[placeholder hinglish] ${deck} ${type} ${difficulty} #${i}`,
           });
         }
         if (info.hasAdultPool) {
@@ -34,6 +35,7 @@ export function placeholderPrompts(perCombination = 3): Prompt[] {
             audience: PROMPT_AUDIENCE.ADULT,
             minPlayers: 2,
             text: `[placeholder] ${deck} ${type} ${difficulty} adult`,
+            hinglish: `[placeholder hinglish] ${deck} ${type} ${difficulty} adult`,
           });
         }
       }

@@ -38,7 +38,7 @@ function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
             finalAngle: turn.spin.finalAngle,
           },
     promptType: turn.promptType,
-    prompt: turn.prompt === null ? null : { id: turn.prompt.id, text: turn.prompt.text, type: turn.prompt.type },
+    prompt: turn.prompt === null ? null : { id: turn.prompt.id, text: turn.prompt.text, hinglish: turn.prompt.hinglish, type: turn.prompt.type },
     skipsLeft: limit === SKIP_UNLIMITED ? null : Math.max(0, limit - skipsUsedBy(state, turn)),
     passesLeft: Math.max(0, state.settings.passesPerGame - passesUsedBy(state, turn)),
     respinsLeft: Math.max(0, state.settings.respinsPerTurn - turn.respinsUsed),

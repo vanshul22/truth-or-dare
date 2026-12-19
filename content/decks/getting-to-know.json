@@ -9,6 +9,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How would your closest friends describe you in three words?",
+      "hinglish": "Aapke sabse kareebi dost aapko teen shabdon mein kaise describe karenge?",
       "tags": [],
       "rev": 1
     },
@@ -20,6 +21,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What does a perfect Sunday look like for you?",
+      "hinglish": "Aapke liye ek perfect Sunday kaisa hota hai?",
       "tags": [],
       "rev": 1
     },
@@ -31,6 +33,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is your favourite cuisine, and can you cook any of it?",
+      "hinglish": "Aapka favourite cuisine kaunsa hai, aur kya aapko usme se kuch banana aata hai?",
       "tags": [],
       "rev": 1
     },
@@ -42,6 +45,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which festival do you enjoy the most, and why?",
+      "hinglish": "Aapko kaunsa tyohaar sabse zyada pasand hai, aur kyun?",
       "tags": [],
       "rev": 1
     },
@@ -53,6 +57,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the best trip you have ever taken?",
+      "hinglish": "Aapki ab tak ki sabse acchi trip kaunsi rahi hai?",
       "tags": [],
       "rev": 1
     },
@@ -64,6 +69,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What do you do to relax after a long week?",
+      "hinglish": "Ek lambe hafte ke baad aap relax hone ke liye kya karte hain?",
       "tags": [],
       "rev": 1
     },
@@ -75,6 +81,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which music or films do you turn to when you want to feel good?",
+      "hinglish": "Accha mehsoos karne ke liye aap kaunsa music ya kaunsi films lagate hain?",
       "tags": [],
       "rev": 1
     },
@@ -86,6 +93,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Are you an early riser or a night owl?",
+      "hinglish": "Aap subah jaldi uthne wale hain ya raat ke ullu?",
       "tags": [],
       "rev": 1
     },
@@ -97,6 +105,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something you are proud of that is not on your profile?",
+      "hinglish": "Aapko kis baat par garv hai jo aapki profile par nahi likhi hai?",
       "tags": [],
       "rev": 1
     },
@@ -108,6 +117,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What was your favourite thing to do as a child?",
+      "hinglish": "Bachpan mein aapko sabse zyada kya karna pasand tha?",
       "tags": [],
       "rev": 1
     },
@@ -119,6 +129,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Who in your life has influenced you the most?",
+      "hinglish": "Aapki zindagi mein kis insaan ne aap par sabse zyada asar dala hai?",
       "tags": [],
       "rev": 1
     },
@@ -130,6 +141,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What does a good day at work or study look like for you?",
+      "hinglish": "Aapke liye kaam ya padhai ka ek accha din kaisa hota hai?",
       "tags": [],
       "rev": 1
     },
@@ -141,6 +153,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How close are you with your family, and how often do you talk?",
+      "hinglish": "Apne parivaar ke kitne kareeb hain aap, aur kitni baar baat hoti hai?",
       "tags": [],
       "rev": 1
     },
@@ -152,6 +165,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which qualities do you value most in a life partner?",
+      "hinglish": "Life partner mein aap kaunsi khoobiyan sabse zyada maanti hain?",
       "tags": [],
       "rev": 1
     },
@@ -163,6 +177,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How do you usually handle disagreements with people you love?",
+      "hinglish": "Jinse pyaar karte hain unke saath asahmati hone par aap aam taur par kaise nipatte hain?",
       "tags": [],
       "rev": 1
     },
@@ -174,6 +189,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What does being supportive of a partner mean to you?",
+      "hinglish": "Aapke liye partner ka saath dena kya hota hai?",
       "tags": [],
       "rev": 1
     },
@@ -185,6 +201,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How do you like to split your time between friends and family?",
+      "hinglish": "Doston aur parivaar ke beech apna waqt aap kaise baantna pasand karte hain?",
       "tags": [],
       "rev": 1
     },
@@ -196,6 +213,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something you are working on improving about yourself?",
+      "hinglish": "Aap khud mein kaunsi cheez sudharne par kaam kar rahe hain?",
       "tags": [],
       "rev": 1
     },
@@ -207,6 +225,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How do you like to celebrate birthdays and special days?",
+      "hinglish": "Aap janmadin aur khaas dinon ko kaise manana pasand karte hain?",
       "tags": [],
       "rev": 1
     },
@@ -218,6 +237,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What role do you think humour plays in a relationship?",
+      "hinglish": "Aapke hisaab se rishte mein humor ki kya bhoomika hoti hai?",
       "tags": [],
       "rev": 1
     },
@@ -229,6 +249,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is a habit of yours that a partner should know about?",
+      "hinglish": "Aapki aisi kaunsi aadat hai jo partner ko pata honi chahiye?",
       "tags": [],
       "rev": 1
     },
@@ -240,6 +261,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How do you feel about travelling together, and where would you go first?",
+      "hinglish": "Saath mein ghoomne ke baare mein aap kya sochte hain, aur sabse pehle kahan jayenge?",
       "tags": [],
       "rev": 1
     },
@@ -251,6 +273,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What does a healthy daily routine look like to you?",
+      "hinglish": "Aapke liye ek sehatmand daily routine kaisa hota hai?",
       "tags": [],
       "rev": 1
     },
@@ -262,6 +285,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Where do you see yourself living in five years?",
+      "hinglish": "Paanch saal baad aap khud ko kahan rehte hue dekhte hain?",
       "tags": [],
       "rev": 1
     },
@@ -273,6 +297,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How do you imagine balancing career and family life?",
+      "hinglish": "Career aur parivaar ki zindagi mein aap santulan kaise banana chahte hain?",
       "tags": [],
       "rev": 1
     },
@@ -284,6 +309,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What are your thoughts on saving, spending and planning money together?",
+      "hinglish": "Saath mein bachat, kharch aur paise ki planning ke baare mein aapke kya vichar hain?",
       "tags": [],
       "rev": 1
     },
@@ -295,6 +321,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How would you like to share household responsibilities?",
+      "hinglish": "Ghar ki zimmedariyan aap kaise baantna chahenge?",
       "tags": [],
       "rev": 1
     },
@@ -306,6 +333,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How involved would you like each family to be in your daily life?",
+      "hinglish": "Aap chahte hain ki dono parivaar aapki rozmarra ki zindagi mein kitne shamil hon?",
       "tags": [],
       "rev": 1
     },
@@ -317,6 +345,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What are your thoughts on having children, and when?",
+      "hinglish": "Bachchon ke baare mein aapke kya vichar hain, aur kab?",
       "tags": [],
       "rev": 1
     },
@@ -328,6 +357,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What would you do if one of you got a great job offer in another city?",
+      "hinglish": "Agar dono mein se kisi ko doosre sheher mein achhi job offer mile, toh aap kya karenge?",
       "tags": [],
       "rev": 1
     },
@@ -339,6 +369,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "How would you like to look after your parents as they grow older?",
+      "hinglish": "Jaise jaise aapke mata-pita bade hon, aap unka dhyaan kaise rakhna chahenge?",
       "tags": [],
       "rev": 1
     },
@@ -350,6 +381,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What are your must-haves and deal-breakers for a marriage?",
+      "hinglish": "Shaadi ke liye aapki must-haves aur deal-breakers kya hain?",
       "tags": [],
       "rev": 1
     },
@@ -361,6 +393,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is one dream you would like to chase together?",
+      "hinglish": "Aisa ek sapna kaunsa hai jise aap saath mein poora karna chahenge?",
       "tags": [],
       "rev": 1
     },
@@ -372,6 +405,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Introduce yourself in one minute the way you would to a friend, not the way you would on a profile.",
+      "hinglish": "Ek minute mein apna introduction aise dein jaise kisi dost ko dete hain, profile par nahi.",
       "tags": [],
       "rev": 1
     },
@@ -383,6 +417,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Share the story behind your name.",
+      "hinglish": "Apne naam ke peeche ki kahani sunayein.",
       "tags": [],
       "rev": 1
     },
@@ -394,6 +429,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell a funny story from your childhood.",
+      "hinglish": "Apne bachpan ki ek funny kahani sunayein.",
       "tags": [],
       "rev": 1
     },
@@ -405,6 +441,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe your hometown in three sentences, as if you were inviting us for a visit.",
+      "hinglish": "Apne shehar ko teen sentences mein aise describe karein jaise hamein ghoomne bula rahe hon.",
       "tags": [],
       "rev": 1
     },
@@ -416,6 +453,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Teach us one word or phrase from your mother tongue.",
+      "hinglish": "Apni matrbhasha ka ek shabd ya vaakyansh hamein sikhayein.",
       "tags": [],
       "rev": 1
     },
@@ -427,6 +465,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe an object that is special to you and tell us why.",
+      "hinglish": "Aapke liye khaas koi cheez describe karein aur batayein ki wo kyun khaas hai.",
       "tags": [],
       "rev": 1
     },
@@ -438,6 +477,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Hum a song that reminds you of home.",
+      "hinglish": "Koi aisa gaana gungunayein jo aapko ghar ki yaad dilata ho.",
       "tags": [],
       "rev": 1
     },
@@ -449,6 +489,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell us about a small kindness you remember from your family.",
+      "hinglish": "Apne parivaar ki koi chhoti si meherbaani jo aapko yaad ho, wo hamein batayein.",
       "tags": [],
       "rev": 1
     },
@@ -460,6 +501,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe your dream holiday as if you were selling it to us.",
+      "hinglish": "Apni dream holiday ko aise describe karein jaise hamein bech rahe hon.",
       "tags": [],
       "rev": 1
     },
@@ -471,6 +513,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Plan a perfect first dinner for the two of you and describe the menu.",
+      "hinglish": "Dono ke liye ek perfect pehle dinner ki planning karein aur menu batayein.",
       "tags": [],
       "rev": 1
     },
@@ -482,6 +525,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe your morning routine in thirty seconds, honestly.",
+      "hinglish": "Tees second mein imaandari se apna subah ka routine batayein.",
       "tags": [],
       "rev": 1
     },
@@ -493,6 +537,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Explain your favourite recipe step by step.",
+      "hinglish": "Apni favourite recipe step by step samjhayein.",
       "tags": [],
       "rev": 1
     },
@@ -504,6 +549,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell us about a time you changed your mind about something important.",
+      "hinglish": "Aisa koi waqt batayein jab aapne kisi zaroori baat par apna mann badla ho.",
       "tags": [],
       "rev": 1
     },
@@ -515,6 +561,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Share one thing you would like a partner to know about your family.",
+      "hinglish": "Apne parivaar ke baare mein ek aisi baat batayein jo aap chahte hain ki partner ko pata ho.",
       "tags": [],
       "rev": 1
     },
@@ -526,6 +573,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe your ideal home in one minute.",
+      "hinglish": "Ek minute mein apne ideal ghar ko describe karein.",
       "tags": [],
       "rev": 1
     },
@@ -537,6 +585,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Give the other person a sincere compliment about something you noticed today.",
+      "hinglish": "Aaj aapne doosre insaan mein jo kuch dekha, uske liye unki dil se tareef karein.",
       "tags": [],
       "rev": 1
     },
@@ -548,6 +597,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell a story about a friend who means a lot to you.",
+      "hinglish": "Ek aise dost ki kahani sunayein jo aapke liye bahut maayne rakhta ho.",
       "tags": [],
       "rev": 1
     },
@@ -559,6 +609,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe a challenge you overcame and what it taught you.",
+      "hinglish": "Koi aisi chunauti batayein jise aapne paar kiya aur usne aapko kya sikhaya.",
       "tags": [],
       "rev": 1
     },
@@ -570,6 +621,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe a typical weekday in your life five years from now.",
+      "hinglish": "Paanch saal baad aapki zindagi ka ek aam hafte ka din kaisa hoga, batayein.",
       "tags": [],
       "rev": 1
     },
@@ -581,6 +633,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Write three lines to your future self about the life you want, and read them out.",
+      "hinglish": "Apne bhavishya ke khud ko teen line likhein jisme aap kaisi zindagi chahte hain, aur use padh kar sunayein.",
       "tags": [],
       "rev": 1
     },
@@ -592,6 +645,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Name three things you would never compromise on and explain each in a sentence.",
+      "hinglish": "Teen aisi cheezein batayein jin par aap kabhi samjhauta nahi karenge aur har ek ko ek vaakya mein samjhayein.",
       "tags": [],
       "rev": 1
     },
@@ -603,6 +657,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell us how you would like to be supported on a stressful day.",
+      "hinglish": "Tanaav bhare din par aap kaise saath paana chahte hain, hamein batayein.",
       "tags": [],
       "rev": 1
     },
@@ -614,6 +669,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Walk us through how you would handle a disagreement about money, step by step.",
+      "hinglish": "Paise ko lekar asahmati ho toh aap use kaise nipatenge, step by step batayein.",
       "tags": [],
       "rev": 1
     },
@@ -625,6 +681,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Share one worry you have about marriage and how you would like to face it.",
+      "hinglish": "Shaadi ko lekar apni ek chinta batayein aur ye ki aap uska saamna kaise karna chahenge.",
       "tags": [],
       "rev": 1
     },
@@ -636,6 +693,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe the atmosphere you want to create in your home.",
+      "hinglish": "Aap apne ghar mein kaisa mahaul banana chahte hain, batayein.",
       "tags": [],
       "rev": 1
     },
@@ -647,6 +705,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell us what a healthy balance between family time and personal time looks like to you.",
+      "hinglish": "Parivaar ke saath waqt aur apne liye waqt ke beech ka accha santulan aapko kaisa lagta hai, batayein.",
       "tags": [],
       "rev": 1
     },
@@ -658,6 +717,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Share, in your own words, what you hope each of you would bring to a marriage.",
+      "hinglish": "Apne shabdon mein batayein ki aap dono se shaadi mein kya laane ki ummeed rakhte hain.",
       "tags": [],
       "rev": 1
     }

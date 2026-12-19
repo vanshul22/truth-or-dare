@@ -18,6 +18,7 @@ function make(deck: DeckId, over: Partial<Prompt> = {}): Prompt {
     audience: info.adultOnly ? PROMPT_AUDIENCE.ADULT : PROMPT_AUDIENCE.ALL,
     minPlayers: 2,
     text: `Prompt ${serial}`,
+    hinglish: `Prompt hinglish ${serial}`,
     ...over,
   };
 }

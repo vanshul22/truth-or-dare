@@ -9,6 +9,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the best compliment a friend has ever given you?",
+      "hinglish": "Kisi dost ne tumhe ab tak ki sabse acchi tareef kya di hai?",
       "tags": [],
       "rev": 1
     },
@@ -20,6 +21,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is your favourite thing about having friends of the opposite gender?",
+      "hinglish": "Opposite gender ke dost hone mein tumhe sabse zyada kya pasand hai?",
       "tags": [],
       "rev": 1
     },
@@ -31,6 +33,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the funniest misunderstanding you have had with a friend?",
+      "hinglish": "Kisi dost ke saath tumhari sabse funny galatfehmi kaunsi rahi hai?",
       "tags": [],
       "rev": 1
     },
@@ -42,6 +45,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "What was the first thing you noticed about someone here when you met them?",
+      "hinglish": "Yahan kisi se milte waqt tumne unme sabse pehle kya notice kiya tha?",
       "tags": [],
       "rev": 1
     },
@@ -53,6 +57,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the best advice a friend has ever given you?",
+      "hinglish": "Kisi dost ne tumhe ab tak ki sabse acchi salah kya di hai?",
       "tags": [],
       "rev": 1
     },
@@ -64,6 +69,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something you wish more people understood about your gender?",
+      "hinglish": "Tumhare gender ke baare mein wo kaunsi baat hai jo tum chahte ho ki zyada log samjhein?",
       "tags": [],
       "rev": 1
     },
@@ -75,6 +81,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most useful thing you have learnt from a friend of the opposite gender?",
+      "hinglish": "Opposite gender ke dost se tumne sabse kaam ki cheez kya seekhi hai?",
       "tags": [],
       "rev": 1
     },
@@ -86,6 +93,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which film or show do you secretly love that your friends tease you about?",
+      "hinglish": "Kaunsi film ya show tumhe chupke se pasand hai jiske liye dost tumhari taang kheenchte hain?",
       "tags": [],
       "rev": 1
     },
@@ -97,6 +105,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which of your hobbies surprises people the most?",
+      "hinglish": "Tumhara kaunsa shauk logon ko sabse zyada hairaan karta hai?",
       "tags": [],
       "rev": 1
     },
@@ -108,6 +117,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the nicest surprise a friend has ever given you?",
+      "hinglish": "Kisi dost ne tumhe ab tak ka sabse acha surprise kya diya hai?",
       "tags": [],
       "rev": 1
     },
@@ -119,6 +129,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is one thing you have always wanted to ask the opposite gender but never dared to?",
+      "hinglish": "Opposite gender se tum kya poochna chahte the par kabhi himmat nahi hui?",
       "tags": [],
       "rev": 1
     },
@@ -130,6 +141,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the biggest misconception about friendships between men and women?",
+      "hinglish": "Ladke aur ladki ki dosti ke baare mein sabse badi galatfehmi kya hai?",
       "tags": [],
       "rev": 1
     },
@@ -141,6 +153,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most awkward moment you have had with a friend of the opposite gender?",
+      "hinglish": "Opposite gender ke dost ke saath tumhara sabse awkward pal kaunsa tha?",
       "tags": [],
       "rev": 1
     },
@@ -152,6 +165,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which quality do you most admire in the friends you trust the most?",
+      "hinglish": "Jin doston par tum sabse zyada bharosa karte ho unki kaunsi khoobi tumhe sabse zyada pasand hai?",
       "tags": [],
       "rev": 1
     },
@@ -163,6 +177,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What would you tell a friend of the opposite gender that you would never tell your friends of the same gender?",
+      "hinglish": "Opposite gender ke dost ko tum aisa kya bataoge jo apne same gender ke doston ko kabhi nahi bataoge?",
       "tags": [],
       "rev": 1
     },
@@ -174,6 +189,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which stereotype about your gender is actually true for you?",
+      "hinglish": "Tumhare gender ke baare mein kaunsa stereotype tumhare liye sach hai?",
       "tags": [],
       "rev": 1
     },
@@ -185,6 +201,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "When did a friend stand up for you when you did not expect it?",
+      "hinglish": "Kab kisi dost ne tumhara saath diya jab tumhe bilkul ummeed nahi thi?",
       "tags": [],
       "rev": 1
     },
@@ -196,6 +213,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most useful thing someone of the opposite gender has taught you?",
+      "hinglish": "Opposite gender ke kisi insaan ne tumhe sabse kaam ki cheez kya sikhayi hai?",
       "tags": [],
       "rev": 1
     },
@@ -207,6 +225,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something you envy about the opposite gender's life?",
+      "hinglish": "Opposite gender ki zindagi mein aisi kaunsi cheez hai jisse tumhe jalan hoti hai?",
       "tags": [],
       "rev": 1
     },
@@ -218,6 +237,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the biggest red flag for you in any friendship?",
+      "hinglish": "Kisi bhi dosti mein tumhare liye sabse badi red flag kya hai?",
       "tags": [],
       "rev": 1
     },
@@ -229,6 +249,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Has a friendship of yours ever changed because of a misunderstanding? What happened?",
+      "hinglish": "Kya kabhi kisi galatfehmi ki wajah se tumhari dosti badal gayi hai? Kya hua tha?",
       "tags": [],
       "rev": 1
     },
@@ -240,6 +261,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something a friend did that hurt your feelings, and did you ever tell them?",
+      "hinglish": "Kisi dost ne aisa kya kiya jisse tumhe bura laga, aur kya tumne use bataya?",
       "tags": [],
       "rev": 1
     },
@@ -251,6 +273,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the one thing you would never forgive in a friend?",
+      "hinglish": "Dost ki wo ek cheez kaunsi hai jo tum kabhi maaf nahi karoge?",
       "tags": [],
       "rev": 1
     },
@@ -262,6 +285,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Which friend here do you rely on most, and what would you do without them?",
+      "hinglish": "Yahan kis dost par tum sabse zyada nirbhar ho, aur uske bina kya karoge?",
       "tags": [],
       "rev": 1
     },
@@ -273,6 +297,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Is there something you have wanted to say to a friend for a long time?",
+      "hinglish": "Kya aisi koi baat hai jo tum kaafi samay se kisi dost se kehna chahte ho?",
       "tags": [],
       "rev": 1
     },
@@ -284,6 +309,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "What do you think people here misjudge about you at first?",
+      "hinglish": "Tumhe lagta hai yahan log shuru mein tumhare baare mein kya galat samajhte hain?",
       "tags": [],
       "rev": 1
     },
@@ -295,6 +321,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What boundary matters most to you in a close friendship?",
+      "hinglish": "Kareebi dosti mein tumhare liye sabse zaroori seema (boundary) kaunsi hai?",
       "tags": [],
       "rev": 1
     },
@@ -306,6 +333,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Have you ever kept a friend's secret that was hard to keep? You do not have to say what it was.",
+      "hinglish": "Kya tumne kabhi dost ka aisa raaz rakha hai jo rakhna mushkil tha? Batana zaroori nahi ki kya tha.",
       "tags": [],
       "rev": 1
     },
@@ -317,6 +345,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the hardest part of staying close to a friend as you both change?",
+      "hinglish": "Jab dono badal rahe ho tab ek dost ke kareeb rehna sabse mushkil kya hai?",
       "tags": [],
       "rev": 1
     },
@@ -328,6 +357,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What do you think makes a friendship between a man and a woman last?",
+      "hinglish": "Tumhe kya lagta hai ki ek ladke aur ladki ki dosti ko kya chalaye rakhta hai?",
       "tags": [],
       "rev": 1
     },
@@ -339,6 +369,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Compliment each person in the group on something that has nothing to do with how they look.",
+      "hinglish": "Group mein har kisi ki tareef karo aisi baat ke liye jiska unki shakal se koi lena dena na ho.",
       "tags": [],
       "rev": 1
     },
@@ -350,6 +381,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Do an impression of the person on your left for one minute.",
+      "hinglish": "Apni baayi taraf baithe insaan ki ek minute tak nakal utaaro.",
       "tags": [],
       "rev": 1
     },
@@ -361,6 +393,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell the group your best dad joke.",
+      "hinglish": "Group ko apna sabse accha dad joke sunao.",
       "tags": [],
       "rev": 1
     },
@@ -372,6 +405,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Describe your closest friend here using only three adjectives.",
+      "hinglish": "Yahan apne sabse kareebi dost ko sirf teen visheshanon (adjectives) mein describe karo.",
       "tags": [],
       "rev": 1
     },
@@ -383,6 +417,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Pretend to be a TV chef and explain how to make a sandwich.",
+      "hinglish": "TV chef ban kar batao ki sandwich kaise banta hai.",
       "tags": [],
       "rev": 1
     },
@@ -394,6 +429,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Do your best impression of a celebrity of the opposite gender.",
+      "hinglish": "Opposite gender ke kisi celebrity ki best nakal utaaro.",
       "tags": [],
       "rev": 1
     },
@@ -405,6 +441,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Give a thirty-second speech about why friendship is great.",
+      "hinglish": "Dosti kitni acchi hoti hai, iss par tees second ka bhashan do.",
       "tags": [],
       "rev": 1
     },
@@ -416,6 +453,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Name three things you appreciate about this group.",
+      "hinglish": "Is group ki teen cheezein batao jinki tum kadar karte ho.",
       "tags": [],
       "rev": 1
     },
@@ -427,6 +465,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell the group the best thing that happened to you this week.",
+      "hinglish": "Is hafte tumhare saath jo sabse acchi cheez hui, group ko batao.",
       "tags": [],
       "rev": 1
     },
@@ -438,6 +477,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Hum the first line of a song and let the group guess it.",
+      "hinglish": "Kisi gaane ki pehli line gungunao aur group ko guess karne do.",
       "tags": [],
       "rev": 1
     },
@@ -449,6 +489,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Swap a scarf, cap or other accessory with someone and wear it for two rounds.",
+      "hinglish": "Kisi ke saath scarf, cap ya koi aur accessory badal lo aur do round tak pehne raho.",
       "tags": [],
       "rev": 1
     },
@@ -460,6 +501,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Read a made-up horoscope in a dramatic voice to the person on your right.",
+      "hinglish": "Apni daayi taraf baithe insaan ko dramatic awaaz mein ek banaya hua rashifal padh kar sunao.",
       "tags": [],
       "rev": 1
     },
@@ -471,6 +513,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Let the group pick a topic and give a one-minute speech on it.",
+      "hinglish": "Group se ek topic chunwao aur uspar ek minute ka bhashan do.",
       "tags": [],
       "rev": 1
     },
@@ -482,6 +525,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Act out, kindly and respectfully, how you think the opposite gender gets ready in the morning.",
+      "hinglish": "Pyaar aur izzat ke saath act karo ki tumhe lagta hai opposite gender subah kaise taiyaar hota hai.",
       "tags": [],
       "rev": 1
     },
@@ -493,6 +537,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Create a secret handshake with a person of your choice and perform it.",
+      "hinglish": "Kisi ek insaan ke saath ek secret handshake banao aur use karke dikhao.",
       "tags": [],
       "rev": 1
     },
@@ -504,6 +549,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Tell a funny story about a friend here without naming them, and let the group guess who.",
+      "hinglish": "Yahan ke kisi dost ke baare mein ek funny kahani naam liye bina sunao aur group ko guess karne do.",
       "tags": [],
       "rev": 1
     },
@@ -515,6 +561,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Give each person here a film title that suits them.",
+      "hinglish": "Yahan har insaan ke liye ek film ka title batao jo unpe suit kare.",
       "tags": [],
       "rev": 1
     },
@@ -526,6 +573,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Do a one-minute stand-up bit about a time you misunderstood a friend.",
+      "hinglish": "Kisi dost ko galat samajhne ke ek waqt par ek minute ka stand-up bit karo.",
       "tags": [],
       "rev": 1
     },
@@ -537,6 +585,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Act out a friendly first meeting between two of the people here.",
+      "hinglish": "Yahan ke do logon ki dostana pehli mulaqat act karke dikhao.",
       "tags": [],
       "rev": 1
     },
@@ -548,6 +597,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Perform a cheer routine for a friend who just got good news.",
+      "hinglish": "Ek aise dost ke liye cheer routine perform karo jise abhi achhi khabar mili ho.",
       "tags": [],
       "rev": 1
     },
@@ -559,6 +609,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Tell the group one thing you admire about each person here.",
+      "hinglish": "Yahan har insaan mein jo ek baat tumhe pasand hai wo group ko batao.",
       "tags": [],
       "rev": 1
     },
@@ -570,6 +621,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Say a heartfelt thank-you to a friend in this group, in front of everyone.",
+      "hinglish": "Is group ke kisi dost ko sabke saamne dil se shukriya kaho.",
       "tags": [],
       "rev": 1
     },
@@ -581,6 +633,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Explain to the group, with a serious face, why you would make the best flatmate ever.",
+      "hinglish": "Seedhe chehre se group ko samjhao ki tum sabse accha flatmate kyun bante ho.",
       "tags": [],
       "rev": 1
     },
@@ -592,6 +645,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Call or message a friend who is not here and tell them one thing you appreciate about them.",
+      "hinglish": "Yahan maujood na ho aise kisi dost ko phone ya message karo aur unhe ek baat batao jiski tum kadar karte ho.",
       "tags": [],
       "rev": 1
     },
@@ -603,6 +657,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Give an honest but kind piece of advice to the person on your left.",
+      "hinglish": "Apni baayi taraf baithe insaan ko imaandaar par pyaari salah do.",
       "tags": [],
       "rev": 1
     },
@@ -614,6 +669,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Describe the most memorable moment of your friendship with someone here.",
+      "hinglish": "Yahan ke kisi ke saath apni dosti ka sabse yaadgaar pal batao.",
       "tags": [],
       "rev": 1
     },
@@ -625,6 +681,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Perform a short skit about two friends who cannot agree on where to eat.",
+      "hinglish": "Do doston ka ek chhota skit perform karo jo ye tay nahi kar pa rahe ki kahan khana khayein.",
       "tags": [],
       "rev": 1
     },
@@ -636,6 +693,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Let the group ask you three questions about friendship, and answer them honestly.",
+      "hinglish": "Group se dosti ke baare mein teen sawaal pucchwao aur imaandari se jawab do.",
       "tags": [],
       "rev": 1
     },
@@ -647,6 +705,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell the group something you learnt from a friend of the opposite gender and act it out.",
+      "hinglish": "Opposite gender ke dost se tumne jo kuch seekha wo group ko batao aur act karke dikhao.",
       "tags": [],
       "rev": 1
     },
@@ -658,6 +717,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Introduce the person on your right to the group as if they were a famous guest.",
+      "hinglish": "Apni daayi taraf baithe insaan ka group ke saamne aise introduction do jaise wo koi mashhoor mehmaan ho.",
       "tags": [],
       "rev": 1
     },
@@ -669,6 +729,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Have you ever fantasised about someone in this group? You do not have to say who.",
+      "hinglish": "Kya tumne kabhi is group ke kisi ke baare mein fantasy ki hai? Naam batana zaroori nahi.",
       "tags": [],
       "rev": 3
     },
@@ -680,6 +741,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is the most seductive thing you have ever done to get someone's attention?",
+      "hinglish": "Kisi ka dhyaan kheenchne ke liye tumne sabse seductive kaam kya kiya hai?",
       "tags": [],
       "rev": 3
     },
@@ -691,6 +753,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is the biggest sexual or dating mistake you have made?",
+      "hinglish": "Tumne sexual ya dating mein sabse badi galti kya ki hai?",
       "tags": [],
       "rev": 3
     },
@@ -702,6 +765,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is the dirtiest thing a friend has ever said to you, and did you flirt back?",
+      "hinglish": "Kisi dost ne tumse ab tak ki sabse dirty baat kya kahi, aur kya tumne bhi flirt kiya?",
       "tags": [],
       "rev": 3
     },
@@ -713,6 +777,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Have you ever hooked up with a friend, or wanted to? What happened?",
+      "hinglish": "Kya tumne kabhi kisi dost ke saath hookup kiya hai ya karna chaha hai? Kya hua?",
       "tags": [],
       "rev": 3
     },
@@ -724,6 +789,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What does your perfect first date look like, and how far does it go by the end of the night?",
+      "hinglish": "Tumhari perfect first date kaisi dikhti hai, aur raat khatam hote hote wo kitni door tak jati hai?",
       "tags": [],
       "rev": 2
     },
@@ -735,6 +801,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What would make you instantly lose interest in someone in the bedroom?",
+      "hinglish": "Bedroom mein aisi kaunsi cheez hai jo tumhe kisi mein ekdum se dilchaspi khatam kara de?",
       "tags": [],
       "rev": 3
     },
@@ -746,6 +813,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is the most embarrassing sexy text you have sent to someone you liked?",
+      "hinglish": "Kisi pasand aaye insaan ko tumne sabse embarrassing sexy text kya bheja hai?",
       "tags": [],
       "rev": 3
     },
@@ -757,6 +825,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is the longest you have waited for a late-night reply, and what did you do in the meantime?",
+      "hinglish": "Raat ko kisi ke reply ka tumne sabse lamba intezaar kitna kiya hai, aur tab tak tum kya karte rahe?",
       "tags": [],
       "rev": 2
     },
@@ -768,6 +837,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is a turn on you have that most people would not expect from you?",
+      "hinglish": "Tumhari aisi kaunsi turn on hai jo zyadatar log tumse ummeed nahi karenge?",
       "tags": [],
       "rev": 3
     },
@@ -779,6 +849,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Tell the group your most embarrassing sexual or romantic story in exactly three sentences.",
+      "hinglish": "Group ko apni sabse embarrassing sexual ya romantic kahani bilkul teen sentences mein sunao.",
       "tags": [],
       "rev": 3
     },
@@ -790,6 +861,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Deliver your dirtiest pick-up line to the room, with full commitment.",
+      "hinglish": "Kamre mein apni sabse dirty pick-up line poore commitment ke saath bolo.",
       "tags": [],
       "rev": 3
     },
@@ -801,6 +873,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Describe your ideal lover, including what you find hottest, as if writing a dating profile.",
+      "hinglish": "Dating profile likhne ki tarah apne ideal lover ko describe karo, usme ye bhi ki tumhe sabse hot kya lagta hai.",
       "tags": [],
       "rev": 3
     },
@@ -812,6 +885,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Act out a first date that ends in a very awkward goodnight, in thirty seconds.",
+      "hinglish": "Tees second mein ek first date act karo jo bahut awkward goodnight par khatam ho.",
       "tags": [],
       "rev": 3
     },
@@ -823,6 +897,7 @@
       "audience": "adult",
       "minPlayers": 3,
       "text": "Whisper something flirty to the person on your left as if you were a film star.",
+      "hinglish": "Film star ki tarah apni baayi taraf baithe insaan ke kaan mein koi flirty baat phusphusao.",
       "tags": [],
       "rev": 3
     },
@@ -834,6 +909,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Give a one-minute dramatic speech about desire in a voice of your choosing.",
+      "hinglish": "Apni pasand ki awaaz mein chaahat (desire) par ek minute ka dramatic bhashan do.",
       "tags": [],
       "rev": 2
     },
@@ -845,6 +921,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Raise a toast to flirting, chemistry and bad decisions, with a speech.",
+      "hinglish": "Flirting, chemistry aur galat faislon ke naam ek bhashan ke saath toast do.",
       "tags": [],
       "rev": 2
     },
@@ -856,6 +933,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Recreate your most awkward flirting moment, then show how you would seduce them now.",
+      "hinglish": "Apna sabse awkward flirt wala pal dobara karo, phir dikhao ki ab tum unhe kaise seduce karoge.",
       "tags": [],
       "rev": 3
     },
@@ -867,6 +945,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Write a short, cheeky erotic poem about a piece of fruit and read it with feeling.",
+      "hinglish": "Kisi phal par ek chhoti si shararati erotic kavita likho aur use dil se padho.",
       "tags": [],
       "rev": 3
     },
@@ -878,6 +957,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Tell the group the worst pick-up line you have ever heard and act out the reaction.",
+      "hinglish": "Ab tak ki sabse buri pick-up line group ko batao aur uska reaction act karke dikhao.",
       "tags": [],
       "rev": 1
     }

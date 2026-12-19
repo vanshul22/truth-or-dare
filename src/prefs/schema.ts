@@ -1,3 +1,4 @@
+import { PROMPT_LANGUAGE, type PromptLanguage } from "../../shared/game/enums";
 import { APPEARANCE, MOTION, TEXT_SIZE, THEME, type Appearance, type Motion, type TextSize, type Theme } from "../theme/constants";
 
 export const VOLUME_MIN = 0;
@@ -13,6 +14,8 @@ export type Prefs = {
   volume: number;
   haptics: boolean;
   textSize: TextSize;
+  /** Which wording of each prompt this device shows. */
+  language: PromptLanguage;
   /** Pre-fill the create wizard with the last game setup. */
   rememberSetup: boolean;
   lastNickname: string;
@@ -35,6 +38,7 @@ const FIELD_CHECKS: { [K in keyof Prefs]: (value: unknown) => value is Prefs[K] 
   volume: (value): value is number => typeof value === "number" && Number.isInteger(value) && value >= VOLUME_MIN && value <= VOLUME_MAX,
   haptics: (value): value is boolean => typeof value === "boolean",
   textSize: oneOf(TEXT_SIZE),
+  language: oneOf(PROMPT_LANGUAGE),
   rememberSetup: (value): value is boolean => typeof value === "boolean",
   lastNickname: (value): value is string => typeof value === "string" && value.length <= NICKNAME_PREF_MAX,
 };
@@ -49,6 +53,7 @@ export function defaultPrefs(prefersReducedMotion: boolean): Prefs {
     volume: 70,
     haptics: true,
     textSize: TEXT_SIZE.NORMAL,
+    language: PROMPT_LANGUAGE.ENGLISH,
     rememberSetup: true,
     lastNickname: "",
   };

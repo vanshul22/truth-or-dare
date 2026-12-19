@@ -41,7 +41,7 @@ export type PublicTurn = {
   spin: { seatIds: string[]; startAt: number; revealAt: number; finalAngle: number } | null;
   promptType: PromptType | null;
   /** The current prompt only; earlier and future prompts are never sent. */
-  prompt: { id: string; text: string; type: PromptType } | null;
+  prompt: { id: string; text: string; hinglish: string; type: PromptType } | null;
   /** `null` means unlimited. */
   skipsLeft: number | null;
   /** Passes the picked player still has for this game. */

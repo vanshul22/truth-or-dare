@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLAYER_KIND, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_MODE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN } from "../../../shared/game/enums";
+import { PLAYER_KIND, PROMPT_LANGUAGE, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_MODE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN } from "../../../shared/game/enums";
 import { defaultSettings } from "../../../shared/game/settings";
 import type { PublicPlayer, PublicTurn, RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { choicesFor, describeResult, skipLabel, TURN_STEP, turnView } from "./turnView";
@@ -27,7 +27,7 @@ const turn = (extra: Partial<PublicTurn> = {}): PublicTurn => ({
   targetId: "b",
   spin: null,
   promptType: PROMPT_TYPE.DARE,
-  prompt: { id: "p1", text: "Do ten jumping jacks.", type: PROMPT_TYPE.DARE },
+  prompt: { id: "p1", text: "Do ten jumping jacks.", hinglish: "Das jumping jacks karo.", type: PROMPT_TYPE.DARE },
   skipsLeft: 2,
   passesLeft: 1,
   respinsLeft: 1,
@@ -127,6 +127,11 @@ describe("turnView: who may do what", () => {
   });
   it("passes the prompt text through", () => {
     expect(turnView(room(), "c")).toMatchObject({ promptType: PROMPT_TYPE.DARE, promptText: "Do ten jumping jacks." });
+  });
+  it("shows the wording in the language this reader picked, and English by default", () => {
+    expect(turnView(room(), "c", PROMPT_LANGUAGE.ENGLISH).promptText).toBe("Do ten jumping jacks.");
+    expect(turnView(room(), "c", PROMPT_LANGUAGE.HINGLISH).promptText).toBe("Das jumping jacks karo.");
+    expect(turnView(room({ turn: null }), "c", PROMPT_LANGUAGE.HINGLISH).promptText).toBeNull();
   });
 });
 

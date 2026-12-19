@@ -9,6 +9,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "What is the biggest secret you have kept from this group?",
+      "hinglish": "Is group se tumne sabse bada raaz kya chhupaya hai?",
       "tags": [],
       "rev": 1
     },
@@ -20,6 +21,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most embarrassing thing you have done at a party?",
+      "hinglish": "Kisi party mein tumne sabse embarrassing kaam kya kiya hai?",
       "tags": [],
       "rev": 1
     },
@@ -31,6 +33,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the weirdest thing you have done when you thought no one was watching?",
+      "hinglish": "Jab tumhe laga ki koi nahi dekh raha, tab tumne sabse ajeeb kya kiya hai?",
       "tags": [],
       "rev": 1
     },
@@ -42,6 +45,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What have you done that you swore you would never do?",
+      "hinglish": "Tumne aisa kya kiya hai jo karne ki tumne kabhi kasam khayi thi ki nahi karoge?",
       "tags": [],
       "rev": 1
     },
@@ -53,6 +57,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Who in this group is the most competitive, and is it you?",
+      "hinglish": "Is group mein sabse competitive kaun hai, aur kya wo tum ho?",
       "tags": [],
       "rev": 1
     },
@@ -64,6 +69,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is your most irrational fear?",
+      "hinglish": "Tumhara sabse bekaar sa darr kaunsa hai?",
       "tags": [],
       "rev": 1
     },
@@ -75,6 +81,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is a compliment you secretly want to hear more often?",
+      "hinglish": "Kaunsi tareef tum chupke se aur zyada sunna chahte ho?",
       "tags": [],
       "rev": 1
     },
@@ -86,6 +93,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the funniest thing you have seen someone get caught doing?",
+      "hinglish": "Kisi ko kya karte hue pakde jaate dekha jo tumne sabse funny paya?",
       "tags": [],
       "rev": 1
     },
@@ -97,6 +105,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most useless thing you have ever bought online?",
+      "hinglish": "Online tumne ab tak ki sabse bekaar cheez kya kharidi hai?",
       "tags": [],
       "rev": 1
     },
@@ -108,6 +117,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is your most embarrassing nickname?",
+      "hinglish": "Tumhara sabse embarrassing nickname kya hai?",
       "tags": [],
       "rev": 1
     },
@@ -119,6 +129,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Who in this group would survive longest in a disaster, and who would be gone first?",
+      "hinglish": "Museebat mein is group mein sabse zyada der tak kaun bachega, aur sabse pehle kaun jayega?",
       "tags": [],
       "rev": 1
     },
@@ -130,6 +141,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most trouble you have been in because of a friend?",
+      "hinglish": "Kisi dost ki wajah se tum sabse badi mushkil mein kab pade?",
       "tags": [],
       "rev": 1
     },
@@ -141,6 +153,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something you pretended not to see to avoid awkwardness?",
+      "hinglish": "Wo kaunsi cheez hai jo tumne awkwardness se bachne ke liye na dekhne ka natak kiya?",
       "tags": [],
       "rev": 1
     },
@@ -152,6 +165,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the biggest lie you have told this year?",
+      "hinglish": "Is saal tumne sabse bada jhooth kaunsa bola hai?",
       "tags": [],
       "rev": 1
     },
@@ -163,6 +177,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Which person here has changed the most since you met them?",
+      "hinglish": "Yahan kis insaan mein tumse milne ke baad se sabse zyada badlaav aaya hai?",
       "tags": [],
       "rev": 1
     },
@@ -174,6 +189,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What are you most insecure about?",
+      "hinglish": "Tum sabse zyada kis baat ko lekar insecure ho?",
       "tags": [],
       "rev": 1
     },
@@ -185,6 +201,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "When did you last feel really jealous, and why?",
+      "hinglish": "Aakhri baar tumhe sach mein jalan kab hui, aur kyun?",
       "tags": [],
       "rev": 1
     },
@@ -196,6 +213,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the biggest risk you have taken, and was it worth it?",
+      "hinglish": "Tumne sabse bada risk kaunsa liya hai, aur kya wo kaam aaya?",
       "tags": [],
       "rev": 1
     },
@@ -207,6 +225,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most awkward conversation you have ever had to have?",
+      "hinglish": "Tumhe ab tak ki sabse awkward baatcheet kaunsi karni padi hai?",
       "tags": [],
       "rev": 1
     },
@@ -218,6 +237,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is a decision of yours that your family still does not understand?",
+      "hinglish": "Tumhara kaunsa faisla hai jo tumhara parivar abhi bhi samajh nahi paya?",
       "tags": [],
       "rev": 1
     },
@@ -229,6 +249,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the worst thing you have done to a friend that they never found out?",
+      "hinglish": "Kisi dost ke saath tumne sabse buri cheez kya ki hai jiska unhe kabhi pata nahi chala?",
       "tags": [],
       "rev": 1
     },
@@ -240,6 +261,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "What do you think this group would be surprised to learn about you?",
+      "hinglish": "Tumhe lagta hai tumhare baare mein kaunsi baat jaanke is group ko hairani hogi?",
       "tags": [],
       "rev": 1
     },
@@ -251,6 +273,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the biggest thing you have lied about to your parents?",
+      "hinglish": "Apne mummy-papa se tumne sabse badi baat par jhooth kya bola hai?",
       "tags": [],
       "rev": 1
     },
@@ -262,6 +285,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most hurtful thing someone has said to you in anger?",
+      "hinglish": "Gusse mein kisi ne tumhe ab tak ki sabse dukh dene wali baat kya boli hai?",
       "tags": [],
       "rev": 1
     },
@@ -273,6 +297,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which moment from your past would you most like to replay differently?",
+      "hinglish": "Apne past ka kaunsa pal tum alag tarah se dobara jeena chahoge?",
       "tags": [],
       "rev": 1
     },
@@ -284,6 +309,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the most embarrassing thing you have done to fit in?",
+      "hinglish": "Ghul-milne ke liye tumne sabse embarrassing kya kiya hai?",
       "tags": [],
       "rev": 1
     },
@@ -295,6 +321,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the biggest thing you regret not doing?",
+      "hinglish": "Kaunsi baat tumhe sabse zyada afsos hai ki tumne nahi ki?",
       "tags": [],
       "rev": 1
     },
@@ -306,6 +333,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which unwritten rule of friendship has someone broken with you?",
+      "hinglish": "Dosti ka kaunsa bina likha rule kisi ne tumhare saath toda hai?",
       "tags": [],
       "rev": 1
     },
@@ -317,6 +345,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the one secret you would be most scared of everyone finding out?",
+      "hinglish": "Wo ek raaz kaunsa hai jiske sabko pata chalne se tum sabse zyada darte ho?",
       "tags": [],
       "rev": 1
     },
@@ -328,6 +357,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the one thing you would never want your family to know about your school or work life?",
+      "hinglish": "Tumhari school ya office ki zindagi ki wo ek baat kaunsi hai jo tum kabhi nahi chahoge ki tumhare ghar walon ko pata chale?",
       "tags": [],
       "rev": 1
     },
@@ -339,6 +369,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Choose a song for the group to dance to, then dance to it for thirty seconds.",
+      "hinglish": "Group ke liye ek gaana chuno, phir tees second tak uspar naacho.",
       "tags": [],
       "rev": 1
     },
@@ -350,6 +381,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Read the back of any product near you in the voice of a dramatic movie narrator.",
+      "hinglish": "Paas rakhe kisi product ke peeche ka likha dramatic movie narrator ki awaaz mein padho.",
       "tags": [],
       "rev": 1
     },
@@ -361,6 +393,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Do ten squats while telling the group about your day.",
+      "hinglish": "Group ko apne din ke baare mein batate hue dus squats karo.",
       "tags": [],
       "rev": 1
     },
@@ -372,6 +405,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Let the group draw something on paper and guess what it is within thirty seconds.",
+      "hinglish": "Group ko kagaz par kuch banane do aur tees second ke andar guess karo ki kya hai.",
       "tags": [],
       "rev": 1
     },
@@ -383,6 +417,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Speak in a made-up language for one minute and let the group translate.",
+      "hinglish": "Ek minute tak kisi banayi hui bhasha mein bolo aur group ko usse translate karne do.",
       "tags": [],
       "rev": 1
     },
@@ -394,6 +429,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Perform a short commercial praising the person on your left as if they were a product.",
+      "hinglish": "Apni baayi taraf baithe insaan ki tareef mein ek chhota sa commercial perform karo jaise wo koi product ho.",
       "tags": [],
       "rev": 1
     },
@@ -405,6 +441,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Come up with a team name and chant for the group and lead it.",
+      "hinglish": "Group ke liye ek team name aur naara socho aur use lead karo.",
       "tags": [],
       "rev": 1
     },
@@ -416,6 +453,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Tell the group what superpower you think each person would have.",
+      "hinglish": "Group ko batao ki tumhe lagta hai har insaan ke paas kaunsi superpower hogi.",
       "tags": [],
       "rev": 1
     },
@@ -427,6 +465,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Do a catwalk with a prop of the group's choosing.",
+      "hinglish": "Group ke chune hue kisi prop ke saath catwalk karo.",
       "tags": [],
       "rev": 1
     },
@@ -438,6 +477,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Pitch a film idea with the people in this group as the cast.",
+      "hinglish": "Is group ke logon ko cast bana kar ek film ka idea pitch karo.",
       "tags": [],
       "rev": 1
     },
@@ -449,6 +489,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Call a friend who is not here and sing them happy birthday.",
+      "hinglish": "Yahan maujood na ho aise kisi dost ko phone karo aur unhe happy birthday gaakar sunao.",
       "tags": [],
       "rev": 1
     },
@@ -460,6 +501,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Do your best impression of every person in the group, one after another.",
+      "hinglish": "Group ke har insaan ki ek ke baad ek best nakal utaaro.",
       "tags": [],
       "rev": 1
     },
@@ -471,6 +513,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Wear something silly chosen by the group for the next three rounds.",
+      "hinglish": "Agle teen round tak group ke chune hue koi funny cheez pehne raho.",
       "tags": [],
       "rev": 1
     },
@@ -482,6 +525,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Recite your favourite poem or song lyrics with dramatic gestures and a straight face.",
+      "hinglish": "Apni favourite kavita ya gaane ke bol dramatic ishaaron aur seedhe chehre ke saath sunao.",
       "tags": [],
       "rev": 1
     },
@@ -493,6 +537,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell the group about a secret talent and prove it right now.",
+      "hinglish": "Group ko apne ek chhupe talent ke baare mein batao aur abhi karke saabit karo.",
       "tags": [],
       "rev": 1
     },
@@ -504,6 +549,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Make a short speech in praise of the person sitting furthest from you.",
+      "hinglish": "Apne se sabse door baithe insaan ki tareef mein ek chhota bhashan do.",
       "tags": [],
       "rev": 1
     },
@@ -515,6 +561,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Do your best street-performer act for one minute using only things nearby.",
+      "hinglish": "Ek minute tak sirf paas ki cheezon se apna best street-performer act karo.",
       "tags": [],
       "rev": 1
     },
@@ -526,6 +573,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Let the group name three words, then tell a story that uses all of them.",
+      "hinglish": "Group se teen shabd lo aur ek aisi kahani sunao jisme teeno aaye.",
       "tags": [],
       "rev": 1
     },
@@ -537,6 +585,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Hold the most dramatic pose you can until your next turn.",
+      "hinglish": "Agli baari aane tak jitni dramatic pose ho sake utni bana ke khade raho.",
       "tags": [],
       "rev": 1
     },
@@ -548,6 +597,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Challenge someone to a staring contest.",
+      "hinglish": "Kisi ko staring contest ki chunauti do.",
       "tags": [],
       "rev": 1
     },
@@ -559,6 +609,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Let the group assign you a character and stay in it for the next five minutes.",
+      "hinglish": "Group se apne liye ek kirdaar chunwao aur agle paanch minute usi mein raho.",
       "tags": [],
       "rev": 1
     },
@@ -570,6 +621,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Put on a one-person play about your most recent embarrassing moment.",
+      "hinglish": "Apne sabse recent embarrassing pal par ek akele insaan ka natak karo.",
       "tags": [],
       "rev": 1
     },
@@ -581,6 +633,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Impersonate a toddler having a tantrum, with sound effects.",
+      "hinglish": "Gussa karte hue bachche ki nakal utaaro, sound effects ke saath.",
       "tags": [],
       "rev": 1
     },
@@ -592,6 +645,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Give a heartfelt speech to an imaginary audience of fans, as a famous person of your choice.",
+      "hinglish": "Kisi mashhoor insaan ban kar, apni pasand ke, kaalpanik fans ke saamne dil se bhashan do.",
       "tags": [],
       "rev": 1
     },
@@ -603,6 +657,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Narrate everything the group does for the next two minutes like a nature documentary.",
+      "hinglish": "Agle do minute tak group jo kuch kare, use nature documentary ki tarah commentary mein sunao.",
       "tags": [],
       "rev": 1
     },
@@ -614,6 +669,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Say something kind about each person while looking right at them, or at the camera.",
+      "hinglish": "Har insaan ki aankhon mein dekhte hue unke baare mein kuch accha kaho, ya camera mein dekhte hue.",
       "tags": [],
       "rev": 1
     },
@@ -625,6 +681,7 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Perform a one-minute interpretive dance of the group's current mood.",
+      "hinglish": "Group ke abhi ke mood par ek minute ka interpretive dance karo.",
       "tags": [],
       "rev": 1
     },
@@ -636,6 +693,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Perform a full opera aria about your lunch, in any language you like.",
+      "hinglish": "Apne lunch par ek poora opera aria gaao, jis bhasha mein chaho.",
       "tags": [],
       "rev": 1
     },
@@ -647,6 +705,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Let the group pick a famous scene and re-enact it with you playing all the characters.",
+      "hinglish": "Group ko ek mashhoor scene chunne do aur use re-enact karo, saare kirdaar khud nibhate hue.",
       "tags": [],
       "rev": 1
     },
@@ -658,6 +717,7 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Pretend to be a plant growing in slow motion for thirty seconds, then bloom dramatically.",
+      "hinglish": "Tees second tak dheemi gati mein ugte paudhe ki tarah natak karo, phir dramatic tareeke se khil jao.",
       "tags": [],
       "rev": 1
     },
@@ -669,6 +729,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is the craziest thing you have done on a night out, and did it end in someone's bed?",
+      "hinglish": "Kisi raat bahar jaakar tumne sabse pagal kaam kya kiya, aur kya wo kisi ke bistar par khatam hua?",
       "tags": [],
       "rev": 3
     },
@@ -680,6 +741,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is the silliest or most scandalous thing you have said while drunk?",
+      "hinglish": "Nashe mein tumne sabse funny ya scandalous baat kya boli hai?",
       "tags": [],
       "rev": 3
     },
@@ -691,6 +753,7 @@
       "audience": "adult",
       "minPlayers": 3,
       "text": "Who in this group do you think has the wildest side in bed? Say who and why, or pass.",
+      "hinglish": "Is group mein bed mein sabse wild kaun hoga, tumhe lagta hai? Naam aur wajah batao, ya pass karo.",
       "tags": [],
       "rev": 3
     },
@@ -702,6 +765,7 @@
       "audience": "adult",
       "minPlayers": 3,
       "text": "What is the most scandalous story you have heard about someone here?",
+      "hinglish": "Yahan ke kisi ke baare mein tumne sabse scandalous kahani kya suni hai?",
       "tags": [],
       "rev": 2
     },
@@ -713,6 +777,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is the juiciest rumour you have started or spread, and was it true?",
+      "hinglish": "Sabse rasili afwaah kaunsi hai jo tumne shuru ya failayi hai, aur kya wo sach thi?",
       "tags": [],
       "rev": 2
     },
@@ -724,6 +789,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is your most awkward or scandalous moment at a wedding?",
+      "hinglish": "Kisi shaadi mein tumhara sabse awkward ya scandalous pal kaunsa tha?",
       "tags": [],
       "rev": 2
     },
@@ -735,6 +801,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Have you ever lied about your age, or about your number of partners?",
+      "hinglish": "Kya tumne kabhi apni umar ya partners ki ginti ke baare mein jhooth bola hai?",
       "tags": [],
       "rev": 2
     },
@@ -746,6 +813,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is the wildest thing you have done on holiday, and how many people know about it?",
+      "hinglish": "Chhutti par tumne sabse wild kya kiya hai, aur kitne logon ko iska pata hai?",
       "tags": [],
       "rev": 2
     },
@@ -757,6 +825,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What is a secret from a night out that you have never shared with this group, and that would make everyone gasp?",
+      "hinglish": "Kisi raat bahar ka wo kaunsa raaz hai jo tumne is group ko kabhi nahi bataya aur jisse sab hairaan reh jayenge?",
       "tags": [],
       "rev": 2
     },
@@ -768,6 +837,7 @@
       "audience": "adult",
       "minPlayers": 3,
       "text": "Which person here do you think has the most hidden wild side, and what would it involve?",
+      "hinglish": "Yahan kis mein tumhe sabse zyada chhupa wild side lagta hai, aur usme kya hoga?",
       "tags": [],
       "rev": 2
     },
@@ -779,6 +849,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Tell the group the funniest or most regrettable thing that happened the morning after a party.",
+      "hinglish": "Party ke agle subah jo sabse funny ya afsos wali baat hui, wo group ko batao.",
       "tags": [],
       "rev": 2
     },
@@ -790,6 +861,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Do an impression of the most dramatic drunk person at the last party you went to.",
+      "hinglish": "Pichli party mein sabse dramatic nashe mein dhut insaan ki nakal utaaro.",
       "tags": [],
       "rev": 2
     },
@@ -801,6 +873,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Tell the group the wildest party story you have, in exactly four sentences.",
+      "hinglish": "Apni sabse wild party ki kahani bilkul chaar sentences mein group ko sunao.",
       "tags": [],
       "rev": 2
     },
@@ -812,6 +885,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Perform your best drunken, flirty walk across the room, with full commitment.",
+      "hinglish": "Poori commitment ke saath kamre mein apni sabse nashili, flirty chaal chal kar dikhao.",
       "tags": [],
       "rev": 2
     },
@@ -823,6 +897,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Demonstrate your sexiest dance move from a party, hips included.",
+      "hinglish": "Party mein jo tumhara sabse sexy dance move hota hai wo kamar hilate hue dikhao.",
       "tags": [],
       "rev": 3
     },
@@ -834,6 +909,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Give a cheeky, innuendo-filled speech as if you were the best man or maid of honour.",
+      "hinglish": "Best man ya maid of honour ban kar shararati, double meaning wala bhashan do.",
       "tags": [],
       "rev": 2
     },
@@ -845,6 +921,7 @@
       "audience": "adult",
       "minPlayers": 3,
       "text": "Let the group decide a party-trick dare for you, nothing dangerous, and perform it.",
+      "hinglish": "Group se apne liye ek party-trick dare chunwao, kuch khatarnak nahi, aur use karo.",
       "tags": [],
       "rev": 2
     },
@@ -856,6 +933,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Tell the group your most outrageous holiday story, and act out the best bit.",
+      "hinglish": "Group ko apni sabse outrageous chhutti ki kahani sunao aur sabse mazedaar hissa act karke dikhao.",
       "tags": [],
       "rev": 1
     },
@@ -867,6 +945,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Perform a toast in the style of a very drunk uncle at a wedding who has said too much.",
+      "hinglish": "Shaadi mein bahut nashe mein dhut chacha ke style mein toast do jo zyada hi bol gaya ho.",
       "tags": [],
       "rev": 2
     },
@@ -878,6 +957,7 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Lead the group in a chant of your own invention, as if you were at a festival after midnight.",
+      "hinglish": "Aadhi raat ke baad kisi festival ki tarah group ko apne banaye naare mein lead karo.",
       "tags": [],
       "rev": 2
     }

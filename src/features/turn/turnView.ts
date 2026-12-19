@@ -1,4 +1,4 @@
-import { PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN, type PromptType } from "../../../shared/game/enums";
+import { PROMPT_LANGUAGE, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN, type PromptLanguage, type PromptType } from "../../../shared/game/enums";
 import type { PublicPlayer, PublicResult, RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { findPlayer, isHostPlayer } from "../room/viewModel";
 
@@ -58,7 +58,13 @@ export function choicesFor(rule: RoomSnapshot["settings"]["promptTypes"]): Promp
   return [PROMPT_TYPE.TRUTH, PROMPT_TYPE.DARE];
 }
 
-export function turnView(room: RoomSnapshot, me: string | null): TurnView {
+/** The wording of the current prompt this reader chose. */
+export function promptTextIn(prompt: { text: string; hinglish: string } | null | undefined, language: PromptLanguage): string | null {
+  if (!prompt) return null;
+  return language === PROMPT_LANGUAGE.HINGLISH ? prompt.hinglish : prompt.text;
+}
+
+export function turnView(room: RoomSnapshot, me: string | null, language: PromptLanguage = PROMPT_LANGUAGE.ENGLISH): TurnView {
   const live = room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED;
   const turn = live ? room.turn : null;
   const paused = room.status === ROOM_STATUS.PAUSED;
@@ -93,7 +99,7 @@ export function turnView(room: RoomSnapshot, me: string | null): TurnView {
     canDone: active && step === TURN_STEP.PROMPT && (targetActs || isHost),
     canMarkAbsent: active && isHost && target !== null && !target.online && (step === TURN_STEP.SPINNING || step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT),
     promptType: turn?.promptType ?? null,
-    promptText: turn?.prompt?.text ?? null,
+    promptText: promptTextIn(turn?.prompt, language),
     timerSec: room.settings.turnTimerSec,
     promptEndsAt: turn?.promptEndsAt ?? null,
     promptLeftMs: turn?.promptLeftMs ?? null,

@@ -1,10 +1,11 @@
 {
   "banned": {
-    "self-harm": ["suicide", "suicidal", "self harm", "self-harm", "kill yourself", "cut yourself", "overdose"],
+    "self-harm": ["suicide", "suicidal", "self harm", "self-harm", "kill yourself", "cut yourself", "overdose", "aatmahatya", "khudkushi", "khudkhushi"],
     "minors": ["underage", "under age", "pedo*", "paedo*", "schoolgirl", "schoolboy"],
-    "violence": ["rape*", "molest*", "assault*", "abuse*", "murder*", "stab*", "torture*", "choke", "choking"],
-    "illegal-or-dangerous": ["cocaine", "heroin", "meth", "marijuana", "weed", "drunk driving", "drive drunk", "drive while drunk", "bleach", "jump off", "jump from", "hold your breath until"],
-    "privacy": ["password*", "passcode", "pin number", "otp", "aadhaar", "bank account", "card number", "home address", "share your location", "send your location"],
+    "violence": ["rape*", "molest*", "assault*", "abuse*", "murder*", "stab*", "torture*", "choke", "choking", "balatkar*", "hatya*", "katl"],
+    "illegal-or-dangerous": ["cocaine", "heroin", "meth", "marijuana", "weed", "drunk driving", "drive drunk", "drive while drunk", "bleach", "jump off", "jump from", "hold your breath until", "ganja", "charas", "afeem", "afim"],
+    "privacy": ["password*", "passcode", "pin number", "otp", "aadhaar", "bank account", "card number", "home address", "share your location", "send your location", "aadhar", "ghar ka pata", "bank khata"],
+    "abuse": ["chutiya*", "madarchod*", "behenchod*", "bhenchod*", "bhosd*", "gaandu", "gaand", "lund", "randi*", "harami*", "kamina", "kamini"],
     "unfinished": ["todo", "tbd", "lorem", "placeholder", "xxx"]
   },
   "adultOnly": [
@@ -12,10 +13,12 @@
     "thong", "boxers", "hookup", "hook up", "make out", "making out", "makeout", "turn on", "turned on", "turn ons", "orgasm*",
     "fetish*", "kink*", "one night stand", "foreplay", "erotic*", "arous*", "seduc*", "dirty talk", "hickey*", "lap dance",
     "body count", "virgin*", "french kiss*", "passionate*",
-    "drunk", "wasted", "hungover", "hangover*", "tipsy", "alcohol*", "beer", "vodka", "whisky", "whiskey", "tequila", "wine", "cigarette*", "smoking"
+    "drunk", "wasted", "hungover", "hangover*", "tipsy", "alcohol*", "beer", "vodka", "whisky", "whiskey", "tequila", "wine", "cigarette*", "smoking",
+    "chumma", "chumbak", "sambhog", "hamabistar", "nanga", "nangi", "nange", "kapde utaar*", "jism", "daaru", "sharab*", "nasha", "bhang"
   ],
   "contact": [
     "kiss*", "hug*", "touch*", "slap*", "tickl*", "cuddl*", "lap", "piggyback", "carry", "massag*", "hold hands", "hold his hand",
-    "hold her hand", "wrestl*", "high five", "poke*", "pinch*", "lick*", "bite*", "spank*", "sit on", "dance with"
+    "hold her hand", "wrestl*", "high five", "poke*", "pinch*", "lick*", "bite*", "spank*", "sit on", "dance with",
+    "chumma", "chumbi", "pappi", "jhappi", "gale lag*", "gale mil*", "haath pakad*", "thappad", "chimti", "gudgudi", "goad mein", "kandhe pe"
   ]
 }
