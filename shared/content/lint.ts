@@ -51,6 +51,7 @@ export function lintLibrary(files: readonly DeckFile[], blocklist: Blocklist): I
       everything.push({ deck: file.deck, prompt });
       const where = prompt.id;
       const normalized = normalizeForComparison(prompt.text);
+      const normalizedHinglish = normalizeForComparison(prompt.hinglish);
 
       const firstSeen = seenIds.get(prompt.id);
       if (firstSeen !== undefined) {
@@ -73,24 +74,34 @@ export function lintLibrary(files: readonly DeckFile[], blocklist: Blocklist): I
         issues.push(issue(ISSUE_CODE.AUDIENCE_NOT_ALLOWED_IN_DECK, where, `${deck.label} has no 18+ pool: audience must be "all".`));
       }
 
-      for (const { category, matchers } of banned) {
-        const hit = findTerm(normalized, matchers);
-        if (hit !== undefined) issues.push(issue(ISSUE_CODE.BANNED_TERM, where, `Contains "${hit}" (${category}), which is never allowed.`));
+      if (normalizedHinglish === normalized) {
+        issues.push(issue(ISSUE_CODE.HINGLISH_SAME_AS_ENGLISH, where, "The Hinglish wording is identical to the English one: translate it."));
       }
-      if (prompt.audience === PROMPT_AUDIENCE.ALL) {
-        const hit = findTerm(normalized, adultOnly);
-        if (hit !== undefined) {
-          issues.push(issue(ISSUE_CODE.ADULT_TERM_IN_ALL_AUDIENCE, where, `Contains "${hit}": adult wording belongs in an "adult" prompt.`));
+
+      // Both wordings are held to the same rules, so a Hinglish line can never say what the English one may not.
+      for (const { label, text, plain } of [
+        { label: "", text: prompt.text, plain: normalized },
+        { label: " (Hinglish)", text: prompt.hinglish, plain: normalizedHinglish },
+      ]) {
+        for (const { category, matchers } of banned) {
+          const hit = findTerm(plain, matchers);
+          if (hit !== undefined) issues.push(issue(ISSUE_CODE.BANNED_TERM, where, `Contains "${hit}" (${category})${label}, which is never allowed.`));
         }
-      }
-      if (prompt.setting !== PROMPT_SETTING.IN_PERSON) {
-        const hit = findTerm(normalized, contact);
-        if (hit !== undefined) {
-          issues.push(issue(ISSUE_CODE.CONTACT_NEEDS_IN_PERSON, where, `Contains "${hit}": physical prompts must have setting "in-person".`));
+        if (prompt.audience === PROMPT_AUDIENCE.ALL) {
+          const hit = findTerm(plain, adultOnly);
+          if (hit !== undefined) {
+            issues.push(issue(ISSUE_CODE.ADULT_TERM_IN_ALL_AUDIENCE, where, `Contains "${hit}"${label}: adult wording belongs in an "adult" prompt.`));
+          }
         }
-      }
-      if (prompt.type === PROMPT_TYPE.DARE && prompt.text.endsWith("?")) {
-        issues.push(issue(ISSUE_CODE.DARE_IS_QUESTION, where, "A dare is an action, not a question: reword it or make it a truth."));
+        if (prompt.setting !== PROMPT_SETTING.IN_PERSON) {
+          const hit = findTerm(plain, contact);
+          if (hit !== undefined) {
+            issues.push(issue(ISSUE_CODE.CONTACT_NEEDS_IN_PERSON, where, `Contains "${hit}"${label}: physical prompts must have setting "in-person".`));
+          }
+        }
+        if (prompt.type === PROMPT_TYPE.DARE && text.endsWith("?")) {
+          issues.push(issue(ISSUE_CODE.DARE_IS_QUESTION, where, `A dare is an action, not a question${label}: reword it or make it a truth.`));
+        }
       }
     }
   }

@@ -38,7 +38,7 @@ describe("the authored library", () => {
     const library = loadLibrary();
     expect(library).toHaveLength(files.reduce((sum, file) => sum + file.prompts.length, 0));
     for (const prompt of library) {
-      expect(Object.keys(prompt).sort()).toEqual(["audience", "deck", "difficulty", "id", "minPlayers", "setting", "text", "type"]);
+      expect(Object.keys(prompt).sort()).toEqual(["audience", "deck", "difficulty", "hinglish", "id", "minPlayers", "setting", "text", "type"]);
     }
   });
 });

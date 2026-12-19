@@ -25,10 +25,24 @@ const SENTENCES = [
   "When did you last laugh until you cried?",
   "What hobby would you take up with unlimited free time?",
 ];
+const HINGLISH = [
+  "Kal kis country mein shift hona chahoge, aur kyun?",
+  "Tumne pehla concert kaunsa dekha tha?",
+  "Apna perfect aaram wala Sunday detail mein batao.",
+  "Tumhe cycle chalana kisne sikhaya?",
+  "Ek film batao jiske dialogues tumhe shuru se aakhir tak yaad hain.",
+  "Sabse ajeeb cheez kya khayi hai tumne?",
+  "School ka kaunsa subject tumhe dhyaan se padhna chahiye tha?",
+  "Apne sabse yaadgaar birthday cake ke baare mein batao.",
+  "Tumhara superhero naam kya hota?",
+  "Kaunsa ghar ka kaam tumhe chupke se pasand hai?",
+  "Aakhri baar kab itna hase ki aansu aa gaye?",
+  "Unlimited free time mein kaunsa hobby shuru karoge?",
+];
 let counter = 0;
 function prompt(deck: DeckId, overrides: Partial<ContentPrompt> = {}): ContentPrompt {
   counter++;
-  return {
+  const made: ContentPrompt = {
     id: `${deck}-t-${String(counter).padStart(3, "0")}`,
     type: PROMPT_TYPE.TRUTH,
     difficulty: DIFFICULTY.EASY,
@@ -36,10 +50,14 @@ function prompt(deck: DeckId, overrides: Partial<ContentPrompt> = {}): ContentPr
     audience: PROMPT_AUDIENCE.ALL,
     minPlayers: 2,
     text: SENTENCES[counter % SENTENCES.length] ?? "Fallback sentence for the fixtures?",
+    hinglish: HINGLISH[counter % HINGLISH.length] ?? "Fixtures ke liye ek alag sentence hai?",
     tags: [],
     rev: 1,
     ...overrides,
   };
+  // A dare is never phrased as a question, in either wording, unless a test asks for it.
+  if (made.type === PROMPT_TYPE.DARE && overrides.hinglish === undefined) made.hinglish = made.hinglish.replace(/\?$/, ".");
+  return made;
 }
 const file = (deck: DeckId, ...prompts: ContentPrompt[]): DeckFile => ({ deck, prompts });
 const codes = (files: DeckFile[]): IssueCode[] => lintLibrary(files, BLOCKLIST).map((issue) => issue.code);
@@ -47,7 +65,7 @@ const codes = (files: DeckFile[]): IssueCode[] => lintLibrary(files, BLOCKLIST).
 describe("lintLibrary", () => {
   it("passes a clean library", () => {
     const normal = DECK_ID.FRIENDS_NORMAL;
-    expect(codes([file(normal, prompt(normal), prompt(normal, { type: PROMPT_TYPE.DARE, text: "Hop on one leg for ten seconds." }))])).toEqual([]);
+    expect(codes([file(normal, prompt(normal), prompt(normal, { type: PROMPT_TYPE.DARE, text: "Hop on one leg for ten seconds.", hinglish: "Das second tak ek pair par kudo." }))])).toEqual([]);
   });
 
   describe("ids and decks", () => {
@@ -69,6 +87,32 @@ describe("lintLibrary", () => {
     it("rejects a difficulty the deck does not have", () => {
       const extreme = prompt(DECK_ID.FRIENDS_NORMAL, { difficulty: DIFFICULTY.EXTREME });
       expect(codes([file(DECK_ID.FRIENDS_NORMAL, extreme)])).toEqual([ISSUE_CODE.DIFFICULTY_NOT_IN_DECK]);
+    });
+  });
+
+  describe("Hinglish wording", () => {
+    it("rejects a Hinglish line that is the English line again", () => {
+      const same = prompt(DECK_ID.FRIENDS_NORMAL);
+      same.hinglish = same.text;
+      expect(codes([file(DECK_ID.FRIENDS_NORMAL, same)])).toEqual([ISSUE_CODE.HINGLISH_SAME_AS_ENGLISH]);
+    });
+
+    it("holds the Hinglish line to the same blocklists", () => {
+      const normal = DECK_ID.FRIENDS_NORMAL;
+      expect(codes([file(normal, prompt(normal, { hinglish: "Apna password sabko bata do." }))])).toEqual([ISSUE_CODE.BANNED_TERM]);
+      expect(codes([file(normal, prompt(normal, { hinglish: "Apna sabse bura hangover batao." }))])).toEqual([ISSUE_CODE.ADULT_TERM_IN_ALL_AUDIENCE]);
+      expect(codes([file(normal, prompt(normal, { hinglish: "Apne dost ko ek kiss do." }))])).toEqual([ISSUE_CODE.CONTACT_NEEDS_IN_PERSON]);
+    });
+
+    it("says which wording a problem is in", () => {
+      const normal = DECK_ID.FRIENDS_NORMAL;
+      const messages = lintLibrary([file(normal, prompt(normal, { hinglish: "Apna password sabko bata do." }))], BLOCKLIST).map((issue) => issue.message);
+      expect(messages.some((message) => message.includes("(Hinglish)"))).toBe(true);
+    });
+
+    it("applies the dare rule to the Hinglish line too", () => {
+      const dare = prompt(DECK_ID.GROUP_NORMAL, { type: PROMPT_TYPE.DARE, text: "Hop on one leg for ten seconds.", hinglish: "Kya tum ek pair par kud sakte ho?" });
+      expect(codes([file(DECK_ID.GROUP_NORMAL, dare)])).toEqual([ISSUE_CODE.DARE_IS_QUESTION]);
     });
   });
 

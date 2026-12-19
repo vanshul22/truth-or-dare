@@ -4,6 +4,7 @@ import { useId } from "react";
 import { ICON } from "@/icons/icons";
 import { usePrefs } from "@/prefs/usePrefs";
 import { VOLUME_MAX, VOLUME_MIN } from "@/prefs/schema";
+import { PROMPT_LANGUAGE, type PromptLanguage } from "../../shared/game/enums";
 import { APPEARANCE, HTML_ATTRIBUTE, MOTION, TEXT_SIZE, THEMES, type Appearance, type Motion, type TextSize, type Theme } from "@/theme/constants";
 import { THEME_DEFINITIONS } from "@/theme/themes";
 import { Button, BUTTON_VARIANT } from "./ui/Button";
@@ -25,6 +26,11 @@ const MOTION_OPTIONS = [
 const TEXT_OPTIONS = [
   { value: TEXT_SIZE.NORMAL, label: "Normal" },
   { value: TEXT_SIZE.LARGE, label: "Large" },
+] as const;
+
+const LANGUAGE_OPTIONS = [
+  { value: PROMPT_LANGUAGE.ENGLISH, label: "English" },
+  { value: PROMPT_LANGUAGE.HINGLISH, label: "Hinglish" },
 ] as const;
 
 function ThemeChoice({ theme, selected, onSelect, groupName }: { theme: Theme; selected: boolean; onSelect: () => void; groupName: string }) {
@@ -70,6 +76,7 @@ export function PreferencesPanel() {
 
       <Segmented<Appearance> label="Appearance" value={prefs.appearance} options={APPEARANCE_OPTIONS} onChange={(appearance) => setPrefs({ appearance })} />
       <Segmented<Motion> label="Motion" value={prefs.motion} options={MOTION_OPTIONS} onChange={(motion) => setPrefs({ motion })} />
+      <Segmented<PromptLanguage> label="Prompt language (English or Hinglish)" value={prefs.language} options={LANGUAGE_OPTIONS} onChange={(language) => setPrefs({ language })} />
       <Segmented<TextSize> label="Text size" value={prefs.textSize} options={TEXT_OPTIONS} onChange={(textSize) => setPrefs({ textSize })} />
 
       <div className="grid gap-1">

@@ -44,6 +44,10 @@ export type PromptTypeRule = ValueOf<typeof PROMPT_TYPE_RULE>;
 export const PROMPT_SETTING = { ANY: "any", IN_PERSON: "in-person", REMOTE: "remote" } as const;
 export type PromptSetting = ValueOf<typeof PROMPT_SETTING>;
 
+/** The two wordings every prompt has. Each player picks one for themselves; it never affects the game. */
+export const PROMPT_LANGUAGE = { ENGLISH: "en", HINGLISH: "hinglish" } as const;
+export type PromptLanguage = ValueOf<typeof PROMPT_LANGUAGE>;
+
 /** `ADULT` prompts are only ever used in 18+ rooms. */
 export const PROMPT_AUDIENCE = { ALL: "all", ADULT: "adult" } as const;
 export type PromptAudience = ValueOf<typeof PROMPT_AUDIENCE>;

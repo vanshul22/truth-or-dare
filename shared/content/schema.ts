@@ -34,6 +34,8 @@ export const contentPromptSchema = z
     audience: z.enum(PROMPT_AUDIENCE),
     minPlayers: z.number().int().min(MIN_PLAYERS).max(HARD_MAX_PLAYERS),
     text: textSchema,
+    /** The same prompt in Hinglish: Hindi written in Roman letters, the way friends text each other. */
+    hinglish: textSchema,
     tags: z.array(z.string().regex(SLUG).max(24)).max(TAGS_MAX),
     /** Bumped whenever the wording changes; the id stays stable so no-repeat history keeps working. */
     rev: z.number().int().min(1),
@@ -73,5 +75,6 @@ export function toEnginePrompt(deck: DeckFile["deck"], prompt: ContentPrompt): P
     audience: prompt.audience,
     minPlayers: prompt.minPlayers,
     text: prompt.text,
+    hinglish: prompt.hinglish,
   };
 }

@@ -15,6 +15,7 @@ One file per deck. Each prompt:
 | `audience` | `all`, or `adult` for the 18+ pool. 18+ decks (Couples Bold) are `adult` throughout; decks with no 18+ pool are `all` throughout. |
 | `minPlayers` | 2–16. Use 3 or more when the prompt refers to "the group", "the person on your left", and so on. |
 | `text` | 12–180 characters, one sentence or two short ones, ends with `.`, `?`, `!` or `…`, no double spaces, no invisible characters. Plain English, no slang that dates quickly. |
+| `hinglish` | The same prompt in Hinglish (Hindi in Roman letters, common English words kept), same length and ending rules as `text`. It must differ from `text` and it is checked against every blocklist too. Say the same thing at the same level of boldness, no more and no less. Prefer the "tum" form with commands and the past tense (`batao`, `tumne kiya`) so it does not depend on the reader's gender; the respectful "aap" suits the matrimony deck. Never use abusive slang, not even jokingly. Bump `rev` when either wording changes. |
 | `tags` | Up to 5 lowercase words joined by hyphens (`night-out`), for future filtering. |
 | `rev` | Starts at 1. Bump it when the wording changes; keep the `id`. |
 
@@ -28,7 +29,8 @@ One file per deck. Each prompt:
 7. **No names.** Prompts address "you", "your partner", "the person on your left", never a specific player.
 8. **Truths invite a story**, not a yes/no. **Dares are doable in one minute** with what is in the room, and have a clear end.
 9. **Difficulty is about social risk, not danger.** Easy is safe with strangers, medium with acquaintances, hard with close friends, extreme with people who already trust each other.
-10. **No near-duplicates.** Rewording a prompt keeps it the same prompt: the check fails at 75% character-trigram similarity between two prompts of the same type, across all decks.
+10. **Two wordings, one prompt.** Every prompt has an English and a Hinglish line; a player reads whichever they chose, so both must pass every rule above. Review them side by side.
+11. **No near-duplicates.** Rewording a prompt keeps it the same prompt: the check fails at 75% character-trigram similarity between two prompts of the same type, across all decks.
 
 ## Checks (`pnpm content:check`)
 Schema, unique ids, id prefix, difficulty belongs to the deck, audience placement per deck, banned terms

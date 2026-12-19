@@ -10,6 +10,7 @@ const valid = {
   audience: PROMPT_AUDIENCE.ALL,
   minPlayers: 2,
   text: "What is your favourite childhood snack?",
+  hinglish: "Bachpan ka tumhara favourite snack kya tha?",
   tags: ["food"],
   rev: 1,
 };
@@ -86,6 +87,7 @@ describe("toEnginePrompt", () => {
       audience: valid.audience,
       minPlayers: valid.minPlayers,
       text: valid.text,
+      hinglish: valid.hinglish,
     });
   });
 });

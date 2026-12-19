@@ -294,6 +294,12 @@
 
 **119. (M8h) Why does a chat preview use a CSS animation instead of a timer?** A timer means state, effects and clean-up, and React's lint rules rightly dislike setting state in effects. A keyframe animation keyed by the message id restarts for every message and ends with the element hidden. With animation switched off (motion Off) the element simply stays hidden, which is the right behaviour for that setting.
 
+**122. (M8i) Why send both languages instead of asking the server for one?** The prompt is about 100 characters, so the second wording adds almost nothing to a message that was already being sent, and it means a player can flip languages instantly and offline-tolerantly. The server still never sends the pool, only the current prompt, and the language choice is a device preference that never reaches the server, so it cannot affect the game state or the free-tier budget.
+
+**123. (M8i) How do you stop a second language from becoming a loophole in your content rules?** The lint treats the Hinglish line as a first-class prompt text: the same banned, adult-only and contact lists, the dare-is-not-a-question rule and a "must differ from the English" check all run on it, and the blocklist gained Hindi and Hinglish terms plus a Hindi-abuse category. Without that, a clean English line could carry a Hinglish line that the English word lists would never catch, so the safe-by-default rule would only hold in one language.
+
+**124. (Plan) How would answer options work without breaking a no-scroll game screen?** Options are capped at four short labels so they fit as a 2 x 2 grid on the smallest phone, the answer is a single idempotent command validated by the server (right player, right phase, right mode), and the reveal is a fade that is switched off with motion off. The design costs one extra database write per answered truth, which is why it is a plan with an explicit cost and not a chat-style relay.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

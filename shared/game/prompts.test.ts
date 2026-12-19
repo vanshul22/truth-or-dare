@@ -13,6 +13,7 @@ const prompt = (overrides: Partial<Prompt> = {}): Prompt => ({
   audience: PROMPT_AUDIENCE.ALL,
   minPlayers: 2,
   text: "Some prompt text",
+  hinglish: "Kuch prompt text",
   ...overrides,
 });
 

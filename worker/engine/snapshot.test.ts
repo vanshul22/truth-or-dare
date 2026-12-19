@@ -47,9 +47,10 @@ describe("buildSnapshot", () => {
     expect(turn.prompt).toEqual({
       id: game.state.turn!.prompt!.id,
       text: game.state.turn!.prompt!.text,
+      hinglish: game.state.turn!.prompt!.hinglish,
       type: PROMPT_TYPE.DARE,
     });
-    expect(Object.keys(turn.prompt!).sort()).toEqual(["id", "text", "type"]);
+    expect(Object.keys(turn.prompt!).sort()).toEqual(["hinglish", "id", "text", "type"]);
   });
 
   it("reports the choosing phase as soon as the reveal time passes, before any input settles it", () => {

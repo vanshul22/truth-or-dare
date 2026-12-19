@@ -24,6 +24,8 @@ export type Prompt = {
   audience: PromptAudience;
   minPlayers: number;
   text: string;
+  /** The same prompt in Hinglish (Hindi in Roman letters). */
+  hinglish: string;
 };
 
 export type PromptQuery = {

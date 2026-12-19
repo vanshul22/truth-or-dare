@@ -5,6 +5,7 @@ import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
 import { DareChip, TruthChip } from "@/components/ui/Chips";
 import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
+import { usePrefs } from "@/prefs/usePrefs";
 import { Choosing, Paused, TurnDone } from "@/illustrations/TurnStates";
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
 import { PROMPT_TYPE, type PromptType } from "../../../shared/game/enums";
@@ -13,6 +14,7 @@ import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "../room/copy";
 import { announcementFor, formatClock, isUrgent, secondsLeft, timerFraction } from "./timerMath";
 import { useCountdown } from "./useCountdown";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { describeResult, passLabel, skipLabel, TURN_STEP, turnView, type TurnView } from "./turnView";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
@@ -68,7 +70,8 @@ function PromptTimer({ view, isHost, name, clockOffsetMs }: { view: TurnView; is
 /** Everything under the spinner: spin, choose, the prompt and what to do with it, and how the last turn ended. */
 export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
   const [busy, setBusy] = useState(false);
-  const view = turnView(room, me);
+  const { prefs } = usePrefs();
+  const view = turnView(room, me, prefs.language);
   const name = view.target?.nickname ?? "";
 
   async function act(command: CommandInput) {
@@ -149,7 +152,8 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
         <article className={`grid w-full gap-1.5 rounded-card border-2 bg-surface p-2.5 text-left sm:gap-2 sm:p-4 ${PROMPT_STYLE[view.promptType].border}`} aria-label={`${view.promptType === PROMPT_TYPE.TRUTH ? "Truth" : "Dare"} for ${name}`}>
           <div className="flex items-center justify-between gap-2">
             {PROMPT_STYLE[view.promptType].chip}
-            <span className="min-w-0 truncate text-sm font-semibold text-muted">For {name}</span>
+            <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold text-muted sm:inline">For {name}</span>
+            <LanguageSwitch />
           </div>
           <p className="prompt-text font-display font-bold leading-snug" data-length={view.promptText.length > LONG_PROMPT_CHARS ? PROMPT_LENGTH.LONG : PROMPT_LENGTH.SHORT} aria-live="polite">
             {view.promptText}
