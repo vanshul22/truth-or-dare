@@ -7,8 +7,11 @@
  *   2. pnpm dev:worker
  *   3. pnpm audit:mobile [screenshot-folder]
  *
+ * Set AUDIT_SCENES to a regular expression (for example "turn|in-game") to visit only the matching scenes.
+ *
  * Checks, per screen and size:
  *   - the page never scrolls sideways;
+ *   - the game screen never scrolls up and down and no zone of it is cut off;
  *   - every button, field, tab and switch is at least 44 x 44 px (inline links in sentences are exempt);
  *   - text boxes use 16 px or more, so iOS does not zoom in when one is focused;
  *   - no visible text is smaller than 12 px;
@@ -69,6 +72,17 @@ function measure(limits: { minTap: number; minField: number; minText: number }):
       .slice(0, 3)
       .map((element) => `${describe(element)} right=${Math.round(element.getBoundingClientRect().right)}`);
     findings.push({ kind: "overflow", detail: `${over}px sideways: ${culprits.join(" | ")}` });
+  }
+
+  // The game screen is exactly one screen: the page never scrolls up and down, and nothing inside it is cut off.
+  const shell = document.querySelector<HTMLElement>(".game-shell");
+  if (shell) {
+    const tall = document.documentElement.scrollHeight - window.innerHeight;
+    if (tall > 1) findings.push({ kind: "game-scroll", detail: `the game screen scrolls by ${tall}px` });
+    for (const zone of shell.querySelectorAll<HTMLElement>(".game-turn, .game-stage")) {
+      const cut = zone.scrollHeight - zone.clientHeight;
+      if (cut > 1) findings.push({ kind: "game-cut-off", detail: `${zone.className.split(" ")[0]} is ${cut}px too tall for its zone` });
+    }
   }
 
   const targets = document.querySelectorAll<HTMLElement>('a[href], button, select, textarea, input:not([type="hidden"]), [role="tab"], summary');
@@ -165,7 +179,9 @@ async function main(): Promise<number> {
     await probe.context().close();
 
     sceneSet = await buildScenes(browser, problems);
+    const only = process.env.AUDIT_SCENES ? new RegExp(process.env.AUDIT_SCENES) : null;
     for (const scene of sceneSet.scenes) {
+      if (only && !only.test(scene.name)) continue;
       try {
         await run(scene);
         console.log(`done  ${scene.name}`);

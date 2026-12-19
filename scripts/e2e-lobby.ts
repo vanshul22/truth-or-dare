@@ -153,6 +153,7 @@ async function main(): Promise<number> {
     const addSeat = async (name: string) => {
       await local.getByLabel("Name", { exact: true }).fill(name);
       await local.getByRole("button", { name: "Add", exact: true }).click();
+      await local.locator("[data-player-name]", { hasText: name }).first().waitFor({ timeout: 8000 });
     };
     await addSeat("Dev");
     await addSeat("Sana");

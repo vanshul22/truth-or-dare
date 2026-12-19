@@ -94,7 +94,13 @@ function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
   return (
     <PhotoContext.Provider value={photoApi}>
       <ConnectionBanner connection={client.connection} problem={client.problem} onDismissProblem={() => controller.dismissProblem()} />
-      <div className="px-4 pb-4 sm:py-4">{room.status === ROOM_STATUS.LOBBY ? <Lobby {...props} /> : <InGame {...props} clockOffsetMs={client.clockOffsetMs} />}</div>
+      {room.status === ROOM_STATUS.LOBBY ? (
+        <div className="px-4 pb-4 sm:py-4">
+          <Lobby {...props} />
+        </div>
+      ) : (
+        <InGame {...props} clockOffsetMs={client.clockOffsetMs} />
+      )}
       <NoticeToasts notices={client.notices} onDismiss={(id) => controller.dismissNotices(id)} />
     </PhotoContext.Provider>
   );

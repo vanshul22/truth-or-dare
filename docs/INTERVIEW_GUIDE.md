@@ -270,6 +270,8 @@
 
 **107. (M8d) How do you hide 18+ options without making it a security feature?** The create page reads one private query parameter and shows the audience step and adult decks only then. It is a discoverability choice, so nobody who does not want 18+ is shown it. The real rules (immutable `isAdult`, attestation, deck lock, adult text only in the Worker) are enforced on the server and unchanged, so knowing the parameter grants nothing the toggle did not already.
 
+**108. (M8d) How do you make a game screen that fits any device without scrolling?** The screen is a four-row grid exactly as tall as the viewport (`dvh`, so mobile browser bars are counted). The one flexible row holds the board, which uses container-query units to become the largest square that fits; the turn zone has a fixed height and centres whatever phase it is showing. Because the zones never resize, the layout cannot jump between phases. On wide screens the grid becomes two columns. The audit enforces it by measuring `scrollHeight` and each zone's overflow at six sizes and six themes.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
