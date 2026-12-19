@@ -64,7 +64,7 @@ export default function RulesPage() {
       </DocSection>
 
       <DocSection title="Decks and 18+ rooms">
-        <p>There are seven decks. Rooms are all-ages unless the host turns on 18+ when creating them.</p>
+        <p>There are several decks. Rooms are all-ages unless the host sets one up as 18+.</p>
         <ul>
           <li>Adult prompts are only used in 18+ rooms, and the Couples (Bold) deck can only be picked there.</li>
           <li>Everyone who joins an 18+ room has to confirm they are 18 or older. This is a self-declaration. We don&apos;t check anyone&apos;s age.</li>

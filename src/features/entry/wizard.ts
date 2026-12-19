@@ -17,6 +17,11 @@ export const WIZARD_STEP = {
 export type WizardStep = (typeof WIZARD_STEP)[keyof typeof WIZARD_STEP];
 export const WIZARD_STEPS: readonly WizardStep[] = Object.values(WIZARD_STEP);
 
+/** The steps a visitor sees. Without the private link parameter there is no audience step: every room is all-ages. */
+export function wizardSteps(adultAccess: boolean): readonly WizardStep[] {
+  return adultAccess ? WIZARD_STEPS : WIZARD_STEPS.filter((step) => step !== WIZARD_STEP.AUDIENCE);
+}
+
 /** Mixed rooms exist on the server but have no screens yet (plan §4), so the wizard offers only these two. */
 export const SELECTABLE_MODES: readonly RoomMode[] = [ROOM_MODE.LOCAL, ROOM_MODE.REMOTE];
 

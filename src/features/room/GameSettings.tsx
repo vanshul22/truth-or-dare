@@ -95,10 +95,9 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
             onChange={(event) => void change({ deck: event.target.value as RoomSettings["deck"] })}
             className="min-h-12 w-full rounded-control border-2 border-border bg-surface px-3 text-base text-text disabled:opacity-50"
           >
-            {DECK_IDS.map((deck) => (
-              <option key={deck} value={deck} disabled={!isDeckAllowed(deck, room.isAdult)}>
+            {DECK_IDS.filter((deck) => isDeckAllowed(deck, room.isAdult)).map((deck) => (
+              <option key={deck} value={deck}>
                 {DECKS[deck].label}
-                {isDeckAllowed(deck, room.isAdult) ? "" : " (18+ rooms only)"}
               </option>
             ))}
           </select>

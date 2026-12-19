@@ -6,18 +6,21 @@ import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
 import { DECK_IDS, type DeckId } from "../../../shared/game/enums";
 import { DECKS } from "../../../shared/game/decks";
-import { DECK_BLURB } from "./copy";
+import { ADULT_DECK_NOTE, DECK_BLURB } from "./copy";
 
-type Props = { selected: DeckId; isAdult: boolean; onSelect: (deck: DeckId) => void };
+type Props = { selected: DeckId; isAdult: boolean; adultAccess: boolean; onSelect: (deck: DeckId) => void };
 
-/** Every deck stays visible. In an all-ages room the adult-only deck is locked and says how to unlock it. */
-export function DeckPicker({ selected, isAdult, onSelect }: Props) {
+/**
+ * Without the private link parameter the adult-only deck is not shown at all and no copy mentions 18+.
+ * With it, the deck is listed, and locked until the room is an 18+ room.
+ */
+export function DeckPicker({ selected, isAdult, adultAccess, onSelect }: Props) {
   const name = useId();
   return (
     <fieldset>
       <legend className="sr-only">Deck</legend>
       <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
-        {DECK_IDS.map((deck) => {
+        {DECK_IDS.filter((deck) => adultAccess || !DECKS[deck].adultOnly).map((deck) => {
           const locked = DECKS[deck].adultOnly && !isAdult;
           return (
             <label
@@ -26,7 +29,7 @@ export function DeckPicker({ selected, isAdult, onSelect }: Props) {
             >
               <input type="radio" name={name} value={deck} checked={selected === deck} disabled={locked} onChange={() => onSelect(deck)} className="sr-only" />
               <span className={`relative block rounded-card transition-transform ${locked ? "opacity-55 grayscale" : "group-hover:-translate-y-0.5"} ${selected === deck ? "ring-4 ring-primary ring-offset-2 ring-offset-background" : ""}`}>
-                <DeckCover deck={deck} />
+                <DeckCover deck={deck} showAdultBadge={adultAccess} />
                 {locked ? (
                   <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                     <span className="rounded-full bg-surface p-3 text-text shadow-card">
@@ -37,6 +40,7 @@ export function DeckPicker({ selected, isAdult, onSelect }: Props) {
               </span>
               <span className="px-1 text-sm text-muted">
                 {DECK_BLURB[deck]}
+                {adultAccess && ADULT_DECK_NOTE[deck] ? ` ${ADULT_DECK_NOTE[deck]}` : null}
                 {locked ? <strong className="mt-1 block text-text">Locked: only for 18+ rooms (turn on 18+ in the Audience step).</strong> : null}
               </span>
             </label>

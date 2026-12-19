@@ -91,7 +91,7 @@ export default function DesignPage() {
       <Section title="Decks">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {DECK_IDS.map((deck) => (
-            <DeckCover key={deck} deck={deck} />
+            <DeckCover key={deck} deck={deck} showAdultBadge />
           ))}
         </div>
       </Section>

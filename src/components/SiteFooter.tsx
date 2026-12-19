@@ -32,7 +32,7 @@ export function SiteFooter() {
           <Icon icon={ICON.COFFEE} size={18} /> Buy me a coffee
         </a>
       </nav>
-      <p className="mt-2">Free to play, no sign-up. Adult prompts appear only in rooms that were created as 18+.</p>
+      <p className="mt-2">Free to play, no sign-up.</p>
     </footer>
   );
 }

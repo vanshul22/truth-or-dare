@@ -6,7 +6,7 @@
  */
 import { createRequire } from "node:module";
 import { chromium, type Page } from "playwright-core";
-import { ROUTES } from "../src/features/entry/constants";
+import { ADULT_ACCESS_VALUE, QUERY, ROUTES } from "../src/features/entry/constants";
 import { APPEARANCE, MODE, MODES, PREFS_STORAGE_KEY, THEMES } from "../src/theme/constants";
 import { serveBuild } from "./lib/static-site";
 
@@ -25,6 +25,8 @@ type Scenario = { name: string; path: string; prepare?: (page: Page) => Promise<
 
 const next = (page: Page) => page.getByRole("button", { name: "Next" }).click();
 
+const ADULT_CREATE = `${ROUTES.CREATE}?${QUERY.ADULT_ACCESS}=${ADULT_ACCESS_VALUE}`;
+
 const SCENARIOS: Scenario[] = [
   { name: "landing", path: ROUTES.HOME },
   { name: "rules", path: ROUTES.RULES },
@@ -35,7 +37,7 @@ const SCENARIOS: Scenario[] = [
   { name: "create: mode", path: ROUTES.CREATE },
   {
     name: "create: 18+ audience",
-    path: ROUTES.CREATE,
+    path: ADULT_CREATE,
     prepare: async (page) => {
       await next(page);
       await page.getByRole("switch", { name: /18\+ room/ }).click();
@@ -43,7 +45,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     name: "create: nickname error",
-    path: ROUTES.CREATE,
+    path: ADULT_CREATE,
     prepare: async (page) => {
       await next(page);
       await next(page);
@@ -52,7 +54,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     name: "create: deck",
-    path: ROUTES.CREATE,
+    path: ADULT_CREATE,
     prepare: async (page) => {
       await next(page);
       await next(page);
@@ -62,7 +64,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     name: "create: rules",
-    path: ROUTES.CREATE,
+    path: ADULT_CREATE,
     prepare: async (page) => {
       await next(page);
       await next(page);

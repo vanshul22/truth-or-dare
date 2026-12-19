@@ -4,7 +4,7 @@
  * point of view, with dialogs open, a held-back tab, a removed player, and a game in progress.
  */
 import type { Browser, Page } from "playwright-core";
-import { acceptOathWhenBlocking, createRoom, joinByInvite, newPage, next, open, ROOM_URL_PATTERN, SITE_PORT } from "./e2e-kit";
+import { ADULT_CREATE, acceptOathWhenBlocking, createRoom, joinByInvite, newPage, next, open, ROOM_URL_PATTERN, SITE_PORT } from "./e2e-kit";
 
 export type Scene = {
   name: string;
@@ -83,7 +83,7 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
       name: "create-2-audience",
       page: visitor,
       enter: async (page) => {
-        await open(page, "/create");
+        await open(page, ADULT_CREATE);
         await next(page);
       },
     },
@@ -91,7 +91,7 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
       name: "create-2-audience-18plus",
       page: visitor,
       enter: async (page) => {
-        await open(page, "/create");
+        await open(page, ADULT_CREATE);
         await next(page);
         await page.getByRole("switch", { name: /18\+ room/ }).click();
       },
@@ -100,7 +100,7 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
       name: "create-3-nickname-error",
       page: visitor,
       enter: async (page) => {
-        await open(page, "/create");
+        await open(page, ADULT_CREATE);
         await next(page);
         await next(page);
         await next(page);
@@ -110,7 +110,7 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
       name: "create-4-deck",
       page: visitor,
       enter: async (page) => {
-        await open(page, "/create");
+        await open(page, ADULT_CREATE);
         await next(page);
         await next(page);
         await page.getByLabel("Nickname").fill(LONG_NAME);
@@ -121,11 +121,22 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
       name: "create-5-settings",
       page: visitor,
       enter: async (page) => {
-        await open(page, "/create");
+        await open(page, ADULT_CREATE);
         await next(page);
         await next(page);
         await page.getByLabel("Nickname").fill(LONG_NAME);
         await next(page);
+        await next(page);
+      },
+    },
+    {
+      name: "create-plain-deck",
+      page: visitor,
+      enter: async (page) => {
+        // Without the private parameter there is no audience step: mode, nickname, deck.
+        await open(page, "/create");
+        await next(page);
+        await page.getByLabel("Nickname").fill(LONG_NAME);
         await next(page);
       },
     },

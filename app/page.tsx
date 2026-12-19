@@ -8,6 +8,7 @@ import { QuickJoin } from "@/features/entry/QuickJoin";
 import { ResumeBanner } from "@/features/entry/ResumeBanner";
 import { ICON, MODE_ICON, SPINNER_ICON } from "@/icons/icons";
 import { HeroBottle } from "@/illustrations/HeroBottle";
+import { DECKS } from "../shared/game/decks";
 import { DECK_IDS, ROOM_MODE } from "../shared/game/enums";
 
 export const metadata: Metadata = { alternates: { canonical: ROUTES.HOME } };
@@ -19,7 +20,7 @@ const STEPS = [
 ] as const;
 
 const PROMISES = [
-  { icon: ICON.SHIELD, title: "Adults-only is opt-in", body: "Spicy prompts only exist in rooms created as 18+, and everyone in them confirms their age." },
+  { icon: ICON.SHIELD, title: "Made for friends", body: "Rooms are all-ages by default. Nobody has to answer anything: you can always pass." },
   { icon: ICON.KEY, title: "No sign-up", body: "No account, no email, no ads. A nickname is all you need." },
   { icon: ICON.PASS, title: "Always a way out", body: "Pass is unlimited and carries no penalty. Hosts can pause or end a game at any time." },
 ] as const;
@@ -81,12 +82,12 @@ export default function HomePage() {
       <section aria-labelledby="decks-title" className="grid gap-6">
         <div className="grid gap-1">
           <h2 id="decks-title" className="font-display text-3xl font-extrabold">
-            Seven decks, 480 prompts
+            Decks for every kind of night
           </h2>
-          <p className="text-muted">From easy icebreakers to dares you&apos;ll talk about for weeks. Decks marked 18+ are adults only.</p>
+          <p className="text-muted">From easy icebreakers to dares you&apos;ll talk about for weeks.</p>
         </div>
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {DECK_IDS.map((deck) => (
+          {DECK_IDS.filter((deck) => !DECKS[deck].adultOnly).map((deck) => (
             <li key={deck} className="grid content-start gap-2">
               <DeckCover deck={deck} />
               <p className="text-sm text-muted">{DECK_BLURB[deck]}</p>

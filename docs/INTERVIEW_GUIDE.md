@@ -268,6 +268,8 @@
 
 **106. (M8d) How does the server make "end game" exit everyone?** The reducer only changes state; the Durable Object adapter looks at the result. If the status became ended, it handles it like expiry: delete storage, close every socket with a dedicated close code (4010), and the client maps that code to a clear "The host ended the game" screen. A dedicated code, not the generic "room closed", lets the screen say who ended it and forget the saved seat.
 
+**107. (M8d) How do you hide 18+ options without making it a security feature?** The create page reads one private query parameter and shows the audience step and adult decks only then. It is a discoverability choice, so nobody who does not want 18+ is shown it. The real rules (immutable `isAdult`, attestation, deck lock, adult text only in the Worker) are enforced on the server and unchanged, so knowing the parameter grants nothing the toggle did not already.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

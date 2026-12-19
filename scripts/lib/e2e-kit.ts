@@ -1,9 +1,12 @@
 /** Shared pieces of the real-browser checks: recording results, opening pages, creating rooms. */
+import { ADULT_ACCESS_VALUE, QUERY, ROUTES } from "../../src/features/entry/constants";
 import type { Browser, Locator, Page, WebSocketRoute } from "playwright-core";
 
 export const BUILD_DIR = "out";
 export const SITE_PORT = 3000;
 export const SITE = `http://127.0.0.1:${SITE_PORT}`;
+/** The create page with the private parameter that unlocks the 18+ options (nothing on the site links to it). */
+export const ADULT_CREATE = `${ROUTES.CREATE}?${QUERY.ADULT_ACCESS}=${ADULT_ACCESS_VALUE}`;
 export const REALTIME = "http://localhost:8787";
 const CONSOLE_ERROR = "error";
 const GENERIC_LOAD_ERROR = "Failed to load resource";
@@ -65,13 +68,16 @@ export const next = (page: Page) => page.getByRole("button", { name: "Next" }).c
 export const heading = (page: Page) => page.getByRole("heading", { level: 1 });
 
 export async function createRoom(page: Page, options: { adult: boolean; attest: boolean; nickname: string; deck: RegExp; mode?: RegExp }): Promise<string | null> {
-  await open(page, "/create");
+  await open(page, options.adult ? ADULT_CREATE : ROUTES.CREATE);
   if (options.mode) await page.locator("label", { hasText: options.mode }).first().click(); // remote is pre-selected
   await next(page);
-  if (options.adult) await page.getByRole("switch", { name: /18\+ room/ }).click();
-  if (options.adult && options.attest) await page.getByRole("checkbox", { name: /18 or older/ }).check();
-  await next(page);
-  if (options.adult && !options.attest) return null;
+  if (options.adult) {
+    // Only visitors who arrive with the private parameter get an audience step.
+    await page.getByRole("switch", { name: /18\+ room/ }).click();
+    if (options.attest) await page.getByRole("checkbox", { name: /18 or older/ }).check();
+    await next(page);
+    if (!options.attest) return null;
+  }
   await page.getByLabel("Nickname").fill(options.nickname);
   await next(page);
   await page.locator("label", { hasText: options.deck }).first().click();

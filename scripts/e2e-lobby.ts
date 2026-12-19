@@ -77,7 +77,7 @@ async function main(): Promise<number> {
     record("settings: the host gets editable controls", await appears(sheet.getByLabel("Deck")));
     record("settings: no horizontal overflow with the sheet open on a phone", (await overflow(host)) <= 0);
     await sheet.getByLabel("Deck").selectOption({ label: "Friends (Bold)" });
-    record("settings: the 18+ deck is offered but disabled in an all-ages room", await sheet.getByRole("option", { name: /Couples \(Bold\).*18\+ rooms only/ }).isDisabled());
+    record("settings: the adult-only deck is not offered in an all-ages room", (await sheet.getByRole("option", { name: /Couples \(Bold\)/ }).count()) === 0);
     await sheet.getByText("Skips per player (whole game)").locator("..").getByText("No limit").click();
     await sheet.getByRole("button", { name: "Done" }).click();
     record("settings: a change reaches the guests as a toast", await appears(aman.getByRole("log").getByText(/Host changed: .*deck/), 5000));

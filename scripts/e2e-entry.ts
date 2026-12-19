@@ -11,7 +11,7 @@
 import { chromium } from "playwright-core";
 import { ERROR_CODE } from "../shared/protocol/errors";
 import { STORAGE_KEY } from "../src/features/entry/constants";
-import { appears, BUILD_DIR, createRoom, DEVICE_ID, HOST_NICKNAME, checks, heading, newPage, next, open, post, record, REALTIME, ROOM_URL_PATTERN, SITE_PORT } from "./lib/e2e-kit";
+import { ADULT_CREATE, appears, BUILD_DIR, createRoom, DEVICE_ID, HOST_NICKNAME, checks, heading, newPage, next, open, post, record, REALTIME, ROOM_URL_PATTERN, SITE_PORT } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 async function main(): Promise<number> {
@@ -43,14 +43,25 @@ async function main(): Promise<number> {
     // --- Create: remembered setup and nickname ---------------------------------------------------
     await open(host, "/create");
     await next(host);
-    await next(host);
     record("create: the nickname is remembered", (await host.getByLabel("Nickname").inputValue()) === HOST_NICKNAME);
     await next(host);
     record("create: the last deck is pre-selected", await host.getByRole("radio", { name: /Group \(Bold\)/ }).isChecked());
 
     // --- Create: deck lock in an all-ages room, unlock in 18+, relock when turned off ----------------
+    // Without the private link parameter nothing about 18+ is offered at all.
+    const plain = await newPage(browser, problems, "plain");
+    await open(plain, "/");
+    record("plain: the landing page lists no adult deck and no 18+ wording", (await plain.getByText(/Couples \(Bold\)/).count()) === 0 && (await plain.getByText(/18\+/).count()) === 0);
+    await open(plain, "/create");
+    await next(plain);
+    record("plain: the create wizard has no audience step and no 18+ switch", (await heading(plain).textContent())?.includes("What should we call you") === true && (await plain.getByRole("switch", { name: /18\+/ }).count()) === 0);
+    await plain.getByLabel("Nickname").fill("Plain Test");
+    await next(plain);
+    record("plain: the deck list has no adult-only deck", (await plain.getByRole("radio", { name: /Couples \(Bold\)/ }).count()) === 0 && (await plain.getByText(/18\+/).count()) === 0);
+    await plain.close();
+
     const lock = await newPage(browser, problems, "lock");
-    await open(lock, "/create");
+    await open(lock, ADULT_CREATE);
     await next(lock);
     await next(lock);
     await lock.getByLabel("Nickname").fill("Lock Test");
