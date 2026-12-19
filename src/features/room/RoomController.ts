@@ -1,6 +1,7 @@
 import { Emitter } from "@/realtime/emitter";
 import { CONNECTION, END_REASON } from "@/realtime/constants";
-import { INITIAL_CLIENT_STATE, RoomClient, type ClientDeps, type CommandInput, type CommandResult, type Entry, type Identity } from "@/realtime/roomClient";
+import type { ReactionEmoji } from "../../../shared/game/chat";
+import { INITIAL_CLIENT_STATE, RoomClient, type ChatSendResult, type ClientDeps, type CommandInput, type CommandResult, type Entry, type Identity } from "@/realtime/roomClient";
 import { TAB_STATE, TabGuard, type TabGuardDeps, type TabState } from "@/realtime/tabGuard";
 import type { ClientState } from "@/realtime/roomClient";
 import type { RoomSession } from "../entry/session";
@@ -101,6 +102,14 @@ export class RoomController extends Emitter<ControllerState> {
 
   notifyOnline(): void {
     this.client.notifyOnline();
+  }
+
+  sendChat(text: string): Promise<ChatSendResult> {
+    return this.client.sendChat(text);
+  }
+
+  sendReaction(emoji: ReactionEmoji): void {
+    this.client.sendReaction(emoji);
   }
 
   dismissNotices(throughId: number): void {

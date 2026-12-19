@@ -13,6 +13,8 @@ import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { copyText } from "../entry/share";
 import { describeMode } from "../entry/join";
 import { describeCommandError } from "./copy";
+import { ChatControls, type ChatProps } from "./ChatControls";
+import { PICKER_PLACEMENT } from "./Reactions";
 import { InviteBox } from "./InviteBox";
 import { PlayerList } from "./PlayerList";
 import { SeatManager } from "./SeatManager";
@@ -21,7 +23,7 @@ import { skipLabel } from "./settingsOptions";
 import { canAddSeats, deckLabel, findPlayer, isHostPlayer, startBlocker } from "./viewModel";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
-type Props = { room: RoomSnapshot; me: string | null; send: Send; onLeave: () => Promise<void> };
+type Props = { room: RoomSnapshot; me: string | null; send: Send; onLeave: () => Promise<void>; chat: ChatProps };
 
 /** The bottom strip: Start for the host, a waiting line for everyone else, and a way out. */
 export function ActionBar({ children }: { children: React.ReactNode }) {
@@ -45,7 +47,7 @@ export function LeaveButton({ onLeave, compact = false }: { onLeave: () => Promi
   );
 }
 
-export function Lobby({ room, me, send, onLeave }: Props) {
+export function Lobby({ room, me, send, onLeave, chat }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -133,6 +135,7 @@ export function Lobby({ room, me, send, onLeave }: Props) {
             {error ? <span className="block">{error}</span> : null}
           </p>
         )}
+        <ChatControls room={room} me={me} chat={chat} placement={PICKER_PLACEMENT.ABOVE} compact />
         <LeaveButton onLeave={onLeave} />
       </ActionBar>
     </div>

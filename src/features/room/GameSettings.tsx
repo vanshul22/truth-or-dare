@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { ICON, SPINNER_ICON } from "@/icons/icons";
 import { HARD_MAX_PLAYERS, MIN_PLAYERS } from "../../../shared/game/constants";
 import { DECKS, isDeckAllowed } from "../../../shared/game/decks";
-import { DECK_IDS, DIFFICULTY, SKIP_UNLIMITED, type Difficulty } from "../../../shared/game/enums";
+import { DECK_IDS, DIFFICULTY, ROOM_MODE, SKIP_UNLIMITED, type Difficulty } from "../../../shared/game/enums";
 import type { RoomSettings, SettingKey, SettingsPatch } from "../../../shared/game/settings";
 import { canChangeSetting, RESPIN_CHOICES, SKIP_CHOICES, TURN_TIMER_CHOICES } from "../../../shared/game/settings-options";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
@@ -147,6 +147,9 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
         />
         <Toggle label="Allow late joining" description="Let people join after the game has started." checked={settings.lateJoin} onChange={(lateJoin) => void change({ lateJoin })} />
         <Toggle label="Allow player photos" description="Players can add a photo next to their avatar. Photos are not checked automatically, so turn this on only with people you trust. Turning it off deletes every photo." checked={settings.allowPhotos} onChange={(allowPhotos) => void change({ allowPhotos })} />
+        {room.mode === ROOM_MODE.LOCAL ? null : (
+          <Toggle label="Chat and reactions" description="Players can message each other and send emoji. Messages are never saved and vanish when the room closes." checked={settings.chat} onChange={(chat) => void change({ chat })} />
+        )}
         <Toggle label="Show pass counts in results" checked={settings.showPassCounts} onChange={(showPassCounts) => void change({ showPassCounts })} />
       </Group>
     </div>

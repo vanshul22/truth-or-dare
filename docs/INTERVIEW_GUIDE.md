@@ -272,6 +272,16 @@
 
 **108. (M8d) How do you make a game screen that fits any device without scrolling?** The screen is a four-row grid exactly as tall as the viewport (`dvh`, so mobile browser bars are counted). The one flexible row holds the board, which uses container-query units to become the largest square that fits; the turn zone has a fixed height and centres whatever phase it is showing. Because the zones never resize, the layout cannot jump between phases. On wide screens the grid becomes two columns. The audit enforces it by measuring `scrollHeight` and each zone's overflow at six sizes and six themes.
 
+**109. (M8e) Why is chat not stored in the database?** Chat is relayed by the room's Durable Object and kept only in its memory (the last 50 messages, so a late joiner sees recent context). Storing it would spend SQLite rows, the tightest free-tier limit, for something the product does not need: the BRD excludes permanent chat history, and a friends-only party game is better when messages vanish with the room. The cost is that history can disappear when the object is evicted; game state is unaffected because it lives in SQLite.
+
+**110. (M8e) How does the sender know a chat message was delivered, and why not queue it like a game command?** The sender tags each message with a `ref`. The server broadcasts to everybody, including the sender, with that `ref` attached; the sender's screen shows the message as sent only when the echo arrives (6 s timeout, then "not sent"). Game commands are queued and re-sent after a reconnect because losing a turn is bad; a chat message re-sent minutes later would appear out of context, so chat frames are never queued.
+
+**111. (M8e) How do you moderate chat in a game with no accounts?** In layers: shared text clean-up (normalise, strip invisible characters, reject links), a server-side blocklist check (self-harm, minors, privacy; adult words are allowed because 18+ room members opted in), per-player rate limits, a host switch to turn chat off, and a per-player mute. There is no human moderation, which is why it is documented as best-effort and why the legal ceiling for content is a launch question for the owner.
+
+**112. (M8e) How did the reactions stay light and accessible?** A reaction is a tiny frame with one of eight emoji, rate limited and never stored. The client shows it as a CSS animation (transform and opacity only), fades in place under Reduced motion, shows nothing under motion Off, and announces "Riya reacted 🔥" to screen readers. A baseline sequence number stops old reactions replaying after a reconnect.
+
+**113. (M8e) What did the mobile audit catch on the chat work?** Two things a human would likely miss: the Send button was pushed 14 px off a 360 px screen because a CSS grid column was as wide as the input's intrinsic width (fix: `minmax(0, 1fr)`), and a long dare plus the timer overflowed the fixed turn zone on a 320 x 568 phone only when the random prompt was long (fix: a taller zone and a smaller font for long prompts). The lesson is that random content needs worst-case layout tests.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

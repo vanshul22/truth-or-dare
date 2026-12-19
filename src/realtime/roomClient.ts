@@ -4,6 +4,7 @@ import { ECHO_MESSAGE, roomSocketPath, WS_CLOSE, WS_SCHEME } from "../../shared/
 import { PROTOCOL_VERSION } from "../../shared/protocol/version";
 import { COMMAND_TYPE } from "../../shared/protocol/command-types";
 import type { Command } from "../../shared/protocol/commands";
+import type { ChatMessage, ReactionEmoji } from "../../shared/game/chat";
 import type { Notice } from "../../shared/protocol/notices";
 import type { RoomSnapshot } from "../../shared/protocol/snapshot";
 import { COMMAND_OFFLINE, CONNECTION, END_REASON, SOCKET_OPEN, TIMING, type Connection, type EndReason } from "./constants";
@@ -51,6 +52,9 @@ export type CommandInput = DistributiveOmit<Command, "cmdId">;
 export type CommandResult = { ok: true } | { ok: false; code: ErrorCode | typeof COMMAND_OFFLINE; message: string };
 
 export type NoticeEntry = { id: number; notice: Notice };
+/** A reaction someone just sent. `seq` grows with each one, so the screen can tell new ones from ones it has shown. */
+export type ReactionEntry = { seq: number; id: string; from: string; emoji: ReactionEmoji };
+export type ChatSendResult = { ok: true } | { ok: false; message: string };
 export type ProblemReport = { code: ErrorCode; message: string; id: number };
 
 export type ClientState = {
@@ -61,6 +65,10 @@ export type ClientState = {
   playerId: string | null;
   room: RoomSnapshot | null;
   notices: readonly NoticeEntry[];
+  /** The most recent chat messages, oldest first. Never stored: a reload starts from what the server still remembers. */
+  chat: readonly ChatMessage[];
+  /** The latest reactions (a handful), for the floating emoji. */
+  reactions: readonly ReactionEntry[];
   /** The latest error that was not an answer to a command. */
   problem: ProblemReport | null;
   /** Server time minus local time, in ms, from the best clock sample. `null` until the first sample. */
@@ -88,10 +96,18 @@ export const INITIAL_CLIENT_STATE: ClientState = {
   playerId: null,
   room: null,
   notices: [],
+  chat: [],
+  reactions: [],
   problem: null,
   clockOffsetMs: null,
   attempt: 0,
 };
+
+function readChatMessage(value: unknown): ChatMessage | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { id, from, text, at } = value as Record<string, unknown>;
+  return typeof id === "string" && typeof from === "string" && typeof text === "string" && typeof at === "number" ? { id, from, text, at } : null;
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
@@ -106,6 +122,8 @@ export class RoomClient extends Emitter<ClientState> {
   private socket: SocketLike | null = null;
   private identity: { playerId: string; token: string } | null = null;
   private readonly pending = new Map<string, Pending>();
+  private readonly chatPending = new Map<string, { resolve: (result: ChatSendResult) => void; timer: unknown }>();
+  private reactionSeq = 0;
   private reconnectTimer: unknown = null;
   private heartbeatTimer: unknown = null;
   private pongTimer: unknown = null;
@@ -182,6 +200,61 @@ export class RoomClient extends Emitter<ClientState> {
 
   dismissProblem(): void {
     this.set({ problem: null });
+  }
+
+  // ------------------------------------------------------------------ chat and reactions (never queued or re-sent)
+
+  /** Sends a chat message and says whether the room accepted it. A message is never kept for later: offline means failed. */
+  sendChat(text: string): Promise<ChatSendResult> {
+    const socket = this.socket;
+    if (!this.welcomed || socket === null || socket.readyState !== SOCKET_OPEN) {
+      return Promise.resolve({ ok: false, message: "You are offline. Try again when you are back." });
+    }
+    const ref = `c${++this.seq}`;
+    return new Promise<ChatSendResult>((resolve) => {
+      const timer = this.deps.setTimer(() => {
+        this.chatPending.delete(ref);
+        resolve({ ok: false, message: "The message did not go through." });
+      }, TIMING.CHAT_WAIT_MS);
+      this.chatPending.set(ref, { resolve, timer });
+      socket.send(JSON.stringify({ type: CLIENT_MESSAGE.CHAT, ref, text }));
+    });
+  }
+
+  sendReaction(emoji: ReactionEmoji): void {
+    const socket = this.socket;
+    if (!this.welcomed || socket === null || socket.readyState !== SOCKET_OPEN) return;
+    socket.send(JSON.stringify({ type: CLIENT_MESSAGE.REACTION, emoji }));
+  }
+
+  private settleChat(ref: string, result: ChatSendResult): void {
+    const entry = this.chatPending.get(ref);
+    if (entry === undefined) return;
+    this.deps.clearTimer(entry.timer);
+    this.chatPending.delete(ref);
+    entry.resolve(result);
+  }
+
+  private onChat(message: Record<string, unknown>): void {
+    const chat = readChatMessage(message.message);
+    if (chat === null) return;
+    if (!this.state.chat.some((existing) => existing.id === chat.id)) {
+      this.set({ chat: [...this.state.chat, chat].slice(-TIMING.MAX_CHAT_MESSAGES) });
+    }
+    if (typeof message.ref === "string") this.settleChat(message.ref, { ok: true });
+  }
+
+  /** The server's recent messages replace what is shown: they are the whole truth, including ones missed while offline. */
+  private onChatHistory(message: Record<string, unknown>): void {
+    if (!Array.isArray(message.messages)) return;
+    const messages = message.messages.map(readChatMessage).filter((entry): entry is ChatMessage => entry !== null);
+    this.set({ chat: messages.slice(-TIMING.MAX_CHAT_MESSAGES) });
+  }
+
+  private onReaction(message: Record<string, unknown>): void {
+    if (typeof message.id !== "string" || typeof message.from !== "string" || typeof message.emoji !== "string") return;
+    const entry: ReactionEntry = { seq: ++this.reactionSeq, id: message.id, from: message.from, emoji: message.emoji as ReactionEmoji };
+    this.set({ reactions: [...this.state.reactions, entry].slice(-TIMING.MAX_QUEUED_REACTIONS) });
   }
 
   // ------------------------------------------------------------------ commands
@@ -315,6 +388,15 @@ export class RoomClient extends Emitter<ClientState> {
       case SERVER_MESSAGE.ROOM_CLOSED:
         this.roomClosedSeen = true;
         return;
+      case SERVER_MESSAGE.CHAT:
+        this.onChat(message);
+        return;
+      case SERVER_MESSAGE.CHAT_HISTORY:
+        this.onChatHistory(message);
+        return;
+      case SERVER_MESSAGE.REACTION:
+        this.onReaction(message);
+        return;
     }
   }
 
@@ -356,6 +438,10 @@ export class RoomClient extends Emitter<ClientState> {
   private onError(message: Record<string, unknown>): void {
     const code = typeof message.code === "string" ? (message.code as ErrorCode) : ERROR_CODE.INTERNAL;
     const text = typeof message.message === "string" ? message.message : "Something went wrong.";
+    if (typeof message.cmdId === "string" && this.chatPending.has(message.cmdId)) {
+      this.settleChat(message.cmdId, { ok: false, message: text });
+      return;
+    }
     const entry = typeof message.cmdId === "string" ? this.pending.get(message.cmdId) : undefined;
     if (entry !== undefined && typeof message.cmdId === "string") {
       this.pending.delete(message.cmdId);

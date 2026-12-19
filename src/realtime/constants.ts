@@ -51,6 +51,11 @@ export const TIMING = {
   CLOCK_SAMPLES: 3,
   CLOCK_SAMPLE_GAP_MS: 800,
   MAX_QUEUED_NOTICES: 8,
+  /** Chat messages and reactions kept on screen. */
+  MAX_CHAT_MESSAGES: 100,
+  MAX_QUEUED_REACTIONS: 12,
+  /** How long a sent chat message waits for the room's answer. */
+  CHAT_WAIT_MS: 6_000,
   /** How long leaving waits for the server before closing anyway. */
   LEAVE_WAIT_MS: 2_000,
 } as const;

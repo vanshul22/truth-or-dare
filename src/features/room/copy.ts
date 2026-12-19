@@ -75,7 +75,7 @@ export function describeCommandError(code: ErrorCode | typeof COMMAND_OFFLINE, d
     case ERROR_CODE.STALE_TURN:
       return "That turn has already moved on.";
     case ERROR_CODE.SKIP_LIMIT:
-      return "No skips left this turn.";
+      return "You have used all your skips for this game.";
     case ERROR_CODE.RESPIN_LIMIT:
       return "No re-spins left this turn.";
     case ERROR_CODE.NO_PROMPTS:

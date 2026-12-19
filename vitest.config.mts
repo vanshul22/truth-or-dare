@@ -48,6 +48,8 @@ export default defineConfig({
           include: ["worker/**/*.test.ts"],
           // The engine is pure logic: its tests run in plain Node (see the "unit" project).
           exclude: ["worker/engine/**"],
+          // Real rooms in workerd are slower on a busy CI machine; the default 5 s flaked once on a catalogue test.
+          testTimeout: 20_000,
         },
       },
     ],

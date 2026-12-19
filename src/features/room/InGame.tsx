@@ -13,13 +13,15 @@ import { describeCommandError } from "./copy";
 import { OathGate } from "./OathGate";
 import { PlayersSheet } from "./PlayersSheet";
 import { SettingsSheet } from "./SettingsSheet";
+import { ChatControls, type ChatProps } from "./ChatControls";
 import { LeaveButton } from "./Lobby";
+import { PICKER_PLACEMENT } from "./Reactions";
 import { SpinnerStage } from "../spinner/SpinnerStage";
 import { TurnPanel } from "../turn/TurnPanel";
 import { isHostPlayer } from "./viewModel";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
-type Props = { room: RoomSnapshot; me: string | null; send: Send; onLeave: () => Promise<void>; clockOffsetMs: number | null };
+type Props = { room: RoomSnapshot; me: string | null; send: Send; onLeave: () => Promise<void>; clockOffsetMs: number | null; chat: ChatProps };
 
 /** On the narrowest phones the action row shows icons only; the words stay for screen readers. */
 const FROM_PHONE = "sr-only min-[400px]:not-sr-only";
@@ -36,7 +38,7 @@ const HEADING: Record<RoomStatus, string> = {
  * What a started room shows: the table with the spinner, then who is in. Spinning and re-spinning work;
  * choosing truth or dare and the prompt screens come with the turn loop. The host can pause, end and restart.
  */
-export function InGame({ room, me, send, onLeave, clockOffsetMs }: Props) {
+export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) {
   const { prefs } = usePrefs();
   const [error, setError] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -53,8 +55,9 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs }: Props) {
     <div className="game-shell">
       <OathGate room={room} me={me} />
       <header className="game-bar flex min-h-[3.25rem] items-center justify-between gap-2">
-        <h1 className="min-w-0 truncate font-display text-lg font-extrabold sm:text-2xl">{HEADING[room.status]}</h1>
+        <h1 className="min-w-0 truncate font-display text-lg font-extrabold max-[399px]:sr-only sm:text-2xl">{HEADING[room.status]}</h1>
         <div className="flex shrink-0 items-center gap-2">
+          <ChatControls room={room} me={me} chat={chat} placement={PICKER_PLACEMENT.BELOW} compact />
           <PlayersSheet room={room} me={me} send={send} />
           <SettingsSheet room={room} isHost={isHost} send={send} compact />
         </div>

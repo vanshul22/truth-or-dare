@@ -278,6 +278,86 @@ describe("commands over the socket", () => {
   });
 });
 
+describe("chat and reactions", () => {
+  const chatFrame = (ref: string, text: string) => ({ type: CLIENT_MESSAGE.CHAT, ref, text });
+
+  async function twoPlayers(options: Parameters<typeof createRoomOverHttp>[0] = {}) {
+    const { room, host } = await roomWithHost(options);
+    const guest = await TestClient.join(room.code, "Guest", 2);
+    await host.waitForSnapshot((state) => state.players.length === 2);
+    return { room, host, guest };
+  }
+
+  it("sends a message to everyone, and the sender's copy carries their ref", async () => {
+    const { host, guest, room } = await twoPlayers();
+    host.send(chatFrame("r1", "  hello   all "));
+    const toGuest = await guest.client.waitFor(SERVER_MESSAGE.CHAT);
+    const toHost = await host.waitFor(SERVER_MESSAGE.CHAT);
+    expect(toGuest.message).toMatchObject({ from: room.playerId, text: "hello all" });
+    expect(toGuest.ref).toBeUndefined();
+    expect(toHost.ref).toBe("r1");
+    expect(toHost.message.id).toBe(toGuest.message.id);
+  });
+
+  it("does not change the room: no new version and nothing is stored", async () => {
+    const { host, guest } = await twoPlayers();
+    const before = host.latestSnapshot()?.v;
+    host.send(chatFrame("r1", "just talking"));
+    await guest.client.waitFor(SERVER_MESSAGE.CHAT);
+    expect(host.latestSnapshot()?.v).toBe(before);
+  });
+
+  it("refuses a link, naming the message it answers", async () => {
+    const { host } = await twoPlayers();
+    const error = await host.request(chatFrame("r9", "go to http://spam.example"), SERVER_MESSAGE.ERROR);
+    expect(error).toMatchObject({ code: ERROR_CODE.CHAT_REFUSED, cmdId: "r9", details: { reason: "link" } });
+  });
+
+  it("gives a player who connects later the recent messages", async () => {
+    const { room, host, guest } = await twoPlayers();
+    host.send(chatFrame("r1", "first"));
+    await guest.client.waitFor(SERVER_MESSAGE.CHAT);
+    guest.client.close();
+    const back = await TestClient.resume(room.code, guest.playerId, guest.token, 2);
+    const history = await back.waitFor(SERVER_MESSAGE.CHAT_HISTORY);
+    expect(history.messages.map((message) => message.text)).toEqual(["first"]);
+  });
+
+  it("broadcasts a reaction to everyone", async () => {
+    const { host, guest, room } = await twoPlayers();
+    host.send({ type: CLIENT_MESSAGE.REACTION, emoji: "🔥" });
+    const seen = await guest.client.waitFor(SERVER_MESSAGE.REACTION);
+    expect(seen).toMatchObject({ from: room.playerId, emoji: "🔥" });
+  });
+
+  it("refuses an emoji that is not on the list", async () => {
+    const { host } = await twoPlayers();
+    const error = await host.request({ type: CLIENT_MESSAGE.REACTION, emoji: "🧨" }, SERVER_MESSAGE.ERROR);
+    expect(error.code).toBe(ERROR_CODE.INVALID_PAYLOAD);
+  });
+
+  it("is off when the host turns it off, and says so", async () => {
+    const { host, guest } = await twoPlayers();
+    host.send(cmd(COMMAND_TYPE.ROOM_UPDATE_SETTINGS, { patch: { chat: false } }));
+    await guest.client.waitForSnapshot((state) => !state.settings.chat);
+    const error = await guest.client.request(chatFrame("r2", "anyone?"), SERVER_MESSAGE.ERROR);
+    expect(error).toMatchObject({ code: ERROR_CODE.NOT_ALLOWED, cmdId: "r2" });
+  });
+
+  it("does not exist in a shared-screen room", async () => {
+    const { host } = await roomWithHost({ mode: ROOM_MODE.LOCAL });
+    const error = await host.request(chatFrame("r3", "hello?"), SERVER_MESSAGE.ERROR);
+    expect(error).toMatchObject({ code: ERROR_CODE.NOT_ALLOWED, cmdId: "r3" });
+  });
+
+  it("slows a player who floods the chat", async () => {
+    const { host } = await twoPlayers();
+    for (let i = 0; i < 8; i++) host.send(chatFrame(`f${i}`, `flood ${i}`));
+    const limited = await host.waitFor(SERVER_MESSAGE.ERROR);
+    expect(limited.code).toBe(ERROR_CODE.RATE_LIMITED);
+  });
+});
+
 describe("abuse limits", () => {
   it("slows a flooding socket down and finally closes it with ABUSE", async () => {
     const { host } = await roomWithHost();

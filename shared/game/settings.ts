@@ -34,6 +34,8 @@ export const roomSettingsSchema = z.strictObject({
   showPassCounts: z.boolean(),
   /** Players may add a photo next to their avatar. Off by default; the host can turn it off again at any time. */
   allowPhotos: z.boolean(),
+  /** Players may chat and send reactions (remote rooms only: a shared-screen room has nobody to chat with). */
+  chat: z.boolean(),
 });
 
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;

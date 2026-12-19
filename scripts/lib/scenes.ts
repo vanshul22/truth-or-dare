@@ -21,6 +21,15 @@ const HOST = "Riya";
 const SITE = `http://127.0.0.1:${SITE_PORT}`;
 
 const goto = (path: string) => (page: Page) => open(page, path);
+const openChat = async (page: Page) => {
+  await page.getByRole("button", { name: /^Chat/ }).click();
+  await page.getByRole("dialog", { name: "Chat" }).waitFor();
+};
+const sayInChat = async (page: Page, text: string) => {
+  await page.getByRole("textbox", { name: "Message" }).fill(text);
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("log", { name: "Chat messages" }).getByText(text).waitFor();
+};
 const closeDialog = async (page: Page) => {
   const dialog = page.getByRole("dialog");
   if (await dialog.count()) await dialog.getByRole("button", { name: "Done" }).click();
@@ -171,6 +180,28 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
       leave: manage(host, LONG_NAME),
     },
     { name: "lobby-guest", page: guest, enter: async (page) => void (await page.getByRole("heading", { name: "Lobby" }).waitFor()) },
+    { name: "chat-empty", page: guest, enter: openChat, leave: closeDialog },
+    {
+      name: "chat-messages",
+      page: host,
+      enter: async (page) => {
+        await openChat(page);
+        await sayInChat(page, "Welcome everyone!");
+        await sayInChat(page, "This one is a long message to see how the bubbles wrap on a very small screen when somebody writes a lot of words in one go.");
+      },
+      leave: closeDialog,
+    },
+    {
+      name: "reaction-picker",
+      page: guest,
+      enter: async (page) => {
+        await page.getByRole("button", { name: "React" }).click();
+        await page.getByRole("group", { name: "Send a reaction" }).waitFor();
+      },
+      leave: async (page) => {
+        await page.keyboard.press("Escape");
+      },
+    },
     {
       name: "settings-host-game",
       page: host,
@@ -310,6 +341,36 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
           page: local,
           enter: async (page) => {
             await page.getByText("Time's up!").first().waitFor({ timeout: 45_000 });
+          },
+        },
+        {
+          name: "remote-game-bar",
+          page: host,
+          enter: async (page) => {
+            // The remote room gets going: the top bar then holds Chat, React, Players and Settings on one line.
+            await page.getByRole("button", { name: "Start game" }).click();
+            await page.getByRole("heading", { name: "The game is on" }).waitFor();
+            await page.locator(".game-bar").getByRole("button", { name: /^Chat/ }).waitFor();
+          },
+        },
+        {
+          name: "chat-game",
+          page: host,
+          enter: async (page) => {
+            await page.locator(".game-bar").getByRole("button", { name: /^Chat/ }).click();
+            await page.getByRole("dialog", { name: "Chat" }).waitFor();
+          },
+          leave: closeDialog,
+        },
+        {
+          name: "reaction-picker-game",
+          page: host,
+          enter: async (page) => {
+            await page.locator(".game-bar").getByRole("button", { name: "React" }).click();
+            await page.getByRole("group", { name: "Send a reaction" }).waitFor();
+          },
+          leave: async (page) => {
+            await page.keyboard.press("Escape");
           },
         },
       ] satisfies Scene[];

@@ -18,6 +18,10 @@ import { describeResult, skipLabel, TURN_STEP, turnView, type TurnView } from ".
 type Send = (command: CommandInput) => Promise<CommandResult>;
 type Props = { room: RoomSnapshot; me: string | null; send: Send; onError: (message: string | null) => void; clockOffsetMs: number | null };
 
+/** Prompts longer than this get a smaller font so they always fit the fixed turn zone. */
+const LONG_PROMPT_CHARS = 110;
+const PROMPT_LENGTH = { SHORT: "short", LONG: "long" } as const;
+
 const PROMPT_STYLE: Record<PromptType, { border: string; chip: React.ReactNode }> = {
   [PROMPT_TYPE.TRUTH]: { border: "border-truth", chip: <TruthChip /> },
   [PROMPT_TYPE.DARE]: { border: "border-dare", chip: <DareChip /> },
@@ -147,7 +151,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
             {PROMPT_STYLE[view.promptType].chip}
             <span className="text-sm font-semibold text-muted">For {name}</span>
           </div>
-          <p className="prompt-text font-display font-bold leading-snug" aria-live="polite">
+          <p className="prompt-text font-display font-bold leading-snug" data-length={view.promptText.length > LONG_PROMPT_CHARS ? PROMPT_LENGTH.LONG : PROMPT_LENGTH.SHORT} aria-live="polite">
             {view.promptText}
           </p>
         </article>

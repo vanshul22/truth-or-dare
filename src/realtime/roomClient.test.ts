@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { REACTION_EMOJI } from "../../shared/game/chat";
 import { COMMAND_TYPE } from "../../shared/protocol/command-types";
 import { CLOSE_CODES, ERROR_CODE } from "../../shared/protocol/errors";
 import { CLIENT_MESSAGE, SERVER_MESSAGE } from "../../shared/protocol/frames";
@@ -381,5 +382,79 @@ describe("old commands", () => {
     harness.socket.receive(welcome());
     await expect(stale).resolves.toMatchObject({ ok: false, code: COMMAND_OFFLINE });
     expect(harness.socket.frames().filter((frame) => frame.type === COMMAND_TYPE.GAME_START)).toHaveLength(0);
+  });
+});
+
+describe("chat and reactions", () => {
+  const chatMessage = (id: string, text = "hi", from = "p2") => ({ id, from, text, at: 1 });
+
+  it("sends a chat frame and resolves when the echo with its ref arrives", async () => {
+    const { client, harness } = online();
+    const result = client.sendChat("hello");
+    const frame = harness.socket.frames().find((candidate) => candidate.type === CLIENT_MESSAGE.CHAT);
+    expect(frame).toMatchObject({ text: "hello" });
+    harness.socket.receive({ type: SERVER_MESSAGE.CHAT, message: chatMessage("m1", "hello", "p1"), ref: frame?.ref });
+    await expect(result).resolves.toEqual({ ok: true });
+    expect(client.getState().chat.map((message) => message.id)).toEqual(["m1"]);
+  });
+
+  it("resolves with the server's reason when the message is refused", async () => {
+    const { client, harness } = online();
+    const result = client.sendChat("see http://x.com");
+    const frame = harness.socket.frames().find((candidate) => candidate.type === CLIENT_MESSAGE.CHAT);
+    harness.socket.receive({ type: SERVER_MESSAGE.ERROR, code: ERROR_CODE.CHAT_REFUSED, message: "Links aren't allowed in chat.", cmdId: frame?.ref });
+    await expect(result).resolves.toEqual({ ok: false, message: "Links aren't allowed in chat." });
+    expect(client.getState().problem).toBeNull();
+  });
+
+  it("gives up on a message the room never answers", async () => {
+    const { client, harness } = online();
+    const result = client.sendChat("anyone there?");
+    harness.advance(TIMING.CHAT_WAIT_MS + 1);
+    await expect(result).resolves.toMatchObject({ ok: false });
+  });
+
+  it("never queues a message while offline", async () => {
+    const { client } = setup();
+    await expect(client.sendChat("hello")).resolves.toMatchObject({ ok: false });
+  });
+
+  it("shows other people's messages once, in order, ignoring a repeat", () => {
+    const { client, harness } = online();
+    harness.socket.receive({ type: SERVER_MESSAGE.CHAT, message: chatMessage("a", "one") });
+    harness.socket.receive({ type: SERVER_MESSAGE.CHAT, message: chatMessage("b", "two") });
+    harness.socket.receive({ type: SERVER_MESSAGE.CHAT, message: chatMessage("a", "one") });
+    expect(client.getState().chat.map((message) => message.text)).toEqual(["one", "two"]);
+  });
+
+  it("replaces what is shown with the server's history after connecting", () => {
+    const { client, harness } = online();
+    harness.socket.receive({ type: SERVER_MESSAGE.CHAT, message: chatMessage("old", "stale") });
+    harness.socket.receive({ type: SERVER_MESSAGE.CHAT_HISTORY, messages: [chatMessage("a", "one"), chatMessage("b", "two")] });
+    expect(client.getState().chat.map((message) => message.id)).toEqual(["a", "b"]);
+  });
+
+  it("ignores malformed chat messages", () => {
+    const { client, harness } = online();
+    harness.socket.receive({ type: SERVER_MESSAGE.CHAT, message: { id: 5 } });
+    harness.socket.receive({ type: SERVER_MESSAGE.CHAT_HISTORY, messages: "nope" });
+    expect(client.getState().chat).toEqual([]);
+  });
+
+  it("keeps the newest reactions, each with a rising sequence number", () => {
+    const { client, harness } = online();
+    for (let i = 0; i < TIMING.MAX_QUEUED_REACTIONS + 3; i++) harness.socket.receive({ type: SERVER_MESSAGE.REACTION, id: `r${i}`, from: "p2", emoji: "🔥" });
+    const reactions = client.getState().reactions;
+    expect(reactions).toHaveLength(TIMING.MAX_QUEUED_REACTIONS);
+    expect(reactions[reactions.length - 1]?.seq).toBe(TIMING.MAX_QUEUED_REACTIONS + 3);
+  });
+
+  it("sends a reaction only while online", () => {
+    const { client, harness } = online();
+    client.sendReaction(REACTION_EMOJI[0]);
+    expect(harness.socket.frames().some((frame) => frame.type === CLIENT_MESSAGE.REACTION && frame.emoji === REACTION_EMOJI[0])).toBe(true);
+    const offline = setup();
+    offline.client.sendReaction(REACTION_EMOJI[0]);
+    expect(offline.harness.sockets).toHaveLength(0);
   });
 });

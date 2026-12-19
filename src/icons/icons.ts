@@ -12,6 +12,8 @@ import {
   HeartHandshake,
   Info,
   KeyRound,
+  MessageCircle,
+  SendHorizontal,
   LoaderCircle,
   Lock,
   LogOut,
@@ -56,6 +58,9 @@ export type AppIcon = LucideIcon;
 /** One name per job. Screens use `ICON.TRUTH`, never a Lucide import, so a swap happens in one place. */
 export const ICON = {
   COFFEE: Coffee,
+  CHAT: MessageCircle,
+  SEND: SendHorizontal,
+  REACT: Smile,
   TRUTH: MessageCircleQuestionMark,
   DARE: Zap,
   DONE: Check,

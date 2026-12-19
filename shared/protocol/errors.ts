@@ -24,6 +24,8 @@ export const ERROR_CODE = {
   NOT_ENOUGH_PLAYERS: "NOT_ENOUGH_PLAYERS",
   NO_ELIGIBLE_PLAYER: "NO_ELIGIBLE_PLAYER",
   NO_PROMPTS: "NO_PROMPTS",
+  /** A chat message was refused; `details.reason` says why (see `CHAT_REFUSAL`). */
+  CHAT_REFUSED: "CHAT_REFUSED",
 } as const;
 
 export type ErrorCode = ValueOf<typeof ERROR_CODE>;
@@ -32,6 +34,7 @@ export const ERROR_CODES = Object.values(ERROR_CODE);
 /** Keys used in a protocol error's `details`. */
 export const ERROR_DETAIL = {
   PLAYER_ID: "playerId",
+  /** Why something was refused: a nickname failure, or a `CHAT_REFUSAL` for chat. */
   REASON: "reason",
   FIELDS: "fields",
   PROBLEMS: "problems",
