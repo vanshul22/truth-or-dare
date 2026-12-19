@@ -32,6 +32,8 @@ export const roomSettingsSchema = z.strictObject({
   maxPlayers: z.number().int().min(MIN_PLAYERS).max(HARD_MAX_PLAYERS),
   lateJoin: z.boolean(),
   showPassCounts: z.boolean(),
+  /** Players may add a photo next to their avatar. Off by default; the host can turn it off again at any time. */
+  allowPhotos: z.boolean(),
 });
 
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;

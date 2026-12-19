@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useIsClient } from "@/hooks/useIsClient";
@@ -27,6 +27,7 @@ import { EndScreen } from "./EndScreen";
 import { InGame } from "./InGame";
 import { Lobby } from "./Lobby";
 import { NoticeToasts } from "./NoticeToasts";
+import { PhotoContext, type PhotoApi } from "./photoContext";
 import { TabTakeover } from "./TabTakeover";
 import { useRoomController } from "./useRoomController";
 
@@ -66,6 +67,15 @@ function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
   const { controller, state } = useRoomController(code, chosen.entry, chosen.session);
   const { tab, client } = state;
   const room = client.room;
+  const allowPhotos = room?.settings.allowPhotos ?? false;
+  const photoApi = useMemo<PhotoApi>(
+    () => ({
+      enabled: allowPhotos,
+      urlFor: (player) => (allowPhotos && player.photoRev > 0 ? controller.photoUrlFor(player.id, player.photoRev) : null),
+      upload: (playerId, blob) => controller.uploadPhoto(playerId, blob),
+    }),
+    [controller, allowPhotos],
+  );
 
   if (client.connection === CONNECTION.ENDED && client.endReason) {
     return <EndScreen code={code} reason={client.endReason} refusal={client.refusal} onReconnect={() => controller.reconnect()} />;
@@ -82,11 +92,11 @@ function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
 
   const props = { room, me: client.playerId, send: (command: Parameters<typeof controller.send>[0]) => controller.send(command), onLeave: () => controller.leave() };
   return (
-    <>
+    <PhotoContext.Provider value={photoApi}>
       <ConnectionBanner connection={client.connection} problem={client.problem} onDismissProblem={() => controller.dismissProblem()} />
       <div className="px-4 pb-4 sm:py-4">{room.status === ROOM_STATUS.LOBBY ? <Lobby {...props} /> : <InGame {...props} clockOffsetMs={client.clockOffsetMs} />}</div>
       <NoticeToasts notices={client.notices} onDismiss={(id) => controller.dismissNotices(id)} />
-    </>
+    </PhotoContext.Provider>
   );
 }
 

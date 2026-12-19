@@ -10,6 +10,7 @@ import { ROOM_STATUS, type RoomStatus } from "../../../shared/game/enums";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "./copy";
+import { OathGate } from "./OathGate";
 import { PlayerList } from "./PlayerList";
 import { SettingsSheet } from "./SettingsSheet";
 import { ActionBar, LeaveButton } from "./Lobby";
@@ -47,6 +48,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs }: Props) {
 
   return (
     <div className="mx-auto w-full max-w-3xl">
+      <OathGate room={room} me={me} />
       <div className="grid gap-5">
         <header className="card grid gap-2 p-4 sm:p-5">
           <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{HEADING[room.status]}</h1>

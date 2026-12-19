@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8b Prompt timer** built on branch `m8b-turn-timer` (plus two content passes making the 18+ prompts bolder, merged). Next: player pictures (avatars and optional photos), then Hinglish prompts, then **M9 Results and polish** |
+| Current milestone | **M8c Player pictures and the Kasam oath** built on branch `m8c-avatars` (preset avatars, optional host-controlled photos, the spinner-versus-picked strip, the oath at game start, a Buy Me a Coffee link). Queued by the owner on 2026-12-19, in this order: quick fixes (skips per game, end game closes the room for everyone, 18+ options only behind a link parameter, a game screen that never scrolls), **in-room chat with emoji reactions**, more decks and prompts with Hinglish and an extreme 18+ tier inside the Indian-law ceiling, then **M9 Results and polish** |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -25,6 +25,7 @@
 | M7 Spinners | Done: bottle, pen and wheel in six theme skins, server-clock sync, three motion levels; 33 real-browser checks across three themes and motion settings; mobile audit 348 visits clean | v0.7.0 |
 | M8 Turn loop | Done: choose truth or dare, prompt card, done/skip/pass, offline player skip, pause, host hand-over, reconnect mid-turn; 25 real-browser checks, mobile audit 372+ visits clean, axe clean | v0.8.0 |
 | M8b Prompt timer | Done: optional per-prompt countdown (Off, 30, 60, 90 s, 2 min); the host decides at zero; Skip restarts the clock; a pause freezes it; 13 engine, 4 view and 6 math tests; 15 real-browser checks; mobile audit 408 visits clean; axe 228 checks clean | v0.8.1 |
+| M8c Player pictures, Kasam oath | Done on its branch: 24 preset avatars, optional photos (96 px thumbnails, host switch, off by default), a strip showing who spins and who is picked, the oath dialog at game start, footer support link; 740+ tests, 16 real-browser checks for pictures | v0.8.2 |
 | M9 Results and polish | Not started | — |
 | M10 Hardening | Not started | — |
 
@@ -276,6 +277,24 @@
 1. The timer is one time for truths and dares (the optional separate dare time was not built).
 2. The countdown re-renders once a second; a device with a very wrong clock offset could be off by that offset, which is the same limit as the spinner.
 3. The timer is not shown while paused (the paused screen replaces the prompt); the time left is kept and is shown again on resume.
+
+### M8c Player pictures and the Kasam oath (built 2026-12-19)
+**What exists:**
+- **Preset avatars (default):** every player gets one of 24 avatars (`shared/game/avatars.ts`, the order never changes) when they join, spread by seat so friends differ. A player changes their own with `player.setAvatar`; a device changes the shared-screen seats it controls. The picture shows in the player list, on the spinner ring and in the new strip.
+- **Optional photos:** a host setting "Allow player photos" (`allowPhotos`, **off by default**, changeable at any time). When on, a player can add a photo from the "Picture" panel. The browser crops a centred square, scales it to **96 px** and re-encodes it as JPEG (a few KB, never above 24 KB) before sending, so the server never sees a full-size photo. The bytes go over HTTP (`PUT /v1/rooms/:code/photos/:playerId` with the guest token), not through snapshots; the snapshot carries only `avatar` and `photoRev` (a version, an upload time). Everyone loads `GET .../photos/:playerId?v=<rev>` with a one-year private cache, so each picture is fetched once per device.
+- **Storage:** schema **v2** (`meta.schema_version`): `players.avatar`, `players.photo_rev` and a `photos` table (`player_id`, `rev`, `mime`, `data`). A photo row lives exactly as long as its player has one: removal, "photos off" and leaving all delete it in the same save (a signature check keeps the cleanup off the normal path). Rooms saved at v1 are upgraded on load.
+- **Safety:** the server re-checks size (24 KB, enforced while streaming the body), image type (magic bytes: JPEG, PNG or WebP; SVG and anything else is refused), the guest token, that the uploader may change that player, that photos are on, and a 12 uploads per minute per room limit. The owner of a photo, the controller of a shared seat and the **host can remove it**. There is **no automatic image moderation** (none exists for free), so the setting's own text tells the host to allow photos only with people they trust; photos vanish with the room.
+- **Strip above the spinner:** "Spins" on one side, "Picked" on the other (a "?" until the reveal), both with their pictures.
+- **Kasam oath:** when a game starts, each device shows a dialog, "Kasam khao!": the player promises to tell the truth to every question and do dares honestly, with a Hinglish line and a small animated hand and glow (still under reduced motion). One tap closes it. It is a ceremony, not a server rule: it appears only at the very first turn, never for someone who reloads mid-game.
+- **Support link:** "Buy me a coffee" in the footer (`SUPPORT_URL`), opened in a new tab with `noopener`.
+- **Scripts:** `pnpm e2e:pictures`; the e2e kit now accepts the oath automatically whenever it blocks an action.
+
+**Verification:** engine tests for avatars and photos (10), Worker tests over real HTTP (7: store, serve with caching, off by default, token and ownership, size and type, deletion on remove and on "off", survives eviction), shared and client tests for sniffing, cropping and the upload helper. **`e2e:pictures` 16 of 16** with two phones: default and chosen avatars, photos off by default, upload shown on both screens and really loaded at 96 x 96, host removal, "off" removes everywhere, and the strip. A security review of the upload route led to reading the body as a capped stream.
+
+**Deviations and findings:**
+1. A photo upload writes the photo row before the engine records the new version; if the save fails after a replacement the old picture's bytes are already gone (the version still points at it, so clients show the new bytes). Acceptable at this scale; a single transaction would fix it.
+2. Photos are readable by anyone who holds the room code and the player id (an unguessable 72-bit id), because `<img>` tags send no Origin header. They are not listed anywhere and are deleted with the room.
+3. The oath is not tracked by the server, so nobody waits for anybody; making the game wait for every swear would need a new turn state and an absent-player rule.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -531,6 +550,7 @@ Sizes are 16, 20, 24 and 32 px with stroke 2 (1.75 in Minimal and Classic). Icon
 | Max players | 2–16 (**8**; never below the current count) | Lobby |
 | Late join | On / Off (**On**) | Any time |
 | Show pass counts in results | On / Off (**On**) | Any time |
+| Player photos | On / Off (**Off**) | Any time; turning it off deletes every photo |
 
 "Between turns" means the `AwaitingSpin` phase. During a turn, the UI disables the controls and the server returns `INVALID_PHASE`. Every change is broadcast and announced to players ("Host changed the deck to Friends Bold").
 
@@ -674,6 +694,8 @@ truth-or-dare/
 - *When time runs out (to decide):* either (a) the turn ends as "time up" and counts as a pass, or (b) everyone is told and the host decides (Done or Pass). Default proposal: (a) after a short grace of a few seconds, with a notice to everyone.
 - *UI:* a ring or bar with the number of seconds, colour change in the last 10 seconds, text for screen readers at a few checkpoints rather than every second, and reduced-motion friendly (no pulsing).
 - *Tests:* engine tests for the deadline, skip, pause (the clock pauses and resumes with the game) and host change; a real-browser check that two devices show the same time left and that time-up ends the turn.
+
+**Owner request, 2026-12-18 ("assign both the people images or avatar while we spin"): built as M8c (v0.8.2):** preset avatars by default, optional photos, and a strip showing the spinner and the picked player.
 
 **Owner request, 2026-12-18 (after M8 and the player pictures): question text in English and Hinglish, chosen by each player.** Hinglish means Hindi written in Roman letters. Design to confirm with the owner:
 - *Per player, not per room:* a personal preference "Question language" (English or Hinglish, maybe "Both") in My preferences, so two friends in one room can read different languages. The server sends the current prompt in both languages; the client shows the chosen one. Only the current prompt is ever sent, as today, and adult text still exists only in the Worker bundle.
@@ -822,6 +844,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 021 | **A spin is a pure function of the server's plan and the server clock:** no animation state is kept per device; frames are computed from time, and the final angle is the server's exact value in every tool, theme and motion level | Late joiners, reloads and sleeping tabs show the same picture with no catch-up logic; themes and tools cannot disagree about the result | The client needs a reasonable clock estimate (min-round-trip offset from M6); clients differ by the clock error (measured under 700 ms) |
 | 022 | **Turn buttons come from one pure function (`turnView`) that mirrors the server's rules; the server stays the only authority** | One tested place decides who sees Truth, Dare, Done, Skip, Pass, Re-spin and Skip-absent, so screens cannot drift from the rules, and the 11 tests read like the rulebook | A rule change needs both the engine and `turnView` updated; a failed command shows plain text instead of silently doing nothing |
 | 023 | **The prompt clock is an absolute server time that the reducer freezes and thaws around every pause; at zero the host decides** | Owner decision (no automatic pass). One mechanism for every way a room pauses; a late alarm cannot let a command through that the clock should have stopped | The host may Pass for a player only after time is up; a timer-less room is unchanged (all fields null) |
+| 024 | **Pictures are an index plus a tiny cached thumbnail, never part of the snapshot:** a preset avatar index and a photo version travel in snapshots; the 96 px JPEG lives in its own SQLite table and is fetched over a cached HTTP path | Free tier: snapshots go to every player on every change, so even a few KB of picture data would multiply; a versioned URL lets the browser cache each picture for good | Photos are not moderated automatically (documented, host switch, host removal, deleted with the room); anyone with the room code and a player id can read a photo |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.

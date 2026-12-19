@@ -1,4 +1,4 @@
-import { HARD_MAX_PLAYERS } from "@shared/game/constants";
+import { AVATAR_COUNT, HARD_MAX_PLAYERS } from "@shared/game/constants";
 import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS } from "@shared/game/enums";
 import { makeUniqueNickname, validateNickname } from "@shared/game/nickname";
 import type { COMMAND_TYPE, CommandOf } from "@shared/protocol/commands";
@@ -6,7 +6,7 @@ import { CLOSE_CODES, ERROR_CODE, ERROR_DETAIL, type CloseCode } from "@shared/p
 import { pushDisconnect, pushNotice } from "./effects";
 import { EFFECT_TYPE, INPUT_TYPE, NOTICE_CODE, NOTICE_PARAM } from "./enums";
 import { reject } from "./errors";
-import { devicePlayers, emptyStats, isHost, nextColor, requirePlayer } from "./state";
+import { canActFor, devicePlayers, emptyStats, isHost, nextColor, requirePlayer } from "./state";
 import { onPlayersRemoved } from "./turns";
 import type { EngineInput, Player, Run } from "./types";
 
@@ -48,6 +48,8 @@ function addPlayer(
     id: ctx.newId(),
     seat: state.nextSeat,
     color: nextColor(state),
+    avatar: state.nextSeat % AVATAR_COUNT,
+    photoRev: 0,
     joinedAt: ctx.now,
     online: true,
     offlineSince: null,
@@ -142,6 +144,34 @@ export function handleTransfer(run: Run, actor: Player, command: CommandOf<typeo
   if (!target.online) reject(ERROR_CODE.NOT_ALLOWED, `${target.nickname} is offline.`);
   run.state.hostId = target.id;
   pushNotice(run, NOTICE_CODE.HOST_CHANGED, identify(target));
+}
+
+/** Picks a preset avatar. A player changes their own; a device changes the seats it controls. */
+export function handleSetAvatar(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.PLAYER_SET_AVATAR>): void {
+  const target = requirePlayer(run.state, command.playerId);
+  if (!canActFor(actor, target)) reject(ERROR_CODE.NOT_ALLOWED, "You can only change your own picture.");
+  if (!Number.isInteger(command.avatar) || command.avatar < 0 || command.avatar >= AVATAR_COUNT) {
+    reject(ERROR_CODE.INVALID_PAYLOAD, "That avatar does not exist.");
+  }
+  target.avatar = command.avatar;
+}
+
+/** Removes a photo: the owner (or the device that controls the seat) or the host can do it, even if photos are off. */
+export function handleRemovePhoto(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.PLAYER_REMOVE_PHOTO>): void {
+  const target = requirePlayer(run.state, command.playerId);
+  if (!canActFor(actor, target) && !isHost(run.state, actor.id)) {
+    reject(ERROR_CODE.NOT_ALLOWED, "Only the owner of a photo or the host can remove it.");
+  }
+  target.photoRev = 0;
+}
+
+/** A photo was stored for a player; its version becomes the player's `photoRev`. */
+export function handlePhoto(run: Run, input: Extract<EngineInput, { type: typeof INPUT_TYPE.PHOTO }>): void {
+  const { state } = run;
+  if (!state.settings.allowPhotos) reject(ERROR_CODE.NOT_ALLOWED, "The host has not turned on player photos.");
+  const target = requirePlayer(state, input.playerId);
+  if (input.rev <= target.photoRev) reject(ERROR_CODE.INVALID_PAYLOAD, "That photo is older than the one in place.");
+  target.photoRev = input.rev;
 }
 
 /**

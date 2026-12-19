@@ -55,6 +55,8 @@ export function buildSnapshot(state: RoomState, now: number): RoomSnapshot {
       seat: player.seat,
       nickname: player.nickname,
       color: player.color,
+      avatar: player.avatar,
+      photoRev: player.photoRev,
       kind: player.kind,
       controllerId: player.controllerId,
       online: isOnline(state, player),

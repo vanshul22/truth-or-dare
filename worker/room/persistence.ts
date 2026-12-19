@@ -1,5 +1,6 @@
 import { defaultSettings } from "@shared/game/settings-options";
 import type { PlayerKind, RoomMode, RoomStatus } from "@shared/game/enums";
+import type { PhotoMime } from "@shared/game/photo";
 import type { RoomSettings } from "@shared/game/settings";
 import type { PlayerStats } from "@shared/protocol/snapshot";
 import type { Player, RoomState, Turn, TurnResult } from "../engine/types";
@@ -14,7 +15,7 @@ import type { Player, RoomState, Turn, TurnResult } from "../engine/types";
  */
 
 /** Bump when the tables change; `migrate` upgrades older databases step by step. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 const ROOM_ROW_ID = 1;
 
 export type TokenRecord = { hash: string; exp: number };
@@ -53,8 +54,14 @@ export function migrate(sql: SqlStorage): void {
       joined_at INTEGER NOT NULL, online INTEGER NOT NULL, offline_since INTEGER,
       stats_json TEXT NOT NULL, token_hash TEXT, token_exp INTEGER
     )`);
-    sql.exec("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", SCHEMA_VERSION_KEY, String(SCHEMA_VERSION));
   }
+  if (current < 2) {
+    // v2 (ADR-024): a preset avatar and a photo version per player, and the photo thumbnails themselves.
+    sql.exec("ALTER TABLE players ADD COLUMN avatar INTEGER NOT NULL DEFAULT 0");
+    sql.exec("ALTER TABLE players ADD COLUMN photo_rev INTEGER NOT NULL DEFAULT 0");
+    sql.exec("CREATE TABLE IF NOT EXISTS photos (player_id TEXT PRIMARY KEY, rev INTEGER NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL)");
+  }
+  sql.exec("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", SCHEMA_VERSION_KEY, String(SCHEMA_VERSION));
 }
 
 const bool = (value: boolean): number => (value ? 1 : 0);
@@ -93,6 +100,8 @@ function playerValues(player: Player, token: TokenRecord | undefined): SqlStorag
     player.seat,
     player.nickname,
     player.color,
+    player.avatar,
+    player.photoRev,
     player.kind,
     player.controllerId,
     player.deviceHash,
@@ -113,9 +122,9 @@ const ROOM_UPSERT = `INSERT OR REPLACE INTO room (
 ) VALUES (${Array.from({ length: 22 }, () => "?").join(", ")})`;
 
 const PLAYER_UPSERT = `INSERT OR REPLACE INTO players (
-  id, seat, nickname, color, kind, controller_id, device_hash, age_attested,
+  id, seat, nickname, color, avatar, photo_rev, kind, controller_id, device_hash, age_attested,
   joined_at, online, offline_since, stats_json, token_hash, token_exp
-) VALUES (${Array.from({ length: 14 }, () => "?").join(", ")})`;
+) VALUES (${Array.from({ length: 16 }, () => "?").join(", ")})`;
 
 const str = (value: SqlStorageValue): string => String(value);
 const num = (value: SqlStorageValue): number => Number(value);
@@ -128,6 +137,8 @@ function rowToPlayer(row: Row): Player {
     seat: num(row["seat"]!),
     nickname: str(row["nickname"]!),
     color: num(row["color"]!),
+    avatar: num(row["avatar"]!),
+    photoRev: num(row["photo_rev"]!),
     kind: str(row["kind"]!) as PlayerKind,
     controllerId: maybeStr(row["controller_id"]!),
     deviceHash: maybeStr(row["device_hash"]!),
@@ -170,9 +181,13 @@ function rowToState(row: Row, players: Player[]): RoomState {
   };
 }
 
+export type StoredPhoto = { rev: number; mime: PhotoMime; data: Uint8Array };
+
 export class RoomStore {
   /** Signature of each player's row as last written, so unchanged players are not rewritten. */
   private readonly written = new Map<string, string>();
+  /** Which players had a photo when the photos table was last tidied (so tidying only runs when that changes). */
+  private photoSignature = "";
 
   constructor(private readonly storage: DurableObjectStorage) {}
 
@@ -193,6 +208,7 @@ export class RoomStore {
   /** The stored room, or null when this object has never been initialised (or has expired). */
   load(): LoadedRoom | null {
     this.written.clear();
+    this.photoSignature = "";
     const room = this.sql.exec("SELECT * FROM room WHERE id = ?", ROOM_ROW_ID).toArray()[0];
     if (room === undefined) return null;
     const rows = this.sql.exec("SELECT * FROM players ORDER BY seat").toArray();
@@ -206,6 +222,22 @@ export class RoomStore {
     return { state: rowToState(room, players), tokens };
   }
 
+  /** Stores (or replaces) a player's photo thumbnail. The player's `photoRev` is set by the engine afterwards. */
+  putPhoto(playerId: string, photo: StoredPhoto): void {
+    this.sql.exec("INSERT OR REPLACE INTO photos (player_id, rev, mime, data) VALUES (?, ?, ?, ?)", playerId, photo.rev, photo.mime, photo.data);
+  }
+
+  /** Deletes a photo that was stored but never became part of the room (the engine refused it). */
+  dropPhoto(playerId: string, rev: number): void {
+    this.sql.exec("DELETE FROM photos WHERE player_id = ? AND rev = ?", playerId, rev);
+  }
+
+  getPhoto(playerId: string): StoredPhoto | null {
+    const row = this.sql.exec("SELECT rev, mime, data FROM photos WHERE player_id = ?", playerId).toArray()[0];
+    if (row === undefined) return null;
+    return { rev: num(row["rev"]!), mime: str(row["mime"]!) as PhotoMime, data: new Uint8Array(row["data"] as ArrayBuffer) };
+  }
+
   /**
    * Writes the whole room durably, atomically. Throws if the write fails; the caller then keeps its
    * previous in-memory state, so memory and storage never disagree.
@@ -215,6 +247,7 @@ export class RoomStore {
     for (const player of state.players) {
       nextSignatures.set(player.id, json(playerValues(player, tokens.get(player.id))));
     }
+    const photoSignature = json(state.players.filter((player) => player.photoRev > 0).map((player) => [player.id, player.photoRev]));
     this.storage.transactionSync(() => {
       this.sql.exec(ROOM_UPSERT, ...roomValues(state));
       for (const player of state.players) {
@@ -226,7 +259,12 @@ export class RoomStore {
       for (const id of this.written.keys()) {
         if (!nextSignatures.has(id)) this.sql.exec("DELETE FROM players WHERE id = ?", id);
       }
+      // A photo lives only as long as its player has one: removal, "photos off" and leaving all land here.
+      if (photoSignature !== this.photoSignature) {
+        this.sql.exec("DELETE FROM photos WHERE player_id NOT IN (SELECT id FROM players WHERE photo_rev > 0)");
+      }
     });
+    this.photoSignature = photoSignature;
     this.written.clear();
     for (const [id, signature] of nextSignatures) this.written.set(id, signature);
   }

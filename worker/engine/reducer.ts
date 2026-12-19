@@ -10,6 +10,9 @@ import {
   handleJoin,
   handleKick,
   handleLeave,
+  handlePhoto,
+  handleRemovePhoto,
+  handleSetAvatar,
   handleSeatAdd,
   handleSeatRemove,
   handleTransfer,
@@ -41,6 +44,10 @@ function runCommand(run: Run, actor: Player, command: Command): void {
       return handleKick(run, actor, command);
     case C.HOST_TRANSFER:
       return handleTransfer(run, actor, command);
+    case C.PLAYER_SET_AVATAR:
+      return handleSetAvatar(run, actor, command);
+    case C.PLAYER_REMOVE_PHOTO:
+      return handleRemovePhoto(run, actor, command);
     case C.ROOM_LEAVE:
       return handleLeave(run, actor);
     case C.GAME_START:
@@ -82,6 +89,8 @@ function dispatch(run: Run, input: EngineInput): void {
       return handleJoin(run, input);
     case INPUT_TYPE.PRESENCE:
       return handlePresence(run, input.playerId, input.online);
+    case INPUT_TYPE.PHOTO:
+      return handlePhoto(run, input);
     case INPUT_TYPE.TICK:
       return handleTick(run);
   }

@@ -23,6 +23,23 @@ type Props = {
 const RING_RADIUS = 0.4;
 const ASSUMED_STAGE_PX = 288;
 
+/** One side of the "who spins, who is picked" strip: a picture, a role word and the name. */
+function Contender({ player, role }: { player: PublicPlayer | undefined; role: string }) {
+  return (
+    <div className="grid min-w-0 flex-1 justify-items-center gap-0.5 text-center">
+      {player ? (
+        <Avatar player={player} size={56} />
+      ) : (
+        <span aria-hidden="true" className="inline-flex size-14 items-center justify-center rounded-full border-[3px] border-dashed border-border font-display text-2xl font-extrabold text-muted">
+          ?
+        </span>
+      )}
+      <span className="text-xs font-bold uppercase tracking-wide text-muted">{role}</span>
+      <span className="max-w-full break-words text-sm font-semibold">{player ? player.nickname : "Spinning…"}</span>
+    </div>
+  );
+}
+
 const percent = (unit: number) => `${(50 + unit * RING_RADIUS * 100).toFixed(3)}%`;
 
 /**
@@ -47,6 +64,7 @@ export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Pro
   const PointerTool = isWheel ? null : POINTER_TOOLS[tool];
   const turning = state === SPIN_STATE.SPINNING;
 
+  const spinner = seats.find((player) => player.id === turn?.spinnerId);
   const announcement = turning ? "Spinning…" : target ? `${target.nickname} was picked.` : "";
   const rotation = { transform: `rotate(${isWheel ? -angle : angle}deg)` };
 
@@ -60,6 +78,15 @@ export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Pro
         [SPINNER_DATA.TARGET]: target?.id ?? "",
       }}
     >
+      {spinner ? (
+        <div className="spinner-matchup" aria-label="Who spins and who is picked">
+          <Contender player={spinner} role="Spins" />
+          <span aria-hidden="true" className="font-display text-lg font-extrabold text-muted">
+            vs
+          </span>
+          <Contender player={target} role="Picked" />
+        </div>
+      ) : null}
       <div className="spinner-stage" role="img" aria-label={`${tool} spinner with ${seats.length} players`}>
         {isWheel ? null : (
           <ul className="spinner-ring" aria-hidden="true">
@@ -68,7 +95,7 @@ export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Pro
               const picked = target?.id === player.id;
               return (
                 <li key={player.id} className="spinner-chip" data-picked={picked ? "true" : undefined} {...{ [SPINNER_DATA.SEAT]: index }} style={{ left: percent(x), top: percent(y) }}>
-                  <Avatar nickname={player.nickname} color={player.color} size={size} />
+                  <Avatar player={player} size={size} />
                 </li>
               );
             })}

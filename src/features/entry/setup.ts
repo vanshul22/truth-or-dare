@@ -49,6 +49,7 @@ const SETTING_CHECKS: { [K in keyof RoomSettings]: (value: unknown) => value is 
   maxPlayers: isIntegerBetween(MIN_PLAYERS, HARD_MAX_PLAYERS),
   lateJoin: isBoolean,
   showPassCounts: isBoolean,
+  allowPhotos: isBoolean,
 };
 
 /** Merges whatever was stored over the defaults, field by field. */

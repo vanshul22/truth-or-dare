@@ -42,6 +42,7 @@ export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSett
     maxPlayers: DEFAULT_MAX_PLAYERS,
     lateJoin: true,
     showPassCounts: true,
+    allowPhotos: false,
   };
 }
 
@@ -65,6 +66,7 @@ const CHANGEABLE_IN: Readonly<Record<SettingKey, readonly SettingsPhase[]>> = {
   maxPlayers: [LOBBY],
   lateJoin: ANYTIME,
   showPassCounts: ANYTIME,
+  allowPhotos: ANYTIME,
 };
 
 export function canChangeSetting(key: SettingKey, phase: SettingsPhase): boolean {

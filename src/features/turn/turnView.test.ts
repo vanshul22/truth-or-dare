@@ -10,6 +10,8 @@ const player = (id: string, seat: number, extra: Partial<PublicPlayer> = {}): Pu
   seat,
   nickname: id.toUpperCase(),
   color: seat,
+  avatar: seat,
+  photoRev: 0,
   kind: PLAYER_KIND.DEVICE,
   controllerId: null,
   online: true,

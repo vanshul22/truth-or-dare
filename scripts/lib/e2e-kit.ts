@@ -32,7 +32,16 @@ export async function appears(locator: Locator, timeout = 5000): Promise<boolean
 }
 
 /** Records console errors, page errors and failed requests of a page under `label`. */
+/** The button that takes the "Kasam!" oath shown at the start of every game. */
+export const OATH_BUTTON = /^Kasam! (I|We) swear$/;
+
+/** Takes the oath for a page whenever it is in the way, so tests about other things need not mention it. */
+export async function acceptOathWhenBlocking(page: Page): Promise<void> {
+  await page.addLocatorHandler(page.getByRole("button", { name: OATH_BUTTON }), (button) => button.click());
+}
+
 export function watch(page: Page, problems: string[], label: string): Page {
+  void acceptOathWhenBlocking(page);
   // A failed request already says which URL it was; the browser's generic "Failed to load resource" line adds nothing.
   page.on("console", (message) => message.type() === CONSOLE_ERROR && !message.text().startsWith(GENERIC_LOAD_ERROR) && problems.push(`${label}: console error: ${message.text()}`));
   page.on("response", (response) => response.status() >= HTTP_ERROR_FROM && !IGNORED_URLS.test(response.url()) && problems.push(`${label}: ${response.status()} for ${response.url()}`));

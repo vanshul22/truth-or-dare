@@ -20,6 +20,10 @@ export type PublicPlayer = {
   seat: number;
   nickname: string;
   color: number;
+  /** Index of the preset avatar (see `shared/game/avatars.ts`). */
+  avatar: number;
+  /** Version of the player's photo; 0 means none. A new value means a new picture to fetch. */
+  photoRev: number;
   kind: PlayerKind;
   controllerId: string | null;
   online: boolean;

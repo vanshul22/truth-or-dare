@@ -15,6 +15,10 @@ export const settingsPhaseOf = (room: RoomSnapshot): SettingsPhase => {
 export const findPlayer = (room: RoomSnapshot, playerId: string | null): PublicPlayer | null =>
   playerId === null ? null : (room.players.find((player) => player.id === playerId) ?? null);
 
+/** The oath is taken once, at the very start of a game: the first turn, before anyone has spun. */
+export const isGameStart = (room: RoomSnapshot): boolean =>
+  room.status === ROOM_STATUS.PLAYING && room.turn?.id === 1 && room.turn.phase === TURN_PHASE.AWAITING_SPIN;
+
 export const isHostPlayer = (room: RoomSnapshot, playerId: string | null): boolean => playerId !== null && room.hostId === playerId;
 
 /** The order people sit in: by seat number, which never changes while they are in the room. */
@@ -46,7 +50,7 @@ export function canAddSeats(room: RoomSnapshot, playerId: string | null): boolea
 
 export const seatsLeft = (room: RoomSnapshot): number => Math.max(0, room.settings.maxPlayers - room.players.length);
 
-export const PLAYER_ACTION = { KICK: "kick", REMOVE_SEAT: "removeSeat", MAKE_HOST: "makeHost" } as const;
+export const PLAYER_ACTION = { KICK: "kick", REMOVE_SEAT: "removeSeat", MAKE_HOST: "makeHost", REMOVE_PHOTO: "removePhoto" } as const;
 export type PlayerAction = (typeof PLAYER_ACTION)[keyof typeof PLAYER_ACTION];
 
 /** What the viewer may do to another player (the server checks again). */
@@ -54,12 +58,16 @@ export function actionsFor(room: RoomSnapshot, viewerId: string | null, target: 
   if (viewerId === null || target.id === viewerId) return [];
   const viewerIsHost = isHostPlayer(room, viewerId);
   const actions: PlayerAction[] = [];
+  // The host can take down anyone's photo (the room does not check photos automatically).
+  const canClearPhoto = target.photoRev > 0 && viewerIsHost;
   if (target.kind === PLAYER_KIND.LOCAL) {
+    if (canClearPhoto) actions.push(PLAYER_ACTION.REMOVE_PHOTO);
     if (viewerIsHost || target.controllerId === viewerId) actions.push(PLAYER_ACTION.REMOVE_SEAT);
     return actions;
   }
   if (viewerIsHost) {
     if (target.online) actions.push(PLAYER_ACTION.MAKE_HOST);
+    if (canClearPhoto) actions.push(PLAYER_ACTION.REMOVE_PHOTO);
     actions.push(PLAYER_ACTION.KICK);
   }
   return actions;

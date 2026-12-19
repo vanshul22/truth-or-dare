@@ -1,6 +1,6 @@
 /** Named values for everything string-like the Worker's HTTP layer uses. */
 
-export const HTTP_METHOD = { GET: "GET", POST: "POST", OPTIONS: "OPTIONS" } as const;
+export const HTTP_METHOD = { GET: "GET", POST: "POST", PUT: "PUT", OPTIONS: "OPTIONS" } as const;
 
 export const HTTP_STATUS = {
   SWITCHING_PROTOCOLS: 101,
@@ -30,6 +30,9 @@ export const HEADER = {
   MAX_AGE: "Access-Control-Max-Age",
   CONNECTING_IP: "CF-Connecting-IP",
   CONTENT_LENGTH: "Content-Length",
+  AUTHORIZATION: "Authorization",
+  PLAYER_ID: "X-Player-Id",
+  RESOURCE_POLICY: "Cross-Origin-Resource-Policy",
 } as const;
 
 export const HEADER_VALUE = {
@@ -37,8 +40,12 @@ export const HEADER_VALUE = {
   NOSNIFF: "nosniff",
   JSON: "application/json; charset=utf-8",
   WEBSOCKET: "websocket",
-  CORS_METHODS: "GET, POST, OPTIONS",
-  CORS_HEADERS: "Content-Type",
+  CORS_METHODS: "GET, POST, PUT, OPTIONS",
+  CORS_HEADERS: "Content-Type, Authorization, X-Player-Id",
+  /** Photos never change at a given version (the version is in the URL), so a browser may keep them. */
+  CACHE_PHOTO: "private, max-age=31536000, immutable",
+  CROSS_ORIGIN: "cross-origin",
+  BEARER_PREFIX: "Bearer ",
   CORS_MAX_AGE_SECONDS: "600",
 } as const;
 

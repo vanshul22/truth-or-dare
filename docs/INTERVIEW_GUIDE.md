@@ -254,6 +254,16 @@
 
 **99. (M8b) Why does the server check the timer on commands as well as on the alarm?** Alarms can arrive a little late. If a player pressed Skip a moment after their time ended but before the alarm ran, a clock that only the alarm moves would let it through. The engine settles any expired timer at the start of every input, the same trick used for the spin reveal, so the rule is the same whichever event arrives first.
 
+**100. (M8c) How do you show pictures without making every update heavy?** The snapshot that goes to every player on every change carries only a small number for the avatar and a version number for the photo. The photo itself is a 96 px JPEG, stored in the room's own SQLite table and fetched once per device from a URL that contains the version, so the browser caches it for a year and a new photo simply means a new URL.
+
+**101. (M8c) Why shrink the photo in the browser?** The server then never receives, stores or sends a full-size picture, so a phone camera photo of several megabytes becomes about 3 KB before it leaves the device. The server still checks the size, the image type (by its first bytes, so a renamed script or an SVG is refused) and who may upload, because the browser cannot be trusted.
+
+**102. (M8c) What are the risks of letting people upload photos, and what did you do about them?** A photo can be inappropriate and there is no free automatic moderation. The answers are: the feature is off by default and the host switches it on, the host can remove any photo, turning the setting off deletes every photo, photos are deleted with the room, they are tiny and cached privately, and the setting itself warns the host to allow them only with people they trust. For a public launch in India the intermediary rules for user content would need legal advice.
+
+**103. (M8c) How did you add columns to a live database?** Schema versions are kept in a one-row table. Version 2 adds two columns with defaults and a new table, so older rooms upgrade when they load and a mixed fleet never reads a column that is not there. An older Worker refuses a newer database instead of corrupting it.
+
+**104. (M8c) Why is the "Kasam" oath not enforced by the server?** It is a social ritual, not a game rule: the server cannot know whether someone is honest. Making the game wait for every device to swear would add a new turn state and a rule for players who are offline, for no safety gain, so it is a dialog on each device that closes with one tap and appears only at the first turn.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

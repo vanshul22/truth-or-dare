@@ -4,7 +4,7 @@
  * point of view, with dialogs open, a held-back tab, a removed player, and a game in progress.
  */
 import type { Browser, Page } from "playwright-core";
-import { createRoom, joinByInvite, newPage, next, open, ROOM_URL_PATTERN, SITE_PORT } from "./e2e-kit";
+import { acceptOathWhenBlocking, createRoom, joinByInvite, newPage, next, open, ROOM_URL_PATTERN, SITE_PORT } from "./e2e-kit";
 
 export type Scene = {
   name: string;
@@ -65,6 +65,7 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
   const strangerAdult = await keep(await newPage(browser, problems, "strangerAdult", phone));
 
   const second = await host.context().newPage();
+  await acceptOathWhenBlocking(second);
   contexts.push(() => second.close());
 
   const manage = (page: Page, who: string) => async () => {
