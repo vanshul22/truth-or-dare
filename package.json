@@ -32,6 +32,7 @@
     "e2e:timer": "tsx scripts/e2e-timer.ts",
     "e2e:pictures": "tsx scripts/e2e-pictures.ts",
     "e2e:chat": "tsx scripts/e2e-chat.ts",
+    "e2e:results": "tsx scripts/e2e-results.ts",
     "audit:mobile": "tsx scripts/audit-mobile.ts",
     "audit:a11y": "tsx scripts/audit-a11y.ts",
     "audit:a11y:rooms": "tsx scripts/audit-a11y-rooms.ts",

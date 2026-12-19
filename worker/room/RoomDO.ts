@@ -5,6 +5,7 @@ import { checkPhotoBytes, type PhotoMime } from "@shared/game/photo";
 import { cryptoRng } from "@shared/game/rng";
 import type { SettingsPatch } from "@shared/game/settings";
 import type { ReactionEmoji } from "@shared/game/chat";
+import { COMMAND_TYPE } from "@shared/protocol/command-types";
 import { CLOSE_CODES, ERROR_CODE, ERROR_DETAIL, type CloseCode, type ErrorCode, type ProtocolError } from "@shared/protocol/errors";
 import {
   CLIENT_MESSAGE,
@@ -486,7 +487,9 @@ export class RoomDO extends DurableObject<Env> {
     let closeCode: CloseCode = CLOSE_CODES.ROOM_CLOSED;
     if (result.changed) {
       expired = result.effects.some((effect) => effect.type === EFFECT_TYPE.EXPIRED);
-      if (!expired && CLOSE_ROOM_WHEN_GAME_ENDS && result.state.status === ROOM_STATUS.ENDED) {
+      // A game that reaches its last turn stays open so everyone can see and share the results; only the host pressing End game closes the room.
+      const hostEnded = input.type === INPUT_TYPE.COMMAND && input.command.type === COMMAND_TYPE.GAME_END;
+      if (!expired && CLOSE_ROOM_WHEN_GAME_ENDS && hostEnded && result.state.status === ROOM_STATUS.ENDED) {
         expired = true;
         closeCode = CLOSE_CODES.GAME_ENDED;
       }

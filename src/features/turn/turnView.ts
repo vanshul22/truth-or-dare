@@ -28,6 +28,7 @@ export type TurnView = {
   canSkip: boolean;
   /** `null` means unlimited. */
   skipsLeft: number | null;
+  passesLeft: number;
   canDone: boolean;
   canMarkAbsent: boolean;
   promptType: PromptType | null;
@@ -68,6 +69,7 @@ export function turnView(room: RoomSnapshot, me: string | null): TurnView {
   const targetActs = actsFor(me, target);
   const active = !paused && turn !== null;
   const skipsLeft = turn?.skipsLeft ?? null;
+  const passesLeft = turn?.passesLeft ?? 0;
   const mayChooseOrPass = active && targetActs;
   const timedOut = turn?.timedOut ?? false;
 
@@ -84,9 +86,10 @@ export function turnView(room: RoomSnapshot, me: string | null): TurnView {
     choices: choicesFor(room.settings.promptTypes),
     canChoose: mayChooseOrPass && step === TURN_STEP.CHOOSE,
     // When time is up the host may pass for the player, as the server allows.
-    canPass: (mayChooseOrPass && (step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT)) || (active && step === TURN_STEP.PROMPT && timedOut && isHost),
+    canPass: (mayChooseOrPass && passesLeft > 0 && (step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT)) || (active && step === TURN_STEP.PROMPT && timedOut && isHost),
     canSkip: mayChooseOrPass && step === TURN_STEP.PROMPT && !timedOut && (skipsLeft === null || skipsLeft > 0),
     skipsLeft,
+    passesLeft,
     canDone: active && step === TURN_STEP.PROMPT && (targetActs || isHost),
     canMarkAbsent: active && isHost && target !== null && !target.online && (step === TURN_STEP.SPINNING || step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT),
     promptType: turn?.promptType ?? null,
@@ -116,4 +119,5 @@ export function describeResult(result: PublicResult): string {
 }
 
 /** What to say about skips left on the Skip button. */
+export const passLabel = (passesLeft: number): string => `Pass (${passesLeft} left)`;
 export const skipLabel = (skipsLeft: number | null): string => (skipsLeft === null ? "Skip" : `Skip (${skipsLeft} left)`);

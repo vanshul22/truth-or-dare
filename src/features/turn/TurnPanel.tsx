@@ -13,7 +13,7 @@ import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "../room/copy";
 import { announcementFor, formatClock, isUrgent, secondsLeft, timerFraction } from "./timerMath";
 import { useCountdown } from "./useCountdown";
-import { describeResult, skipLabel, TURN_STEP, turnView, type TurnView } from "./turnView";
+import { describeResult, passLabel, skipLabel, TURN_STEP, turnView, type TurnView } from "./turnView";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
 type Props = { room: RoomSnapshot; me: string | null; send: Send; onError: (message: string | null) => void; clockOffsetMs: number | null };
@@ -146,10 +146,10 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
       ) : null}
 
       {view.step === TURN_STEP.PROMPT && view.promptType && view.promptText ? (
-        <article className={`grid w-full gap-2 rounded-card border-2 bg-surface p-3 text-left sm:p-4 ${PROMPT_STYLE[view.promptType].border}`} aria-label={`${view.promptType === PROMPT_TYPE.TRUTH ? "Truth" : "Dare"} for ${name}`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <article className={`grid w-full gap-1.5 rounded-card border-2 bg-surface p-2.5 text-left sm:gap-2 sm:p-4 ${PROMPT_STYLE[view.promptType].border}`} aria-label={`${view.promptType === PROMPT_TYPE.TRUTH ? "Truth" : "Dare"} for ${name}`}>
+          <div className="flex items-center justify-between gap-2">
             {PROMPT_STYLE[view.promptType].chip}
-            <span className="text-sm font-semibold text-muted">For {name}</span>
+            <span className="min-w-0 truncate text-sm font-semibold text-muted">For {name}</span>
           </div>
           <p className="prompt-text font-display font-bold leading-snug" data-length={view.promptText.length > LONG_PROMPT_CHARS ? PROMPT_LENGTH.LONG : PROMPT_LENGTH.SHORT} aria-live="polite">
             {view.promptText}
@@ -174,7 +174,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
         ) : null}
         {view.canPass ? (
           <Button variant={BUTTON_VARIANT.GHOST} onClick={() => act({ type: COMMAND_TYPE.TURN_PASS, turnId })} disabled={busy} icon={<Icon icon={ICON.PASS} />}>
-            Pass
+            {view.passesLeft > 0 ? passLabel(view.passesLeft) : "Pass"}
           </Button>
         ) : null}
         {view.canRespin ? (

@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8e In-room chat and emoji reactions** built on branch `m8e-chat`. Queued by the owner on 2026-12-19, in this order: **more decks and prompts** (target 1,000+, with new themed decks), **Hinglish** text for every prompt with a per-player language choice, an **extra-extreme 18+ tier** inside the Indian-law ceiling, then **M9 Results and polish** (needs the owner's decision on results versus end-game-closes-room) |
+| Current milestone | **M8f Game length, passes and results** built on branch `m8f-game-length` (a fixed number of turns chosen in the lobby, a pass allowance, results everyone can share, no text selection, cursors). Queued by the owner on 2026-12-19, see the memory note and the list at the end of the M8f log: Hinglish for every prompt with a language toggle above the question, answers other players can see, +50 prompts in every deck and more decks, extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, easier chat and reactions, a performance check, then public rooms with a random-group join page |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -28,7 +28,8 @@
 | M8c Player pictures, Kasam oath | Done on its branch: 24 preset avatars, optional photos (96 px thumbnails, host switch, off by default), a strip showing who spins and who is picked, the oath dialog at game start, footer support link; 740+ tests, 16 real-browser checks for pictures | v0.8.2 |
 | M8d Game rules and one-screen game | Done: skips are an allowance per player for the whole game (`skipsPerGame`); ending the game closes the room for every device (close code 4010); 18+ options only behind a private link parameter; a game screen that never scrolls and never changes height; mobile audit 414 visits clean, axe clean, 730 tests | v0.8.3 |
 | M8e Chat and reactions | Done on its branch: memory-only chat (200 characters, last 50 messages, link and word filter, rate limits), eight emoji reactions that float up the screen, a host switch (on by default), per-player mute; 779 tests, 19 real-browser checks for chat, mobile audit and axe clean | v0.8.4 |
-| M9 Results and polish | Not started | — |
+| M8f Game length, passes, results | Done on its branch: the host picks 5 to 50 turns in the lobby (locked once the game starts), the game ends by itself and shows results with a Share button, passes are an allowance per player (default 1), re-spins default to 0, no text selection, pointer and sparkle cursors, Go to home on missing-room screens; 784 tests, 16 real-browser checks for results | v0.8.5 |
+| M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
 ## 0.1 Product summary (from BRD v1.0)
@@ -320,6 +321,19 @@
 - **Not built:** chat does not extend the room's idle expiry (a lobby that only chats is still closed after 30 minutes without game activity); no reactions history; no per-message deletion by the host.
 - **Mobile audit:** the new chat and reaction scenes found two layout problems that were fixed: the Send button was pushed past the screen edge on a 360 px phone (the form grid needed `minmax(0, 1fr)`), and a long dare plus the timer overflowed the turn zone on a 320 x 568 phone (turn zone raised to 48dvh, and prompts over 110 characters use a smaller font).
 - **Tests:** 6 chat-hub and filter tests in the Worker, 6 for the shared text clean-up, 5 for the unread-badge helpers, a socket test block (history on join, echo with ref, refusals, rate limit, Local mode, host switch), 9 client tests (echo, timeout, never queued, history replace, reactions), view tests for unread badges, shared `cleanChatText` tests; `e2e:chat` 19/19 (two browsers: send, receive, unread badge, mute, switch off, reactions); worker test timeout raised to 20 s after a CI flake. Mobile audit and axe (rooms and pages) rerun on the finished build.
+
+### M8f Game length, passes and results (built 2026-12-19)
+**Owner requests:** "I want limited turns that will decide before starting the game", "I dont want infinite game", "show this many questions will be asked, this many completed", "after this finished we will show the result so that all persons can share", pass limited like skip, re-spins default 0, "remove the text select option its game not website", "whatever is clickable show the finger pointer, whatever is not show something creative".
+
+- **Game length (`totalTurns`).** Choices 5, 10, 15, 20, 30, 50 (default 15). It can change only in the lobby, so it is decided before the game starts. `resolveTurn` ends the game when `turnCounter` reaches the limit (any outcome counts as a turn, including a skipped absent player). The snapshot carries `progress: { played, total }`; the game screen's top bar shows "Turn 3 of 15".
+- **Results.** A game that reaches its last turn becomes `ENDED` and the room **stays open**: everybody sees a ranked list (most "done" first, then fewest passes), the number of turns played, a **Share results** button for every player (Web Share where the browser has it, otherwise the text is copied) and, for the host, **Play again**. The room still closes by itself 15 minutes after the game ends (`EXPIRY_AFTER_ENDED_MS`). **ADR-025 is narrowed:** only the host pressing **End game** closes the room at once (close code 4010); `RoomDO.apply` tells the two cases apart by looking at the input. The graphic share card from the plan is still to come.
+- **Passes are an allowance.** `passesPerGame` (0, 1, 2, 3 or 5, default 1), counted from `stats.passed`, error `PASS_LIMIT`; the button reads "Pass (N left)". The host passing for a player after the prompt timer ran out does not count against the allowance and is never refused. Reason: with unlimited passes everybody can refuse everything and the game stops being a game.
+- **Re-spins default to 0** (the setting stays, host-only, 0 to 3).
+- **No text selection.** `user-select: none` for the whole page, except inputs and the chat log. The room code and link have Copy buttons.
+- **Cursors.** A pointing hand on everything clickable (links, buttons, switches, radios, summaries), a "not allowed" cursor on disabled controls, the text cursor in fields, and a small sparkle cursor everywhere else (an inline SVG, so there is no extra request). Touch screens ignore all of it.
+- **Small fixes:** "Go to home" under the room-not-found messages on the join and room pages; the Worker abuse test sends three times the burst so a busy machine cannot let the bucket refill.
+- **Tests:** engine tests for the pass allowance and the game length, a view test for the Pass button, `e2e:results` 16/16 (picks 5 turns, plays them with two browsers, checks the turn counter, the results on both screens, Share, that the room stays open after a reload and that Play again returns to the lobby). The testkit lifts both allowances to a million unless a test sets them, so long simulations are not cut short.
+- **Not done yet (queued, in the owner's words, see the memory note):** English and Hinglish text for every prompt with a language toggle above the question (and a saved setting); answers other players can see (quick replies for some questions, free text for the rest); +50 prompts in every deck and more decks; more "embarrassing" prompts in the Bold decks inside the Indian-law ceiling; more spinners; a party sound of about 3 seconds and a graffiti-style visual; a UI/UX polish pass; easier chat and reactions; a performance check (Lighthouse 86 vs 90); a settings error that is easy to miss when a turn is in progress; **public rooms** with a "Join a random group" page beside "Join with a code" (needs a registry of open rooms, host approval and stronger moderation).
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -843,6 +857,9 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 ### 16.1d Local checks added at M8
 - `pnpm e2e:turn` (same setup as `e2e:lobby`) plays full turns with three browsers, including a dropped connection and a host who leaves. About three minutes. Run `e2e:spinner`, `e2e:lobby`, `e2e:entry` and `e2e:turn` one after another: they all use port 3000.
 
+### 16.1f Local checks added at M8f
+- `pnpm e2e:results` (same setup as `e2e:lobby`) plays a 5-turn game with two browsers to its end and checks the results screen.
+
 ### 16.1e Local checks added at M8e
 - `pnpm e2e:chat` (same setup as `e2e:lobby`) uses two browsers to check messages, the unread badge, muting, the host switch and reactions. Run it after the other e2e scripts; they all use port 3000. `AUDIT_SCENES="chat|reaction" pnpm audit:mobile` visits only the chat scenes.
 
@@ -876,6 +893,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 026 | **18+ options are hidden unless the page is opened with a private query parameter** | Owner decision: people who do not want 18+ must see an ordinary page | Discoverability only, not access control; all enforcement stays on the server |
 | 025 | **Ending a game closes the room (switchable):** the Worker deletes the room and closes every socket with 4010 as soon as the state becomes ended | Owner decision: end game should exit everybody from every device. It also frees the free-tier storage at once | No in-room results or play-again until M9 decides; one constant (`CLOSE_ROOM_WHEN_GAME_ENDS`) restores the old behaviour |
 | 027 | **Chat is memory-only in the room's Durable Object, relayed and never stored; reactions are fire-and-forget** | Free tier: SQLite rows written are the tightest limit (100k a day), the BRD excludes chat history, and a message that arrives late is worse than one that is missing | History can vanish when the object is evicted; the sender must wait for the echo to know a message went through; no moderation beyond filters, rate limits and per-player mute |
+| 028 | **A game has a fixed length and ends by itself with results; passes are rationed like skips** | Owner decisions: no infinite games, and unlimited passes make the game pointless | Natural endings keep the room open for 15 minutes (host End game still closes it at once); an old room without `totalTurns` reads the default of 15 |
 
 ## 18. Glossary
 - **Durable Object (DO):** a Cloudflare Workers object with one instance per ID, its own storage, and single-threaded execution. Here: one per room.

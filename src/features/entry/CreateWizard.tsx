@@ -16,7 +16,7 @@ import { DECKS } from "../../../shared/game/decks";
 import { HARD_MAX_PLAYERS, MIN_PLAYERS, NICKNAME_MAX_LENGTH } from "../../../shared/game/constants";
 import { DIFFICULTY, PROMPT_TYPE_RULE, ROOM_MODE, SKIP_UNLIMITED, SPINNER, type Difficulty, type PromptTypeRule, type RoomMode, type Spinner } from "../../../shared/game/enums";
 import { ERROR_CODE } from "../../../shared/protocol/errors";
-import { RESPIN_CHOICES, SKIP_CHOICES } from "../../../shared/game/settings-options";
+import { PASS_CHOICES, RESPIN_CHOICES, SKIP_CHOICES, TURN_LIMIT_CHOICES } from "../../../shared/game/settings-options";
 import { API_FAILURE, createRoomsApi, describeFailure, type ApiFailure } from "./api";
 import { currentDeviceId, localStore, rememberSeat } from "./browser";
 import { roomHref } from "./constants";
@@ -67,6 +67,8 @@ const SPINNER_OPTIONS = [
   { value: SPINNER.WHEEL, label: "Wheel", icon: <Icon icon={SPINNER_ICON.wheel} /> },
 ] as const;
 
+const TURN_LIMIT_OPTIONS = TURN_LIMIT_CHOICES.map((value) => ({ value: String(value), label: String(value) }));
+const PASS_OPTIONS = PASS_CHOICES.map((value) => ({ value: String(value), label: String(value) }));
 const SKIP_OPTIONS = SKIP_CHOICES.map((value) => ({ value: String(value), label: value === SKIP_UNLIMITED ? "No limit" : String(value) }));
 const RESPIN_OPTIONS = RESPIN_CHOICES.map((value) => ({ value: String(value), label: String(value) }));
 
@@ -294,10 +296,22 @@ function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAcces
           <Segmented<PromptTypeRule> label="What can players be given?" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => setState(updateSettings(state, { promptTypes }))} />
           <Segmented<Spinner> label="Spinner" value={settings.spinner} options={SPINNER_OPTIONS} onChange={(spinner) => setState(updateSettings(state, { spinner }))} />
           <Segmented<string>
+            label="Number of turns in the game"
+            value={String(settings.totalTurns)}
+            options={TURN_LIMIT_OPTIONS}
+            onChange={(value) => setState(updateSettings(state, { totalTurns: TURN_LIMIT_CHOICES.find((choice) => String(choice) === value) ?? settings.totalTurns }))}
+          />
+          <Segmented<string>
             label="Skips per player (whole game)"
             value={String(settings.skipsPerGame)}
             options={SKIP_OPTIONS}
             onChange={(value) => setState(updateSettings(state, { skipsPerGame: SKIP_CHOICES.find((choice) => String(choice) === value) ?? settings.skipsPerGame }))}
+          />
+          <Segmented<string>
+            label="Passes per player (whole game)"
+            value={String(settings.passesPerGame)}
+            options={PASS_OPTIONS}
+            onChange={(value) => setState(updateSettings(state, { passesPerGame: PASS_CHOICES.find((choice) => String(choice) === value) ?? settings.passesPerGame }))}
           />
           <Segmented<string>
             label="Re-spins per turn"

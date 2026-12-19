@@ -82,6 +82,9 @@ async function main(): Promise<number> {
       await button(host, "Game settings").click();
       const sheet = host.getByRole("dialog");
       await sheet.locator("fieldset", { hasText: "Spinner" }).locator("label", { hasText: TOOL_LABEL[tool] }).first().click();
+      // Re-spins are off by default; this script tests them.
+      await sheet.locator("fieldset", { hasText: "Re-spins per turn" }).locator("label", { hasText: /^1$/ }).first().click();
+      await sheet.getByRole("radio", { name: "1", exact: true }).first().waitFor();
       await sheet.getByRole("button", { name: "Done" }).click();
       await button(host, "Start game").click();
       const allIdle = await Promise.all(everyone.map((page) => appears(spinner(page).and(page.locator(`[${SPINNER_ATTR.TOOL}="${tool}"]`)), 8000)));

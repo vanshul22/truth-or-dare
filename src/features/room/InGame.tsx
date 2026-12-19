@@ -12,6 +12,7 @@ import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "./copy";
 import { OathGate } from "./OathGate";
 import { PlayersSheet } from "./PlayersSheet";
+import { ResultsPanel } from "./ResultsPanel";
 import { SettingsSheet } from "./SettingsSheet";
 import { ChatControls, type ChatProps } from "./ChatControls";
 import { LeaveButton } from "./Lobby";
@@ -55,19 +56,34 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
     <div className="game-shell">
       <OathGate room={room} me={me} />
       <header className="game-bar flex min-h-[3.25rem] items-center justify-between gap-2">
-        <h1 className="min-w-0 truncate font-display text-lg font-extrabold max-[399px]:sr-only sm:text-2xl">{HEADING[room.status]}</h1>
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-lg font-extrabold max-[399px]:sr-only sm:text-2xl">{HEADING[room.status]}</h1>
+          {room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED ? (
+            <p className="truncate text-xs font-semibold text-muted" aria-label={`Turn ${Math.min(room.progress.played + 1, room.progress.total)} of ${room.progress.total}`}>
+              Turn {Math.min(room.progress.played + 1, room.progress.total)} of {room.progress.total}
+            </p>
+          ) : null}
+        </div>
         <div className="flex shrink-0 items-center gap-2">
           <ChatControls room={room} me={me} chat={chat} placement={PICKER_PLACEMENT.BELOW} compact />
           <PlayersSheet room={room} me={me} send={send} />
           <SettingsSheet room={room} isHost={isHost} send={send} compact />
         </div>
       </header>
-      <section aria-label="Spinner" className="game-stage flex flex-col">
-        <SpinnerStage players={room.players} turn={turn} tool={room.settings.spinner} clockOffsetMs={clockOffsetMs} motion={prefs.motion} />
-      </section>
-      <section aria-label="Your turn" className="game-turn">
-        <TurnPanel room={room} me={me} send={send} onError={setError} clockOffsetMs={clockOffsetMs} />
-      </section>
+      {room.status === ROOM_STATUS.ENDED ? (
+        <section aria-label="Results" className="game-results">
+          <ResultsPanel room={room} me={me} send={send} />
+        </section>
+      ) : (
+        <>
+          <section aria-label="Spinner" className="game-stage flex flex-col">
+            <SpinnerStage players={room.players} turn={turn} tool={room.settings.spinner} clockOffsetMs={clockOffsetMs} motion={prefs.motion} />
+          </section>
+          <section aria-label="Your turn" className="game-turn">
+            <TurnPanel room={room} me={me} send={send} onError={setError} clockOffsetMs={clockOffsetMs} />
+          </section>
+        </>
+      )}
       <div className="game-actions relative flex min-h-[3.75rem] items-center gap-3 border-t border-border py-2">
         <p role="alert" className="absolute inset-x-0 bottom-full rounded-control bg-surface px-3 py-2 text-sm font-semibold shadow-card empty:hidden">
           {error}
@@ -92,11 +108,6 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
               ) : (
                 <span className={FROM_PHONE}>End game</span>
               )}
-            </Button>
-          ) : null}
-          {isHost && room.status === ROOM_STATUS.ENDED ? (
-            <Button onClick={() => run({ type: COMMAND_TYPE.GAME_PLAY_AGAIN })} icon={<Icon icon={ICON.REFRESH} />}>
-              Play again
             </Button>
           ) : null}
           {!isHost ? <p className="line-clamp-2 text-sm font-semibold">Only the host can pause or end the game.</p> : null}

@@ -282,6 +282,14 @@
 
 **113. (M8e) What did the mobile audit catch on the chat work?** Two things a human would likely miss: the Send button was pushed 14 px off a 360 px screen because a CSS grid column was as wide as the input's intrinsic width (fix: `minmax(0, 1fr)`), and a long dare plus the timer overflowed the fixed turn zone on a 320 x 568 phone only when the random prompt was long (fix: a taller zone and a smaller font for long prompts). The lesson is that random content needs worst-case layout tests.
 
+**114. (M8f) Why does a game have a fixed length, and where is the count kept?** A party game that never ends has no result to share and no moment to stop. The host chooses 5 to 50 turns in the lobby; the setting is locked after the start so everyone knows the length. The engine already numbered turns (`turnCounter`), so reaching the limit is one comparison in `resolveTurn`, and the snapshot reports "played of total". No new column was needed, so no database migration.
+
+**115. (M8f) How do you keep a result screen without paying to keep the room?** The room stays in the Durable Object for the existing 15-minute "ended" expiry, which deletes everything when it fires; the results are just the players' stats already in the snapshot. Only a host who presses End game closes the room at once, which is the one case where an immediate close is what people expect.
+
+**116. (M8f) Why ration passes?** A pass is a refusal. With skips limited but passes unlimited, the cheapest way out of every prompt is to pass, so the allowance moved from "unlimited" to "N per player per game", counted from stats the engine already keeps. The one exception is the host passing for someone after the prompt timer ran out, because that is the host's decision and must never be blocked.
+
+**117. (M8f) What is the lesson from the test kit changing?** Adding a limit to a default broke tests that play hundreds of turns, not because the rule was wrong but because the tests assumed no limit. The fix is in one place: the test kit lifts the limit unless a test asks for it, and the tests about the limit ask for it.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

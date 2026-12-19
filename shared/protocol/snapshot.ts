@@ -44,6 +44,8 @@ export type PublicTurn = {
   prompt: { id: string; text: string; type: PromptType } | null;
   /** `null` means unlimited. */
   skipsLeft: number | null;
+  /** Passes the picked player still has for this game. */
+  passesLeft: number;
   respinsLeft: number;
   /** Server time at which the prompt timer runs out; null when there is no timer, it is paused, or it ran out. */
   promptEndsAt: number | null;
@@ -73,6 +75,8 @@ export type RoomSnapshot = {
   players: PublicPlayer[];
   turn: PublicTurn | null;
   lastResult: PublicResult | null;
+  /** How far the game is: turns finished out of the number chosen in the lobby. */
+  progress: { played: number; total: number };
   /** Server clock at the time the snapshot was built, for clients' clock-offset estimate. */
   serverNow: number;
   /** When the room closes if nothing happens (the UI shows a warning near the end). */

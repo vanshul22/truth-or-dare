@@ -63,6 +63,10 @@ export class TestGame {
     );
     if (!created.ok) throw new Error(`createRoom failed: ${created.error.code} ${created.error.message}`);
     this.state = created.state;
+    // Tests that pass many times (the simulations) must not run into the allowance unless they ask for it. The real choices stop at 5; engine state can hold more.
+    if (options.settings?.passesPerGame === undefined) this.state.settings.passesPerGame = 1_000_000 as typeof this.state.settings.passesPerGame;
+    // Likewise for the game length: long simulations must not end on the default.
+    if (options.settings?.totalTurns === undefined) this.state.settings.totalTurns = 1_000_000 as typeof this.state.settings.totalTurns;
     this.hostId = created.hostId;
   }
 
