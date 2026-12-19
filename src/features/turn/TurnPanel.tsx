@@ -8,10 +8,13 @@ import { ICON } from "@/icons/icons";
 import { usePrefs } from "@/prefs/usePrefs";
 import { Choosing, Paused, TurnDone } from "@/illustrations/TurnStates";
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
+import type { AnswerInput } from "../../../shared/game/answers";
 import { PROMPT_TYPE, type PromptType } from "../../../shared/game/enums";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "../room/copy";
+import { AnswerReveal } from "./AnswerReveal";
+import { AnswerSheet } from "./AnswerSheet";
 import { announcementFor, formatClock, isUrgent, secondsLeft, timerFraction } from "./timerMath";
 import { useCountdown } from "./useCountdown";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -80,6 +83,13 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
     setBusy(false);
     onError(result.ok ? null : describeCommandError(result.code));
   }
+  /** Sends an answer; a refusal is shown inside the sheet, where the person is looking. */
+  async function answer(input: AnswerInput): Promise<string | null> {
+    setBusy(true);
+    const result = await send({ type: COMMAND_TYPE.TURN_ANSWER, turnId: view.turnId ?? 0, ...input, ...(input.choices ? { choices: [...input.choices] } : { choices: undefined }) });
+    setBusy(false);
+    return result.ok ? null : describeCommandError(result.code);
+  }
   const turnId = view.turnId ?? 0;
 
   if (view.step === TURN_STEP.NONE) return null;
@@ -97,7 +107,9 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
     <div className="grid w-full justify-items-center gap-1.5 text-center">
       {view.step === TURN_STEP.SPIN ? (
         <>
-          {room.lastResult ? (
+          {view.reveal ? (
+            <AnswerReveal reveal={view.reveal} />
+          ) : room.lastResult ? (
             <p className="flex items-center gap-2 text-sm font-semibold text-muted" aria-live="polite">
               <TurnDone className="w-8" title="" />
               {describeResult(room.lastResult)}
@@ -115,7 +127,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
         </>
       ) : null}
 
-      {view.step === TURN_STEP.SPINNING ? <p className="text-muted">Everyone sees the same spin at the same moment.</p> : null}
+      {view.step === TURN_STEP.SPINNING ? view.reveal ? <AnswerReveal reveal={view.reveal} /> : <p className="text-muted">Everyone sees the same spin at the same moment.</p> : null}
 
       {view.step === TURN_STEP.CHOOSE ? (
         <>
@@ -152,7 +164,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
         <article className={`grid w-full gap-1.5 rounded-card border-2 bg-surface p-2.5 text-left sm:gap-2 sm:p-4 ${PROMPT_STYLE[view.promptType].border}`} aria-label={`${view.promptType === PROMPT_TYPE.TRUTH ? "Truth" : "Dare"} for ${name}`}>
           <div className="flex items-center justify-between gap-2">
             {PROMPT_STYLE[view.promptType].chip}
-            <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold text-muted sm:inline">For {name}</span>
+            <span className="min-w-0 flex-1 truncate text-right text-sm font-semibold text-muted">For {name}</span>
             <LanguageSwitch />
           </div>
           <p className="prompt-text font-display font-bold leading-snug" data-length={view.promptText.length > LONG_PROMPT_CHARS ? PROMPT_LENGTH.LONG : PROMPT_LENGTH.SHORT} aria-live="polite">
@@ -166,7 +178,10 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
       {view.step === TURN_STEP.PROMPT && !view.canDone && !view.canPass ? <p className="text-muted">{name} is on it…</p> : null}
 
       <div className="flex flex-wrap justify-center gap-3">
-        {view.step === TURN_STEP.PROMPT && view.canDone ? (
+        {view.canAnswer && view.answerSpec ? (
+          <AnswerSheet key={view.promptKey} spec={view.answerSpec} question={view.promptText ?? ""} busy={busy} onSend={answer} onAloud={() => void act({ type: COMMAND_TYPE.TURN_DONE, turnId })} />
+        ) : null}
+        {view.step === TURN_STEP.PROMPT && view.canDone && !view.canAnswer ? (
           <Button onClick={() => act({ type: COMMAND_TYPE.TURN_DONE, turnId })} disabled={busy} icon={<Icon icon={ICON.DONE} />}>
             Done
           </Button>

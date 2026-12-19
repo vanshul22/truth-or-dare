@@ -1,3 +1,4 @@
+import type { AnswerSpec, RevealedAnswer } from "../game/answers";
 import type { PlayerKind, PromptType, RoomMode, RoomStatus, TurnOutcome, TurnPhase } from "../game/enums";
 import type { RoomSettings } from "../game/settings";
 
@@ -41,7 +42,7 @@ export type PublicTurn = {
   spin: { seatIds: string[]; startAt: number; revealAt: number; finalAngle: number } | null;
   promptType: PromptType | null;
   /** The current prompt only; earlier and future prompts are never sent. */
-  prompt: { id: string; text: string; hinglish: string; type: PromptType } | null;
+  prompt: { id: string; text: string; hinglish: string; type: PromptType; answer: AnswerSpec | null } | null;
   /** `null` means unlimited. */
   skipsLeft: number | null;
   /** Passes the picked player still has for this game. */
@@ -61,6 +62,8 @@ export type PublicResult = {
   targetNickname: string;
   promptType: PromptType | null;
   outcome: TurnOutcome;
+  /** What the player answered on screen, shown to the room until the next turn ends. */
+  answer: RevealedAnswer | null;
 };
 
 export type RoomSnapshot = {

@@ -344,6 +344,28 @@ export async function buildScenes(browser: Browser, problems: string[]): Promise
           },
         },
         {
+          // The host's device answers for the shared-screen seat that was picked, with the timer already run out.
+          name: "turn-answer-sheet",
+          page: local,
+          enter: async (page) => {
+            await page.getByRole("button", { name: "Answer", exact: true }).click();
+            await page.getByRole("dialog", { name: "Your answer" }).waitFor();
+          },
+        },
+        {
+          name: "turn-answer-reveal",
+          page: local,
+          enter: async (page) => {
+            // Whichever kind of question came up, give the longest answer it takes.
+            const sheet = page.getByRole("dialog", { name: "Your answer" });
+            const box = sheet.getByRole("textbox");
+            if ((await box.count()) > 0) await box.fill("a long answer about my weekend ".repeat(5).slice(0, 140));
+            else await sheet.locator("fieldset label").first().click();
+            await sheet.getByRole("button", { name: "Send answer" }).click();
+            await page.getByRole("region", { name: "Last answer" }).waitFor();
+          },
+        },
+        {
           name: "remote-game-bar",
           page: host,
           enter: async (page) => {

@@ -19,6 +19,7 @@ function make(deck: DeckId, over: Partial<Prompt> = {}): Prompt {
     minPlayers: 2,
     text: `Prompt ${serial}`,
     hinglish: `Prompt hinglish ${serial}`,
+    answer: null,
     ...over,
   };
 }

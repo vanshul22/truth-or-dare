@@ -1,5 +1,6 @@
+import { ANSWER_MODE } from "@shared/game/answers";
 import { DECKS } from "@shared/game/decks";
-import { DECK_IDS, PROMPT_AUDIENCE, PROMPT_SETTING } from "@shared/game/enums";
+import { DECK_IDS, PROMPT_AUDIENCE, PROMPT_SETTING, PROMPT_TYPE } from "@shared/game/enums";
 import { PROMPT_TYPES, type Prompt } from "@shared/game/prompts";
 
 /**
@@ -12,6 +13,7 @@ export function placeholderPrompts(perCombination = 3): Prompt[] {
     const info = DECKS[deck];
     for (const difficulty of info.difficulties) {
       for (const type of PROMPT_TYPES) {
+        const answer = type === PROMPT_TYPE.TRUTH ? { mode: ANSWER_MODE.TEXT } : null;
         for (let i = 0; i < perCombination; i++) {
           prompts.push({
             id: `${deck}/${type}/${difficulty}/${i}`,
@@ -23,6 +25,7 @@ export function placeholderPrompts(perCombination = 3): Prompt[] {
             minPlayers: 2,
             text: `[placeholder] ${deck} ${type} ${difficulty} #${i}`,
             hinglish: `[placeholder hinglish] ${deck} ${type} ${difficulty} #${i}`,
+            answer,
           });
         }
         if (info.hasAdultPool) {
@@ -36,6 +39,7 @@ export function placeholderPrompts(perCombination = 3): Prompt[] {
             minPlayers: 2,
             text: `[placeholder] ${deck} ${type} ${difficulty} adult`,
             hinglish: `[placeholder hinglish] ${deck} ${type} ${difficulty} adult`,
+            answer,
           });
         }
       }

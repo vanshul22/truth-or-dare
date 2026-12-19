@@ -489,6 +489,7 @@ describe("pass and done", () => {
       targetNickname: target.nickname,
       promptType: PROMPT_TYPE.TRUTH,
       outcome: TURN_OUTCOME.DONE,
+      answer: null,
     });
     expect(game.player(target.id).stats).toMatchObject({ turns: 1, truths: 1, done: 1 });
     expect(game.state.turn).toMatchObject({ id: 2, phase: TURN_PHASE.AWAITING_SPIN, spinnerId: target.id });

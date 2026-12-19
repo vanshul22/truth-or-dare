@@ -76,7 +76,7 @@ export function PreferencesPanel() {
 
       <Segmented<Appearance> label="Appearance" value={prefs.appearance} options={APPEARANCE_OPTIONS} onChange={(appearance) => setPrefs({ appearance })} />
       <Segmented<Motion> label="Motion" value={prefs.motion} options={MOTION_OPTIONS} onChange={(motion) => setPrefs({ motion })} />
-      <Segmented<PromptLanguage> label="Prompt language (English or Hinglish)" value={prefs.language} options={LANGUAGE_OPTIONS} onChange={(language) => setPrefs({ language })} />
+      <Segmented<PromptLanguage> label="Prompt language" value={prefs.language} options={LANGUAGE_OPTIONS} onChange={(language) => setPrefs({ language })} />
       <Segmented<TextSize> label="Text size" value={prefs.textSize} options={TEXT_OPTIONS} onChange={(textSize) => setPrefs({ textSize })} />
 
       <div className="grid gap-1">

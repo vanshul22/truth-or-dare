@@ -14,6 +14,7 @@ const prompt = (overrides: Partial<Prompt> = {}): Prompt => ({
   minPlayers: 2,
   text: "Some prompt text",
   hinglish: "Kuch prompt text",
+  answer: null,
   ...overrides,
 });
 

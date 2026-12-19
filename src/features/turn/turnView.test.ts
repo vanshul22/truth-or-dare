@@ -27,7 +27,7 @@ const turn = (extra: Partial<PublicTurn> = {}): PublicTurn => ({
   targetId: "b",
   spin: null,
   promptType: PROMPT_TYPE.DARE,
-  prompt: { id: "p1", text: "Do ten jumping jacks.", hinglish: "Das jumping jacks karo.", type: PROMPT_TYPE.DARE },
+  prompt: { id: "p1", text: "Do ten jumping jacks.", hinglish: "Das jumping jacks karo.", type: PROMPT_TYPE.DARE, answer: null },
   skipsLeft: 2,
   passesLeft: 1,
   respinsLeft: 1,
@@ -137,7 +137,7 @@ describe("turnView: who may do what", () => {
 
 describe("copy", () => {
   it("describes every way a turn can end", () => {
-    const base = { turnId: 1, targetId: "b", targetNickname: "Zoya" };
+    const base = { turnId: 1, targetId: "b", targetNickname: "Zoya", answer: null };
     expect(describeResult({ ...base, promptType: PROMPT_TYPE.DARE, outcome: TURN_OUTCOME.DONE })).toBe("Zoya did the dare.");
     expect(describeResult({ ...base, promptType: PROMPT_TYPE.TRUTH, outcome: TURN_OUTCOME.DONE })).toBe("Zoya answered the truth.");
     expect(describeResult({ ...base, promptType: null, outcome: TURN_OUTCOME.PASSED })).toBe("Zoya passed.");

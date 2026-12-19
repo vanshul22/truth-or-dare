@@ -74,6 +74,8 @@ export function describeCommandError(code: ErrorCode | typeof COMMAND_OFFLINE, d
       return "Those settings don't fit together. Try a different choice.";
     case ERROR_CODE.STALE_TURN:
       return "That turn has already moved on.";
+    case ERROR_CODE.ANSWER_REFUSED:
+      return "That answer can't be sent. Take out links or blocked words.";
     case ERROR_CODE.SKIP_LIMIT:
       return "You have used all your skips for this game.";
     case ERROR_CODE.PASS_LIMIT:

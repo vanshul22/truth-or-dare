@@ -25,6 +25,7 @@ const samples: Record<CommandType, Record<string, unknown>> = {
   [COMMAND_TYPE.TURN_SKIP]: { turnId: 1 },
   [COMMAND_TYPE.TURN_PASS]: { turnId: 1 },
   [COMMAND_TYPE.TURN_DONE]: { turnId: 1 },
+  [COMMAND_TYPE.TURN_ANSWER]: { turnId: 1, choices: [0] },
   [COMMAND_TYPE.TURN_MARK_ABSENT]: { turnId: 1 },
 };
 

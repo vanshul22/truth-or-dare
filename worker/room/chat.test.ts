@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { CHAT_HISTORY_SIZE, CHAT_REFUSAL } from "@shared/game/chat";
 import { ERROR_CODE } from "@shared/protocol/errors";
-import { ChatHub, isBlockedChat } from "./chat";
+import { isBlockedPlayerText } from "@shared/content/chat-filter";
+import { ChatHub } from "./chat";
 import { CHAT_BURST } from "./limits";
 
-describe("isBlockedChat", () => {
+describe("isBlockedPlayerText", () => {
   it.each(["you should kill yourself", "send me your OTP", "what is your password?", "pedophile", "share your aadhaar"])("blocks: %s", (text) => {
-    expect(isBlockedChat(text)).toBe(true);
+    expect(isBlockedPlayerText(text)).toBe(true);
   });
 
   it.each(["that was hilarious", "I forgot my hotpot", "your turn next", "the doctor said otherwise"])("lets through: %s", (text) => {
-    expect(isBlockedChat(text)).toBe(false);
+    expect(isBlockedPlayerText(text)).toBe(false);
   });
 });
 

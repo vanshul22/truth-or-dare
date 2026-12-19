@@ -1,3 +1,6 @@
+import { isBlockedPlayerText } from "@shared/content/chat-filter";
+import { checkAnswer, type RevealedAnswer } from "@shared/game/answers";
+import { cleanChatText } from "@shared/game/chat";
 import {
   PROMPT_TYPE,
   PROMPT_TYPE_RULE,
@@ -235,6 +238,30 @@ export function handleDone(run: Run, actor: Player, command: CommandOf<typeof CO
   resolveTurn(run, TURN_OUTCOME.DONE);
 }
 
+/**
+ * The picked player answers a truth on screen. It counts as done, and the room sees the answer until the next
+ * turn ends. It cannot be changed: by then the turn is over.
+ */
+export function handleAnswer(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_ANSWER>): void {
+  const turn = currentTurn(run, command.turnId, [TURN_PHASE.PROMPT]);
+  const target = targetOf(run, turn);
+  requireCanAct(actor, target, "answer");
+  const prompt = turn.prompt;
+  const spec = prompt?.answer ?? null;
+  if (prompt === null || spec === null) reject(ERROR_CODE.NOT_ALLOWED, "A dare is done, not answered.");
+  const answer = checkAnswer(spec, command) ?? reject(ERROR_CODE.ANSWER_REFUSED, "That answer does not fit this question.");
+  // Typed words are held to the chat's rules: no links, nothing from the blocked list.
+  if (answer.text.length > 0 && (!cleanChatText(answer.text).ok || isBlockedPlayerText(answer.text))) {
+    reject(ERROR_CODE.ANSWER_REFUSED, "That answer has a link or a blocked word.");
+  }
+  const options = "options" in spec ? spec.options : [];
+  resolveTurn(run, TURN_OUTCOME.DONE, undefined, {
+    question: { text: prompt.text, hinglish: prompt.hinglish },
+    picked: answer.choices.flatMap((choice) => options[choice] ?? []),
+    text: answer.text,
+  });
+}
+
 export function handleMarkAbsent(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_MARK_ABSENT>): void {
   const turn = currentTurn(run, command.turnId, [TURN_PHASE.SPINNING, TURN_PHASE.CHOOSING, TURN_PHASE.PROMPT]);
   if (!isHost(run.state, actor.id)) reject(ERROR_CODE.NOT_HOST, "Only the host can skip an absent player.");
@@ -247,7 +274,7 @@ export function handleMarkAbsent(run: Run, actor: Player, command: CommandOf<typ
  * Ends the current turn and starts the next one.
  * @param removedTarget the target, when they have already been taken out of the room ("left")
  */
-export function resolveTurn(run: Run, outcome: TurnOutcome, removedTarget?: Player): void {
+export function resolveTurn(run: Run, outcome: TurnOutcome, removedTarget?: Player, answer: RevealedAnswer | null = null): void {
   const { state } = run;
   const turn = state.turn;
   if (turn === null || turn.targetId === null) return;
@@ -267,6 +294,7 @@ export function resolveTurn(run: Run, outcome: TurnOutcome, removedTarget?: Play
     targetNickname: target.nickname,
     promptType: turn.promptType,
     outcome,
+    answer,
   };
   state.cursor = { lastTargetId: outcome === TURN_OUTCOME.LEFT ? null : target.id, lastSeat: target.seat };
   // The game has a fixed length: after the last turn it ends and the results are shown.
