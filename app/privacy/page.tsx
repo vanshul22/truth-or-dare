@@ -12,12 +12,13 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <DocPage title="Privacy" intro="We built this game to need almost nothing from you. Here is everything it keeps, in plain words. Last updated 17 December 2026.">
+    <DocPage title="Privacy" intro="We built this game to need almost nothing from you. Here is everything it keeps, in plain words. Last updated 19 December 2026.">
       <DocSection title="What we don't do">
         <ul>
           <li>There are no accounts, passwords or email addresses.</li>
           <li>There are no ads, no analytics and no tracking cookies.</li>
           <li>We don&apos;t sell or share data, and we don&apos;t keep chat or game history.</li>
+          <li>We don&apos;t send you messages and we don&apos;t build a profile of you.</li>
         </ul>
       </DocSection>
 
@@ -25,6 +26,12 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Your nickname</strong> and your seat, scores and turns, held on the game server for as long as the room is open.
+          </li>
+          <li>
+            <strong>A picture, if you choose one:</strong> a preset avatar, and a small photo only if the host switched photos on and you picked one yourself. The photo is shrunk on your device, shown to the people in the room and deleted when you remove it or when the room closes.
+          </li>
+          <li>
+            <strong>Chat messages and reactions</strong> are passed to the people in the room and held in the room&apos;s memory only (the last 50 messages, never saved to storage). They disappear when the room closes.
           </li>
           <li>
             <strong>A secret seat key</strong> that lets your browser come back after a refresh or a lost connection. The server keeps only a scrambled (hashed) copy.
@@ -58,6 +65,20 @@ export default function PrivacyPage() {
         <p>
           Adult prompts appear only in rooms created as 18+, and everyone in those rooms confirms they are 18 or older. That is a self-declaration, not age verification, so please use judgement about who
           you invite. See the <Link href={ROUTES.RULES} className="font-semibold text-primary underline underline-offset-4">rules</Link>.
+        </p>
+      </DocSection>
+
+      <DocSection title="Your choices under India's data protection law">
+        <p>
+          This game is designed to process as little personal data as possible, under India&apos;s Digital Personal Data Protection Act, 2023. What you give us, you give by choice: a nickname to take a seat, a photo only if you pick one.
+          You can stop at any time by leaving the room, and you can remove your photo yourself. When a room closes, everything held for it is erased, so there is nothing left to correct, download or delete afterwards.
+        </p>
+        <p>
+          <strong>Children.</strong> The law treats anyone under 18 as a child and asks for a parent&apos;s or guardian&apos;s consent. We cannot check anyone&apos;s age. If you are under 18, please play only with a parent or guardian who agrees, and do not add a photo
+          without their permission. Parents and guardians can ask us to remove anything about a child through the contact below. We never show ads to anyone and never track anyone&apos;s behaviour.
+        </p>
+        <p>
+          <strong>Where data is processed.</strong> The website and the game server run on Vercel and Cloudflare, which operate in many countries, so data you send during a game may be processed outside India while the room is open.
         </p>
       </DocSection>
 

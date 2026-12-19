@@ -9,7 +9,7 @@ import { PLAYER_KIND } from "../../../shared/game/enums";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { Avatar } from "./Avatar";
 import type { ChatProps } from "./ChatControls";
-import { unreadCount, unreadLabel } from "./chatView";
+import { previewMessage, QUICK_REPLIES, unreadCount, unreadLabel } from "./chatView";
 
 type Props = {
   room: RoomSnapshot;
@@ -45,6 +45,8 @@ export function ChatSheet({ room, me, chat: { messages: chat, onSend, seenId, on
   const list = useRef<HTMLDivElement>(null);
   const lastId = chat[chat.length - 1]?.id ?? null;
   const unread = open ? 0 : unreadCount(chat, seenId, me, muted);
+  const preview = open ? null : previewMessage(chat, seenId, me, muted);
+  const previewName = room.players.find((player) => player.id === preview?.from)?.nickname ?? "Someone";
   const visible = chat.filter((message) => !muted.has(message.from));
   const others = room.players.filter((player) => player.id !== me && player.kind === PLAYER_KIND.DEVICE);
 
@@ -56,6 +58,15 @@ export function ChatSheet({ room, me, chat: { messages: chat, onSend, seenId, on
     // Keep the newest message in view.
     if (open && list.current) list.current.scrollTop = list.current.scrollHeight;
   }, [open, lastId]);
+
+  async function sendQuick(text: string) {
+    if (sending) return;
+    setSending(true);
+    setProblem(null);
+    const result = await onSend(text);
+    setSending(false);
+    if (!result.ok) setProblem(result.message);
+  }
 
   async function submit() {
     if (sending) return;
@@ -83,6 +94,15 @@ export function ChatSheet({ room, me, chat: { messages: chat, onSend, seenId, on
           </span>
         ) : null}
       </Button>
+      {preview ? (
+        // Restarted for every new message (the key), it fades itself out with CSS, so there is no timer to manage.
+        <button key={preview.id} type="button" role="status" onClick={() => setOpen(true)} className="chat-preview card fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-sm items-center gap-2 px-3 py-2 text-left text-sm shadow-lg">
+          <Icon icon={ICON.CHAT} size={18} className="shrink-0" />
+          <span className="min-w-0 truncate">
+            <strong>{previewName}:</strong> {preview.text}
+          </span>
+        </button>
+      ) : null}
       <dialog
         ref={dialog}
         aria-labelledby="room-chat-title"
@@ -137,6 +157,13 @@ export function ChatSheet({ room, me, chat: { messages: chat, onSend, seenId, on
               <p role="alert" className="text-sm font-semibold text-dare empty:hidden">
                 {problem}
               </p>
+              <div className="flex flex-wrap gap-2" aria-label="Quick replies" role="group">
+                {QUICK_REPLIES.map((reply) => (
+                  <button key={reply} type="button" disabled={sending} onClick={() => void sendQuick(reply)} className="btn motion-lift inline-flex min-h-11 items-center border border-border bg-surface px-3 text-sm font-semibold">
+                    {reply}
+                  </button>
+                ))}
+              </div>
               <div className="flex items-center gap-2">
                 <input
                   value={draft}

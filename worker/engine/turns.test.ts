@@ -350,7 +350,7 @@ describe("choosing truth or dare", () => {
 
 describe("skip", () => {
   it("swaps the prompt for another of the same type, up to the limit", () => {
-    const { game } = startedGame();
+    const { game } = startedGame(2, { settings: { skipsPerGame: 2 } });
     const target = game.spinAndReveal();
     game.must(game.command(target.id, COMMAND_TYPE.TURN_CHOOSE, { promptType: PROMPT_TYPE.DARE }));
     const first = game.state.turn!.prompt!.id;

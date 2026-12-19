@@ -702,6 +702,47 @@ body:has(.game-shell) .site-chrome {
   padding-inline: 1rem;
   overflow: hidden;
 }
+/* Graffiti: the same word three times, offset in the theme's own colours, tilted like a tag on a wall. */
+.graffiti {
+  position: relative;
+  justify-self: center;
+  font-size: clamp(2.1rem, 9dvh, 3.4rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  color: var(--text);
+  text-shadow: 3px 3px 0 var(--truth), 6px 6px 0 var(--dare);
+  -webkit-text-stroke: 1px var(--bg);
+}
+/* Paint splatters behind the card: soft blobs from the theme's colours. */
+.results-card {
+  background:
+    radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--truth) 22%, transparent), transparent 45%),
+    radial-gradient(circle at 95% 100%, color-mix(in srgb, var(--dare) 22%, transparent), transparent 45%),
+    var(--surface);
+}
+.results-splat {
+  position: absolute;
+  z-index: -1;
+  border-radius: 62% 38% 55% 45% / 45% 58% 42% 55%;
+  opacity: 0.35;
+}
+.results-splat-a {
+  top: -1.5rem;
+  right: -1rem;
+  width: 6rem;
+  height: 5rem;
+  background: var(--primary);
+}
+.results-splat-b {
+  bottom: -1.2rem;
+  left: -1rem;
+  width: 5rem;
+  height: 4rem;
+  background: var(--truth);
+}
 /* The results take the place of the spinner and the turn zone together. */
 .game-results {
   grid-area: stage / stage / turn / turn;
@@ -810,6 +851,29 @@ body:has(.game-shell) .site-chrome {
   15%,
   70% {
     opacity: 1;
+  }
+}
+/* The pop-up preview of a new chat message: appears, stays a few seconds, fades away. Hidden by default so motion off shows nothing. */
+.chat-preview {
+  opacity: 0;
+  visibility: hidden;
+  animation: chat-preview 5s ease-in-out forwards;
+}
+@keyframes chat-preview {
+  0% {
+    opacity: 0;
+    visibility: visible;
+    transform: translateY(0.5rem);
+  }
+  6%,
+  88% {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 [data-motion="reduced"] .reaction-float {

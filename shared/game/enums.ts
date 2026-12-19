@@ -62,6 +62,7 @@ export const DECK_ID = {
   GROUP_BOLD: "group-bold",
   ICEBREAKERS: "icebreakers",
   OFFICE_MATES: "office-mates",
+  GETTING_TO_KNOW: "getting-to-know",
 } as const;
 export type DeckId = ValueOf<typeof DECK_ID>;
 export const DECK_IDS = Object.values(DECK_ID);

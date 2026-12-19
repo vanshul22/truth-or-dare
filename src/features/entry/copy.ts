@@ -12,6 +12,7 @@ export const DECK_BLURB: Readonly<Record<DeckId, string>> = {
   [DECK_ID.GROUP_BOLD]: "Louder and braver, for groups who like a challenge.",
   [DECK_ID.ICEBREAKERS]: "Easy, friendly prompts for people who have just met.",
   [DECK_ID.OFFICE_MATES]: "Work-safe laughs for teammates, on or off a call.",
+  [DECK_ID.GETTING_TO_KNOW]: "For two people meeting through a matrimony site: values, family and future plans.",
 };
 
 /** Added to a deck's description only for visitors who opened the create page with the private 18+ link parameter. */

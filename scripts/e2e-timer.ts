@@ -101,8 +101,8 @@ async function main(): Promise<number> {
     record("timer: it counts down", later !== null && later <= TIMER_SECONDS - 3, `shown ${later}`);
 
     // --- Skip resets the clock ----------------------------------------------------------------------
-    await exactButton(target, "Skip (2 left)").click();
-    await appears(exactButton(target, "Skip (1 left)"));
+    await exactButton(target, "Skip (1 left)").click();
+    await target.getByRole("button", { name: /^Skip/ }).waitFor({ state: "detached", timeout: 5000 });
     const afterSkip = await shown(target);
     record("skip: a new question starts a full clock", afterSkip !== null && afterSkip >= TIMER_SECONDS - 2, `shown ${afterSkip}`);
 

@@ -8,7 +8,7 @@ import { HARD_MAX_PLAYERS, MIN_PLAYERS } from "../../../shared/game/constants";
 import { DECKS, isDeckAllowed } from "../../../shared/game/decks";
 import { DECK_IDS, DIFFICULTY, ROOM_MODE, SKIP_UNLIMITED, type Difficulty } from "../../../shared/game/enums";
 import type { RoomSettings, SettingKey, SettingsPatch } from "../../../shared/game/settings";
-import { canChangeSetting, PASS_CHOICES, RESPIN_CHOICES, SKIP_CHOICES, TURN_LIMIT_CHOICES, TURN_TIMER_CHOICES } from "../../../shared/game/settings-options";
+import { canChangeSetting, limitsForTurns, PASS_CHOICES, RESPIN_CHOICES, SKIP_CHOICES, TURN_LIMIT_CHOICES, TURN_TIMER_CHOICES } from "../../../shared/game/settings-options";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
@@ -82,7 +82,8 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
           <Icon icon={ICON.LOCK} size={18} className="mt-0.5 shrink-0" />A turn is in progress, so some settings are locked until it ends.
         </p>
       ) : null}
-      <p role="alert" className="min-h-0 text-sm font-semibold empty:hidden">
+      {/* Sticky, so a refusal stays in view however far down the list the host was when they changed something. */}
+      <p role="alert" className="sticky top-0 z-10 -mx-1 rounded-control border-2 border-dare bg-surface px-3 py-2 text-sm font-semibold shadow-card empty:hidden">
         {error}
       </p>
 
@@ -113,8 +114,8 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
             ))}
           </div>
         </fieldset>
-        <Segmented label="Truth or dare" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => void change({ promptTypes })} />
-        <Toggle label="Avoid repeating a player" description="Nobody is picked twice in a row." checked={settings.avoidRepeat} onChange={(avoidRepeat) => void change({ avoidRepeat })} />
+        <Segmented disabled={locked("promptTypes")} label="Truth or dare" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => void change({ promptTypes })} />
+        <Toggle disabled={locked("avoidRepeat")} label="Avoid repeating a player" description="Nobody is picked twice in a row." checked={settings.avoidRepeat} onChange={(avoidRepeat) => void change({ avoidRepeat })} />
       </Group>
 
       <Group title="Spinning">
@@ -124,17 +125,18 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
           options={SPINNER_OPTIONS.map((option) => ({ ...option, icon: <Icon icon={SPINNER_ICON[option.value]} size={18} /> }))}
           onChange={(spinner) => void change({ spinner })}
         />
-        <Segmented label="Spin length" value={settings.spinLength} options={SPIN_LENGTH_OPTIONS} onChange={(spinLength) => void change({ spinLength })} />
-        <Segmented label="Who's next" value={settings.selection} options={SELECTION_OPTIONS} onChange={(selection) => void change({ selection })} />
-        <Segmented label="Who can spin" value={settings.whoCanSpin} options={WHO_CAN_SPIN_OPTIONS} onChange={(whoCanSpin) => void change({ whoCanSpin })} />
+        <Segmented disabled={locked("spinLength")} label="Spin length" value={settings.spinLength} options={SPIN_LENGTH_OPTIONS} onChange={(spinLength) => void change({ spinLength })} />
+        <Segmented disabled={locked("selection")} label="Who's next" value={settings.selection} options={SELECTION_OPTIONS} onChange={(selection) => void change({ selection })} />
+        <Segmented disabled={locked("whoCanSpin")} label="Who can spin" value={settings.whoCanSpin} options={WHO_CAN_SPIN_OPTIONS} onChange={(whoCanSpin) => void change({ whoCanSpin })} />
       </Group>
 
       <Group title="Turns">
-        <Segmented label="Number of turns (set before the game starts)" value={String(settings.totalTurns)} options={TURN_LIMIT_CHOICES.map((choice) => ({ value: String(choice), label: String(choice) }))} onChange={(value) => void change({ totalTurns: Number(value) as (typeof TURN_LIMIT_CHOICES)[number] })} />
-        <Segmented label="Skips per player (whole game)" value={String(settings.skipsPerGame)} options={SKIP_CHOICES.map((choice) => ({ value: String(choice), label: skipLabel(choice) }))} onChange={(value) => void change({ skipsPerGame: value === SKIP_UNLIMITED ? SKIP_UNLIMITED : (Number(value) as 0 | 1 | 2 | 3 | 5) })} />
-        <Segmented label="Passes per player (whole game)" value={String(settings.passesPerGame)} options={PASS_CHOICES.map((choice) => ({ value: String(choice), label: String(choice) }))} onChange={(value) => void change({ passesPerGame: Number(value) as (typeof PASS_CHOICES)[number] })} />
-        <Segmented label="Re-spins per turn" value={String(settings.respinsPerTurn)} options={RESPIN_CHOICES.map((choice) => ({ value: String(choice), label: respinLabel(choice) }))} onChange={(value) => void change({ respinsPerTurn: Number(value) })} />
-        <Segmented label="Prompt timer" value={String(settings.turnTimerSec)} options={TURN_TIMER_CHOICES.map((choice) => ({ value: String(choice), label: timerLabel(choice) }))} onChange={(value) => void change({ turnTimerSec: Number(value) as (typeof TURN_TIMER_CHOICES)[number] })} />
+        <Segmented disabled={locked("totalTurns")} label="Number of turns (set before the game starts)" value={String(settings.totalTurns)} options={TURN_LIMIT_CHOICES.map((choice) => ({ value: String(choice), label: String(choice) }))} onChange={(value) => void change({ totalTurns: Number(value) as (typeof TURN_LIMIT_CHOICES)[number], ...limitsForTurns(Number(value)) })} />
+        <p className="text-xs text-muted">About {Math.max(1, Math.round(settings.totalTurns / Math.max(1, room.players.length)))} turns each with {room.players.length} players. Skips and passes follow the number of turns, and you can still change them.</p>
+        <Segmented disabled={locked("skipsPerGame")} label="Skips per player (whole game)" value={String(settings.skipsPerGame)} options={SKIP_CHOICES.map((choice) => ({ value: String(choice), label: skipLabel(choice) }))} onChange={(value) => void change({ skipsPerGame: value === SKIP_UNLIMITED ? SKIP_UNLIMITED : (Number(value) as 0 | 1 | 2 | 3 | 5) })} />
+        <Segmented disabled={locked("passesPerGame")} label="Passes per player (whole game)" value={String(settings.passesPerGame)} options={PASS_CHOICES.map((choice) => ({ value: String(choice), label: String(choice) }))} onChange={(value) => void change({ passesPerGame: Number(value) as (typeof PASS_CHOICES)[number] })} />
+        <Segmented disabled={locked("respinsPerTurn")} label="Re-spins per turn" value={String(settings.respinsPerTurn)} options={RESPIN_CHOICES.map((choice) => ({ value: String(choice), label: respinLabel(choice) }))} onChange={(value) => void change({ respinsPerTurn: Number(value) })} />
+        <Segmented disabled={locked("turnTimerSec")} label="Prompt timer" value={String(settings.turnTimerSec)} options={TURN_TIMER_CHOICES.map((choice) => ({ value: String(choice), label: timerLabel(choice) }))} onChange={(value) => void change({ turnTimerSec: Number(value) as (typeof TURN_TIMER_CHOICES)[number] })} />
       </Group>
 
       <Group title="The room">
@@ -147,12 +149,12 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
           hint={locked("maxPlayers") ? "Can only change in the lobby." : undefined}
           onChange={(maxPlayers) => void change({ maxPlayers })}
         />
-        <Toggle label="Allow late joining" description="Let people join after the game has started." checked={settings.lateJoin} onChange={(lateJoin) => void change({ lateJoin })} />
-        <Toggle label="Allow player photos" description="Players can add a photo next to their avatar. Photos are not checked automatically, so turn this on only with people you trust. Turning it off deletes every photo." checked={settings.allowPhotos} onChange={(allowPhotos) => void change({ allowPhotos })} />
+        <Toggle disabled={locked("lateJoin")} label="Allow late joining" description="Let people join after the game has started." checked={settings.lateJoin} onChange={(lateJoin) => void change({ lateJoin })} />
+        <Toggle disabled={locked("allowPhotos")} label="Allow player photos" description="Players can add a photo next to their avatar. Photos are not checked automatically, so turn this on only with people you trust. Turning it off deletes every photo." checked={settings.allowPhotos} onChange={(allowPhotos) => void change({ allowPhotos })} />
         {room.mode === ROOM_MODE.LOCAL ? null : (
-          <Toggle label="Chat and reactions" description="Players can message each other and send emoji. Messages are never saved and vanish when the room closes." checked={settings.chat} onChange={(chat) => void change({ chat })} />
+          <Toggle disabled={locked("chat")} label="Chat and reactions" description="Players can message each other and send emoji. Messages are never saved and vanish when the room closes." checked={settings.chat} onChange={(chat) => void change({ chat })} />
         )}
-        <Toggle label="Show pass counts in results" checked={settings.showPassCounts} onChange={(showPassCounts) => void change({ showPassCounts })} />
+        <Toggle disabled={locked("showPassCounts")} label="Show pass counts in results" checked={settings.showPassCounts} onChange={(showPassCounts) => void change({ showPassCounts })} />
       </Group>
     </div>
   );

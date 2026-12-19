@@ -61,6 +61,7 @@ export function PictureEditor({ player, send }: Props) {
       </div>
       {photos.enabled ? (
         <div className="flex flex-wrap items-center gap-2">
+          <p className="w-full text-sm text-muted">Choosing a photo shows it to everyone in this room. It is deleted when the room closes. Add one only if you are 18 or older, or a parent or guardian agrees.</p>
           <label htmlFor={inputId} className="btn motion-lift inline-flex min-h-11 cursor-pointer items-center justify-center border border-border bg-surface px-4 text-sm font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary aria-disabled:opacity-50" aria-disabled={busy}>
             {busy ? "Preparing…" : player.photoRev > 0 ? "Change photo" : "Add a photo"}
           </label>

@@ -78,11 +78,16 @@ async function main(): Promise<number> {
     record("chat: the sender sees their own message", await appears(messages(guest).getByText(FIRST)));
     await closeChat(guest);
     record("chat: the other player sees an unread badge on the Chat button", await appears(host.getByRole("button", { name: /^Chat.*1 unread/ })));
-    await openChat(host);
+    record("chat: a pop-up preview shows the new message over the screen, and opens the chat when tapped", await appears(host.getByRole("status").filter({ hasText: FIRST }).first(), 4000));
+    await host.getByRole("status").filter({ hasText: FIRST }).first().click();
+    record("chat: tapping the preview opens the chat", await appears(host.getByRole("dialog", { name: "Chat" })));
     record("chat: opening the chat shows the message with the sender's name", (await appears(messages(host).getByText(FIRST))) && (await messages(host).getByText(GUEST, { exact: true }).count()) >= 1);
     await say(host, SECOND);
+    await host.getByRole("button", { name: "Haha 😂" }).click();
+    record("chat: a one-tap quick reply is sent without typing", await appears(messages(host).getByText("Haha 😂")));
     await closeChat(host);
     await openChat(guest);
+    record("chat: the quick reply reaches the first player", await appears(messages(guest).getByText("Haha 😂")));
     record("chat: the reply reaches the first player", await appears(messages(guest).getByText(SECOND)));
 
     // --- refused messages -----------------------------------------------------------------------------
