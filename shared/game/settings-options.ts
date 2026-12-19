@@ -43,6 +43,7 @@ export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSett
     lateJoin: true,
     showPassCounts: true,
     allowPhotos: false,
+    chat: true,
   };
 }
 
@@ -67,6 +68,7 @@ const CHANGEABLE_IN: Readonly<Record<SettingKey, readonly SettingsPhase[]>> = {
   lateJoin: ANYTIME,
   showPassCounts: ANYTIME,
   allowPhotos: ANYTIME,
+  chat: ANYTIME,
 };
 
 export function canChangeSetting(key: SettingKey, phase: SettingsPhase): boolean {

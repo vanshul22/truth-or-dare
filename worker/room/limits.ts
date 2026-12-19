@@ -24,3 +24,9 @@ export const CREATE_ROOMS_PER_MINUTE = 10;
 export const CREATE_ROOM_BODY_MAX_BYTES = 4096;
 /** How often a room-code collision is retried before giving up. */
 export const ROOM_CODE_ATTEMPTS = 5;
+
+/** Chat: a short burst, then about one message a second per player. Reactions are lighter and faster. */
+export const CHAT_BURST = 4;
+export const CHAT_PER_SECOND = 1;
+export const REACTION_BURST = 6;
+export const REACTION_PER_SECOND = 3;

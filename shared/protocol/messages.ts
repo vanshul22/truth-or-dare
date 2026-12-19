@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CHAT_MAX_CHARS, REACTION_EMOJI, type ChatMessage, type ReactionEmoji } from "../game/chat";
 import type { ValueOf } from "../game/enums";
 import { commandSchema, MAX_FRAME_BYTES, type Command } from "./commands";
 import { ERROR_CODE, type ErrorCode, type ProtocolError } from "./errors";
@@ -31,9 +32,19 @@ export const helloSchema = z
 
 export const timePingSchema = z.strictObject({ type: z.literal(CLIENT_MESSAGE.TIME_PING), t: z.number().finite() });
 
+/** `ref` lets the sender match the echo (or the refusal) to the message it just sent. The text is checked again on the server. */
+export const chatSendSchema = z.strictObject({
+  type: z.literal(CLIENT_MESSAGE.CHAT),
+  ref: z.string().min(1).max(40),
+  text: z.string().max(CHAT_MAX_CHARS * 4),
+});
+export const reactionSendSchema = z.strictObject({ type: z.literal(CLIENT_MESSAGE.REACTION), emoji: z.enum(REACTION_EMOJI) });
+
 export type Hello = z.infer<typeof helloSchema>;
 export type TimePing = z.infer<typeof timePingSchema>;
-export type ClientFrame = Hello | TimePing | Command;
+export type ChatSend = z.infer<typeof chatSendSchema>;
+export type ReactionSend = z.infer<typeof reactionSendSchema>;
+export type ClientFrame = Hello | TimePing | ChatSend | ReactionSend | Command;
 
 export type ParseFrameResult = { ok: true; frame: ClientFrame } | { ok: false; error: ProtocolError };
 
@@ -61,6 +72,14 @@ export function parseClientFrame(raw: string): ParseFrameResult {
   if (type === CLIENT_MESSAGE.TIME_PING) {
     const result = timePingSchema.safeParse(value);
     return result.success ? { ok: true, frame: result.data } : invalid(firstIssue(result.error, "time.ping"));
+  }
+  if (type === CLIENT_MESSAGE.CHAT) {
+    const result = chatSendSchema.safeParse(value);
+    return result.success ? { ok: true, frame: result.data } : invalid(firstIssue(result.error, "chat.send"));
+  }
+  if (type === CLIENT_MESSAGE.REACTION) {
+    const result = reactionSendSchema.safeParse(value);
+    return result.success ? { ok: true, frame: result.data } : invalid(firstIssue(result.error, "reaction.send"));
   }
   const result = commandSchema.safeParse(value);
   return result.success ? { ok: true, frame: result.data } : invalid(firstIssue(result.error, "command"));
@@ -94,11 +113,23 @@ export type ErrorMessage = {
 export type TimePongMessage = { type: typeof SERVER_MESSAGE.TIME_PONG; t: number; serverNow: number };
 export type RoomClosedMessage = { type: typeof SERVER_MESSAGE.ROOM_CLOSED };
 
+export type ChatBroadcast = {
+  type: typeof SERVER_MESSAGE.CHAT;
+  message: ChatMessage;
+  /** Only in the sender's own copy: the `ref` they sent. */
+  ref?: string;
+};
+export type ChatHistoryMessage = { type: typeof SERVER_MESSAGE.CHAT_HISTORY; messages: ChatMessage[] };
+export type ReactionBroadcast = { type: typeof SERVER_MESSAGE.REACTION; id: string; from: string; emoji: ReactionEmoji };
+
 export type ServerMessage =
   | WelcomeMessage
   | SnapshotMessage
   | AckMessage
   | ErrorMessage
   | TimePongMessage
-  | RoomClosedMessage;
+  | RoomClosedMessage
+  | ChatBroadcast
+  | ChatHistoryMessage
+  | ReactionBroadcast;
 export type ServerMessageType = ValueOf<typeof SERVER_MESSAGE>;

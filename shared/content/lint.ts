@@ -17,11 +17,11 @@ function termMatcher(term: string): RegExp {
   return new RegExp(`(?<!${WORD_CHARACTER})${body}${tail}`, "u");
 }
 
-type Matchers = { term: string; matcher: RegExp }[];
-const compile = (terms: readonly string[]): Matchers => terms.map((term) => ({ term, matcher: termMatcher(term) }));
+export type Matchers = { term: string; matcher: RegExp }[];
+export const compile = (terms: readonly string[]): Matchers => terms.map((term) => ({ term, matcher: termMatcher(term) }));
 
 /** The first listed term found in the text, if any. */
-function findTerm(normalizedText: string, matchers: Matchers): string | undefined {
+export function findTerm(normalizedText: string, matchers: Matchers): string | undefined {
   return matchers.find(({ matcher }) => matcher.test(normalizedText))?.term;
 }
 

@@ -50,6 +50,7 @@ const SETTING_CHECKS: { [K in keyof RoomSettings]: (value: unknown) => value is 
   lateJoin: isBoolean,
   showPassCounts: isBoolean,
   allowPhotos: isBoolean,
+  chat: isBoolean,
 };
 
 /** Merges whatever was stored over the defaults, field by field. */

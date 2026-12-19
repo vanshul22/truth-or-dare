@@ -24,6 +24,8 @@ import { RoomSummary } from "../entry/RoomSummary";
 import { LOOKUP_PHASE, useRoomInfo } from "../entry/useRoomInfo";
 import { ConnectionBanner } from "./ConnectionBanner";
 import { EndScreen } from "./EndScreen";
+import { chatAvailable } from "./chatView";
+import { ReactionLayer } from "./Reactions";
 import { InGame } from "./InGame";
 import { Lobby } from "./Lobby";
 import { NoticeToasts } from "./NoticeToasts";
@@ -68,6 +70,8 @@ function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
   const { tab, client } = state;
   const room = client.room;
   const allowPhotos = room?.settings.allowPhotos ?? false;
+  const [seenChatId, setSeenChatId] = useState<string | null>(null);
+  const [muted, setMuted] = useState<ReadonlySet<string>>(new Set());
   const photoApi = useMemo<PhotoApi>(
     () => ({
       enabled: allowPhotos,
@@ -90,7 +94,26 @@ function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
     );
   }
 
-  const props = { room, me: client.playerId, send: (command: Parameters<typeof controller.send>[0]) => controller.send(command), onLeave: () => controller.leave() };
+  const props = {
+    room,
+    me: client.playerId,
+    send: (command: Parameters<typeof controller.send>[0]) => controller.send(command),
+    onLeave: () => controller.leave(),
+    chat: {
+      messages: client.chat,
+      onSend: (text: string) => controller.sendChat(text),
+      onReact: (emoji: Parameters<typeof controller.sendReaction>[0]) => controller.sendReaction(emoji),
+      seenId: seenChatId,
+      onSeen: setSeenChatId,
+      muted,
+      onToggleMute: (playerId: string) =>
+        setMuted((previous) => {
+          const next = new Set(previous);
+          if (!next.delete(playerId)) next.add(playerId);
+          return next;
+        }),
+    },
+  };
   return (
     <PhotoContext.Provider value={photoApi}>
       <ConnectionBanner connection={client.connection} problem={client.problem} onDismissProblem={() => controller.dismissProblem()} />
@@ -101,6 +124,7 @@ function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
       ) : (
         <InGame {...props} clockOffsetMs={client.clockOffsetMs} />
       )}
+      {chatAvailable(room) ? <ReactionLayer reactions={client.reactions} players={room.players} /> : null}
       <NoticeToasts notices={client.notices} onDismiss={(id) => controller.dismissNotices(id)} />
     </PhotoContext.Provider>
   );

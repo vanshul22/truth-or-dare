@@ -1,10 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
 import { HARD_MAX_PLAYERS, PHOTO_UPLOADS_PER_MINUTE } from "@shared/game/constants";
-import { PLAYER_KIND, ROOM_STATUS, type RoomMode } from "@shared/game/enums";
+import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS, type RoomMode } from "@shared/game/enums";
 import { checkPhotoBytes, type PhotoMime } from "@shared/game/photo";
 import { cryptoRng } from "@shared/game/rng";
 import type { SettingsPatch } from "@shared/game/settings";
-import { CLOSE_CODES, ERROR_CODE, type CloseCode, type ErrorCode, type ProtocolError } from "@shared/protocol/errors";
+import type { ReactionEmoji } from "@shared/game/chat";
+import { CLOSE_CODES, ERROR_CODE, ERROR_DETAIL, type CloseCode, type ErrorCode, type ProtocolError } from "@shared/protocol/errors";
 import {
   CLIENT_MESSAGE,
   parseClientFrame,
@@ -31,6 +32,7 @@ import {
   MESSAGE_BURST,
   MESSAGES_PER_SECOND,
 } from "./limits";
+import { ChatHub } from "./chat";
 import { RoomStore, type TokenMap, type TokenRecord } from "./persistence";
 import { SlidingWindow, TokenBucket } from "./rateLimit";
 import {
@@ -90,6 +92,9 @@ export class RoomDO extends DurableObject<Env> {
   private readonly limiters = new WeakMap<WebSocket, Limiter>();
   private readonly joinWindow = new SlidingWindow(JOINS_PER_MINUTE, 60_000);
   private readonly photoWindow = new SlidingWindow(PHOTO_UPLOADS_PER_MINUTE, 60_000);
+  /** Chat lives in memory only (never in SQLite), so it costs no database writes. */
+  // Replaced whenever a room is created or destroyed, so one room's chat can never reach the next room that reuses this object.
+  private chat = new ChatHub();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -113,6 +118,7 @@ export class RoomDO extends DurableObject<Env> {
   /** Creates the room in this (so far empty) object. Reports `taken` if the code is already in use. */
   async init(input: InitInput): Promise<InitResult> {
     if (this.state !== null) return { ok: false, taken: true };
+    this.chat = new ChatHub();
     const epoch = generateEpoch();
     const [deviceHash, token] = [await hashDevice(epoch, input.deviceId), generateToken()];
     const tokenHash = await hashToken(epoch, token);
@@ -268,6 +274,12 @@ export class RoomDO extends DurableObject<Env> {
       case CLIENT_MESSAGE.TIME_PING:
         this.send(ws, { type: SERVER_MESSAGE.TIME_PONG, t: frame.t, serverNow: Date.now() });
         return;
+      case CLIENT_MESSAGE.CHAT:
+        this.handleChat(ws, attachment, frame.ref, frame.text);
+        return;
+      case CLIENT_MESSAGE.REACTION:
+        this.handleReaction(ws, attachment, frame.emoji);
+        return;
       default: {
         if (attachment.playerId === null) {
           this.sendError(ws, ERROR_CODE.NOT_ALLOWED, "Say hello first.", undefined, frame.cmdId);
@@ -393,6 +405,59 @@ export class RoomDO extends DurableObject<Env> {
       serverNow: Date.now(),
     });
     this.sendSnapshot(ws, []);
+    const history = this.chat.history();
+    if (history.length > 0 && state.settings.chat && state.mode !== ROOM_MODE.LOCAL) this.send(ws, { type: SERVER_MESSAGE.CHAT_HISTORY, messages: history });
+  }
+
+  // ---------------------------------------------------------------- chat and reactions (memory only)
+
+  /** The sender, or null (with the reason already sent) when chat is not available to them. */
+  private chatSender(ws: WebSocket, attachment: Attachment, ref?: string): string | null {
+    const state = this.state;
+    if (state === null || attachment.playerId === null) {
+      this.sendError(ws, ERROR_CODE.NOT_ALLOWED, "Say hello first.", undefined, ref);
+      return null;
+    }
+    if (state.mode === ROOM_MODE.LOCAL || !state.settings.chat) {
+      this.sendError(ws, ERROR_CODE.NOT_ALLOWED, state.mode === ROOM_MODE.LOCAL ? "Chat is for rooms where everyone has their own device." : "The host turned chat off.", undefined, ref);
+      return null;
+    }
+    return attachment.playerId;
+  }
+
+  private handleChat(ws: WebSocket, attachment: Attachment, ref: string, text: string): void {
+    const playerId = this.chatSender(ws, attachment, ref);
+    if (playerId === null) return;
+    const result = this.chat.post(playerId, text, Date.now());
+    if (!result.ok) {
+      this.sendError(ws, result.code, result.message, result.reason === null ? undefined : { [ERROR_DETAIL.REASON]: result.reason }, ref);
+      return;
+    }
+    const others = JSON.stringify({ type: SERVER_MESSAGE.CHAT, message: result.message } satisfies ServerMessage);
+    const mine = JSON.stringify({ type: SERVER_MESSAGE.CHAT, message: result.message, ref } satisfies ServerMessage);
+    for (const socket of this.ctx.getWebSockets()) {
+      const other = this.attachmentOf(socket).playerId;
+      if (other === null) continue;
+      try {
+        socket.send(other === playerId ? mine : others);
+      } catch {
+        // closed meanwhile
+      }
+    }
+  }
+
+  private handleReaction(ws: WebSocket, attachment: Attachment, emoji: ReactionEmoji): void {
+    const playerId = this.chatSender(ws, attachment);
+    if (playerId === null || !this.chat.allowReaction(playerId, Date.now())) return;
+    const text = JSON.stringify({ type: SERVER_MESSAGE.REACTION, id: this.chat.nextId(Date.now()), from: playerId, emoji } satisfies ServerMessage);
+    for (const socket of this.ctx.getWebSockets()) {
+      if (this.attachmentOf(socket).playerId === null) continue;
+      try {
+        socket.send(text);
+      } catch {
+        // closed meanwhile
+      }
+    }
   }
 
   // ---------------------------------------------------------------- the one place state changes
@@ -479,6 +544,7 @@ export class RoomDO extends DurableObject<Env> {
       this.closeQuietly(ws, closeCode);
     }
     this.state = null;
+    this.chat = new ChatHub();
     this.tokens = new Map();
     this.armedAt = null;
     await this.ctx.storage.deleteAlarm();
