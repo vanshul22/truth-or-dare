@@ -142,9 +142,9 @@ async function main(): Promise<number> {
     await button(aman, "Resume").click();
     await button(aman, "End game").click();
     await button(aman, "Tap again to end").click();
-    record("game: ending is shown, with a way to play again", (await appears(host.getByRole("heading", { name: "Game over" }))) && (await appears(button(aman, "Play again"))));
-    await button(aman, "Play again").click();
-    record("game: playing again returns everyone to the lobby with the same players", (await appears(lobbyHeading(host))) && (await listIs(host, ["Riya", "Aman", "Neha"])));
+    const closedFor = (page: Page) => appears(page.getByRole("heading", { name: "The host ended the game" }), 8000);
+    // Neha's page was left on the join screen by the one-seat-per-browser check above, so only the two devices still in the game are asserted.
+    record("game: ending closes the room for everyone, on every device", (await Promise.all([host, aman].map(closedFor))).every(Boolean));
 
     // --- A shared-screen room ------------------------------------------------------------------------
     const local = await newPage(browser, problems, "local", PHONE);
@@ -164,6 +164,9 @@ async function main(): Promise<number> {
     await button(local, "Remove seat").click();
     await button(local, "Tap again to confirm").click();
     record("local room: a seat can be removed", await listIs(local, ["Mira", "Dev"]));
+    // --- Refresh keeps the seat ----------------------------------------------------------------------
+    await local.reload({ waitUntil: "networkidle" });
+    record("refresh: reloading the page brings the seat and lobby back", (await appears(lobbyHeading(local))) && (await listIs(local, ["Mira", "Dev"])));
     await button(local, "Start game").click();
     record("local game: starting shows the game screen", await appears(local.getByRole("heading", { name: "The game is on" })));
     await button(local, "Pause").click();
@@ -171,13 +174,8 @@ async function main(): Promise<number> {
     await button(local, "Resume").click();
     await button(local, "End game").click();
     await button(local, "Tap again to end").click();
-    record("local game: ending is shown, with a way to play again", await appears(button(local, "Play again")));
-    await button(local, "Play again").click();
-    record("local game: playing again returns to the lobby with the same players", (await appears(lobbyHeading(local))) && (await listIs(local, ["Mira", "Dev"])));
+    record("local game: ending closes the room", await closedFor(local));
 
-    // --- Refresh keeps the seat ----------------------------------------------------------------------
-    await local.reload({ waitUntil: "networkidle" });
-    record("refresh: reloading the page brings the seat and lobby back", (await appears(lobbyHeading(local))) && (await listIs(local, ["Mira", "Dev"])));
   } finally {
     await browser.close();
     site.close();

@@ -200,6 +200,15 @@ describe("commands over the socket", () => {
     expect(seenByGuest.version).toBe(ack.v);
   });
 
+  it("closes every socket with GAME_ENDED when the host ends the game", async () => {
+    const { host, guest } = await startedGame();
+    host.send(cmd(COMMAND_TYPE.GAME_START));
+    await host.waitForSnapshot((state) => state.status === ROOM_STATUS.PLAYING);
+    host.send(cmd(COMMAND_TYPE.GAME_END));
+    expect(await host.waitForClose()).toBe(CLOSE_CODES.GAME_ENDED);
+    expect(await guest.client.waitForClose()).toBe(CLOSE_CODES.GAME_ENDED);
+  });
+
   it("answers a refused command with an error that names the command", async () => {
     const { guest } = await startedGame();
     const command = cmd(COMMAND_TYPE.GAME_START);

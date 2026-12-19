@@ -264,6 +264,10 @@
 
 **104. (M8c) Why is the "Kasam" oath not enforced by the server?** It is a social ritual, not a game rule: the server cannot know whether someone is honest. Making the game wait for every device to swear would add a new turn state and a rule for players who are offline, for no safety gain, so it is a dialog on each device that closes with one tap and appears only at the first turn.
 
+**105. (M8d) Why is the skip allowance counted from the player's stats rather than a per-turn counter?** The rule is "per player, per game", and the engine already keeps per-player, per-game stats that reset when a game starts. Reading the allowance from the same number that results will show means there is one source of truth and no second counter that could drift. The per-turn counter was removed.
+
+**106. (M8d) How does the server make "end game" exit everyone?** The reducer only changes state; the Durable Object adapter looks at the result. If the status became ended, it handles it like expiry: delete storage, close every socket with a dedicated close code (4010), and the client maps that code to a clear "The host ended the game" screen. A dedicated code, not the generic "room closed", lets the screen say who ended it and forget the saved seat.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

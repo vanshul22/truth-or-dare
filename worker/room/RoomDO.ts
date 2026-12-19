@@ -25,6 +25,7 @@ import { PROMPT_CATALOG } from "../prompts/catalog";
 import {
   EXTRA_SOCKETS,
   HELLO_TIMEOUT_MS,
+  CLOSE_ROOM_WHEN_GAME_ENDS,
   JOINS_PER_MINUTE,
   MAX_RATE_STRIKES,
   MESSAGE_BURST,
@@ -417,8 +418,13 @@ export class RoomDO extends DurableObject<Env> {
     if (!result.ok) return { ok: false, error: result.error };
 
     let expired = false;
+    let closeCode: CloseCode = CLOSE_CODES.ROOM_CLOSED;
     if (result.changed) {
       expired = result.effects.some((effect) => effect.type === EFFECT_TYPE.EXPIRED);
+      if (!expired && CLOSE_ROOM_WHEN_GAME_ENDS && result.state.status === ROOM_STATUS.ENDED) {
+        expired = true;
+        closeCode = CLOSE_CODES.GAME_ENDED;
+      }
       if (!expired) {
         const tokens = this.nextTokens(result.state, result.effects, joinToken);
         try {
@@ -437,7 +443,7 @@ export class RoomDO extends DurableObject<Env> {
     this.runEffects(result.effects);
     if (result.changed && !expired) this.broadcast(noticesOf(result.effects));
     if (expired) {
-      await this.destroy();
+      await this.destroy(closeCode);
     } else {
       await this.arm();
     }
@@ -467,10 +473,10 @@ export class RoomDO extends DurableObject<Env> {
   }
 
   /** Tells everyone the room is over, then deletes all of its data and its alarm. */
-  private async destroy(): Promise<void> {
+  private async destroy(closeCode: CloseCode = CLOSE_CODES.ROOM_CLOSED): Promise<void> {
     for (const ws of this.ctx.getWebSockets()) {
       this.send(ws, { type: SERVER_MESSAGE.ROOM_CLOSED });
-      this.closeQuietly(ws, CLOSE_CODES.ROOM_CLOSED);
+      this.closeQuietly(ws, closeCode);
     }
     this.state = null;
     this.tokens = new Map();

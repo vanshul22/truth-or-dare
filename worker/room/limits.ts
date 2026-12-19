@@ -1,5 +1,12 @@
 /** Abuse limits of the room Durable Object (PROJECT.md §10, layer L2). */
 
+/**
+ * When the host ends the game the room closes for everyone at once (owner decision, 2026-12-19). The engine
+ * still models an "ended" room (results, play again), so the results screen planned for M9 can bring it back
+ * by switching this off.
+ */
+export const CLOSE_ROOM_WHEN_GAME_ENDS = true;
+
 /** Messages per second a socket may send, with a burst allowance. */
 export const MESSAGES_PER_SECOND = 10;
 export const MESSAGE_BURST = 20;

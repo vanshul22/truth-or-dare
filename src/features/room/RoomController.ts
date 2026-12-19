@@ -138,6 +138,7 @@ export class RoomController extends Emitter<ControllerState> {
       switch (client.endReason) {
         case END_REASON.KICKED:
         case END_REASON.ROOM_CLOSED:
+        case END_REASON.GAME_ENDED:
         case END_REASON.SEAT_GONE:
         case END_REASON.LEFT:
           persistence.forget(code);
