@@ -64,12 +64,19 @@ async function main(): Promise<number> {
       const text = (await caption(page(HOST)).innerText()).trim();
       return text.replace(/ was picked\.$/, "");
     }
-    /** Spins until someone other than `avoid` is picked, passing the turns of the others. */
+    /** Spins until someone other than `avoid` is picked, ending the turns of the others. */
     async function spinUntilNot(avoid: string): Promise<string> {
       for (let attempt = 0; attempt < 8; attempt += 1) {
         const picked = await spin();
         if (picked !== avoid) return picked;
-        await passButton(page(picked)).click();
+        // One pass per game: someone who has used theirs plays the turn through instead.
+        const canPass = await passButton(page(picked)).waitFor({ timeout: 3000 }).then(() => true, () => false);
+        if (canPass) {
+          await passButton(page(picked)).click();
+        } else {
+          await exactButton(page(picked), "Dare").click();
+          await exactButton(page(picked), "Done").click();
+        }
         await exactButton(page(HOST), "Spin").waitFor({ timeout: 8000 });
       }
       throw new Error(`could not pick anyone but ${avoid}`);
@@ -83,6 +90,17 @@ async function main(): Promise<number> {
     record("choose: everyone else sees who is choosing", (await Promise.all(watchers.map((p) => appears(p.getByText(`${first} is choosing truth or dare`))))).every(Boolean));
     await exactButton(target, "Dare").click();
     record("prompt: every device shows the same dare", (await Promise.all(everyone().map((p) => appears(p.locator(`article[aria-label="Dare for ${first}"]`))))).every(Boolean) && (await Promise.all(everyone().map((p) => promptText(p).innerText()))).every((text, _i, all) => text === all[0]));
+    // Language is a personal choice: one reader flips to Hinglish while the others keep English.
+    const reader = watchers[0];
+    if (!reader) throw new Error("no watcher");
+    const languageButton = (p: Page, name: RegExp) => p.getByRole("group", { name: "Prompt language" }).getByRole("button", { name });
+    const english = await promptText(reader).innerText();
+    await languageButton(reader, /^Hinglish/).click();
+    const flipped = await reader.waitForFunction((was) => document.querySelector("article p")?.textContent !== was, english, { timeout: 5000 }).then(() => true, () => false);
+    record("language: a reader can switch the prompt to Hinglish", flipped && (await languageButton(reader, /^Hinglish/).getAttribute("aria-pressed")) === String(true));
+    record("language: nobody else's prompt changes", (await promptText(target).innerText()) === english);
+    await languageButton(reader, /^English$/).click();
+    record("language: switching back restores the English wording", await reader.waitForFunction((was) => document.querySelector("article p")?.textContent === was, english, { timeout: 5000 }).then(() => true, () => false));
     const others = everyone().filter((p) => p !== target && p !== page(HOST));
     record("prompt: the picked player sees Done, Skip (1 left) and Pass", (await appears(exactButton(target, "Done"))) && (await appears(exactButton(target, "Skip (1 left)"))) && (await appears(passButton(target))));
     record("prompt: the host can mark it done but cannot skip or pass for someone else", first === HOST || ((await appears(exactButton(page(HOST), "Done"))) && (await page(HOST).getByRole("button", { name: /^(Skip|Pass)/ }).count()) === 0));

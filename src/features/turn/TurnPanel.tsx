@@ -148,13 +148,12 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
         </>
       ) : null}
 
-      {view.step === TURN_STEP.PROMPT && view.promptType && view.promptText ? <LanguageSwitch /> : null}
-
       {view.step === TURN_STEP.PROMPT && view.promptType && view.promptText ? (
         <article className={`grid w-full gap-1.5 rounded-card border-2 bg-surface p-2.5 text-left sm:gap-2 sm:p-4 ${PROMPT_STYLE[view.promptType].border}`} aria-label={`${view.promptType === PROMPT_TYPE.TRUTH ? "Truth" : "Dare"} for ${name}`}>
           <div className="flex items-center justify-between gap-2">
             {PROMPT_STYLE[view.promptType].chip}
-            <span className="min-w-0 truncate text-sm font-semibold text-muted">For {name}</span>
+            <span className="hidden min-w-0 flex-1 truncate text-sm font-semibold text-muted sm:inline">For {name}</span>
+            <LanguageSwitch />
           </div>
           <p className="prompt-text font-display font-bold leading-snug" data-length={view.promptText.length > LONG_PROMPT_CHARS ? PROMPT_LENGTH.LONG : PROMPT_LENGTH.SHORT} aria-live="polite">
             {view.promptText}
