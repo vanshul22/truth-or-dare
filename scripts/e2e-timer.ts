@@ -10,7 +10,7 @@
  * everyone is told, Skip is gone, and the host decides.
  */
 import { chromium, type Page } from "playwright-core";
-import { appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT } from "./lib/e2e-kit";
+import { appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 const PHONE = { width: 390, height: 844 };
@@ -73,7 +73,7 @@ async function main(): Promise<number> {
     await appears(page(HOST).getByRole("heading", { name: "The game is on" }));
 
     async function spin(): Promise<string> {
-      await exactButton(page(HOST), "Spin").click();
+      await spinButton(page(HOST)).click();
       await Promise.all(everyone().map(settled));
       return (await caption(page(HOST)).innerText()).trim().replace(/ was picked\.$/, "");
     }
@@ -81,13 +81,13 @@ async function main(): Promise<number> {
     let picked = await spin();
     for (let attempt = 0; picked === HOST && attempt < 8; attempt += 1) {
       await passButton(page(HOST)).click();
-      await exactButton(page(HOST), "Spin").waitFor({ timeout: 8000 });
+      await spinButton(page(HOST)).waitFor({ timeout: 8000 });
       picked = await spin();
     }
     if (picked === HOST) throw new Error("could not pick a guest");
     const target = page(picked);
     const bystanders = everyone().filter((p) => p !== target && p !== page(HOST));
-    await exactButton(target, "Truth").click();
+    await exactButton(target, "Dare").click();
     await appears(exactButton(target, "Done"));
 
     // --- every device counts down to the same moment -------------------------------------------------
@@ -125,7 +125,7 @@ async function main(): Promise<number> {
     record("time-up: the host can now pass for the player", await appears(passButton(page(HOST))));
     await passButton(page(HOST)).click();
     record("time-up: the host's Pass ends the turn for everyone", (await Promise.all(everyone().map((p) => appears(p.getByText(`${picked} passed.`), 8000)))).every(Boolean));
-    record("time-up: the next turn waits for a spin, with no countdown", (await appears(exactButton(page(HOST), "Spin"))) && (await Promise.all(everyone().map((p) => p.getByRole("timer").count()))).every((n) => n === 0));
+    record("time-up: the next turn waits for a spin, with no countdown", (await appears(spinButton(page(HOST)))) && (await Promise.all(everyone().map((p) => p.getByRole("timer").count()))).every((n) => n === 0));
   } finally {
     await browser.close();
     site.close();

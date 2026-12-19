@@ -11,7 +11,7 @@
  */
 import { deflateSync } from "node:zlib";
 import { chromium, type Page } from "playwright-core";
-import { appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT } from "./lib/e2e-kit";
+import { appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 const PHONE = { width: 390, height: 844 };
@@ -50,7 +50,6 @@ function solidPng(size: number): Buffer {
 const PNG = solidPng(160);
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
-const exactButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const settled = (page: Page) => page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 }).then(() => true, () => false);
 const row = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.locator("[data-player-name]", { hasText: new RegExp(`^${name}$`) }) });
 
@@ -140,7 +139,7 @@ async function main(): Promise<number> {
     await appears(host.getByRole("heading", { name: "The game is on" }));
     const strip = (page: Page) => page.locator(".spinner-matchup");
     record("strip: before a spin the strip shows who spins and a question mark for the pick", (await appears(strip(host))) && (await strip(host).getByText("Spins").isVisible()) && (await strip(host).getByText("?").isVisible()));
-    await exactButton(host, "Spin").click();
+    await spinButton(host).click();
     await Promise.all(both.map(settled));
     const picked = (await host.locator(".spinner-caption").innerText()).trim().replace(/ was picked\.$/, "");
     record("strip: after the spin, everyone sees the picked player next to the spinner", (await Promise.all(both.map((page) => appears(strip(page).getByText(picked, { exact: true }))))).every(Boolean), `picked ${picked}`);

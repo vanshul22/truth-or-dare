@@ -111,10 +111,23 @@ function measure(limits: { minTap: number; minField: number; minText: number }):
     }
     return null;
   };
+  // What is really on screen: a button scrolled out of a list is clipped away and covers nothing.
+  const UNCLIPPED = "visible";
+  const shownBox = (element: Element) => {
+    const box = element.getBoundingClientRect();
+    let { left, top, right, bottom } = box;
+    for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      const clip = node.getBoundingClientRect();
+      if (style.overflowX !== UNCLIPPED) [left, right] = [Math.max(left, clip.left), Math.min(right, clip.right)];
+      if (style.overflowY !== UNCLIPPED) [top, bottom] = [Math.max(top, clip.top), Math.min(bottom, clip.bottom)];
+    }
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  };
   const dialog = document.querySelector("dialog[open]");
   const controls = [...document.querySelectorAll<HTMLElement>("a[href], button, select, textarea")]
-    .filter((element) => visible(element) && (!dialog || dialog.contains(element)) && getComputedStyle(element).display !== INLINE)
-    .map((element) => ({ element, box: element.getBoundingClientRect(), layer: layerOf(element) }))
+    .filter((element) => visible(element) && element.checkVisibility() && (!dialog || dialog.contains(element)) && getComputedStyle(element).display !== INLINE)
+    .map((element) => ({ element, box: shownBox(element), layer: layerOf(element) }))
     .filter(({ box }) => box.width > 4 && box.height > 4);
   controls.forEach((first, index) => {
     for (const second of controls.slice(index + 1)) {
@@ -219,7 +232,7 @@ async function main(): Promise<number> {
         console.log(`done  ${game.name}`);
       } catch (error) {
         report.push({ scene: game.name, size: "-", theme: "-", finding: { kind: "scene", detail: error instanceof Error ? error.message.split("\n")[0] ?? "failed" : "failed" } });
-        console.log(`FAIL  ${game.name}`);
+        console.log(`FAIL  ${game.name}: ${error instanceof Error ? error.message.slice(0, 900) : "failed"}`);
       }
     }
   } finally {

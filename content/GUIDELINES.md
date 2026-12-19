@@ -16,6 +16,7 @@ One file per deck. Each prompt:
 | `minPlayers` | 2–16. Use 3 or more when the prompt refers to "the group", "the person on your left", and so on. |
 | `text` | 12–180 characters, one sentence or two short ones, ends with `.`, `?`, `!` or `…`, no double spaces, no invisible characters. Plain English, no slang that dates quickly. |
 | `hinglish` | The same prompt in Hinglish (Hindi in Roman letters, common English words kept), same length and ending rules as `text`. It must differ from `text` and it is checked against every blocklist too. Say the same thing at the same level of boldness, no more and no less. Prefer the "tum" form with commands and the past tense (`batao`, `tumne kiya`) so it does not depend on the reader's gender; the respectful "aap" suits the matrimony deck. Never use abusive slang, not even jokingly. Bump `rev` when either wording changes. |
+| `answer` | Optional, truths only. Without it the player gets a text box. With it they tap: `{"mode": "single", "options": [...]}` or `{"mode": "multi", "options": [...], "max": 2}`. Give 2–4 options, each with `text` and `hinglish`, at most 28 characters, no two alike. Add options only where four short choices cover most honest answers; a question that asks for a story or a name stays a text box. No option may be the only polite one, and every option follows the content rules below. |
 | `tags` | Up to 5 lowercase words joined by hyphens (`night-out`), for future filtering. |
 | `rev` | Starts at 1. Bump it when the wording changes; keep the `id`. |
 

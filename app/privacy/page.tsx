@@ -34,6 +34,10 @@ export default function PrivacyPage() {
             <strong>Chat messages and reactions</strong> are passed to the people in the room and held in the room&apos;s memory only (the last 50 messages, never saved to storage). They disappear when the room closes.
           </li>
           <li>
+            <strong>Your answer to a truth</strong>, if you send one: what you typed or picked is shown to everyone in the room. Only the latest answer is kept, the next turn replaces it, and it is deleted when
+            the room closes.
+          </li>
+          <li>
             <strong>A secret seat key</strong> that lets your browser come back after a refresh or a lost connection. The server keeps only a scrambled (hashed) copy.
           </li>
           <li>

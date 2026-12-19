@@ -35,7 +35,28 @@
       "text": "What is your go-to lunch on a workday?",
       "hinglish": "Kaam ke din tumhara go-to lunch kya hota hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Home tiffin",
+            "hinglish": "Ghar ka tiffin"
+          },
+          {
+            "text": "Canteen food",
+            "hinglish": "Canteen ka khana"
+          },
+          {
+            "text": "Food delivery",
+            "hinglish": "Bahar se order"
+          },
+          {
+            "text": "Just chai",
+            "hinglish": "Sirf chai"
+          }
+        ]
+      }
     },
     {
       "id": "office-mates-t-004",
@@ -95,7 +116,28 @@
       "text": "What is your favourite part of the workday?",
       "hinglish": "Kaam ke din ka tumhara favourite hissa kaunsa hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "The quiet morning",
+            "hinglish": "Shaant subah"
+          },
+          {
+            "text": "Lunch break",
+            "hinglish": "Lunch break"
+          },
+          {
+            "text": "Deep work",
+            "hinglish": "Focus wala kaam"
+          },
+          {
+            "text": "Logging off",
+            "hinglish": "Logout karna"
+          }
+        ]
+      }
     },
     {
       "id": "office-mates-t-009",
@@ -155,7 +197,28 @@
       "text": "What is one thing you wish every office had?",
       "hinglish": "Aisi ek cheez kaunsi hai jo tum chahte ho ki har office mein ho?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "A nap room",
+            "hinglish": "Sone ka kamra"
+          },
+          {
+            "text": "Free snacks",
+            "hinglish": "Muft snacks"
+          },
+          {
+            "text": "Quiet rooms",
+            "hinglish": "Shaant kamre"
+          },
+          {
+            "text": "An office pet",
+            "hinglish": "Office ka pet"
+          }
+        ]
+      }
     },
     {
       "id": "office-mates-t-014",
@@ -167,7 +230,29 @@
       "text": "What is your favourite way to take a break at work?",
       "hinglish": "Office mein break lene ka tumhara favourite tareeka kya hai?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Chai and gossip",
+            "hinglish": "Chai aur gup-shup"
+          },
+          {
+            "text": "A short walk",
+            "hinglish": "Thoda tehelna"
+          },
+          {
+            "text": "Scrolling my phone",
+            "hinglish": "Phone scroll karna"
+          },
+          {
+            "text": "Music",
+            "hinglish": "Music"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "office-mates-t-015",

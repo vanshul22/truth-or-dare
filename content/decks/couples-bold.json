@@ -155,7 +155,29 @@
       "text": "What is the most adventurous thing you would like to try in bed together?",
       "hinglish": "Bed mein saath mein sabse adventurous kya try karna chahoge?",
       "tags": [],
-      "rev": 3
+      "rev": 3,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Role play",
+            "hinglish": "Role play"
+          },
+          {
+            "text": "A new position",
+            "hinglish": "Koi nayi position"
+          },
+          {
+            "text": "A new place",
+            "hinglish": "Koi nayi jagah"
+          },
+          {
+            "text": "Toys or props",
+            "hinglish": "Toys ya props"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "couples-bold-t-014",
@@ -191,7 +213,28 @@
       "text": "Which spot on your body drives you wildest when your partner pays attention to it?",
       "hinglish": "Tumhare body ka kaunsa hissa tumhe sabse zyada pagal kar deta hai jab tumhara partner uspar dhyaan deta hai?",
       "tags": [],
-      "rev": 3
+      "rev": 3,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "My neck",
+            "hinglish": "Meri gardan"
+          },
+          {
+            "text": "My ears",
+            "hinglish": "Mere kaan"
+          },
+          {
+            "text": "My lower back",
+            "hinglish": "Meri kamar"
+          },
+          {
+            "text": "Somewhere lower",
+            "hinglish": "Thoda aur neeche"
+          }
+        ]
+      }
     },
     {
       "id": "couples-bold-t-017",
@@ -215,7 +258,29 @@
       "text": "What is one thing you wish your partner would do more of in bed?",
       "hinglish": "Aisi ek cheez kya hai jo tum chahte ho ki tumhara partner bed mein zyada kare?",
       "tags": [],
-      "rev": 3
+      "rev": 3,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Slow kissing",
+            "hinglish": "Dheere dheere kiss"
+          },
+          {
+            "text": "More foreplay",
+            "hinglish": "Zyada foreplay"
+          },
+          {
+            "text": "Dirty talk",
+            "hinglish": "Dirty talk"
+          },
+          {
+            "text": "Taking the lead",
+            "hinglish": "Khud pehel karna"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "couples-bold-t-019",

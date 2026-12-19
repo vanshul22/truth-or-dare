@@ -50,6 +50,7 @@ import {
   Volume2,
   VolumeX,
   WifiOff,
+  X,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -63,6 +64,7 @@ export const ICON = {
   COFFEE: Coffee,
   CHAT: MessageCircle,
   SEND: SendHorizontal,
+  CLOSE: X,
   REACT: Smile,
   TRUTH: MessageCircleQuestionMark,
   DARE: Zap,

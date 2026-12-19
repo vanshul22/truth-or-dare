@@ -22,8 +22,8 @@ import type { RoomSettings, SettingKey } from "./settings";
 
 /** Skips per turn a host can choose. */
 export const SKIP_CHOICES = [0, 1, 2, 3, 5, SKIP_UNLIMITED] as const;
-/** How many turns (questions) one game lasts. Chosen in the lobby; there is no unlimited game. */
-export const TURN_LIMIT_CHOICES = [5, 6, 10, 15, 20, 30, 50] as const;
+/** How many turns (questions) one game lasts. Chosen in the lobby; there is no unlimited game. All even, so two players always get the same number. */
+export const TURN_LIMIT_CHOICES = [4, 6, 10, 16, 20, 30, 50] as const;
 export const RESPIN_CHOICES = [0, 1, 2, 3] as const;
 /** Passes per player for the whole game. A pass is a refusal, so it is rationed like a skip; there is no "unlimited". */
 export const PASS_CHOICES = [0, 1, 2, 3, 5] as const;

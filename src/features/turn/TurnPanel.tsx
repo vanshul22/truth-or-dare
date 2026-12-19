@@ -86,7 +86,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
   /** Sends an answer; a refusal is shown inside the sheet, where the person is looking. */
   async function answer(input: AnswerInput): Promise<string | null> {
     setBusy(true);
-    const result = await send({ type: COMMAND_TYPE.TURN_ANSWER, turnId: view.turnId ?? 0, ...input, ...(input.choices ? { choices: [...input.choices] } : { choices: undefined }) });
+    const result = await send({ type: COMMAND_TYPE.TURN_ANSWER, turnId: view.turnId ?? 0, text: input.text, choices: input.choices && [...input.choices] });
     setBusy(false);
     return result.ok ? null : describeCommandError(result.code);
   }
@@ -116,8 +116,14 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
             </p>
           ) : null}
           {view.canSpin ? (
-            <Button onClick={() => act({ type: COMMAND_TYPE.TURN_SPIN, turnId })} disabled={busy} icon={<Icon icon={ICON.RESPIN} />}>
-              Spin
+            <Button
+              variant={view.spinningFor === null ? BUTTON_VARIANT.PRIMARY : BUTTON_VARIANT.SECONDARY}
+              onClick={() => act({ type: COMMAND_TYPE.TURN_SPIN, turnId })}
+              disabled={busy}
+              icon={<Icon icon={ICON.RESPIN} />}
+              className="max-w-full"
+            >
+              <span className="truncate">{view.spinningFor === null ? "Spin" : `Spin for ${view.spinningFor}`}</span>
             </Button>
           ) : (
             <p className="font-semibold" aria-live="polite">

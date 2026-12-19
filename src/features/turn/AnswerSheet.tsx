@@ -76,14 +76,12 @@ export function AnswerSheet({ spec, question, busy, onSend, onAloud }: Props) {
               void submit();
             }}
           >
-            <div className="flex items-center justify-between gap-3">
-              <h2 id={`${id}-title`} className="font-display text-xl font-bold">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 id={`${id}-title`} className="mr-auto font-display text-lg font-bold whitespace-nowrap">
                 Your answer
               </h2>
               <LanguageSwitch />
-              <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => dialog.current?.close()}>
-                Close
-              </Button>
+              <Button variant={BUTTON_VARIANT.SECONDARY} aria-label="Close" onClick={() => dialog.current?.close()} icon={<Icon icon={ICON.CLOSE} />} />
             </div>
             {typed ? (
               <div className="grid gap-1">
@@ -129,7 +127,7 @@ export function AnswerSheet({ spec, question, busy, onSend, onAloud }: Props) {
                     return (
                       <label
                         key={option.text}
-                        className="btn motion-lift flex min-h-12 cursor-pointer items-center gap-2 border-2 border-border bg-surface px-3 py-2 text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-disabled:cursor-default has-disabled:opacity-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+                        className="btn motion-lift relative flex min-h-12 cursor-pointer items-center justify-center border-2 border-border bg-surface px-3 py-2 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-disabled:cursor-default has-disabled:opacity-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
                       >
                         <input
                           type={spec.mode === ANSWER_MODE.SINGLE ? "radio" : "checkbox"}
@@ -140,9 +138,11 @@ export function AnswerSheet({ spec, question, busy, onSend, onAloud }: Props) {
                           className="sr-only"
                         />
                         {/* The tick, not only the colour, says what is selected. */}
-                        <span aria-hidden="true" className="inline-flex size-5 shrink-0 items-center justify-center">
-                          {selected ? <Icon icon={ICON.DONE} size={18} /> : null}
-                        </span>
+                        {selected ? (
+                          <span aria-hidden="true" className="absolute top-1 right-1 inline-flex">
+                            <Icon icon={ICON.DONE} size={16} />
+                          </span>
+                        ) : null}
                         <span className="min-w-0 break-words">{promptTextIn(option, prefs.language)}</span>
                       </label>
                     );

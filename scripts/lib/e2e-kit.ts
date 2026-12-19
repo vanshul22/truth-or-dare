@@ -142,3 +142,29 @@ export class Link {
     this.refusing = false;
   }
 }
+
+/** The spin button reads "Spin", or "Spin for Aman" when the host is standing in for someone. */
+export const SPIN_BUTTON = /^Spin( for .+)?$/;
+export const spinButton = (page: Page) => page.getByRole("button", { name: SPIN_BUTTON });
+
+export const answerButton = (page: Page) => page.getByRole("button", { name: "Answer", exact: true });
+export const answerDialog = (page: Page) => page.getByRole("dialog", { name: "Your answer" });
+
+/** Answers the truth on screen, by typing `words` or by tapping the first option. Returns what others should then see. */
+export async function answerTruth(page: Page, words: string): Promise<string> {
+  await answerButton(page).click();
+  const sheet = answerDialog(page);
+  await sheet.waitFor();
+  const box = sheet.getByRole("textbox");
+  let shown = words;
+  if ((await box.count()) > 0) {
+    await box.fill(words);
+  } else {
+    const first = sheet.locator("fieldset label").first();
+    shown = (await first.innerText()).trim();
+    await first.click();
+  }
+  await sheet.getByRole("button", { name: "Send answer" }).click();
+  await sheet.waitFor({ state: "hidden" });
+  return shown;
+}

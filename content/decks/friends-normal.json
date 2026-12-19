@@ -47,7 +47,28 @@
       "text": "Which food could you eat every single day without getting bored?",
       "hinglish": "Kaunsa khaana tum roz khaa sakte ho bina bore hue?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Biryani",
+            "hinglish": "Biryani"
+          },
+          {
+            "text": "Pizza",
+            "hinglish": "Pizza"
+          },
+          {
+            "text": "Maggi",
+            "hinglish": "Maggi"
+          },
+          {
+            "text": "Dal chawal",
+            "hinglish": "Dal chawal"
+          }
+        ]
+      }
     },
     {
       "id": "friends-normal-t-005",
@@ -143,7 +164,28 @@
       "text": "Which superpower would you pick, and what would you do with it first?",
       "hinglish": "Kaunsi superpower chunoge, aur sabse pehle uska kya karoge?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Flying",
+            "hinglish": "Udna"
+          },
+          {
+            "text": "Invisibility",
+            "hinglish": "Gayab hona"
+          },
+          {
+            "text": "Mind reading",
+            "hinglish": "Dimaag padhna"
+          },
+          {
+            "text": "Time travel",
+            "hinglish": "Time travel"
+          }
+        ]
+      }
     },
     {
       "id": "friends-normal-t-013",
@@ -167,7 +209,28 @@
       "text": "What is the longest you have ever gone without sleep?",
       "hinglish": "Tum ab tak sabse zyada kitni der bina soye rahe ho?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Under a day",
+            "hinglish": "Ek din se kam"
+          },
+          {
+            "text": "One full day",
+            "hinglish": "Poora ek din"
+          },
+          {
+            "text": "Two days",
+            "hinglish": "Do din"
+          },
+          {
+            "text": "Even longer",
+            "hinglish": "Usse bhi zyada"
+          }
+        ]
+      }
     },
     {
       "id": "friends-normal-t-015",
@@ -179,7 +242,28 @@
       "text": "Which app on your phone do you spend the most time on?",
       "hinglish": "Phone ka kaunsa app tum sabse zyada chalate ho?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Instagram",
+            "hinglish": "Instagram"
+          },
+          {
+            "text": "YouTube",
+            "hinglish": "YouTube"
+          },
+          {
+            "text": "WhatsApp",
+            "hinglish": "WhatsApp"
+          },
+          {
+            "text": "A game",
+            "hinglish": "Koi game"
+          }
+        ]
+      }
     },
     {
       "id": "friends-normal-t-016",

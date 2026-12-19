@@ -23,7 +23,28 @@
       "text": "Which meal would you happily eat every week for a year?",
       "hinglish": "Kaunsa khaana tum ek saal tak har hafte khushi se khaa sakte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Biryani",
+            "hinglish": "Biryani"
+          },
+          {
+            "text": "Pizza",
+            "hinglish": "Pizza"
+          },
+          {
+            "text": "Momos",
+            "hinglish": "Momos"
+          },
+          {
+            "text": "Home food",
+            "hinglish": "Ghar ka khana"
+          }
+        ]
+      }
     },
     {
       "id": "icebreakers-t-003",
@@ -59,7 +80,28 @@
       "text": "If you could instantly master one skill, what would it be?",
       "hinglish": "Agar ek skill turant seekh sakte, toh kaunsi seekhoge?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Cooking",
+            "hinglish": "Cooking"
+          },
+          {
+            "text": "Singing",
+            "hinglish": "Gaana"
+          },
+          {
+            "text": "A new language",
+            "hinglish": "Nayi bhasha"
+          },
+          {
+            "text": "Public speaking",
+            "hinglish": "Public speaking"
+          }
+        ]
+      }
     },
     {
       "id": "icebreakers-t-006",
@@ -155,7 +197,29 @@
       "text": "What hobby would you pick up if you had a free weekend every week?",
       "hinglish": "Agar har hafte ek free weekend milta, toh kaunsa hobby shuru karte?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Dancing",
+            "hinglish": "Dance"
+          },
+          {
+            "text": "Music",
+            "hinglish": "Music"
+          },
+          {
+            "text": "A sport",
+            "hinglish": "Koi sport"
+          },
+          {
+            "text": "Painting",
+            "hinglish": "Painting"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "icebreakers-t-014",
@@ -287,7 +351,28 @@
       "text": "Which app do you open the most when you are bored?",
       "hinglish": "Bore hone par tum sabse zyada kaunsa app kholte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Instagram",
+            "hinglish": "Instagram"
+          },
+          {
+            "text": "YouTube",
+            "hinglish": "YouTube"
+          },
+          {
+            "text": "WhatsApp",
+            "hinglish": "WhatsApp"
+          },
+          {
+            "text": "A game",
+            "hinglish": "Koi game"
+          }
+        ]
+      }
     },
     {
       "id": "icebreakers-t-025",

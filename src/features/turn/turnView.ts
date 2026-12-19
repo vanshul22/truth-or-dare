@@ -21,6 +21,8 @@ export type TurnView = {
   target: PublicPlayer | null;
   targetOffline: boolean;
   canSpin: boolean;
+  /** The host may spin, but it is this other player's turn to: the button says so. */
+  spinningFor: string | null;
   canRespin: boolean;
   respinsLeft: number;
   choices: PromptType[];
@@ -108,6 +110,7 @@ export function turnView(room: RoomSnapshot, me: string | null, language: Prompt
     target,
     targetOffline: target !== null && !target.online,
     canSpin: active && step === TURN_STEP.SPIN && (isHost || (room.settings.whoCanSpin === WHO_CAN_SPIN.HOST_AND_CURRENT && actsFor(me, spinner))),
+    spinningFor: isHost && room.settings.whoCanSpin === WHO_CAN_SPIN.HOST_AND_CURRENT && spinner !== null && !actsFor(me, spinner) ? spinner.nickname : null,
     canRespin: active && step === TURN_STEP.CHOOSE && isHost && (turn?.respinsLeft ?? 0) > 0,
     respinsLeft: turn?.respinsLeft ?? 0,
     choices: choicesFor(room.settings.promptTypes),
