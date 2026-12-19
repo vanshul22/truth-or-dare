@@ -67,4 +67,8 @@ describe("the real blocklist", () => {
   it("does not flag innocent words that contain a listed word", () => {
     expect(lintWith("Describe the bravest thing you did on a stripe-patterned beach day?")).toEqual([]);
   });
+
+  it("does not mistake the Hinglish word for a story, or \"huge\", for physical contact", () => {
+    expect(lintWith("Tell a huge story about your week.", { type: PROMPT_TYPE.DARE, hinglish: "Apne hafte ka ek bada kissa sunao." })).toEqual([]);
+  });
 });

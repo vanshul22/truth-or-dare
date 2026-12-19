@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8j answer options** built on branch `m8j-answer-options` (text box or tap-to-pick answers for truths, shown to everyone). Next, queued by the owner: +50 prompts in every deck (with Hinglish and more option questions) and more decks, extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
+| Current milestone | **M8k fresh prompts** built on branch `m8k-fresh-prompts` (all 660 prompts rewritten: shorter, funnier, easier words). Next, queued by the owner: +50 prompts in every deck (with Hinglish and more option questions) and more decks, extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -32,7 +32,8 @@
 | M8g More decks | Done on its branch: Icebreakers and Office mates, 9 decks and 600 prompts | v0.8.6 |
 | M8h Interface fixes, matrimony deck, DPDP review | Done on its branch: locked settings disabled, sticky error, chat preview and quick replies, "Getting to know you" deck (10 decks, 660 prompts), privacy page updated | v0.8.7 |
 | M8i Hinglish | Done on its branch: all 660 prompts in English and Hinglish, a language toggle above the question, a saved per-device language choice, Hinglish lint and Hindi blocklist terms; 800 tests, 28 turn checks | v0.8.8 |
-| M8j Answer options | Done on its branch: the picked player answers a truth by typing or tapping options (46 option questions), everyone sees it, nothing outlives the room; four interface fixes | v0.8.9 |
+| M8j Answer options | Done: the picked player answers a truth by typing or tapping options (46 option questions), everyone sees it, nothing outlives the room; four interface fixes | v0.8.9 |
+| M8k Fresh prompts | Done on its branch: all 660 prompts rewritten in English and Hinglish, 53 with tap options, even counts in every level | v0.8.10 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -400,6 +401,15 @@
   - A long answer in the retro theme pushed Spin under the bottom bar on a 320 px phone; long answers now use smaller type.
 - **Checks.** 830 unit and worker tests; browser checks for turns (29), answers (19, on a laptop and a 320 px phone), results, timer (15), pictures (16), spinner (35), chat (23) and lobby (41); the mobile audit and both accessibility audits clean.
 - **Still open.** More option questions come with the "+50 prompts per deck" work. The Hinglish options need the owner's review like the rest of the wording.
+
+### M8k Fresh prompts (built 2026-12-20)
+**Owner request:** the questions did not feel like ones anyone wants to play. Make them funnier and more playful, in simple words that nobody has to look up, with more ways for others to join in, and keep the counts even.
+
+- **What changed.** All 660 prompts have new English and Hinglish wording. Prompts are shorter (average 58 characters against 65, longest 80 against 112), lean on situations players recognise, and often ask the others to guess, vote or rate. 53 truths now offer tap options (46 before).
+- **Even counts.** Every deck and 18+ pool has as many truths as dares in every level. "Getting to know you" swapped three truths for three dares (30 and 30).
+- **Ids.** Rewritten prompts keep their id and bump `rev`; removed ids are not reused.
+- **Lint fix.** The wildcards `kiss*` and `hug*` flagged "kissa" (Hinglish for a story) and "huge". Both now list the real word forms.
+- **Still open.** The owner's review of the new wording, especially the Hinglish and the 18+ level.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |

@@ -8,10 +8,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most embarrassing song on your playlist?",
-      "hinglish": "Tumhari playlist ka sabse embarrassing gaana kaunsa hai?",
+      "text": "Which song on your phone would you hide if your friends took the aux cable?",
+      "hinglish": "Agar dost tumhara phone speaker pe lagayein, toh kaunsa gaana chhupaoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-002",
@@ -20,10 +20,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What was your favourite cartoon growing up?",
-      "hinglish": "Bachpan mein tumhara favourite cartoon kaunsa tha?",
+      "text": "Which cartoon can still make you sit down and watch like a kid?",
+      "hinglish": "Kaunsa cartoon aaj bhi tumhe bachche ki tarah TV ke saamne bitha deta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-003",
@@ -32,10 +32,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the silliest thing you are afraid of?",
-      "hinglish": "Sabse funny cheez kaunsi hai jisse tumhe darr lagta hai?",
+      "text": "What small thing scares you much more than it should?",
+      "hinglish": "Kaunsi chhoti si cheez se tumhe zaroorat se zyada darr lagta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-004",
@@ -44,10 +44,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which food could you eat every single day without getting bored?",
-      "hinglish": "Kaunsa khaana tum roz khaa sakte ho bina bore hue?",
+      "text": "Only one food for a whole month. What are you picking?",
+      "hinglish": "Poore mahine sirf ek hi khana. Kya choose karoge?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -64,7 +64,7 @@
             "hinglish": "Maggi"
           },
           {
-            "text": "Dal chawal",
+            "text": "Ghar ka dal chawal",
             "hinglish": "Dal chawal"
           }
         ]
@@ -77,10 +77,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your go-to karaoke song?",
-      "hinglish": "Karaoke mein tumhara go-to gaana kaunsa hai?",
+      "text": "Which song makes you think you are a great singer, even when you are not?",
+      "hinglish": "Kaunsa gaana gaate hi tumhe lagta hai ki tum bade singer ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-006",
@@ -89,10 +89,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What was the first thing you bought with your own money?",
-      "hinglish": "Apne paise se tumne sabse pehli cheez kya kharidi thi?",
+      "text": "What did you waste your first pocket money on?",
+      "hinglish": "Pehli pocket money tumne kis faltu cheez pe udaayi thi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-007",
@@ -101,10 +101,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which famous person would you most like to have dinner with?",
-      "hinglish": "Kis famous insaan ke saath tum dinner karna chahoge?",
+      "text": "You get one chai with any famous person. Who is it, and what do you ask?",
+      "hinglish": "Ek chai kisi bhi famous insaan ke saath. Kaun, aur kya poochoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-008",
@@ -113,10 +113,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the worst haircut you have ever had?",
-      "hinglish": "Tumhara ab tak ka sabse bura haircut kaunsa tha?",
+      "text": "Which haircut of yours should be deleted from history?",
+      "hinglish": "Tumhara kaunsa haircut itihaas se mita dena chahiye?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-009",
@@ -125,10 +125,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What nickname did you hate as a kid?",
-      "hinglish": "Bachpan mein kaunsa nickname tumhe bilkul pasand nahi tha?",
+      "text": "What do your family call you at home that your friends must never know?",
+      "hinglish": "Ghar pe tumhe kis naam se bulaate hain jo doston ko pata nahi chalna chahiye?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-010",
@@ -137,10 +137,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the weirdest food combination you secretly enjoy?",
-      "hinglish": "Kaunsi ajeeb food combination tumhe chupke se pasand hai?",
+      "text": "What strange food mix do you secretly love?",
+      "hinglish": "Kaunsa ajeeb khane ka combination tumhe chupke se pasand hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-011",
@@ -149,10 +149,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your most-used emoji, and what does it say about you?",
-      "hinglish": "Tumhara sabse zyada use hone wala emoji kaunsa hai, aur wo tumhare baare mein kya batata hai?",
+      "text": "Show the emoji you use most. When do you really mean it?",
+      "hinglish": "Apna sabse zyada use hone wala emoji dikhao. Sach mein kab feel karte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-012",
@@ -161,10 +161,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which superpower would you pick, and what would you do with it first?",
-      "hinglish": "Kaunsi superpower chunoge, aur sabse pehle uska kya karoge?",
+      "text": "You wake up with a superpower. Which one do you want?",
+      "hinglish": "Subah uthte hi ek superpower mil jaye. Kaunsi chahiye?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -173,16 +173,16 @@
             "hinglish": "Udna"
           },
           {
-            "text": "Invisibility",
+            "text": "Turning invisible",
             "hinglish": "Gayab hona"
           },
           {
-            "text": "Mind reading",
+            "text": "Reading minds",
             "hinglish": "Dimaag padhna"
           },
           {
-            "text": "Time travel",
-            "hinglish": "Time travel"
+            "text": "Stopping time",
+            "hinglish": "Time rokna"
           }
         ]
       }
@@ -194,10 +194,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What was your favourite subject at school, and why?",
-      "hinglish": "School mein tumhara favourite subject kaunsa tha, aur kyun?",
+      "text": "Which school subject still gives you bad dreams?",
+      "hinglish": "School ka kaunsa subject aaj bhi sapne mein daraata hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-014",
@@ -206,28 +206,28 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the longest you have ever gone without sleep?",
-      "hinglish": "Tum ab tak sabse zyada kitni der bina soye rahe ho?",
+      "text": "It is 2 a.m. and you are still awake. What are you doing?",
+      "hinglish": "Raat ke 2 baje aur tum jaag rahe ho. Kya kar rahe hote ho?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
           {
-            "text": "Under a day",
-            "hinglish": "Ek din se kam"
+            "text": "Scrolling reels",
+            "hinglish": "Reels dekhna"
           },
           {
-            "text": "One full day",
-            "hinglish": "Poora ek din"
+            "text": "Chatting",
+            "hinglish": "Chat karna"
           },
           {
-            "text": "Two days",
-            "hinglish": "Do din"
+            "text": "Overthinking",
+            "hinglish": "Overthinking"
           },
           {
-            "text": "Even longer",
-            "hinglish": "Usse bhi zyada"
+            "text": "Watching a show",
+            "hinglish": "Show dekhna"
           }
         ]
       }
@@ -239,10 +239,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which app on your phone do you spend the most time on?",
-      "hinglish": "Phone ka kaunsa app tum sabse zyada chalate ho?",
+      "text": "Which app steals most of your day?",
+      "hinglish": "Kaunsa app tumhara sabse zyada time kha jaata hai?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -272,10 +272,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is a small lie you tell all the time without anyone noticing?",
-      "hinglish": "Wo kaunsa chhota sa jhooth hai jo tum hamesha bolte ho aur kisi ko pata nahi chalta?",
+      "text": "What small lie do you tell so often that it feels true now?",
+      "hinglish": "Kaunsa chhota jhooth itni baar bola hai ki ab sach lagta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-017",
@@ -284,10 +284,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most embarrassing thing that has happened to you in public?",
-      "hinglish": "Public mein tumhare saath sabse embarrassing kya hua hai?",
+      "text": "Tell us about a time you wished the ground would just swallow you.",
+      "hinglish": "Woh waqt batao jab laga tha ki zameen phat jaaye aur main andar chala jaaun.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-018",
@@ -296,10 +296,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is something you pretend to like but actually do not?",
-      "hinglish": "Wo kaunsi cheez hai jo tumhe pasand hone ka natak karte ho, par asal mein nahi hai?",
+      "text": "What does everyone think you love, but you are just being polite?",
+      "hinglish": "Sabko lagta hai tumhe kya bahut pasand hai, par tum bas jhel rahe ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-019",
@@ -308,10 +308,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the last thing you searched for online that you would not want read aloud?",
-      "hinglish": "Aakhri baar online kya search kiya tha jo tum kisi ko zor se padhne nahi doge?",
+      "text": "Read out your last search. If you will not, tell us why.",
+      "hinglish": "Apni last search padh ke sunao. Nahi padhni toh wajah batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-020",
@@ -320,10 +320,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Who do you wish you had kept in contact with?",
-      "hinglish": "Kis insaan se tumhe lagta hai ki contact bana ke rakhna chahiye tha?",
+      "text": "Which old friend do you still check on quietly, without saying hi?",
+      "hinglish": "Kis purane dost ko tum chupke se dekhte ho, par hi nahi bolte?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-021",
@@ -332,10 +332,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most childish thing you still do?",
-      "hinglish": "Wo sabse bachkana kaam kaunsa hai jo tum ab bhi karte ho?",
+      "text": "What childish thing do you still do when nobody is looking?",
+      "hinglish": "Koi na dekhe toh tum abhi bhi kaunsi bachchon wali harkat karte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-022",
@@ -344,10 +344,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the biggest mistake you have made at work or school?",
-      "hinglish": "Kaam ya school mein tumse sabse badi galti kya hui hai?",
+      "text": "What is the biggest mess you made that someone else got blamed for?",
+      "hinglish": "Kaunsi badi gadbad tumne ki, aur daant kisi aur ko padi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-023",
@@ -356,10 +356,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which of your own habits would annoy you most if someone else had it?",
-      "hinglish": "Tumhari kaunsi aadat agar kisi aur mein hoti toh tumhe sabse zyada irritate karti?",
+      "text": "Which habit of yours would drive you mad in another person?",
+      "hinglish": "Tumhari kaunsi aadat kisi aur mein ho toh tum paagal ho jaoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-024",
@@ -368,10 +368,31 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the worst excuse you have ever used to get out of plans?",
-      "hinglish": "Plans se bachne ke liye tumne ab tak ka sabse bura bahana kya banaya hai?",
+      "text": "What is your best fake excuse to skip a plan?",
+      "hinglish": "Plan cancel karne ke liye tumhara best bahana kya hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "I am not well",
+            "hinglish": "Tabiyat theek nahi"
+          },
+          {
+            "text": "Family function",
+            "hinglish": "Family function"
+          },
+          {
+            "text": "Too much work",
+            "hinglish": "Bahut kaam hai"
+          },
+          {
+            "text": "Mum said no",
+            "hinglish": "Mummy ne mana kiya"
+          }
+        ]
+      }
     },
     {
       "id": "friends-normal-t-025",
@@ -380,10 +401,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the nicest thing a stranger has ever done for you?",
-      "hinglish": "Kisi ajnabi ne tumhare liye sabse acchi cheez kya ki hai?",
+      "text": "When did a stranger make your whole day better?",
+      "hinglish": "Kab kisi anjaan insaan ne tumhara poora din bana diya tha?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-026",
@@ -392,10 +413,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is something you are secretly proud of but rarely mention?",
-      "hinglish": "Wo kaunsi baat hai jis par tumhe chupke se garv hai par kam hi batate ho?",
+      "text": "What are you quietly proud of? Show off for ten seconds.",
+      "hinglish": "Kis baat pe tumhe chupke se proud hai? Dus second apni tareef karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-027",
@@ -404,10 +425,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "If you could undo one decision from the past year, what would it be?",
-      "hinglish": "Pichle saal ka koi ek faisla badal sakte, toh kaunsa badloge?",
+      "text": "If life had an undo button, what would you press it for first?",
+      "hinglish": "Zindagi mein undo button hota toh sabse pehle kya undo karte?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-028",
@@ -416,10 +437,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What rumour about you was completely untrue?",
-      "hinglish": "Tumhare baare mein kaunsi afwaah bilkul jhooti thi?",
+      "text": "What is the funniest wrong thing people believed about you?",
+      "hinglish": "Logon ne tumhare baare mein sabse mazedaar galat baat kya maani thi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-029",
@@ -428,10 +449,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most money you have spent on something useless?",
-      "hinglish": "Kisi bekaar cheez par tumne sabse zyada kitne paise kharch kiye hain?",
+      "text": "What did you buy, use once, and then hide from your family?",
+      "hinglish": "Kya khareeda, ek baar use kiya, aur phir ghar walon se chhupa diya?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-t-030",
@@ -440,10 +461,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which friend here would you trust with a secret, and why?",
-      "hinglish": "Yahan maujood kis dost ko tum apna raaz bata sakte ho, aur kyun?",
+      "text": "Who here gets your phone for one full day? Say why the others do not.",
+      "hinglish": "Ek din ke liye phone kise doge? Baaki ko kyun nahi, woh bhi batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-001",
@@ -452,10 +473,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Speak in a dramatic movie-trailer voice until your next turn.",
-      "hinglish": "Agli baari aane tak movie-trailer wali dramatic awaaz mein bolo.",
+      "text": "Introduce yourself like the hero of a big action movie.",
+      "hinglish": "Kisi action film ke hero ki tarah apni entry maaro aur introduction do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-002",
@@ -464,10 +485,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do your best impression of a news anchor reporting on the weather.",
-      "hinglish": "Mausam ka haal batate hue news anchor ki best acting karo.",
+      "text": "Report the last five minutes of this game like a breaking news anchor.",
+      "hinglish": "Pichhle paanch minute ko breaking news anchor ki tarah report karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-003",
@@ -476,10 +497,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Balance a spoon, pen or similar item on your nose for ten seconds.",
-      "hinglish": "Chammach, pen ya aisi koi cheez dus second tak apni naak par balance karo.",
+      "text": "Sell any item near you like a TV shopping host. The group decides to buy or not.",
+      "hinglish": "Paas ki koi cheez TV shopping wale ki tarah becho. Group bataye khareedenge ya nahi.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-004",
@@ -488,10 +509,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Say the alphabet backwards as fast as you can.",
-      "hinglish": "Alphabet ulta jitna tez ho sake utna tez bolo.",
+      "text": "Say your mum's favourite scolding line in her exact style.",
+      "hinglish": "Mummy ki favourite daant bilkul unke style mein bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-005",
@@ -500,10 +521,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Talk like a pirate for the next two minutes.",
-      "hinglish": "Agle do minute tak pirate ki tarah baat karo.",
+      "text": "Say only \"Beta, padhai karo\" to every question until your next turn.",
+      "hinglish": "Agli turn tak har sawaal ka jawab sirf \"Beta, padhai karo\" se do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-006",
@@ -512,10 +533,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Make three different animal sounds and let the group guess each one.",
-      "hinglish": "Teen alag jaanwaron ki awaaz nikalo aur group ko har ek guess karne do.",
+      "text": "Make three animal sounds. The group has to guess all three.",
+      "hinglish": "Teen jaanwaron ki awaaz nikalo. Group ko teeno pehchaanni hain.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-007",
@@ -524,10 +545,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Hop on one foot for ten seconds while humming your favourite tune.",
-      "hinglish": "Apni favourite dhun gungunate hue dus second tak ek pair par kudo.",
+      "text": "Send the group a voice of an uncle wishing everyone good morning.",
+      "hinglish": "Kisi uncle ki awaaz mein sabko lamba sa good morning wish karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-008",
@@ -536,10 +557,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe your day so far in the style of a nature documentary.",
-      "hinglish": "Abhi tak ka apna din nature documentary ke style mein batao.",
+      "text": "Show us how you act when you find money in an old pocket.",
+      "hinglish": "Purani jeans mein paise milne pe tum kya karte ho, acting karke dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-009",
@@ -548,10 +569,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Sing the happy birthday song in an opera voice.",
-      "hinglish": "Happy birthday song opera ki awaaz mein gaao.",
+      "text": "Sing happy birthday like a sad song from an old movie.",
+      "hinglish": "Happy birthday ko purani film ke dukhi gaane ki tarah gaao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-010",
@@ -560,10 +581,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do ten jumping jacks without stopping.",
-      "hinglish": "Bina ruke dus jumping jacks karo.",
+      "text": "Do your best \"I am five minutes away\" call while still in bed.",
+      "hinglish": "Bistar pe lete hue \"bas paanch minute mein pahunch raha hoon\" wala call karke dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-011",
@@ -572,10 +593,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Draw a self-portrait in the air with your finger and let the group rate it.",
-      "hinglish": "Hawa mein ungli se apna self-portrait banao aur group se rate karwao.",
+      "text": "Pose for three wedding photos. The group shouts the style each time.",
+      "hinglish": "Shaadi wale teen photo pose do. Har baar group style batayega.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-012",
@@ -584,10 +605,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Make up a short slogan for the item closest to you, as if it were an advert.",
-      "hinglish": "Apne paas rakhi cheez ke liye ek chhota sa slogan banao, jaise koi advert ho.",
+      "text": "Act like your phone battery is at one percent, until it gets \"charged\".",
+      "hinglish": "Aise acting karo jaise tumhari battery 1% hai, jab tak koi charge na kare.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-013",
@@ -596,10 +617,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Pretend you are a robot until your next turn.",
-      "hinglish": "Agli baari aane tak robot ban jao.",
+      "text": "Be a robot with low network until your next turn.",
+      "hinglish": "Agli turn tak kharab network wale robot ki tarah baat karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-014",
@@ -608,10 +629,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell a joke and keep a straight face while everyone else reacts.",
-      "hinglish": "Ek joke sunao aur seedha chehra rakho jabki baaki sab react karein.",
+      "text": "Tell your worst joke. If anyone laughs, you win bragging rights.",
+      "hinglish": "Apna sabse ghatiya joke sunao. Koi hasa toh tum jeete.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-015",
@@ -620,10 +641,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Walk across the room like a fashion model on a catwalk.",
-      "hinglish": "Fashion model ki tarah catwalk karte hue kamre mein chalo.",
+      "text": "Walk like a model while the group gives loud live commentary.",
+      "hinglish": "Model ki tarah ramp walk karo, aur group zor se commentary kare.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-016",
@@ -632,10 +653,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Sing the chorus of the last song you listened to, as loudly as you can.",
-      "hinglish": "Jo gaana aakhri baar suna tha, uska chorus apni poori awaaz mein gaao.",
+      "text": "Sing the last song stuck in your head with full drama.",
+      "hinglish": "Dimaag mein ghoom raha gaana poore drama ke saath gaao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-017",
@@ -644,10 +665,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Do an impression of someone in the group until someone guesses who it is.",
-      "hinglish": "Group mein kisi ki nakal utaaro jab tak koi bata na de ki kaun hai.",
+      "text": "Copy someone here without naming them. Keep going until the group guesses.",
+      "hinglish": "Bina naam liye yahan kisi ki copy karo, jab tak group pehchaan na le.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-018",
@@ -656,10 +677,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Speak only in questions until your next turn.",
-      "hinglish": "Agli baari aane tak sirf sawaal puchh kar baat karo.",
+      "text": "Talk only in questions until your next turn. One slip and you bow to all.",
+      "hinglish": "Agli turn tak sirf sawaal mein baat karo. Galti hui toh sabko namaste karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-019",
@@ -668,10 +689,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Act out a famous movie scene without speaking until the group guesses it.",
-      "hinglish": "Bina bole kisi mashhoor film ka scene act karo jab tak group guess na kar le.",
+      "text": "Act out a famous film dialogue with no words. The group guesses the film.",
+      "hinglish": "Bina bole ek famous film ka scene karo. Group film ka naam bataye.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-020",
@@ -680,10 +701,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell the story of your last holiday in exactly five sentences.",
-      "hinglish": "Apni aakhri chhutti ki kahani bilkul paanch sentences mein sunao.",
+      "text": "Explain how to make tea as if it is a top secret army mission.",
+      "hinglish": "Chai banana aise samjhao jaise koi top secret army mission ho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-021",
@@ -692,10 +713,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Say a tongue twister three times fast without a mistake, or start again.",
-      "hinglish": "Ek tongue twister teen baar tez bolo bina galti ke, warna dobara shuru karo.",
+      "text": "Say \"kaccha papad, pakka papad\" five times fast. One slip, start again.",
+      "hinglish": "\"Kaccha papad, pakka papad\" paanch baar tez bolo. Atke toh phir se.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-022",
@@ -704,10 +725,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Give a one-minute motivational speech about your favourite snack.",
-      "hinglish": "Apne favourite snack par ek minute ka motivational speech do.",
+      "text": "Give a proud award speech for winning \"Best Sleeper of the Year\".",
+      "hinglish": "\"Saal ka best sone wala\" award jeetne ki speech do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-023",
@@ -716,10 +737,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Dance to a song of the group's choice for twenty seconds.",
-      "hinglish": "Group jo gaana chune uspar bees second tak naacho.",
+      "text": "Dance to any song the group picks, even if you do not know the steps.",
+      "hinglish": "Group jo gaana chune uspe naacho, steps aate ho ya nahi.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-024",
@@ -728,10 +749,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Speak in an accent of the group's choosing for the next two rounds.",
-      "hinglish": "Agle do round tak group jo accent chune usme baat karo.",
+      "text": "The group picks an accent. Order a pizza in it.",
+      "hinglish": "Group koi accent chune. Usi accent mein pizza order karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-025",
@@ -740,10 +761,10 @@
       "setting": "in-person",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Draw a picture of the person on your left with your eyes closed, then show it to everyone.",
-      "hinglish": "Aankhein band karke apni baayi taraf baithe insaan ki tasveer banao, phir sabko dikhao.",
+      "text": "Draw the person on your left with your eyes closed. Then they must praise it.",
+      "hinglish": "Aankh band karke left wale ka chehra banao. Phir unhe uski tareef karni hogi.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-026",
@@ -752,10 +773,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Let the group choose a silly word and use it in every sentence for the next three rounds.",
-      "hinglish": "Group se ek funny shabd chunwao aur agle teen round tak har sentence mein wahi bolo.",
+      "text": "The group gives you a silly word. Sneak it into your talk for three rounds.",
+      "hinglish": "Group ek ajeeb shabd dega. Teen round tak use baaton mein ghusaate raho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-027",
@@ -764,10 +785,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Narrate everything you do for the next minute like a sports commentator.",
-      "hinglish": "Agle ek minute tak jo bhi karo, sports commentator ki tarah bolte jao.",
+      "text": "Do cricket commentary on whatever the group does for the next minute.",
+      "hinglish": "Agle ek minute group jo bhi kare, uspe cricket commentary karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-028",
@@ -776,10 +797,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Mime an activity and make the group guess it before thirty seconds are up.",
-      "hinglish": "Koi kaam mime karo aur group ko tees second ke andar guess karne do.",
+      "text": "Act out your morning routine at double speed. The group names each step.",
+      "hinglish": "Apni subah double speed mein acting karo. Group har step pehchaane.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-029",
@@ -788,10 +809,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Recite the first verse of any song you know without singing it.",
-      "hinglish": "Jo bhi gaana tumhe aata hai uski pehli line bina gaaye bol do.",
+      "text": "Make up a two line poem praising the next person to speak.",
+      "hinglish": "Jo agla bole, uski tareef mein do line ki shayari banao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-normal-d-030",
@@ -800,10 +821,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Invent a victory dance and teach it to the group.",
-      "hinglish": "Ek victory dance banao aur group ko sikhao.",
+      "text": "Invent a victory dance and make everyone copy it.",
+      "hinglish": "Ek victory dance banao aur sabse copy karwao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     }
   ]
 }

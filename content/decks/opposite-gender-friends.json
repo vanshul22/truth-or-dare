@@ -8,10 +8,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the best compliment a friend has ever given you?",
-      "hinglish": "Kisi dost ne tumhe ab tak ki sabse acchi tareef kya di hai?",
+      "text": "Which compliment from a friend made you blush a little?",
+      "hinglish": "Dost ki kaunsi tareef sunke tum thoda sharma gaye the?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-002",
@@ -20,10 +20,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your favourite thing about having friends of the opposite gender?",
-      "hinglish": "Opposite gender ke dost hone mein tumhe sabse zyada kya pasand hai?",
+      "text": "What do you enjoy most about friends who are not your gender?",
+      "hinglish": "Ladka ladki wali dosti mein tumhe sabse accha kya lagta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-003",
@@ -32,10 +32,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the funniest misunderstanding you have had with a friend?",
-      "hinglish": "Kisi dost ke saath tumhari sabse funny galatfehmi kaunsi rahi hai?",
+      "text": "Which mix up with a friend still makes you both laugh?",
+      "hinglish": "Dost ke saath kaunsi galatfehmi pe aaj bhi dono hanste ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-004",
@@ -44,10 +44,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "What was the first thing you noticed about someone here when you met them?",
-      "hinglish": "Yahan kisi se milte waqt tumne unme sabse pehle kya notice kiya tha?",
+      "text": "What did you think of someone here on day one? Be brave.",
+      "hinglish": "Yahan kisi ke baare mein pehle din kya socha tha? Himmat karke bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-005",
@@ -56,10 +56,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the best advice a friend has ever given you?",
-      "hinglish": "Kisi dost ne tumhe ab tak ki sabse acchi salah kya di hai?",
+      "text": "Which advice from a friend actually worked for you?",
+      "hinglish": "Dost ki kaunsi salah sach mein tumhare kaam aayi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-006",
@@ -68,10 +68,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is something you wish more people understood about your gender?",
-      "hinglish": "Tumhare gender ke baare mein wo kaunsi baat hai jo tum chahte ho ki zyada log samjhein?",
+      "text": "What do people get wrong about boys or girls, including you?",
+      "hinglish": "Ladko ya ladkiyon ke baare mein log kya galat samajhte hain?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-007",
@@ -80,10 +80,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most useful thing you have learnt from a friend of the opposite gender?",
-      "hinglish": "Opposite gender ke dost se tumne sabse kaam ki cheez kya seekhi hai?",
+      "text": "What did you learn from a friend that your own gang never taught you?",
+      "hinglish": "Kis dost ne woh baat sikhaayi jo tumhari apni toli nahi sikha paayi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-008",
@@ -92,10 +92,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which film or show do you secretly love that your friends tease you about?",
-      "hinglish": "Kaunsi film ya show tumhe chupke se pasand hai jiske liye dost tumhari taang kheenchte hain?",
+      "text": "Which show do you love that your friends roast you for?",
+      "hinglish": "Kaunsa show pasand hai jispe dost tumhari khinchai karte hain?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-009",
@@ -104,10 +104,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which of your hobbies surprises people the most?",
-      "hinglish": "Tumhara kaunsa shauk logon ko sabse zyada hairaan karta hai?",
+      "text": "Which hobby of yours makes people say \"you? really?\"",
+      "hinglish": "Tumhara kaunsa shauk sunke log bolte hain \"tum? sach mein?\"",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-010",
@@ -116,10 +116,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the nicest surprise a friend has ever given you?",
-      "hinglish": "Kisi dost ne tumhe ab tak ka sabse acha surprise kya diya hai?",
+      "text": "What surprise from a friend made your eyes wide?",
+      "hinglish": "Dost ke kis surprise pe tumhari aankhein khuli reh gayi thi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-011",
@@ -128,10 +128,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is one thing you have always wanted to ask the opposite gender but never dared to?",
-      "hinglish": "Opposite gender se tum kya poochna chahte the par kabhi himmat nahi hui?",
+      "text": "Ask the other side one thing you always wanted to know.",
+      "hinglish": "Doosri side se woh ek sawaal poocho jo hamesha jaanna tha.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-012",
@@ -140,10 +140,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the biggest misconception about friendships between men and women?",
-      "hinglish": "Ladke aur ladki ki dosti ke baare mein sabse badi galatfehmi kya hai?",
+      "text": "What is the silliest thing people say about boy and girl friendships?",
+      "hinglish": "Ladka ladki ki dosti pe log sabse faltu baat kya bolte hain?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-013",
@@ -152,10 +152,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most awkward moment you have had with a friend of the opposite gender?",
-      "hinglish": "Opposite gender ke dost ke saath tumhara sabse awkward pal kaunsa tha?",
+      "text": "When did a friendly moment suddenly turn very awkward?",
+      "hinglish": "Kab ek normal dosti wala pal achanak bahut awkward ho gaya?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-014",
@@ -164,10 +164,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which quality do you most admire in the friends you trust the most?",
-      "hinglish": "Jin doston par tum sabse zyada bharosa karte ho unki kaunsi khoobi tumhe sabse zyada pasand hai?",
+      "text": "What makes you trust a friend with your secrets?",
+      "hinglish": "Kis baat se tum kisi dost pe apne raaz ka bharosa karte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-015",
@@ -176,10 +176,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What would you tell a friend of the opposite gender that you would never tell your friends of the same gender?",
-      "hinglish": "Opposite gender ke dost ko tum aisa kya bataoge jo apne same gender ke doston ko kabhi nahi bataoge?",
+      "text": "Which topic is easier for you with a friend who is not your gender?",
+      "hinglish": "Kaunsi baat tum ladke ya ladki dost ko zyada aaram se bata paate ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-016",
@@ -188,10 +188,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which stereotype about your gender is actually true for you?",
-      "hinglish": "Tumhare gender ke baare mein kaunsa stereotype tumhare liye sach hai?",
+      "text": "Which \"all boys\" or \"all girls\" habit is really true for you?",
+      "hinglish": "\"Sab ladke\" ya \"sab ladkiyan\" wali kaunsi baat tum pe sach hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-017",
@@ -200,10 +200,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "When did a friend stand up for you when you did not expect it?",
-      "hinglish": "Kab kisi dost ne tumhara saath diya jab tumhe bilkul ummeed nahi thi?",
+      "text": "When did a friend take your side and surprise you?",
+      "hinglish": "Kab kisi dost ne tumhari side lekar tumhe chaunka diya?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-018",
@@ -212,10 +212,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most useful thing someone of the opposite gender has taught you?",
-      "hinglish": "Opposite gender ke kisi insaan ne tumhe sabse kaam ki cheez kya sikhayi hai?",
+      "text": "Which life skill did the other side teach you?",
+      "hinglish": "Doosri side ne tumhe zindagi ki kaunsi cheez sikhaayi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-019",
@@ -224,10 +224,32 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is something you envy about the opposite gender's life?",
-      "hinglish": "Opposite gender ki zindagi mein aisi kaunsi cheez hai jisse tumhe jalan hoti hai?",
+      "text": "What do the other side get that you wish you got too?",
+      "hinglish": "Doosri side ko kya milta hai jo kaash tumhe bhi milta?",
       "tags": [],
-      "rev": 1
+      "rev": 2,
+      "answer": {
+        "mode": "multi",
+        "options": [
+          {
+            "text": "Easier mornings",
+            "hinglish": "Aasaan subah"
+          },
+          {
+            "text": "More freedom",
+            "hinglish": "Zyada azaadi"
+          },
+          {
+            "text": "Better friendships",
+            "hinglish": "Behtar dostiyan"
+          },
+          {
+            "text": "Less judging",
+            "hinglish": "Kam judgement"
+          }
+        ],
+        "max": 2
+      }
     },
     {
       "id": "opposite-gender-friends-t-020",
@@ -236,10 +258,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the biggest red flag for you in any friendship?",
-      "hinglish": "Kisi bhi dosti mein tumhare liye sabse badi red flag kya hai?",
+      "text": "Which thing makes you step back from a friendship fast?",
+      "hinglish": "Kis baat pe tum turant dosti se door ho jaate ho?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "multi",
         "options": [
@@ -270,10 +292,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Has a friendship of yours ever changed because of a misunderstanding? What happened?",
-      "hinglish": "Kya kabhi kisi galatfehmi ki wajah se tumhari dosti badal gayi hai? Kya hua tha?",
+      "text": "Which small misunderstanding changed one of your friendships?",
+      "hinglish": "Kis chhoti galatfehmi ne tumhari ek dosti badal di?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-022",
@@ -282,10 +304,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is something a friend did that hurt your feelings, and did you ever tell them?",
-      "hinglish": "Kisi dost ne aisa kya kiya jisse tumhe bura laga, aur kya tumne use bataya?",
+      "text": "What did a friend do that hurt, which you never told them?",
+      "hinglish": "Dost ne kya kiya jo bura laga par tumne kabhi bataya nahi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-023",
@@ -294,10 +316,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the one thing you would never forgive in a friend?",
-      "hinglish": "Dost ki wo ek cheez kaunsi hai jo tum kabhi maaf nahi karoge?",
+      "text": "Which thing would you never forgive a friend for?",
+      "hinglish": "Dost ki kaunsi harkat tum kabhi maaf nahi karoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-024",
@@ -306,10 +328,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Which friend here do you rely on most, and what would you do without them?",
-      "hinglish": "Yahan kis dost par tum sabse zyada nirbhar ho, aur uske bina kya karoge?",
+      "text": "Who here do you call when life goes wrong, and what do they say?",
+      "hinglish": "Zindagi gadbad ho toh yahan kise call karte ho, aur woh kya bolta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-025",
@@ -318,10 +340,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Is there something you have wanted to say to a friend for a long time?",
-      "hinglish": "Kya aisi koi baat hai jo tum kaafi samay se kisi dost se kehna chahte ho?",
+      "text": "What have you wanted to tell a friend for a long time?",
+      "hinglish": "Kisi dost ko tum kab se kya batana chahte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-026",
@@ -330,10 +352,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "What do you think people here misjudge about you at first?",
-      "hinglish": "Tumhe lagta hai yahan log shuru mein tumhare baare mein kya galat samajhte hain?",
+      "text": "What do people here get wrong about you at first?",
+      "hinglish": "Yahan log shuru mein tumhare baare mein kya galat samajhte hain?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-027",
@@ -342,10 +364,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What boundary matters most to you in a close friendship?",
-      "hinglish": "Kareebi dosti mein tumhare liye sabse zaroori seema (boundary) kaunsi hai?",
+      "text": "Which limit matters most to you in a close friendship?",
+      "hinglish": "Gehri dosti mein kaunsi seema tumhare liye sabse zaroori hai?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -375,10 +397,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Have you ever kept a friend's secret that was hard to keep? You do not have to say what it was.",
-      "hinglish": "Kya tumne kabhi dost ka aisa raaz rakha hai jo rakhna mushkil tha? Batana zaroori nahi ki kya tha.",
+      "text": "Was any secret very hard to keep? Do not say it, just react.",
+      "hinglish": "Koi raaz pachana bahut mushkil tha? Batana mat, bas reaction do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-029",
@@ -387,10 +409,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the hardest part of staying close to a friend as you both change?",
-      "hinglish": "Jab dono badal rahe ho tab ek dost ke kareeb rehna sabse mushkil kya hai?",
+      "text": "What gets hardest as you and your friends grow up?",
+      "hinglish": "Bade hote hote dosti nibhaane mein sabse mushkil kya hota hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-030",
@@ -399,10 +421,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What do you think makes a friendship between a man and a woman last?",
-      "hinglish": "Tumhe kya lagta hai ki ek ladke aur ladki ki dosti ko kya chalaye rakhta hai?",
+      "text": "What keeps a boy and girl friendship strong for years?",
+      "hinglish": "Ladka ladki ki dosti saalon tak kis cheez se tikti hai?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "multi",
         "options": [
@@ -411,8 +433,8 @@
             "hinglish": "Bharosa"
           },
           {
-            "text": "Clear boundaries",
-            "hinglish": "Saaf boundaries"
+            "text": "Clear limits",
+            "hinglish": "Saaf seemayein"
           },
           {
             "text": "Honesty",
@@ -433,10 +455,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Compliment each person in the group on something that has nothing to do with how they look.",
-      "hinglish": "Group mein har kisi ki tareef karo aisi baat ke liye jiska unki shakal se koi lena dena na ho.",
+      "text": "Praise each person for something that is not about looks.",
+      "hinglish": "Har ek ki ek tareef karo jo shakal ke baare mein na ho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-002",
@@ -445,10 +467,10 @@
       "setting": "in-person",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Do an impression of the person on your left for one minute.",
-      "hinglish": "Apni baayi taraf baithe insaan ki ek minute tak nakal utaaro.",
+      "text": "Become the person on your left for one minute, style and all.",
+      "hinglish": "Ek minute ke liye left wale ban jao, poore style ke saath.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-003",
@@ -457,10 +479,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell the group your best dad joke.",
-      "hinglish": "Group ko apna sabse accha dad joke sunao.",
+      "text": "Tell your worst dad joke and wait proudly for the clap.",
+      "hinglish": "Apna sabse ghatiya joke sunao aur garv se taali ka wait karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-004",
@@ -469,10 +491,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Describe your closest friend here using only three adjectives.",
-      "hinglish": "Yahan apne sabse kareebi dost ko sirf teen visheshanon (adjectives) mein describe karo.",
+      "text": "Describe one friend here in three words. Others guess who.",
+      "hinglish": "Yahan ke ek dost ko teen shabd mein batao. Baaki pehchaanein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-005",
@@ -481,10 +503,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Pretend to be a TV chef and explain how to make a sandwich.",
-      "hinglish": "TV chef ban kar batao ki sandwich kaise banta hai.",
+      "text": "Teach a sandwich recipe like a TV chef with too much drama.",
+      "hinglish": "Sandwich banana aise sikhao jaise TV chef ka drama overload ho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-006",
@@ -493,10 +515,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do your best impression of a celebrity of the opposite gender.",
-      "hinglish": "Opposite gender ke kisi celebrity ki best nakal utaaro.",
+      "text": "Copy a famous star of the other gender until someone guesses.",
+      "hinglish": "Doosre gender ke kisi star ki copy karo jab tak koi pehchaane.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-007",
@@ -505,10 +527,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Give a thirty-second speech about why friendship is great.",
-      "hinglish": "Dosti kitni acchi hoti hai, iss par tees second ka bhashan do.",
+      "text": "Give a filmy speech on why friendship beats love.",
+      "hinglish": "Dosti pyaar se badi kyun hai, ispe filmy bhashan do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-008",
@@ -517,10 +539,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Name three things you appreciate about this group.",
-      "hinglish": "Is group ki teen cheezein batao jinki tum kadar karte ho.",
+      "text": "Name three things about this group you would miss.",
+      "hinglish": "Is group ki teen baatein batao jo tum miss karoge.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-009",
@@ -529,10 +551,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell the group the best thing that happened to you this week.",
-      "hinglish": "Is hafte tumhare saath jo sabse acchi cheez hui, group ko batao.",
+      "text": "Share the best part of your week like a proud news anchor.",
+      "hinglish": "Hafte ki sabse acchi baat proud news anchor ki tarah sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-010",
@@ -541,10 +563,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Hum the first line of a song and let the group guess it.",
-      "hinglish": "Kisi gaane ki pehli line gungunao aur group ko guess karne do.",
+      "text": "Hum one line of a song. The other side must finish it.",
+      "hinglish": "Gaane ki ek line gungunao. Doosri side use poora kare.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-011",
@@ -553,10 +575,10 @@
       "setting": "in-person",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Swap a scarf, cap or other accessory with someone and wear it for two rounds.",
-      "hinglish": "Kisi ke saath scarf, cap ya koi aur accessory badal lo aur do round tak pehne raho.",
+      "text": "Swap a cap or scarf with someone and copy their walk.",
+      "hinglish": "Kisi se cap ya dupatta badlo aur unki chaal copy karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-012",
@@ -565,10 +587,10 @@
       "setting": "in-person",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Read a made-up horoscope in a dramatic voice to the person on your right.",
-      "hinglish": "Apni daayi taraf baithe insaan ko dramatic awaaz mein ek banaya hua rashifal padh kar sunao.",
+      "text": "Read the right person a made up horoscope in a deep voice.",
+      "hinglish": "Right wale ka nakli rashifal bhaari awaaz mein sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-013",
@@ -577,10 +599,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Let the group pick a topic and give a one-minute speech on it.",
-      "hinglish": "Group se ek topic chunwao aur uspar ek minute ka bhashan do.",
+      "text": "The group picks a topic. Speak on it like you are an expert.",
+      "hinglish": "Group topic dega. Us pe expert ban ke ek minute bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-014",
@@ -589,10 +611,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Act out, kindly and respectfully, how you think the opposite gender gets ready in the morning.",
-      "hinglish": "Pyaar aur izzat ke saath act karo ki tumhe lagta hai opposite gender subah kaise taiyaar hota hai.",
+      "text": "Act how the other side gets ready. They correct you kindly.",
+      "hinglish": "Doosri side kaise ready hoti hai, acting karo. Woh sudhaarenge.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-015",
@@ -601,10 +623,10 @@
       "setting": "in-person",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Create a secret handshake with a person of your choice and perform it.",
-      "hinglish": "Kisi ek insaan ke saath ek secret handshake banao aur use karke dikhao.",
+      "text": "Make a secret handshake with anyone and show it twice.",
+      "hinglish": "Kisi ke saath secret handshake banao aur do baar dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-016",
@@ -613,10 +635,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Tell a funny story about a friend here without naming them, and let the group guess who.",
-      "hinglish": "Yahan ke kisi dost ke baare mein ek funny kahani naam liye bina sunao aur group ko guess karne do.",
+      "text": "Tell a funny story about someone here with no name. All guess.",
+      "hinglish": "Yahan kisi ka funny kissa bina naam ke sunao. Sab guess karein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-017",
@@ -625,10 +647,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Give each person here a film title that suits them.",
-      "hinglish": "Yahan har insaan ke liye ek film ka title batao jo unpe suit kare.",
+      "text": "Give each person a film title that fits them too well.",
+      "hinglish": "Har ek ko aisi film ka title do jo un pe fit baithe.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-018",
@@ -637,10 +659,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do a one-minute stand-up bit about a time you misunderstood a friend.",
-      "hinglish": "Kisi dost ko galat samajhne ke ek waqt par ek minute ka stand-up bit karo.",
+      "text": "Do comedy about the day you fully misread a friend.",
+      "hinglish": "Jis din dost ko bilkul galat samjha, uspe comedy karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-019",
@@ -649,10 +671,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Act out a friendly first meeting between two of the people here.",
-      "hinglish": "Yahan ke do logon ki dostana pehli mulaqat act karke dikhao.",
+      "text": "Act how two people here first met. They score your acting.",
+      "hinglish": "Yahan ke do logon ki pehli mulaqaat dikhao. Woh number denge.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-020",
@@ -661,10 +683,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Perform a cheer routine for a friend who just got good news.",
-      "hinglish": "Ek aise dost ke liye cheer routine perform karo jise abhi achhi khabar mili ho.",
+      "text": "Do a full cheerleader show for someone's small good news.",
+      "hinglish": "Kisi ki chhoti si khushi pe full cheerleader wala show karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-021",
@@ -673,10 +695,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Tell the group one thing you admire about each person here.",
-      "hinglish": "Yahan har insaan mein jo ek baat tumhe pasand hai wo group ko batao.",
+      "text": "Say one thing you admire in every person, without pausing.",
+      "hinglish": "Bina ruke har ek ki ek khaas baat batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-022",
@@ -685,10 +707,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Say a heartfelt thank-you to a friend in this group, in front of everyone.",
-      "hinglish": "Is group ke kisi dost ko sabke saamne dil se shukriya kaho.",
+      "text": "Thank one friend here like you are winning a film award.",
+      "hinglish": "Yahan ek dost ko film award wali speech mein thank you bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-023",
@@ -697,10 +719,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Explain to the group, with a serious face, why you would make the best flatmate ever.",
-      "hinglish": "Seedhe chehre se group ko samjhao ki tum sabse accha flatmate kyun bante ho.",
+      "text": "Sell yourself as the best flatmate ever, with full proof.",
+      "hinglish": "Khud ko sabse best flatmate saabit karo, saboot ke saath.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-024",
@@ -709,10 +731,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Call or message a friend who is not here and tell them one thing you appreciate about them.",
-      "hinglish": "Yahan maujood na ho aise kisi dost ko phone ya message karo aur unhe ek baat batao jiski tum kadar karte ho.",
+      "text": "Send a friend who is not here one kind line and read it out.",
+      "hinglish": "Kisi bahar wale dost ko ek pyaari line bhejo aur padh ke sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-025",
@@ -721,10 +743,10 @@
       "setting": "in-person",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Give an honest but kind piece of advice to the person on your left.",
-      "hinglish": "Apni baayi taraf baithe insaan ko imaandaar par pyaari salah do.",
+      "text": "Give the person on your left kind advice like a village elder.",
+      "hinglish": "Left wale ko gaon ke bade buzurg ki tarah pyaari salah do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-026",
@@ -733,10 +755,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Describe the most memorable moment of your friendship with someone here.",
-      "hinglish": "Yahan ke kisi ke saath apni dosti ka sabse yaadgaar pal batao.",
+      "text": "Act your best memory with someone here. They fill the gaps.",
+      "hinglish": "Yahan kisi ke saath ki best yaad dikhao. Woh baaki bhar dein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-027",
@@ -745,10 +767,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Perform a short skit about two friends who cannot agree on where to eat.",
-      "hinglish": "Do doston ka ek chhota skit perform karo jo ye tay nahi kar pa rahe ki kahan khana khayein.",
+      "text": "Play two friends fighting over where to eat, both roles.",
+      "hinglish": "Kahan khaana hai, is pe ladte do dosto ke dono role karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-028",
@@ -757,10 +779,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Let the group ask you three questions about friendship, and answer them honestly.",
-      "hinglish": "Group se dosti ke baare mein teen sawaal pucchwao aur imaandari se jawab do.",
+      "text": "Let the group ask three friendship questions. Answer fast.",
+      "hinglish": "Group dosti ke teen sawaal pooche. Turant jawab do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-029",
@@ -769,10 +791,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell the group something you learnt from a friend of the opposite gender and act it out.",
-      "hinglish": "Opposite gender ke dost se tumne jo kuch seekha wo group ko batao aur act karke dikhao.",
+      "text": "Act out one thing a friend of the other side taught you.",
+      "hinglish": "Doosri side ke dost ne jo sikhaya, woh acting se dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-030",
@@ -781,10 +803,10 @@
       "setting": "in-person",
       "audience": "all",
       "minPlayers": 3,
-      "text": "Introduce the person on your right to the group as if they were a famous guest.",
-      "hinglish": "Apni daayi taraf baithe insaan ka group ke saamne aise introduction do jaise wo koi mashhoor mehmaan ho.",
+      "text": "Introduce the person on your right like a star guest on stage.",
+      "hinglish": "Right wale ko stage ke star mehmaan ki tarah introduce karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-031",
@@ -793,10 +815,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Have you ever fantasised about someone in this group? You do not have to say who.",
-      "hinglish": "Kya tumne kabhi is group ke kisi ke baare mein fantasy ki hai? Naam batana zaroori nahi.",
+      "text": "Have you had a naughty thought about someone here? No names.",
+      "hinglish": "Yahan kisi ke baare mein naughty khayal aaya hai? Naam mat lo.",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-t-032",
@@ -805,10 +827,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most seductive thing you have ever done to get someone's attention?",
-      "hinglish": "Kisi ka dhyaan kheenchne ke liye tumne sabse seductive kaam kya kiya hai?",
+      "text": "What is the boldest move you made to get someone's attention?",
+      "hinglish": "Kisi ka dhyaan kheenchne ke liye sabse bold harkat kya ki?",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-t-033",
@@ -817,10 +839,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the biggest sexual or dating mistake you have made?",
-      "hinglish": "Tumne sexual ya dating mein sabse badi galti kya ki hai?",
+      "text": "Which dating or bedroom mistake will you never repeat?",
+      "hinglish": "Dating ya bed ki kaunsi galti dobara kabhi nahi karoge?",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-t-034",
@@ -829,10 +851,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the dirtiest thing a friend has ever said to you, and did you flirt back?",
-      "hinglish": "Kisi dost ne tumse ab tak ki sabse dirty baat kya kahi, aur kya tumne bhi flirt kiya?",
+      "text": "What dirty line did a friend say to you, and did you play along?",
+      "hinglish": "Dost ne kaunsi naughty line boli, aur tumne saath diya ya nahi?",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-t-035",
@@ -841,10 +863,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Have you ever hooked up with a friend, or wanted to? What happened?",
-      "hinglish": "Kya tumne kabhi kisi dost ke saath hookup kiya hai ya karna chaha hai? Kya hua?",
+      "text": "Have you hooked up with a friend, or badly wanted to?",
+      "hinglish": "Kisi dost ke saath hookup hua hai, ya bahut mann tha?",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-t-036",
@@ -853,10 +875,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What does your perfect first date look like, and how far does it go by the end of the night?",
-      "hinglish": "Tumhari perfect first date kaisi dikhti hai, aur raat khatam hote hote wo kitni door tak jati hai?",
+      "text": "Your perfect first date: how far does it go by midnight?",
+      "hinglish": "Tumhari perfect first date aadhi raat tak kahan tak jaati hai?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "opposite-gender-friends-t-037",
@@ -865,10 +887,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What would make you instantly lose interest in someone in the bedroom?",
-      "hinglish": "Bedroom mein aisi kaunsi cheez hai jo tumhe kisi mein ekdum se dilchaspi khatam kara de?",
+      "text": "What would kill your mood in bed in one second?",
+      "hinglish": "Bed mein kaunsi baat se tumhara mood ek second mein kharab ho jaye?",
       "tags": [],
-      "rev": 3,
+      "rev": 4,
       "answer": {
         "mode": "multi",
         "options": [
@@ -899,10 +921,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most embarrassing sexy text you have sent to someone you liked?",
-      "hinglish": "Kisi pasand aaye insaan ko tumne sabse embarrassing sexy text kya bheja hai?",
+      "text": "Which flirty text of yours makes you cringe today?",
+      "hinglish": "Tumhara kaunsa flirty message aaj padh ke sharam aati hai?",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-t-039",
@@ -911,10 +933,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the longest you have waited for a late-night reply, and what did you do in the meantime?",
-      "hinglish": "Raat ko kisi ke reply ka tumne sabse lamba intezaar kitna kiya hai, aur tab tak tum kya karte rahe?",
+      "text": "Who had you refreshing your phone late at night, and why?",
+      "hinglish": "Kiske liye raat ko baar baar phone check karte rahe, aur kyun?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "opposite-gender-friends-t-040",
@@ -923,10 +945,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is a turn on you have that most people would not expect from you?",
-      "hinglish": "Tumhari aisi kaunsi turn on hai jo zyadatar log tumse ummeed nahi karenge?",
+      "text": "What turns you on that nobody would ever expect?",
+      "hinglish": "Aisa kya tumhe turn on karta hai jo koi soch bhi nahi sakta?",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-d-031",
@@ -935,10 +957,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Tell the group your most embarrassing sexual or romantic story in exactly three sentences.",
-      "hinglish": "Group ko apni sabse embarrassing sexual ya romantic kahani bilkul teen sentences mein sunao.",
+      "text": "Tell your most embarrassing romantic disaster in three lines.",
+      "hinglish": "Apna sabse embarrassing romantic kaand teen line mein sunao.",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-d-032",
@@ -947,10 +969,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Deliver your dirtiest pick-up line to the room, with full commitment.",
-      "hinglish": "Kamre mein apni sabse dirty pick-up line poore commitment ke saath bolo.",
+      "text": "Use your naughtiest pick-up line on the whole room, no laughing.",
+      "hinglish": "Apni sabse naughty pick up line poore room pe maaro, bina hase.",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-d-033",
@@ -959,10 +981,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Describe your ideal lover, including what you find hottest, as if writing a dating profile.",
-      "hinglish": "Dating profile likhne ki tarah apne ideal lover ko describe karo, usme ye bhi ki tumhe sabse hot kya lagta hai.",
+      "text": "Read out your dating profile with what you find hottest.",
+      "hinglish": "Apni dating profile sunao, aur batao kya sabse hot lagta hai.",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-d-034",
@@ -971,10 +993,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Act out a first date that ends in a very awkward goodnight, in thirty seconds.",
-      "hinglish": "Tees second mein ek first date act karo jo bahut awkward goodnight par khatam ho.",
+      "text": "Act a first date that ends in the most awkward goodnight.",
+      "hinglish": "Aisi first date dikhao jo sabse awkward good night pe khatam ho.",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-d-035",
@@ -983,10 +1005,10 @@
       "setting": "in-person",
       "audience": "adult",
       "minPlayers": 3,
-      "text": "Whisper something flirty to the person on your left as if you were a film star.",
-      "hinglish": "Film star ki tarah apni baayi taraf baithe insaan ke kaan mein koi flirty baat phusphusao.",
+      "text": "Whisper a flirty film line to the person on your left.",
+      "hinglish": "Left wale ke kaan mein ek flirty filmy line bolo.",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-d-036",
@@ -995,10 +1017,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Give a one-minute dramatic speech about desire in a voice of your choosing.",
-      "hinglish": "Apni pasand ki awaaz mein chaahat (desire) par ek minute ka dramatic bhashan do.",
+      "text": "Give a dramatic speech about desire in any voice you like.",
+      "hinglish": "Kisi bhi awaaz mein chahat pe ek dramatic bhashan do.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "opposite-gender-friends-d-037",
@@ -1007,10 +1029,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Raise a toast to flirting, chemistry and bad decisions, with a speech.",
-      "hinglish": "Flirting, chemistry aur galat faislon ke naam ek bhashan ke saath toast do.",
+      "text": "Make a toast to flirting, chemistry and very bad decisions.",
+      "hinglish": "Flirting, chemistry aur ulte faisle ke naam ek toast do.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "opposite-gender-friends-d-038",
@@ -1019,10 +1041,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Recreate your most awkward flirting moment, then show how you would seduce them now.",
-      "hinglish": "Apna sabse awkward flirt wala pal dobara karo, phir dikhao ki ab tum unhe kaise seduce karoge.",
+      "text": "Act your worst flirting fail, then show your smooth version now.",
+      "hinglish": "Apna sabse bada flirting fail dikhao, phir aaj wala smooth version.",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-d-039",
@@ -1031,10 +1053,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Write a short, cheeky erotic poem about a piece of fruit and read it with feeling.",
-      "hinglish": "Kisi phal par ek chhoti si shararati erotic kavita likho aur use dil se padho.",
+      "text": "Make up a naughty poem about a mango and read it with feeling.",
+      "hinglish": "Aam pe ek naughty kavita banao aur poore jazbaat se padho.",
       "tags": [],
-      "rev": 3
+      "rev": 4
     },
     {
       "id": "opposite-gender-friends-d-040",
@@ -1043,10 +1065,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Tell the group the worst pick-up line you have ever heard and act out the reaction.",
-      "hinglish": "Ab tak ki sabse buri pick-up line group ko batao aur uska reaction act karke dikhao.",
+      "text": "Act out the worst pick-up line you heard and your reaction.",
+      "hinglish": "Sabse kharab pick up line jo suni, woh aur apna reaction dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     }
   ]
 }

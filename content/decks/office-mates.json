@@ -8,10 +8,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What was your very first job?",
-      "hinglish": "Tumhari sabse pehli job kaunsi thi?",
+      "text": "What did you do in your first job that still makes you laugh?",
+      "hinglish": "Pehli job mein kya kiya tha jo aaj bhi yaad karke hansi aati hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-002",
@@ -20,10 +20,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the best thing about working with this team?",
-      "hinglish": "Is team ke saath kaam karne mein sabse acchi baat kya hai?",
+      "text": "Which person here saves your day most often, and how?",
+      "hinglish": "Yahan kaun sabse zyada tumhara din bachaata hai, aur kaise?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-003",
@@ -32,10 +32,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your go-to lunch on a workday?",
-      "hinglish": "Kaam ke din tumhara go-to lunch kya hota hai?",
+      "text": "It is 1 p.m. What is on your plate?",
+      "hinglish": "Dopahar ke 1 baje. Tumhari plate mein kya hai?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -48,11 +48,11 @@
             "hinglish": "Canteen ka khana"
           },
           {
-            "text": "Food delivery",
+            "text": "Ordered food",
             "hinglish": "Bahar se order"
           },
           {
-            "text": "Just chai",
+            "text": "Only chai",
             "hinglish": "Sirf chai"
           }
         ]
@@ -65,10 +65,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most pointless meeting you have ever sat through?",
-      "hinglish": "Tum ab tak ki sabse bekaar meeting mein kab baithe ho?",
+      "text": "Which meeting could have been just one message?",
+      "hinglish": "Kaunsi meeting sirf ek message mein khatam ho sakti thi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-005",
@@ -77,10 +77,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your favourite snack to grab between tasks?",
-      "hinglish": "Kaam ke beech mein uthane ke liye tumhara favourite snack kaunsa hai?",
+      "text": "Which snack would you hide from your own team?",
+      "hinglish": "Kaunsa snack tum apni hi team se chhupaoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-006",
@@ -89,10 +89,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the best career advice you have ever received?",
-      "hinglish": "Tumhe ab tak ki sabse acchi career salah kya mili hai?",
+      "text": "What advice did you ignore and later wish you had taken?",
+      "hinglish": "Kaunsi salah nahi maani aur baad mein pachtaye?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-007",
@@ -101,10 +101,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "If you were not doing this job, what would you be doing?",
-      "hinglish": "Agar tum ye job nahi kar rahe hote, toh kya kar rahe hote?",
+      "text": "If the office closed tomorrow, what shop would you open?",
+      "hinglish": "Kal office band ho jaye toh kaunsi dukaan khologe?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-008",
@@ -113,24 +113,24 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your favourite part of the workday?",
-      "hinglish": "Kaam ke din ka tumhara favourite hissa kaunsa hai?",
+      "text": "Which moment of the workday feels the best?",
+      "hinglish": "Din ka kaunsa pal sabse accha lagta hai?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
           {
-            "text": "The quiet morning",
-            "hinglish": "Shaant subah"
+            "text": "Morning chai",
+            "hinglish": "Subah ki chai"
           },
           {
             "text": "Lunch break",
             "hinglish": "Lunch break"
           },
           {
-            "text": "Deep work",
-            "hinglish": "Focus wala kaam"
+            "text": "Finishing a task",
+            "hinglish": "Kaam khatam karna"
           },
           {
             "text": "Logging off",
@@ -146,10 +146,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What tool or shortcut changed how you work?",
-      "hinglish": "Kaunse tool ya shortcut ne tumhare kaam karne ka tareeka badal diya?",
+      "text": "Which work trick do you wish someone had told you earlier?",
+      "hinglish": "Kaam ki kaunsi trick kaash koi pehle bata deta?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-010",
@@ -158,10 +158,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which song gets you through a tough deadline?",
-      "hinglish": "Mushkil deadline mein kaunsa gaana tumhe paar lagata hai?",
+      "text": "Which song plays in your head when the deadline is today?",
+      "hinglish": "Aaj deadline ho toh dimaag mein kaunsa gaana bajta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-011",
@@ -170,10 +170,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the strangest question you have been asked in a job interview?",
-      "hinglish": "Job interview mein tumse ab tak ka sabse ajeeb sawaal kya pucha gaya?",
+      "text": "What silly thing did you say in a job interview?",
+      "hinglish": "Job interview mein kaunsi ajeeb baat bol di thi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-012",
@@ -182,10 +182,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which coworker would you pick for your team in an emergency?",
-      "hinglish": "Emergency mein apni team mein tum kis coworker ko chunoge?",
+      "text": "The building loses power. Who here do you follow, and why?",
+      "hinglish": "Office ki light chali jaye toh kiske peeche chaloge, aur kyun?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-013",
@@ -194,10 +194,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is one thing you wish every office had?",
-      "hinglish": "Aisi ek cheez kaunsi hai jo tum chahte ho ki har office mein ho?",
+      "text": "You can add one thing to the office. What is it?",
+      "hinglish": "Office mein ek cheez jod sakte ho. Kya?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -210,12 +210,12 @@
             "hinglish": "Muft snacks"
           },
           {
-            "text": "Quiet rooms",
-            "hinglish": "Shaant kamre"
+            "text": "A silent room",
+            "hinglish": "Shaant kamra"
           },
           {
-            "text": "An office pet",
-            "hinglish": "Office ka pet"
+            "text": "An office dog",
+            "hinglish": "Office ka doggo"
           }
         ]
       }
@@ -227,10 +227,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your favourite way to take a break at work?",
-      "hinglish": "Office mein break lene ka tumhara favourite tareeka kya hai?",
+      "text": "How do you take a break when work gets too much?",
+      "hinglish": "Kaam zyada ho jaye toh break kaise lete ho?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "multi",
         "options": [
@@ -261,10 +261,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the best team outing you have ever been on?",
-      "hinglish": "Tum ab tak ki sabse acchi team outing par kahan gaye ho?",
+      "text": "Which office outing moment do people still talk about?",
+      "hinglish": "Kaunsa office outing wala kissa aaj bhi sab sunaate hain?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-016",
@@ -273,10 +273,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the biggest mistake you have made at work, and what did you learn?",
-      "hinglish": "Kaam mein tumne sabse badi galti kya ki hai, aur usse kya seekha?",
+      "text": "What did you break, delete or send by mistake at work?",
+      "hinglish": "Office mein galti se kya toda, delete kiya ya bhej diya?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-017",
@@ -285,10 +285,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is something you pretend to know at work but secretly do not?",
-      "hinglish": "Kaam par tum aisi kaunsi cheez ka natak karte ho jo tumhe asal mein nahi aati?",
+      "text": "Which work word do you nod at but secretly do not understand?",
+      "hinglish": "Kaunsa office wala shabd sunke sar hilaate ho par samajhte nahi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-018",
@@ -297,10 +297,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the funniest message you ever sent to the wrong person?",
-      "hinglish": "Galat insaan ko tumne ab tak ka sabse funny message kya bheja hai?",
+      "text": "What is the funniest thing you sent to the wrong person?",
+      "hinglish": "Galat insaan ko sabse mazedaar kya bhej diya tha?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-019",
@@ -309,10 +309,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "When did you last pretend to be offline on purpose?",
-      "hinglish": "Aakhri baar tumne jaanbujhkar offline hone ka natak kab kiya tha?",
+      "text": "When your status shows \"busy\", what are you really doing?",
+      "hinglish": "Status \"busy\" dikh raha ho toh asal mein kya kar rahe hote ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-020",
@@ -321,10 +321,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most awkward thing that has happened to you on a video call?",
-      "hinglish": "Video call par tumhare saath sabse awkward kya hua hai?",
+      "text": "What went wrong on your most embarrassing video call?",
+      "hinglish": "Tumhari sabse embarrassing video call mein kya gadbad hui thi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-021",
@@ -333,10 +333,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is a small workplace rule you think is silly?",
-      "hinglish": "Kaam ki jagah ka aisa kaunsa chhota rule hai jo tumhe bekaar lagta hai?",
+      "text": "Which office rule would you cancel today?",
+      "hinglish": "Kaunsa office rule aaj hi band kar dena chahoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-022",
@@ -345,10 +345,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What do you do when you are stuck and nobody is watching?",
-      "hinglish": "Jab tum atke ho aur koi dekh nahi raha, tab tum kya karte ho?",
+      "text": "Boss walks behind you suddenly. What do you quickly open?",
+      "hinglish": "Boss achanak peeche aa jaye toh jaldi se kya kholte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-023",
@@ -357,10 +357,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What nickname do you think your team secretly gives you?",
-      "hinglish": "Tumhe lagta hai tumhari team chupke se tumhe kaunsa nickname deti hai?",
+      "text": "What would your team's secret nickname for you be?",
+      "hinglish": "Team ne tumhara chupke se kya naam rakha hoga?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-024",
@@ -369,10 +369,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which job would you never take, no matter the salary?",
-      "hinglish": "Tankhwah chahe kitni bhi ho, tum kaunsi job kabhi nahi loge?",
+      "text": "Which job would you refuse even for double the money?",
+      "hinglish": "Kaunsi job double paison mein bhi nahi karoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-025",
@@ -381,10 +381,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your most embarrassing moment at work?",
-      "hinglish": "Kaam par tumhara sabse embarrassing pal kaunsa hai?",
+      "text": "Which work moment still makes you hide your face?",
+      "hinglish": "Office ka kaunsa pal yaad karke aaj bhi muh chhupaane ka mann karta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-026",
@@ -393,10 +393,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which deadline did you almost miss, and how did you save it?",
-      "hinglish": "Kaunsi deadline tum lagbhag chuk gaye the, aur use kaise bachaya?",
+      "text": "Which deadline did you meet at the very last second, and how?",
+      "hinglish": "Kaunsi deadline aakhri second pe poori ki thi, aur kaise?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-027",
@@ -405,10 +405,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the weirdest thing you have seen a coworker do?",
-      "hinglish": "Kisi coworker ko tumne sabse ajeeb kya karte dekha hai?",
+      "text": "What is the strangest thing you have seen on a work desk?",
+      "hinglish": "Kisi ke desk pe sabse ajeeb cheez kya dekhi hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-028",
@@ -417,10 +417,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "If you could swap jobs with someone here for a day, who would it be and why?",
-      "hinglish": "Agar yahan kisi ke saath ek din ke liye job badal sakte, toh kiske saath, aur kyun?",
+      "text": "Swap jobs for a day with someone here. Who, and what breaks first?",
+      "hinglish": "Ek din ke liye job badlo. Kiske saath, aur pehle kya bigdega?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-029",
@@ -429,10 +429,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What would you change about your very first day at work?",
-      "hinglish": "Kaam ke apne pehle din mein tum kya badalna chahoge?",
+      "text": "What would you tell yourself on your very first day?",
+      "hinglish": "Apne pehle din wale khud ko kya bologe?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-t-030",
@@ -441,10 +441,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most creative excuse for being late that you have heard?",
-      "hinglish": "Late aane ka sabse creative bahana kaunsa tumne suna hai?",
+      "text": "What is the best late-coming excuse you have ever heard?",
+      "hinglish": "Late aane ka sabse kamaal bahana kaunsa suna hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-001",
@@ -453,10 +453,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Introduce yourself as if it is your first day at a new job, in a very serious voice.",
-      "hinglish": "Kisi nayi job ke pehle din ki tarah bahut gambhir awaaz mein apna introduction do.",
+      "text": "Introduce yourself as the new boss who has no idea what the company does.",
+      "hinglish": "Naye boss ban ke introduction do, jise company ka kaam hi nahi pata.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-002",
@@ -465,10 +465,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Give the group a two-minute pep talk as if they were your team.",
-      "hinglish": "Group ko aise do minute ka pep talk do jaise wo tumhari team ho.",
+      "text": "Give a big speech to thank the office coffee machine.",
+      "hinglish": "Office ki chai machine ko dhanyavaad dene wali speech do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-003",
@@ -477,10 +477,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Mime your job without speaking and let the group guess the task.",
-      "hinglish": "Bina bole apni job mime karo aur group ko kaam guess karne do.",
+      "text": "Act your job without words. The team guesses what you are doing.",
+      "hinglish": "Bina bole apna kaam acting se dikhao. Team pehchaane.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-004",
@@ -489,10 +489,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Say the word synergy in three different accents.",
-      "hinglish": "\"Synergy\" shabd teen alag accent mein bolo.",
+      "text": "Say \"as per my last email\" in three moods: sweet, angry and crying.",
+      "hinglish": "\"Jaisa maine pichhle mail mein kaha\" pyaar, gusse aur rote hue bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-005",
@@ -501,10 +501,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Show the group how you sit during a very boring meeting.",
-      "hinglish": "Group ko dikhao ki bahut boring meeting mein tum kaise baithte ho.",
+      "text": "Show your \"very serious, very busy\" face while doing nothing.",
+      "hinglish": "Kuch na karte hue bhi \"bahut busy\" wala serious chehra dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-006",
@@ -513,10 +513,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe your last project using only emojis, then explain them.",
-      "hinglish": "Apne aakhri project ko sirf emojis mein batao, phir unka matlab samjhao.",
+      "text": "Explain your work using only food words.",
+      "hinglish": "Apna poora kaam sirf khaane ki cheezon ke naam se samjhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-007",
@@ -525,10 +525,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Write a one-line resignation letter that makes everyone laugh and read it out.",
-      "hinglish": "Ek line ka aisa resignation letter likho jo sabko hasa de aur use zor se padho.",
+      "text": "Read out a resignation letter written by your tired office chair.",
+      "hinglish": "Apni thaki hui office kursi ka resignation letter padh ke sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-008",
@@ -537,10 +537,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Strike a victory pose like you just closed the biggest deal of the year.",
-      "hinglish": "Aisi victory pose do jaise saal ki sabse badi deal abhi close ki ho.",
+      "text": "Do the victory dance of someone whose leave just got approved.",
+      "hinglish": "Chhutti approve hone wala victory dance karke dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-009",
@@ -549,10 +549,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Pitch the group on why you deserve a raise, in thirty seconds.",
-      "hinglish": "Tees second mein group ko pitch do ki tumhe raise kyun milna chahiye.",
+      "text": "Ask for a raise using only filmy dialogues.",
+      "hinglish": "Sirf filmy dialogue bol ke salary badhane ko kaho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-010",
@@ -561,10 +561,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Write a company slogan for your own desk and announce it proudly.",
-      "hinglish": "Apne desk ke liye ek company slogan likho aur garv se announce karo.",
+      "text": "Make a slogan for your desk and shout it like a market seller.",
+      "hinglish": "Apne desk ka slogan banao aur sabzi wale ki tarah pukaro.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-011",
@@ -573,10 +573,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Announce your job title in your most dramatic voice.",
-      "hinglish": "Apna job title apni sabse dramatic awaaz mein announce karo.",
+      "text": "Announce your job title like a boxing champion.",
+      "hinglish": "Apna job title boxing champion ki entry ki tarah announce karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-012",
@@ -585,10 +585,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Give a thirty-second weather report as if it were a team update.",
-      "hinglish": "Tees second ka mausam ka haal aise sunao jaise wo team update ho.",
+      "text": "Give today's office mood as a weather report.",
+      "hinglish": "Aaj office ka mood mausam ki khabar ki tarah sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-013",
@@ -597,10 +597,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Act out the phrase you hear most often at work.",
-      "hinglish": "Kaam par jo line tum sabse zyada sunte ho use act karke dikhao.",
+      "text": "Act out the one line your manager says most. The team guesses it.",
+      "hinglish": "Manager ki sabse common line acting se dikhao. Team pehchaane.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-014",
@@ -609,10 +609,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Become a GPS and give directions to your desk.",
-      "hinglish": "GPS ban jao aur apne desk tak ka rasta batao.",
+      "text": "Be a map voice guiding someone from the gate to the snacks.",
+      "hinglish": "Map wali awaaz ban ke gate se snacks tak ka raasta batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-015",
@@ -621,10 +621,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do a five-second drumroll with your hands before announcing your favourite colour.",
-      "hinglish": "Apni favourite colour batane se pehle haathon se paanch second ka drumroll bajao.",
+      "text": "Give a drum roll and reveal the most used app on your work phone.",
+      "hinglish": "Drum roll ke saath apne work phone ka sabse zyada use hone wala app batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-016",
@@ -633,10 +633,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Hold a mock performance review for the person on your right, and keep it kind.",
-      "hinglish": "Apni daayi taraf baithe insaan ka mock performance review lo, aur use pyaara rakho.",
+      "text": "Give anyone here a fun award with a short speech.",
+      "hinglish": "Yahan kisi ek ko mazedaar award do aur chhoti speech bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-017",
@@ -645,10 +645,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Present a ten-second keynote on any object near you, with slides in the air.",
-      "hinglish": "Paas rakhi kisi cheez par dus second ka keynote do, hawa mein slides ke saath.",
+      "text": "Present a water bottle as the company's big new product.",
+      "hinglish": "Paani ki bottle ko company ka naya bada product bana ke present karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-018",
@@ -657,10 +657,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Lead the group through a one-minute stretch break.",
-      "hinglish": "Group ko ek minute ka stretch break karwao.",
+      "text": "Lead everyone in a funny stretch with names for every move.",
+      "hinglish": "Sabko funny stretch karwao aur har move ka naam rakho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-019",
@@ -669,10 +669,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Make up a funny out-of-office message and read it out.",
-      "hinglish": "Ek funny out-of-office message banao aur use padh kar sunao.",
+      "text": "Read a silly out-of-office message for a holiday on the moon.",
+      "hinglish": "Chand pe chhutti ka funny out-of-office message padh ke sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-020",
@@ -681,10 +681,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Role-play a customer calling support with the strangest request.",
-      "hinglish": "Kisi customer ki tarah support ko sabse ajeeb request ke saath call karne ka role-play karo.",
+      "text": "Be a customer calling help because their mouse is scared of them.",
+      "hinglish": "Customer bano jo call kare kyunki unka mouse unse darta hai.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-021",
@@ -693,10 +693,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Speak only in business jargon until your next turn.",
-      "hinglish": "Agli baari aane tak sirf business jargon mein baat karo.",
+      "text": "Speak only in heavy office words until your next turn.",
+      "hinglish": "Agli turn tak sirf bhaari office wali bhasha mein bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-022",
@@ -705,10 +705,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Sell the group a pen as if it were the most amazing product ever made.",
-      "hinglish": "Group ko ek pen aise becho jaise wo ab tak ka sabse kamaal ka product ho.",
+      "text": "Sell a used pen to the team as if it signed a huge deal.",
+      "hinglish": "Ek purana pen team ko aise becho jaise usne badi deal sign ki ho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-023",
@@ -717,10 +717,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Re-enact the most boring meeting you remember, in thirty seconds.",
-      "hinglish": "Sabse boring meeting jo tumhe yaad hai wo tees second mein dobara act karo.",
+      "text": "Act the longest meeting ever, with every face people make.",
+      "hinglish": "Sabse lambi meeting ki acting karo, saare chehron ke saath.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-024",
@@ -729,10 +729,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Create a team cheer and get everyone to join in.",
-      "hinglish": "Ek team cheer banao aur sabko usme shamil karo.",
+      "text": "Make a team cheer in ten seconds and get all of us to shout it.",
+      "hinglish": "Dus second mein team cheer banao aur sabse zor se bulwao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-025",
@@ -741,10 +741,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Give someone an award with a funny title and a short speech.",
-      "hinglish": "Kisi ko ek funny title wala award do aur saath mein chhota bhashan bhi.",
+      "text": "Give a serious speech about who keeps finishing the biscuits.",
+      "hinglish": "Biscuit kaun khatam karta hai, uspe ek serious bhashan do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-026",
@@ -753,10 +753,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Impersonate a famous boss from a movie or a show.",
-      "hinglish": "Kisi movie ya show ke mashhoor boss ki nakal utaaro.",
+      "text": "Be a filmy boss giving one day of leave with great drama.",
+      "hinglish": "Filmy boss ban ke ek din ki chhutti bade drame ke saath do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-027",
@@ -765,10 +765,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Talk for thirty seconds without using the words yes, no or I.",
-      "hinglish": "Tees second tak \"haan\", \"na\" ya \"main\" bole bina baat karo.",
+      "text": "Explain your weekend without saying \"yes\", \"no\" or \"I\".",
+      "hinglish": "Weekend batao par \"haan\", \"nahi\" aur \"main\" bolna mana hai.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-028",
@@ -777,10 +777,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Give every player a job title for the rest of the game.",
-      "hinglish": "Game ke baaki hisse ke liye har player ko ek job title do.",
+      "text": "Give everyone here a funny new job title.",
+      "hinglish": "Yahan sabko ek funny naya job title do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-029",
@@ -789,10 +789,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do a dramatic slow-motion walk across the room, or across the screen, and back.",
-      "hinglish": "Kamre mein ya screen par dheemi gati mein dramatic chal ke dikhao aur wapas aao.",
+      "text": "Walk to an imaginary stage to collect \"Employee of the Year\".",
+      "hinglish": "\"Saal ka employee\" award lene stage tak slow motion mein jao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-030",
@@ -801,10 +801,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Recite the mission statement of your dream company in one breath.",
-      "hinglish": "Apni dream company ka mission statement ek hi saans mein bolo.",
+      "text": "Say the mission of a company that only makes samosas.",
+      "hinglish": "Sirf samose banane wali company ka mission bade josh se sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     }
   ]
 }

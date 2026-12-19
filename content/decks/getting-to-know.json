@@ -8,10 +8,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How would your closest friends describe you in three words?",
-      "hinglish": "Aapke sabse kareebi dost aapko teen shabdon mein kaise describe karenge?",
+      "text": "Which three words would your best friend use for you?",
+      "hinglish": "Aapka best friend aapko kin teen shabdon mein batayega?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-002",
@@ -20,10 +20,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What does a perfect Sunday look like for you?",
-      "hinglish": "Aapke liye ek perfect Sunday kaisa hota hai?",
+      "text": "It is a free Sunday. How do you spend it?",
+      "hinglish": "Khaali Sunday hai. Aap kaise bitayenge?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "multi",
         "options": [
@@ -54,10 +54,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your favourite cuisine, and can you cook any of it?",
-      "hinglish": "Aapka favourite cuisine kaunsa hai, aur kya aapko usme se kuch banana aata hai?",
+      "text": "Which dish can you cook well enough to impress someone?",
+      "hinglish": "Aap kaunsi dish itni acchi banate hain ki koi impress ho jaye?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-004",
@@ -66,10 +66,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which festival do you enjoy the most, and why?",
-      "hinglish": "Aapko kaunsa tyohaar sabse zyada pasand hai, aur kyun?",
+      "text": "Which festival turns you into a child again, and what do you do?",
+      "hinglish": "Kaunsa tyohaar aapko phir se bachcha bana deta hai, aur kya karte hain?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-005",
@@ -78,10 +78,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the best trip you have ever taken?",
-      "hinglish": "Aapki ab tak ki sabse acchi trip kaunsi rahi hai?",
+      "text": "Which trip still makes you smile when you think of it?",
+      "hinglish": "Kaunsi trip yaad karke aaj bhi muskaan aa jaati hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-006",
@@ -90,10 +90,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What do you do to relax after a long week?",
-      "hinglish": "Ek lambe hafte ke baad aap relax hone ke liye kya karte hain?",
+      "text": "After a long week, what helps you feel like yourself again?",
+      "hinglish": "Lambe hafte ke baad kya karke aapko sukoon milta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-007",
@@ -102,10 +102,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which music or films do you turn to when you want to feel good?",
-      "hinglish": "Accha mehsoos karne ke liye aap kaunsa music ya kaunsi films lagate hain?",
+      "text": "Which film or song would you want to share on a first long drive?",
+      "hinglish": "Pehli lambi drive pe kaunsa gaana ya film share karna chahenge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-008",
@@ -114,39 +114,31 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Are you an early riser or a night owl?",
-      "hinglish": "Aap subah jaldi uthne wale hain ya raat ke ullu?",
+      "text": "When are you at your best?",
+      "hinglish": "Aap sabse accha kab mehsoos karte hain?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
           {
-            "text": "Early riser",
-            "hinglish": "Subah jaldi uthna"
+            "text": "Early morning",
+            "hinglish": "Subah subah"
           },
           {
-            "text": "Night owl",
-            "hinglish": "Raat ko jaagna"
+            "text": "Afternoon",
+            "hinglish": "Dopahar"
           },
           {
-            "text": "Depends on the day",
-            "hinglish": "Din par depend hai"
+            "text": "Late at night",
+            "hinglish": "Der raat"
+          },
+          {
+            "text": "After chai",
+            "hinglish": "Chai ke baad"
           }
         ]
       }
-    },
-    {
-      "id": "getting-to-know-t-009",
-      "type": "truth",
-      "difficulty": "easy",
-      "setting": "any",
-      "audience": "all",
-      "minPlayers": 2,
-      "text": "What is something you are proud of that is not on your profile?",
-      "hinglish": "Aapko kis baat par garv hai jo aapki profile par nahi likhi hai?",
-      "tags": [],
-      "rev": 1
     },
     {
       "id": "getting-to-know-t-010",
@@ -155,10 +147,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What was your favourite thing to do as a child?",
-      "hinglish": "Bachpan mein aapko sabse zyada kya karna pasand tha?",
+      "text": "What did you love doing as a child that you still miss?",
+      "hinglish": "Bachpan ka kaunsa shauk aaj bhi yaad aata hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-011",
@@ -167,10 +159,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Who in your life has influenced you the most?",
-      "hinglish": "Aapki zindagi mein kis insaan ne aap par sabse zyada asar dala hai?",
+      "text": "Whose advice do you hear in your head, and what does it say?",
+      "hinglish": "Kiski seekh aapke mann mein gunjti hai, aur woh kya kehti hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-012",
@@ -179,10 +171,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What does a good day at work or study look like for you?",
-      "hinglish": "Aapke liye kaam ya padhai ka ek accha din kaisa hota hai?",
+      "text": "What has to happen for you to say \"today was a good day\"?",
+      "hinglish": "Kya ho jaye toh aap kahenge \"aaj ka din accha tha\"?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-013",
@@ -191,16 +183,16 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How close are you with your family, and how often do you talk?",
-      "hinglish": "Apne parivaar ke kitne kareeb hain aap, aur kitni baar baat hoti hai?",
+      "text": "How often do you talk with your family?",
+      "hinglish": "Aap apni family se kitni baar baat karte hain?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
           {
-            "text": "We talk every day",
-            "hinglish": "Roz baat hoti hai"
+            "text": "Every day",
+            "hinglish": "Roz"
           },
           {
             "text": "A few times a week",
@@ -209,6 +201,10 @@
           {
             "text": "Now and then",
             "hinglish": "Kabhi kabhi"
+          },
+          {
+            "text": "Live with them",
+            "hinglish": "Saath hi rehta hai"
           }
         ]
       }
@@ -220,10 +216,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which qualities do you value most in a life partner?",
-      "hinglish": "Life partner mein aap kaunsi khoobiyan sabse zyada maanti hain?",
+      "text": "Which two things matter most to you in a life partner?",
+      "hinglish": "Jeevan saathi mein kaunsi do baatein sabse zaroori hain?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "multi",
         "options": [
@@ -254,15 +250,15 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How do you usually handle disagreements with people you love?",
-      "hinglish": "Jinse pyaar karte hain unke saath asahmati hone par aap aam taur par kaise nipatte hain?",
+      "text": "You are upset with someone you love. What do you do first?",
+      "hinglish": "Kisi apne se naraaz hain. Sabse pehle kya karte hain?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
           {
-            "text": "Talk it out at once",
+            "text": "Talk it out",
             "hinglish": "Turant baat karna"
           },
           {
@@ -270,12 +266,12 @@
             "hinglish": "Pehle shaant hona"
           },
           {
-            "text": "Let it pass",
-            "hinglish": "Jaane dena"
+            "text": "Stay quiet",
+            "hinglish": "Chup ho jaana"
           },
           {
-            "text": "Ask someone I trust",
-            "hinglish": "Kisi apne se poochna"
+            "text": "Ask a friend",
+            "hinglish": "Kisi dost se poochna"
           }
         ]
       }
@@ -287,10 +283,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What does being supportive of a partner mean to you?",
-      "hinglish": "Aapke liye partner ka saath dena kya hota hai?",
+      "text": "What could a partner do to show they are on your side?",
+      "hinglish": "Saathi kya kare ki aapko lage woh aapke saath hain?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-017",
@@ -299,10 +295,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How do you like to split your time between friends and family?",
-      "hinglish": "Doston aur parivaar ke beech apna waqt aap kaise baantna pasand karte hain?",
+      "text": "Where does your free time mostly go?",
+      "hinglish": "Aapka khaali waqt zyadatar kahan jaata hai?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -315,27 +311,15 @@
             "hinglish": "Zyadatar dost"
           },
           {
-            "text": "Half and half",
-            "hinglish": "Aadha aadha"
+            "text": "Both equally",
+            "hinglish": "Dono barabar"
           },
           {
-            "text": "Depends on the week",
-            "hinglish": "Hafte par depend hai"
+            "text": "Time alone",
+            "hinglish": "Akele"
           }
         ]
       }
-    },
-    {
-      "id": "getting-to-know-t-018",
-      "type": "truth",
-      "difficulty": "medium",
-      "setting": "any",
-      "audience": "all",
-      "minPlayers": 2,
-      "text": "What is something you are working on improving about yourself?",
-      "hinglish": "Aap khud mein kaunsi cheez sudharne par kaam kar rahe hain?",
-      "tags": [],
-      "rev": 1
     },
     {
       "id": "getting-to-know-t-019",
@@ -344,10 +328,31 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How do you like to celebrate birthdays and special days?",
-      "hinglish": "Aap janmadin aur khaas dinon ko kaise manana pasand karte hain?",
+      "text": "What is your idea of a perfect birthday?",
+      "hinglish": "Aapke liye perfect birthday kaisa hota hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "A big party",
+            "hinglish": "Badi party"
+          },
+          {
+            "text": "Just close people",
+            "hinglish": "Sirf apne log"
+          },
+          {
+            "text": "A short trip",
+            "hinglish": "Chhoti trip"
+          },
+          {
+            "text": "A quiet day",
+            "hinglish": "Shaant din"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-020",
@@ -356,10 +361,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What role do you think humour plays in a relationship?",
-      "hinglish": "Aapke hisaab se rishte mein humor ki kya bhoomika hoti hai?",
+      "text": "What always makes you laugh, even when you do not want to?",
+      "hinglish": "Kaunsi baat pe aap na chahte hue bhi hans dete hain?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-021",
@@ -368,10 +373,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is a habit of yours that a partner should know about?",
-      "hinglish": "Aapki aisi kaunsi aadat hai jo partner ko pata honi chahiye?",
+      "text": "Which small habit of yours should a partner be warned about?",
+      "hinglish": "Apni kaunsi chhoti aadat ke baare mein saathi ko pehle se bata dena chahiye?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-022",
@@ -380,22 +385,31 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How do you feel about travelling together, and where would you go first?",
-      "hinglish": "Saath mein ghoomne ke baare mein aap kya sochte hain, aur sabse pehle kahan jayenge?",
+      "text": "You two get one holiday. Where do you go first?",
+      "hinglish": "Aap dono ko ek chhutti mile. Pehle kahan chalein?",
       "tags": [],
-      "rev": 1
-    },
-    {
-      "id": "getting-to-know-t-023",
-      "type": "truth",
-      "difficulty": "medium",
-      "setting": "any",
-      "audience": "all",
-      "minPlayers": 2,
-      "text": "What does a healthy daily routine look like to you?",
-      "hinglish": "Aapke liye ek sehatmand daily routine kaisa hota hai?",
-      "tags": [],
-      "rev": 1
+      "rev": 2,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "The mountains",
+            "hinglish": "Pahaad"
+          },
+          {
+            "text": "The beach",
+            "hinglish": "Samundar"
+          },
+          {
+            "text": "A big city",
+            "hinglish": "Bada sheher"
+          },
+          {
+            "text": "A holy place",
+            "hinglish": "Teerth sthan"
+          }
+        ]
+      }
     },
     {
       "id": "getting-to-know-t-024",
@@ -404,10 +418,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Where do you see yourself living in five years?",
-      "hinglish": "Paanch saal baad aap khud ko kahan rehte hue dekhte hain?",
+      "text": "Five years from now, where would you like to live?",
+      "hinglish": "Paanch saal baad aap kahan rehna chahenge?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -437,28 +451,28 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How do you imagine balancing career and family life?",
-      "hinglish": "Career aur parivaar ki zindagi mein aap santulan kaise banana chahte hain?",
+      "text": "How should two working people run a home together?",
+      "hinglish": "Ghar aur career, dono kaise sambhalne chahiye?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
           {
-            "text": "Both of us work",
+            "text": "Both work",
             "hinglish": "Dono kaam karein"
           },
           {
             "text": "Take turns",
-            "hinglish": "Baari baari sambhalein"
+            "hinglish": "Baari baari"
           },
           {
-            "text": "One focuses on home",
+            "text": "One stays home",
             "hinglish": "Ek ghar sambhale"
           },
           {
-            "text": "Decide together later",
-            "hinglish": "Baad mein saath tay karein"
+            "text": "Decide later",
+            "hinglish": "Baad mein tay karein"
           }
         ]
       }
@@ -470,28 +484,28 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What are your thoughts on saving, spending and planning money together?",
-      "hinglish": "Saath mein bachat, kharch aur paise ki planning ke baare mein aapke kya vichar hain?",
+      "text": "A bonus arrives. What is your first thought?",
+      "hinglish": "Bonus aaya hai. Pehla khayal kya aata hai?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
           {
-            "text": "Save first",
-            "hinglish": "Pehle bachat"
+            "text": "Save it",
+            "hinglish": "Bachaunga"
           },
           {
-            "text": "Enjoy now",
-            "hinglish": "Abhi enjoy"
+            "text": "Spend and enjoy",
+            "hinglish": "Kharch aur maza"
           },
           {
-            "text": "A bit of both",
-            "hinglish": "Dono thoda thoda"
+            "text": "Gift family",
+            "hinglish": "Family ko gift"
           },
           {
-            "text": "Plan it together",
-            "hinglish": "Saath mein plan"
+            "text": "Invest it",
+            "hinglish": "Invest karunga"
           }
         ]
       }
@@ -503,10 +517,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How would you like to share household responsibilities?",
-      "hinglish": "Ghar ki zimmedariyan aap kaise baantna chahenge?",
+      "text": "Who should do the cooking and cleaning at home?",
+      "hinglish": "Ghar ka khana aur safai kaun kare?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -515,16 +529,16 @@
             "hinglish": "Barabar baantein"
           },
           {
-            "text": "By who is better at it",
-            "hinglish": "Jo jisme accha ho"
+            "text": "Whoever is better",
+            "hinglish": "Jo behtar ho"
           },
           {
-            "text": "Hire some help",
+            "text": "Hire help",
             "hinglish": "Help rakh lein"
           },
           {
             "text": "Decide as we go",
-            "hinglish": "Waqt ke saath tay karein"
+            "hinglish": "Waqt ke saath"
           }
         ]
       }
@@ -536,15 +550,15 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How involved would you like each family to be in your daily life?",
-      "hinglish": "Aap chahte hain ki dono parivaar aapki rozmarra ki zindagi mein kitne shamil hon?",
+      "text": "How close should both families be to your daily life?",
+      "hinglish": "Dono parivaar aapki roz ki zindagi mein kitne shaamil hon?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
           {
-            "text": "Very involved",
+            "text": "Very close",
             "hinglish": "Kaafi zyada"
           },
           {
@@ -552,12 +566,12 @@
             "hinglish": "Weekend aur tyohaar par"
           },
           {
-            "text": "Only when we ask",
+            "text": "When we ask",
             "hinglish": "Jab hum poochein"
           },
           {
-            "text": "Not much",
-            "hinglish": "Zyada nahi"
+            "text": "A little space",
+            "hinglish": "Thodi doori"
           }
         ]
       }
@@ -569,10 +583,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What are your thoughts on having children, and when?",
-      "hinglish": "Bachchon ke baare mein aapke kya vichar hain, aur kab?",
+      "text": "When do you see children in your plans, if at all?",
+      "hinglish": "Aapke plan mein bachche kab hain, agar hain toh?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -589,7 +603,7 @@
             "hinglish": "Abhi pata nahi"
           },
           {
-            "text": "Prefer not to",
+            "text": "Not for me",
             "hinglish": "Nahi chahiye"
           }
         ]
@@ -602,10 +616,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What would you do if one of you got a great job offer in another city?",
-      "hinglish": "Agar dono mein se kisi ko doosre sheher mein achhi job offer mile, toh aap kya karenge?",
+      "text": "Your partner gets a dream job in another city. What now?",
+      "hinglish": "Saathi ko doosre sheher mein dream job mil gayi. Ab?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -618,7 +632,7 @@
             "hinglish": "Long distance try karein"
           },
           {
-            "text": "Turn the offer down",
+            "text": "Say no to it",
             "hinglish": "Offer mana kar dein"
           },
           {
@@ -635,10 +649,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "How would you like to look after your parents as they grow older?",
-      "hinglish": "Jaise jaise aapke mata-pita bade hon, aap unka dhyaan kaise rakhna chahenge?",
+      "text": "When your parents grow old, what do you want to do for them?",
+      "hinglish": "Mata pita ke budhape mein aap unke liye kya karna chahenge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-032",
@@ -647,10 +661,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What are your must-haves and deal-breakers for a marriage?",
-      "hinglish": "Shaadi ke liye aapki must-haves aur deal-breakers kya hain?",
+      "text": "Which things can a marriage never do without, for you?",
+      "hinglish": "Aapke liye shaadi mein kin cheezon ke bina baat nahi banti?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "multi",
         "options": [
@@ -681,10 +695,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is one dream you would like to chase together?",
-      "hinglish": "Aisa ek sapna kaunsa hai jise aap saath mein poora karna chahenge?",
+      "text": "Which dream would you love to chase as a team?",
+      "hinglish": "Kaunsa sapna aap dono milkar poora karna chahenge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-001",
@@ -693,10 +707,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Introduce yourself in one minute the way you would to a friend, not the way you would on a profile.",
-      "hinglish": "Ek minute mein apna introduction aise dein jaise kisi dost ko dete hain, profile par nahi.",
+      "text": "Introduce yourself with one true thing no profile would say.",
+      "hinglish": "Apna introduction do, ek aisi sacchi baat ke saath jo profile mein nahi.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-002",
@@ -705,10 +719,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Share the story behind your name.",
-      "hinglish": "Apne naam ke peeche ki kahani sunayein.",
+      "text": "Tell us who named you, and give your name a film style entry.",
+      "hinglish": "Batayein naam kisne rakha, aur phir filmy entry maariye.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-003",
@@ -717,10 +731,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell a funny story from your childhood.",
-      "hinglish": "Apne bachpan ki ek funny kahani sunayein.",
+      "text": "Act out your funniest childhood habit. The other person guesses it.",
+      "hinglish": "Bachpan ki funny aadat acting se dikhayein. Saamne wale guess karein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-004",
@@ -729,10 +743,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe your hometown in three sentences, as if you were inviting us for a visit.",
-      "hinglish": "Apne shehar ko teen sentences mein aise describe karein jaise hamein ghoomne bula rahe hon.",
+      "text": "Sell your hometown to us like a tour guide in thirty seconds.",
+      "hinglish": "Tour guide ban ke tees second mein apne sheher ki tareef karein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-005",
@@ -741,10 +755,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Teach us one word or phrase from your mother tongue.",
-      "hinglish": "Apni matrbhasha ka ek shabd ya vaakyansh hamein sikhayein.",
+      "text": "Teach us a word from your mother tongue and make us say it right.",
+      "hinglish": "Apni matribhasha ka ek shabd sikhayein aur sahi bulwayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-006",
@@ -753,10 +767,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe an object that is special to you and tell us why.",
-      "hinglish": "Aapke liye khaas koi cheez describe karein aur batayein ki wo kyun khaas hai.",
+      "text": "Show one thing near you that you love and tell its story.",
+      "hinglish": "Paas ki koi pyaari cheez dikhayein aur uski kahani sunayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-007",
@@ -765,10 +779,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Hum a song that reminds you of home.",
-      "hinglish": "Koi aisa gaana gungunayein jo aapko ghar ki yaad dilata ho.",
+      "text": "Hum a song from your home and see if the others know it.",
+      "hinglish": "Ghar wala koi gaana gungunayein, dekhein kaun pehchaanta hai.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-008",
@@ -777,10 +791,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell us about a small kindness you remember from your family.",
-      "hinglish": "Apne parivaar ki koi chhoti si meherbaani jo aapko yaad ho, wo hamein batayein.",
+      "text": "Copy the one line your family says to every guest.",
+      "hinglish": "Ghar mein har mehmaan ko boli jaane wali line bolke sunayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-009",
@@ -789,10 +803,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe your dream holiday as if you were selling it to us.",
-      "hinglish": "Apni dream holiday ko aise describe karein jaise hamein bech rahe hon.",
+      "text": "Plan your dream holiday out loud in three short lines.",
+      "hinglish": "Apni dream holiday teen chhoti line mein plan karke sunayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-010",
@@ -801,10 +815,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Plan a perfect first dinner for the two of you and describe the menu.",
-      "hinglish": "Dono ke liye ek perfect pehle dinner ki planning karein aur menu batayein.",
+      "text": "Make a menu for your first dinner together, with funny dish names.",
+      "hinglish": "Saath wale pehle dinner ka menu banayein, funny naam ke saath.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-011",
@@ -813,10 +827,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe your morning routine in thirty seconds, honestly.",
-      "hinglish": "Tees second mein imaandari se apna subah ka routine batayein.",
+      "text": "Act your real morning, snooze button and all.",
+      "hinglish": "Apni asli subah dikhayein, alarm snooze ke saath.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-012",
@@ -825,10 +839,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Explain your favourite recipe step by step.",
-      "hinglish": "Apni favourite recipe step by step samjhayein.",
+      "text": "Explain your favourite dish like a serious cooking show.",
+      "hinglish": "Apni favourite dish serious cooking show ki tarah samjhayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-013",
@@ -837,10 +851,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell us about a time you changed your mind about something important.",
-      "hinglish": "Aisa koi waqt batayein jab aapne kisi zaroori baat par apna mann badla ho.",
+      "text": "Say one thing you used to believe and happily changed your mind about.",
+      "hinglish": "Ek baat batayein jis pe aapki raay khushi se badal gayi.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-014",
@@ -849,10 +863,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Share one thing you would like a partner to know about your family.",
-      "hinglish": "Apne parivaar ke baare mein ek aisi baat batayein jo aap chahte hain ki partner ko pata ho.",
+      "text": "Introduce your family as if they were the cast of a TV show.",
+      "hinglish": "Apni family ko TV show ki cast ki tarah introduce karein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-015",
@@ -861,10 +875,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe your ideal home in one minute.",
-      "hinglish": "Ek minute mein apne ideal ghar ko describe karein.",
+      "text": "Give a one minute house tour of the home you dream of.",
+      "hinglish": "Apne sapno ke ghar ka ek minute ka tour karwayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-016",
@@ -873,10 +887,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Give the other person a sincere compliment about something you noticed today.",
-      "hinglish": "Aaj aapne doosre insaan mein jo kuch dekha, uske liye unki dil se tareef karein.",
+      "text": "Give the other person a real compliment about something from today.",
+      "hinglish": "Saamne wale ki aaj ki kisi baat ki sacchi tareef karein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-017",
@@ -885,10 +899,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell a story about a friend who means a lot to you.",
-      "hinglish": "Ek aise dost ki kahani sunayein jo aapke liye bahut maayne rakhta ho.",
+      "text": "Tell a short, funny story about your closest friend.",
+      "hinglish": "Apne sabse kareebi dost ka ek chhota, mazedaar kissa sunayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-018",
@@ -897,10 +911,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe a challenge you overcame and what it taught you.",
-      "hinglish": "Koi aisi chunauti batayein jise aapne paar kiya aur usne aapko kya sikhaya.",
+      "text": "Share one hard thing you got through, as if it is a film trailer.",
+      "hinglish": "Koi mushkil jo aapne paar ki, use film trailer ki tarah sunayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-019",
@@ -909,10 +923,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe a typical weekday in your life five years from now.",
-      "hinglish": "Paanch saal baad aapki zindagi ka ek aam hafte ka din kaisa hoga, batayein.",
+      "text": "Act out a normal weekday of yours, five years from today.",
+      "hinglish": "Aaj se paanch saal baad ka apna aam din acting se dikhayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-020",
@@ -921,10 +935,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Write three lines to your future self about the life you want, and read them out.",
-      "hinglish": "Apne bhavishya ke khud ko teen line likhein jisme aap kaisi zindagi chahte hain, aur use padh kar sunayein.",
+      "text": "Write three short lines to your future self and read them.",
+      "hinglish": "Apne aane wale kal ke liye teen chhoti line likhein aur padhein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-021",
@@ -933,10 +947,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Name three things you would never compromise on and explain each in a sentence.",
-      "hinglish": "Teen aisi cheezein batayein jin par aap kabhi samjhauta nahi karenge aur har ek ko ek vaakya mein samjhayein.",
+      "text": "Name three things you will never give up, with a reason for each.",
+      "hinglish": "Teen cheezein batayein jo aap kabhi nahi chhodenge, wajah ke saath.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-022",
@@ -945,10 +959,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell us how you would like to be supported on a stressful day.",
-      "hinglish": "Tanaav bhare din par aap kaise saath paana chahte hain, hamein batayein.",
+      "text": "Show how someone should cheer you up on a bad day.",
+      "hinglish": "Bura din ho toh aapko kaise manaya jaye, karke dikhayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-023",
@@ -957,10 +971,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Walk us through how you would handle a disagreement about money, step by step.",
-      "hinglish": "Paise ko lekar asahmati ho toh aap use kaise nipatenge, step by step batayein.",
+      "text": "Act a friendly talk about a big money decision. Keep it calm.",
+      "hinglish": "Paison ke bade faisle pe pyaar bhari baatcheet acting se dikhayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-024",
@@ -969,10 +983,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Share one worry you have about marriage and how you would like to face it.",
-      "hinglish": "Shaadi ko lekar apni ek chinta batayein aur ye ki aap uska saamna kaise karna chahenge.",
+      "text": "Share one worry about marriage, then ask how others would help.",
+      "hinglish": "Shaadi ki ek fikar batayein, phir poochein saamne wale kya karenge.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-025",
@@ -981,10 +995,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe the atmosphere you want to create in your home.",
-      "hinglish": "Aap apne ghar mein kaisa mahaul banana chahte hain, batayein.",
+      "text": "Describe the mood of your future home like a weather report.",
+      "hinglish": "Apne aane wale ghar ka mahaul mausam ki khabar ki tarah batayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-026",
@@ -993,10 +1007,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell us what a healthy balance between family time and personal time looks like to you.",
-      "hinglish": "Parivaar ke saath waqt aur apne liye waqt ke beech ka accha santulan aapko kaisa lagta hai, batayein.",
+      "text": "Plan one perfect day with family and time just for yourself.",
+      "hinglish": "Ek perfect din plan karein, family aur apne liye waqt ke saath.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-027",
@@ -1005,8 +1019,44 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Share, in your own words, what you hope each of you would bring to a marriage.",
-      "hinglish": "Apne shabdon mein batayein ki aap dono se shaadi mein kya laane ki ummeed rakhte hain.",
+      "text": "Say what you would bring to a marriage, like a proud advert.",
+      "hinglish": "Shaadi mein aap kya laayenge, proud advert ki tarah batayein.",
+      "tags": [],
+      "rev": 2
+    },
+    {
+      "id": "getting-to-know-d-028",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show how you greet a guest at home, then teach us your style.",
+      "hinglish": "Ghar pe mehmaan ka swagat kaise karte hain, karke sikhayein.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-029",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act out how you would make someone smile after a small fight.",
+      "hinglish": "Chhoti ladai ke baad saamne wale ko kaise manayenge, karke dikhayein.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-030",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Give a short toast to the kind of home you both want to build.",
+      "hinglish": "Jaisa ghar aap dono banana chahte hain, uske naam ek chhota toast dein.",
       "tags": [],
       "rev": 1
     }

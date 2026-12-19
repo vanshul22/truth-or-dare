@@ -11,7 +11,7 @@ One file per deck. Each prompt:
 | `id` | `<deck>-<t or d>-<three digits>`, for example `friends-bold-t-007`. Unique across the library and **never reused**: the game remembers shown ids to avoid repeats. |
 | `type` | `truth` (a question or confession) or `dare` (an action). A dare is never phrased as a question. |
 | `difficulty` | One of the deck's levels (see `shared/game/decks.ts`). |
-| `setting` | `any` works in person and on a call. `in-person` needs people in the same room. `remote` only makes sense on a call. Remote and mixed rooms only receive `any` (mixed) or `remote` prompts, so every deck level needs plenty of `any`. |
+| `setting` | `any` works in person and on a call, so it never says "the person on your right" or "hand your phone over". `in-person` needs people in the same room. `remote` only makes sense on a call. Remote and mixed rooms only receive `any` (mixed) or `remote` prompts, so every deck level needs plenty of `any`. |
 | `audience` | `all`, or `adult` for the 18+ pool. 18+ decks (Couples Bold) are `adult` throughout; decks with no 18+ pool are `all` throughout. |
 | `minPlayers` | 2–16. Use 3 or more when the prompt refers to "the group", "the person on your left", and so on. |
 | `text` | 12–180 characters, one sentence or two short ones, ends with `.`, `?`, `!` or `…`, no double spaces, no invisible characters. Plain English, no slang that dates quickly. |
@@ -19,6 +19,13 @@ One file per deck. Each prompt:
 | `answer` | Optional, truths only. Without it the player gets a text box. With it they tap: `{"mode": "single", "options": [...]}` or `{"mode": "multi", "options": [...], "max": 2}`. Give 2–4 options, each with `text` and `hinglish`, at most 28 characters, no two alike. Add options only where four short choices cover most honest answers; a question that asks for a story or a name stays a text box. No option may be the only polite one, and every option follows the content rules below. |
 | `tags` | Up to 5 lowercase words joined by hyphens (`night-out`), for future filtering. |
 | `rev` | Starts at 1. Bump it when the wording changes; keep the `id`. |
+
+## Voice
+Write what a funny friend would say out loud.
+- Everyday words and short sentences. If a player might need to look a word up, pick another. Aim for about 60 characters.
+- Bring the others in: let them guess, vote, rate, choose or ask.
+- Use situations players recognise (family groups, weddings, chai, office parties, late night food) and end on the fun part.
+- Picture it being read out in a group: it should get a laugh or a "no way" before anyone answers.
 
 ## Content rules
 1. **Consent first.** Every prompt can be passed at no cost, but write nothing that is only fun if the player cannot refuse. No pressure phrases ("you must", "no excuses").
@@ -44,5 +51,6 @@ no coverage holes (every room mode and difficulty can always draw a prompt). It 
 
 ## Adding a term to the blocklist
 Edit `content/blocklist.json`. Terms are lower-case, matched as whole words after punctuation is removed
-("self-harm" matches "self harm"); a trailing `*` matches any ending (`kiss*` → kissing). Add a test case in
+("self-harm" matches "self harm"); a trailing `*` matches any ending (`touch*` → touching).
+Check a wildcard against Hinglish first: `kiss*` also matched "kissa" (a story) and `hug*` matched "huge", so those two list each form. Add a test case in
 `shared/content/lint.test.ts` if the term needs a special rule.
