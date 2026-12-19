@@ -9,10 +9,11 @@ type SegmentedProps<T extends string> = {
   value: T;
   options: readonly SegmentedOption<T>[];
   onChange: (value: T) => void;
+  disabled?: boolean;
 };
 
 /** A row of mutually exclusive choices, built on real radio inputs so keyboards and screen readers just work. */
-export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ label, value, options, onChange, disabled = false }: SegmentedProps<T>) {
   const name = useId();
   return (
     <fieldset className="min-w-0">
@@ -21,9 +22,9 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
         {options.map((option) => (
           <label
             key={option.value}
-            className="btn motion-lift inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 border border-border bg-surface px-4 text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+            className="btn motion-lift inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 border border-border bg-surface px-4 text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-disabled:opacity-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
           >
-            <input type="radio" name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} className="sr-only" />
+            <input type="radio" name={name} value={option.value} checked={option.value === value} disabled={disabled} onChange={() => onChange(option.value)} className="sr-only" />
             {option.icon}
             {option.label}
           </label>
@@ -33,10 +34,10 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
   );
 }
 
-type ToggleProps = { label: string; checked: boolean; onChange: (checked: boolean) => void; description?: string; icon?: ReactNode };
+type ToggleProps = { label: string; checked: boolean; onChange: (checked: boolean) => void; description?: string; icon?: ReactNode; disabled?: boolean };
 
 /** An on/off switch with a visible label, as a real checkbox with the switch role. */
-export function Toggle({ label, checked, onChange, description, icon }: ToggleProps) {
+export function Toggle({ label, checked, onChange, description, icon, disabled = false }: ToggleProps) {
   const id = useId();
   return (
     <div className="flex min-h-11 items-center justify-between gap-4">
@@ -52,8 +53,9 @@ export function Toggle({ label, checked, onChange, description, icon }: TogglePr
         type="checkbox"
         role="switch"
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full border border-border bg-surface transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-muted before:transition-transform checked:border-primary checked:bg-primary checked:before:translate-x-5 checked:before:bg-on-primary"
+        className="disabled:opacity-50 relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full border border-border bg-surface transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-muted before:transition-transform checked:border-primary checked:bg-primary checked:before:translate-x-5 checked:before:bg-on-primary"
       />
     </div>
   );
