@@ -16,7 +16,7 @@ import { NICKNAME_MAX_LENGTH } from "../../../shared/game/constants";
 import { ERROR_CODE } from "../../../shared/protocol/errors";
 import { API_FAILURE, describeFailure, isRetryable } from "./api";
 import { recallSeat, tabStore } from "./browser";
-import { QUERY, roomHref } from "./constants";
+import { QUERY, ROUTES, roomHref } from "./constants";
 import { codeProblem, extractRoomCode, joinProblem, roomAvailability, saveJoinIntent, type JoinIntent } from "./join";
 import { RoomSummary } from "./RoomSummary";
 import { LOOKUP_PHASE, useRoomInfo } from "./useRoomInfo";
@@ -149,6 +149,9 @@ export function JoinFlow() {
                 Try again
               </Button>
             ) : null}
+            <Link href={ROUTES.HOME} className="btn inline-flex min-h-11 items-center justify-center border border-border bg-surface px-5 font-semibold">
+              Go to home
+            </Link>
           </div>
         ) : null}
 

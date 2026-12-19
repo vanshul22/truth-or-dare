@@ -200,7 +200,7 @@ describe("selection", () => {
 
 describe("re-spin", () => {
   it("is host-only, picks someone else and uses up the allowance", () => {
-    const { game, guestIds } = startedGame(3);
+    const { game, guestIds } = startedGame(3, { settings: { respinsPerTurn: 1 } });
     spinUntilTarget(game, guestIds[0]!);
     expect(errorCode(game.command(guestIds[0]!, COMMAND_TYPE.TURN_RESPIN))).toBe(ERROR_CODE.NOT_HOST);
 
@@ -215,15 +215,15 @@ describe("re-spin", () => {
   });
 
   it("lets the host re-spin when the host is the target", () => {
-    const { game } = startedGame(2);
+    const { game } = startedGame(2, { settings: { respinsPerTurn: 1 } });
     spinUntilTarget(game, game.hostId);
     expect(game.state.turn!.targetId).toBe(game.hostId);
     expect(game.command(game.hostId, COMMAND_TYPE.TURN_RESPIN).ok).toBe(true);
     expect(game.state.turn!.targetId).not.toBe(game.hostId);
   });
 
-  it("can be switched off", () => {
-    const { game } = startedGame(2, { settings: { respinsPerTurn: 0 } });
+  it("is off by default", () => {
+    const { game } = startedGame(2, {});
     game.spinAndReveal();
     expect(errorCode(game.command(game.hostId, COMMAND_TYPE.TURN_RESPIN))).toBe(ERROR_CODE.RESPIN_LIMIT);
   });

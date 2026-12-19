@@ -37,7 +37,7 @@ export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSett
     spinLength: SPIN_LENGTH.NORMAL,
     whoCanSpin: WHO_CAN_SPIN.HOST_AND_CURRENT,
     skipsPerGame: 2,
-    respinsPerTurn: 1,
+    respinsPerTurn: 0,
     turnTimerSec: 0,
     maxPlayers: DEFAULT_MAX_PLAYERS,
     lateJoin: true,

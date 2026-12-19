@@ -145,6 +145,9 @@ function RoomEntry({ code }: { code: string }) {
         <Link href={ROUTES.CREATE} className={gone ? LINK_PRIMARY : LINK}>
           Create a room
         </Link>
+        <Link href={ROUTES.HOME} className={LINK}>
+          Go to home
+        </Link>
       </Message>
     );
   }
