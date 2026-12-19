@@ -26,7 +26,7 @@
 | M8 Turn loop | Done: choose truth or dare, prompt card, done/skip/pass, offline player skip, pause, host hand-over, reconnect mid-turn; 25 real-browser checks, mobile audit 372+ visits clean, axe clean | v0.8.0 |
 | M8b Prompt timer | Done: optional per-prompt countdown (Off, 30, 60, 90 s, 2 min); the host decides at zero; Skip restarts the clock; a pause freezes it; 13 engine, 4 view and 6 math tests; 15 real-browser checks; mobile audit 408 visits clean; axe 228 checks clean | v0.8.1 |
 | M8c Player pictures, Kasam oath | Done on its branch: 24 preset avatars, optional photos (96 px thumbnails, host switch, off by default), a strip showing who spins and who is picked, the oath dialog at game start, footer support link; 740+ tests, 16 real-browser checks for pictures | v0.8.2 |
-| M8d Game rules | Done on its branch: skips are an allowance per player for the whole game (`skipsPerGame`); ending the game closes the room for every device (close code 4010) | v0.8.3 |
+| M8d Game rules and one-screen game | Done: skips are an allowance per player for the whole game (`skipsPerGame`); ending the game closes the room for every device (close code 4010); 18+ options only behind a private link parameter; a game screen that never scrolls and never changes height; mobile audit 414 visits clean, axe clean, 730 tests | v0.8.3 |
 | M9 Results and polish | Not started | — |
 | M10 Hardening | Not started | — |
 
