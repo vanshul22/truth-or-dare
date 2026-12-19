@@ -93,7 +93,8 @@ export class RoomDO extends DurableObject<Env> {
   private readonly joinWindow = new SlidingWindow(JOINS_PER_MINUTE, 60_000);
   private readonly photoWindow = new SlidingWindow(PHOTO_UPLOADS_PER_MINUTE, 60_000);
   /** Chat lives in memory only (never in SQLite), so it costs no database writes. */
-  private readonly chat = new ChatHub();
+  // Replaced whenever a room is created or destroyed, so one room's chat can never reach the next room that reuses this object.
+  private chat = new ChatHub();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -117,6 +118,7 @@ export class RoomDO extends DurableObject<Env> {
   /** Creates the room in this (so far empty) object. Reports `taken` if the code is already in use. */
   async init(input: InitInput): Promise<InitResult> {
     if (this.state !== null) return { ok: false, taken: true };
+    this.chat = new ChatHub();
     const epoch = generateEpoch();
     const [deviceHash, token] = [await hashDevice(epoch, input.deviceId), generateToken()];
     const tokenHash = await hashToken(epoch, token);
@@ -542,6 +544,7 @@ export class RoomDO extends DurableObject<Env> {
       this.closeQuietly(ws, closeCode);
     }
     this.state = null;
+    this.chat = new ChatHub();
     this.tokens = new Map();
     this.armedAt = null;
     await this.ctx.storage.deleteAlarm();
