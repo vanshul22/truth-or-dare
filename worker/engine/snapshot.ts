@@ -10,8 +10,13 @@ import type { RoomState, Turn } from "./types";
  * copied over unless it is named here.
  */
 
+/** Skips the picked player has already used in this game. */
+function skipsUsedBy(state: RoomState, turn: Turn): number {
+  return state.players.find((player) => player.id === turn.targetId)?.stats.skipped ?? 0;
+}
+
 function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
-  const limit = state.settings.skipsPerTurn;
+  const limit = state.settings.skipsPerGame;
   const spinDone = turn.phase === TURN_PHASE.SPINNING && turn.spin !== null && now >= turn.spin.revealAt;
   return {
     id: turn.id,
@@ -29,7 +34,7 @@ function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
           },
     promptType: turn.promptType,
     prompt: turn.prompt === null ? null : { id: turn.prompt.id, text: turn.prompt.text, type: turn.prompt.type },
-    skipsLeft: limit === SKIP_UNLIMITED ? null : Math.max(0, limit - turn.skipsUsed),
+    skipsLeft: limit === SKIP_UNLIMITED ? null : Math.max(0, limit - skipsUsedBy(state, turn)),
     respinsLeft: Math.max(0, state.settings.respinsPerTurn - turn.respinsUsed),
     promptEndsAt: turn.promptEndsAt,
     promptLeftMs: turn.promptLeftMs,

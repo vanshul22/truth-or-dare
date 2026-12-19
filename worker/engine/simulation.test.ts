@@ -45,7 +45,7 @@ function randomCommand(rng: Rng, state: RoomState, step: number): Command {
       const patches = [
         { spinner: pickOne(rng, Object.values(SPINNER)) },
         { deck: pickOne(rng, DECK_IDS) },
-        { skipsPerTurn: pickOne(rng, [0, 1, 2, 3, 5, SKIP_UNLIMITED] as const) },
+        { skipsPerGame: pickOne(rng, [0, 1, 2, 3, 5, SKIP_UNLIMITED] as const) },
         { respinsPerTurn: randomInt(rng, 4) },
         { maxPlayers: 2 + randomInt(rng, 15) },
         { lateJoin: rng() < 0.7 },
@@ -139,10 +139,13 @@ function assertInvariants(state: RoomState, context: string): void {
         break;
     }
     if (turn.spin && turn.spin.seatIds[turn.spin.targetIndex] !== turn.targetId) fail("spin does not point at the target");
-    const skips = state.settings.skipsPerTurn;
-    if (skips !== SKIP_UNLIMITED && turn.skipsUsed > skips) fail("skip limit exceeded");
     if (turn.respinsUsed > state.settings.respinsPerTurn) fail("respin limit exceeded");
     if (turn.prompt && turn.prompt.audience === PROMPT_AUDIENCE.ADULT && !state.isAdult) fail("adult prompt in a normal room");
+  }
+
+  const skipAllowance = state.settings.skipsPerGame;
+  for (const player of state.players) {
+    if (skipAllowance !== SKIP_UNLIMITED && player.stats.skipped > skipAllowance) fail("skip allowance exceeded");
   }
 
   if (new Set(state.usedPrompts).size !== state.usedPrompts.length) fail("repeated prompt in the no-repeat list");

@@ -36,7 +36,7 @@ describe("defaults", () => {
       spinner: SPINNER.BOTTLE,
       spinLength: SPIN_LENGTH.NORMAL,
       whoCanSpin: WHO_CAN_SPIN.HOST_AND_CURRENT,
-      skipsPerTurn: 2,
+      skipsPerGame: 2,
       respinsPerTurn: 1,
       maxPlayers: 8,
       lateJoin: true,
@@ -52,12 +52,12 @@ describe("schema", () => {
     expect(settingsPatchSchema.safeParse({ maxPlayers: 17 }).success).toBe(false);
     expect(settingsPatchSchema.safeParse({ maxPlayers: 1 }).success).toBe(false);
     expect(settingsPatchSchema.safeParse({ respinsPerTurn: 4 }).success).toBe(false);
-    expect(settingsPatchSchema.safeParse({ skipsPerTurn: 4 }).success).toBe(false);
+    expect(settingsPatchSchema.safeParse({ skipsPerGame: 4 }).success).toBe(false);
     expect(settingsPatchSchema.safeParse({ difficulties: [] }).success).toBe(false);
   });
 
   it("accepts partial patches including unlimited skips", () => {
-    expect(settingsPatchSchema.parse({ skipsPerTurn: SKIP_UNLIMITED })).toEqual({ skipsPerTurn: SKIP_UNLIMITED });
+    expect(settingsPatchSchema.parse({ skipsPerGame: SKIP_UNLIMITED })).toEqual({ skipsPerGame: SKIP_UNLIMITED });
     expect(settingsPatchSchema.parse({})).toEqual({});
   });
 });
@@ -72,7 +72,7 @@ describe("when settings can change", () => {
     "spinner",
     "spinLength",
     "whoCanSpin",
-    "skipsPerTurn",
+    "skipsPerGame",
     "respinsPerTurn",
   ];
 
@@ -102,11 +102,11 @@ describe("when settings can change", () => {
 
 describe("applySettingsPatch", () => {
   it("applies a valid patch and reports what changed", () => {
-    const result = applySettingsPatch(defaultSettings(), { spinner: SPINNER.WHEEL, skipsPerTurn: 5 }, ctx());
+    const result = applySettingsPatch(defaultSettings(), { spinner: SPINNER.WHEEL, skipsPerGame: 5 }, ctx());
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect([...result.changed].sort()).toEqual(["skipsPerTurn", "spinner"]);
-      expect(result.settings).toMatchObject({ spinner: SPINNER.WHEEL, skipsPerTurn: 5 });
+      expect([...result.changed].sort()).toEqual(["skipsPerGame", "spinner"]);
+      expect(result.settings).toMatchObject({ spinner: SPINNER.WHEEL, skipsPerGame: 5 });
     }
   });
 

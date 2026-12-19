@@ -29,7 +29,7 @@ describe("settings options (no Zod) stay in step with the schema", () => {
     for (const deck of Object.values(DECK_ID)) expect(roomSettingsSchema.safeParse(defaultSettings(deck)).success).toBe(true);
   });
   it("every skip and re-spin choice is accepted by the schema", () => {
-    for (const skips of SKIP_CHOICES) expect(roomSettingsSchema.safeParse({ ...defaultSettings(), skipsPerTurn: skips }).success).toBe(true);
+    for (const skips of SKIP_CHOICES) expect(roomSettingsSchema.safeParse({ ...defaultSettings(), skipsPerGame: skips }).success).toBe(true);
     for (const respins of RESPIN_CHOICES) expect(roomSettingsSchema.safeParse({ ...defaultSettings(), respinsPerTurn: respins }).success).toBe(true);
   });
 });
@@ -131,7 +131,7 @@ describe("storage helpers", () => {
 describe("remembered setup", () => {
   it("round-trips a setup", () => {
     const storage = createMemoryStorage();
-    const settings = { ...defaultSettings(DECK_ID.GROUP_BOLD), skipsPerTurn: 5 as const };
+    const settings = { ...defaultSettings(DECK_ID.GROUP_BOLD), skipsPerGame: 5 as const };
     expect(saveSetup(storage, { mode: ROOM_MODE.LOCAL, settings })).toBe(true);
     expect(loadSavedSetup(storage)).toEqual({ mode: ROOM_MODE.LOCAL, settings });
   });
@@ -146,13 +146,13 @@ describe("remembered setup", () => {
 
   it("keeps good fields and defaults the bad ones", () => {
     const storage = createMemoryStorage();
-    writeJson(storage, STORAGE_KEY.SETUP, { mode: "nonsense", settings: { deck: DECK_ID.COUPLES_LOVE, skipsPerTurn: 4, respinsPerTurn: 2, maxPlayers: 99, spinner: "wheel" } });
+    writeJson(storage, STORAGE_KEY.SETUP, { mode: "nonsense", settings: { deck: DECK_ID.COUPLES_LOVE, skipsPerGame: 4, respinsPerTurn: 2, maxPlayers: 99, spinner: "wheel" } });
     const loaded = loadSavedSetup(storage);
     expect(loaded?.mode).toBe(ROOM_MODE.REMOTE);
     expect(loaded?.settings.deck).toBe(DECK_ID.COUPLES_LOVE);
     expect(loaded?.settings.respinsPerTurn).toBe(2);
     expect(loaded?.settings.spinner).toBe("wheel");
-    expect(loaded?.settings.skipsPerTurn).toBe(defaultSettings().skipsPerTurn); // 4 is not a choice
+    expect(loaded?.settings.skipsPerGame).toBe(defaultSettings().skipsPerGame); // 4 is not a choice
     expect(loaded?.settings.maxPlayers).toBe(defaultSettings().maxPlayers); // 99 is above the limit
   });
 

@@ -108,7 +108,7 @@ export function Lobby({ room, me, send, onLeave }: Props) {
           <section aria-label="Settings" className="card grid gap-3 p-4 sm:p-5">
             <h2 className="font-display text-xl font-bold">How we&apos;re playing</h2>
             <p className="text-muted">
-              {deckLabel(room)}. Skips per turn: {skipLabel(room.settings.skipsPerTurn).toLowerCase()}.
+              {deckLabel(room)}. Skips per player: {skipLabel(room.settings.skipsPerGame).toLowerCase()}.
             </p>
             <div>
               <SettingsSheet room={room} isHost={isHost} send={send} />

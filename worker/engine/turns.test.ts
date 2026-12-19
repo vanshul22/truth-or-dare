@@ -16,6 +16,7 @@ import { angleToSeatIndex } from "@shared/game/spin";
 import { COMMAND_TYPE } from "@shared/protocol/commands";
 import { ERROR_CODE, ERROR_DETAIL } from "@shared/protocol/errors";
 import type { SettingsPatch } from "@shared/game/settings";
+import { buildSnapshot } from "./snapshot";
 import { fixturePrompts, TestGame, type TestGameOptions } from "./testkit";
 import type { EngineResult } from "./types";
 
@@ -48,7 +49,6 @@ describe("starting a turn", () => {
       spinnerId: game.hostId,
       targetId: null,
       spin: null,
-      skipsUsed: 0,
       respinsUsed: 0,
     });
   });
@@ -305,7 +305,7 @@ describe("choosing truth or dare", () => {
   });
 
   it("never repeats a prompt until the pool is used up, then starts over without failing", () => {
-    const settings: SettingsPatch = { deck: DECK_ID.FRIENDS_NORMAL, promptTypes: PROMPT_TYPE_RULE.TRUTH, skipsPerTurn: SKIP_UNLIMITED };
+    const settings: SettingsPatch = { deck: DECK_ID.FRIENDS_NORMAL, promptTypes: PROMPT_TYPE_RULE.TRUTH, skipsPerGame: SKIP_UNLIMITED };
     const { game } = startedGame(2, { settings });
     const poolSize = fixturePrompts().filter(
       (prompt) =>
@@ -330,7 +330,7 @@ describe("choosing truth or dare", () => {
   });
 
   it("keeps adult prompts out of a non-18+ room and uses them in an 18+ room", () => {
-    const settings: SettingsPatch = { deck: DECK_ID.FRIENDS_BOLD, skipsPerTurn: SKIP_UNLIMITED };
+    const settings: SettingsPatch = { deck: DECK_ID.FRIENDS_BOLD, skipsPerGame: SKIP_UNLIMITED };
     const drawMany = (isAdult: boolean) => {
       const { game } = startedGame(2, { isAdult, settings, seed: 5 });
       const target = game.spinAndReveal();
@@ -359,7 +359,6 @@ describe("skip", () => {
     expect(second.id).not.toBe(first);
     expect(second.type).toBe(PROMPT_TYPE.DARE);
     game.must(game.command(target.id, COMMAND_TYPE.TURN_SKIP));
-    expect(game.state.turn!.skipsUsed).toBe(2);
     expect(game.player(target.id).stats.skipped).toBe(2);
 
     const before = structuredClone(game.state);
@@ -368,25 +367,40 @@ describe("skip", () => {
   });
 
   it("can be switched off, or made unlimited", () => {
-    const none = startedGame(2, { settings: { skipsPerTurn: 0 } }).game;
+    const none = startedGame(2, { settings: { skipsPerGame: 0 } }).game;
     const target = none.spinAndReveal();
     none.must(none.command(target.id, COMMAND_TYPE.TURN_CHOOSE, { promptType: PROMPT_TYPE.TRUTH }));
     expect(errorCode(none.command(target.id, COMMAND_TYPE.TURN_SKIP))).toBe(ERROR_CODE.SKIP_LIMIT);
 
-    const unlimited = startedGame(2, { settings: { skipsPerTurn: SKIP_UNLIMITED } }).game;
+    const unlimited = startedGame(2, { settings: { skipsPerGame: SKIP_UNLIMITED } }).game;
     const other = unlimited.spinAndReveal();
     unlimited.must(unlimited.command(other.id, COMMAND_TYPE.TURN_CHOOSE, { promptType: PROMPT_TYPE.TRUTH }));
     for (let i = 0; i < 12; i++) unlimited.must(unlimited.command(other.id, COMMAND_TYPE.TURN_SKIP));
   });
 
-  it("resets for the next turn", () => {
-    const { game } = startedGame(2, { settings: { skipsPerTurn: 1 } });
-    for (let i = 0; i < 3; i++) {
+  it("is an allowance for the whole game per player, not for each turn", () => {
+    const { game } = startedGame(2, { settings: { skipsPerGame: 1 } });
+    const first = game.spinAndReveal();
+    game.must(game.command(first.id, COMMAND_TYPE.TURN_CHOOSE, { promptType: PROMPT_TYPE.TRUTH }));
+    expect(buildSnapshot(game.state, game.now).turn!.skipsLeft).toBe(1);
+    game.must(game.command(first.id, COMMAND_TYPE.TURN_SKIP));
+    expect(buildSnapshot(game.state, game.now).turn!.skipsLeft).toBe(0);
+    game.must(game.command(first.id, COMMAND_TYPE.TURN_DONE));
+
+    // Come back to the same player in a later turn: their one skip is already spent.
+    for (let guard = 0; guard < 40; guard++) {
       const target = game.spinAndReveal();
       game.must(game.command(target.id, COMMAND_TYPE.TURN_CHOOSE, { promptType: PROMPT_TYPE.TRUTH }));
-      game.must(game.command(target.id, COMMAND_TYPE.TURN_SKIP));
+      if (target.id === first.id) {
+        expect(buildSnapshot(game.state, game.now).turn!.skipsLeft).toBe(0);
+        expect(errorCode(game.command(target.id, COMMAND_TYPE.TURN_SKIP))).toBe(ERROR_CODE.SKIP_LIMIT);
+        return;
+      }
+      // A different player still has their own skip.
+      expect(buildSnapshot(game.state, game.now).turn!.skipsLeft).toBe(game.player(target.id).stats.skipped === 0 ? 1 : 0);
       game.must(game.command(target.id, COMMAND_TYPE.TURN_DONE));
     }
+    throw new Error("the first player never came round again");
   });
 
   it("needs a prompt on screen and belongs to the target", () => {

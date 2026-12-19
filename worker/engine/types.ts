@@ -65,7 +65,6 @@ export type Turn = {
   spin: TurnSpin | null;
   promptType: PromptType | null;
   prompt: Prompt | null;
-  skipsUsed: number;
   respinsUsed: number;
   /** Absolute server time the prompt timer runs out; null when off, frozen by a pause, or already out. */
   promptEndsAt: number | null;

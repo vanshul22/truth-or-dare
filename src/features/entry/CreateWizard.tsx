@@ -292,10 +292,10 @@ function WizardBody({ useStored }: { useStored: boolean }) {
           <Segmented<PromptTypeRule> label="What can players be given?" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => setState(updateSettings(state, { promptTypes }))} />
           <Segmented<Spinner> label="Spinner" value={settings.spinner} options={SPINNER_OPTIONS} onChange={(spinner) => setState(updateSettings(state, { spinner }))} />
           <Segmented<string>
-            label="Skips per turn"
-            value={String(settings.skipsPerTurn)}
+            label="Skips per player (whole game)"
+            value={String(settings.skipsPerGame)}
             options={SKIP_OPTIONS}
-            onChange={(value) => setState(updateSettings(state, { skipsPerTurn: SKIP_CHOICES.find((choice) => String(choice) === value) ?? settings.skipsPerTurn }))}
+            onChange={(value) => setState(updateSettings(state, { skipsPerGame: SKIP_CHOICES.find((choice) => String(choice) === value) ?? settings.skipsPerGame }))}
           />
           <Segmented<string>
             label="Re-spins per turn"

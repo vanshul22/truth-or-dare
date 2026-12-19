@@ -59,7 +59,7 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
   const phase = settingsPhaseOf(room);
   const { settings } = room;
   const locked = (key: SettingKey) => !canChangeSetting(key, phase);
-  const anyLocked = (["deck", "difficulties", "skipsPerTurn"] as const).some(locked);
+  const anyLocked = (["deck", "difficulties", "skipsPerGame"] as const).some(locked);
 
   async function change(patch: SettingsPatch) {
     const result = await send({ type: COMMAND_TYPE.ROOM_UPDATE_SETTINGS, patch });
@@ -131,7 +131,7 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
       </Group>
 
       <Group title="Turns">
-        <Segmented label="Skips per turn" value={String(settings.skipsPerTurn)} options={SKIP_CHOICES.map((choice) => ({ value: String(choice), label: skipLabel(choice) }))} onChange={(value) => void change({ skipsPerTurn: value === SKIP_UNLIMITED ? SKIP_UNLIMITED : (Number(value) as 0 | 1 | 2 | 3 | 5) })} />
+        <Segmented label="Skips per player (whole game)" value={String(settings.skipsPerGame)} options={SKIP_CHOICES.map((choice) => ({ value: String(choice), label: skipLabel(choice) }))} onChange={(value) => void change({ skipsPerGame: value === SKIP_UNLIMITED ? SKIP_UNLIMITED : (Number(value) as 0 | 1 | 2 | 3 | 5) })} />
         <Segmented label="Re-spins per turn" value={String(settings.respinsPerTurn)} options={RESPIN_CHOICES.map((choice) => ({ value: String(choice), label: respinLabel(choice) }))} onChange={(value) => void change({ respinsPerTurn: Number(value) })} />
         <Segmented label="Prompt timer" value={String(settings.turnTimerSec)} options={TURN_TIMER_CHOICES.map((choice) => ({ value: String(choice), label: timerLabel(choice) }))} onChange={(value) => void change({ turnTimerSec: Number(value) as (typeof TURN_TIMER_CHOICES)[number] })} />
       </Group>
