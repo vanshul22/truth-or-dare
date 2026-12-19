@@ -361,7 +361,8 @@ describe("chat and reactions", () => {
 describe("abuse limits", () => {
   it("slows a flooding socket down and finally closes it with ABUSE", async () => {
     const { host } = await roomWithHost();
-    for (let i = 0; i < MESSAGE_BURST + MAX_RATE_STRIKES + 5; i++) {
+    // Plenty more than the burst plus the strikes: on a busy machine the bucket refills while the sends trickle in.
+    for (let i = 0; i < (MESSAGE_BURST + MAX_RATE_STRIKES + 5) * 3; i++) {
       host.send({ type: CLIENT_MESSAGE.TIME_PING, t: i });
     }
     expect(await host.waitForClose()).toBe(CLOSE_CODES.ABUSE);

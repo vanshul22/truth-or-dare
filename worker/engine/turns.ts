@@ -217,8 +217,14 @@ export function handleSkip(run: Run, actor: Player, command: CommandOf<typeof CO
 
 export function handlePass(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_PASS>): void {
   const turn = currentTurn(run, command.turnId, [TURN_PHASE.CHOOSING, TURN_PHASE.PROMPT]);
-  // When time runs out the host decides, so the host may pass on the player's behalf.
-  if (!(turn.timedOut && isHost(run.state, actor.id))) requireCanAct(actor, targetOf(run, turn), "pass");
+  const target = targetOf(run, turn);
+  // When time runs out the host decides, so the host may pass on the player's behalf (and that is not held against the allowance).
+  const hostDecides = turn.timedOut && isHost(run.state, actor.id);
+  if (!hostDecides) {
+    requireCanAct(actor, target, "pass");
+    // Like skips, passes are an allowance per player for the whole game.
+    if (target.stats.passed >= run.state.settings.passesPerGame) reject(ERROR_CODE.PASS_LIMIT, "You have used all your passes for this game.");
+  }
   resolveTurn(run, TURN_OUTCOME.PASSED);
 }
 
@@ -263,7 +269,18 @@ export function resolveTurn(run: Run, outcome: TurnOutcome, removedTarget?: Play
     outcome,
   };
   state.cursor = { lastTargetId: outcome === TURN_OUTCOME.LEFT ? null : target.id, lastSeat: target.seat };
-  startTurn(run);
+  // The game has a fixed length: after the last turn it ends and the results are shown.
+  if (state.turnCounter >= state.settings.totalTurns) endGame(run);
+  else startTurn(run);
+}
+
+/** Ends the game (the last turn was played, or the host ended it). The players and their stats stay for the results. */
+export function endGame(run: Run): void {
+  const { state } = run;
+  state.status = ROOM_STATUS.ENDED;
+  state.endedAt = run.ctx.now;
+  state.turn = null;
+  pushNotice(run, NOTICE_CODE.GAME_ENDED);
 }
 
 /** Keeps the turn consistent after players were removed (they left, were kicked, or their seat was removed). */

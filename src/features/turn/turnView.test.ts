@@ -29,6 +29,7 @@ const turn = (extra: Partial<PublicTurn> = {}): PublicTurn => ({
   promptType: PROMPT_TYPE.DARE,
   prompt: { id: "p1", text: "Do ten jumping jacks.", type: PROMPT_TYPE.DARE },
   skipsLeft: 2,
+  passesLeft: 1,
   respinsLeft: 1,
   promptEndsAt: null,
   promptLeftMs: null,
@@ -38,6 +39,7 @@ const turn = (extra: Partial<PublicTurn> = {}): PublicTurn => ({
 
 const room = (extra: Partial<RoomSnapshot> = {}, players: PublicPlayer[] = [player("a", 0), player("b", 1), player("c", 2)]): RoomSnapshot => ({
   version: 1,
+  progress: { played: 0, total: 15 },
   epoch: "e",
   code: "ABC234",
   mode: ROOM_MODE.REMOTE,
@@ -82,6 +84,10 @@ describe("turnView: who may do what", () => {
   it("hides Skip when no skips are left, and treats null as unlimited", () => {
     expect(turnView(room({ turn: turn({ skipsLeft: 0 }) }), "b").canSkip).toBe(false);
     expect(turnView(room({ turn: turn({ skipsLeft: null }) }), "b").canSkip).toBe(true);
+  });
+  it("hides Pass when the player has no passes left", () => {
+    expect(turnView(room({ turn: turn({ passesLeft: 0 }) }), "b").canPass).toBe(false);
+    expect(turnView(room({ turn: turn({ passesLeft: 1 }) }), "b").canPass).toBe(true);
   });
   it("lets only the picked player choose, with only the allowed kinds", () => {
     const choosing = room({ turn: turn({ phase: TURN_PHASE.CHOOSING, promptType: null, prompt: null }) });

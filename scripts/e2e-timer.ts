@@ -21,6 +21,7 @@ const TIME_UP = "Time's up!";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 const exactButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const passButton = (page: Page) => page.getByRole("button", { name: /^Pass( \(\d+ left\))?$/ });
 const caption = (page: Page) => page.locator(".spinner-caption");
 const settled = (page: Page) => page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 }).then(() => true, () => false);
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -59,7 +60,14 @@ async function main(): Promise<number> {
     await button(page(HOST), "Game settings").click();
     const sheet = page(HOST).getByRole("dialog");
     await sheet.locator("fieldset", { hasText: "Prompt timer" }).locator("label", { hasText: `${TIMER_SECONDS} s` }).first().click();
-    record("settings: the host can switch the prompt timer on in the lobby", await sheet.getByRole("radio", { name: `${TIMER_SECONDS} s`, exact: true }).isChecked());
+    const timerRadio = sheet.getByRole("radio", { name: `${TIMER_SECONDS} s`, exact: true });
+    // The click is answered by the server, so give the choice a moment to come back as checked.
+    let switchedOn = false;
+    for (let attempt = 0; attempt < 20 && !switchedOn; attempt++) {
+      switchedOn = await timerRadio.isChecked();
+      if (!switchedOn) await page(HOST).waitForTimeout(250);
+    }
+    record("settings: the host can switch the prompt timer on in the lobby", switchedOn);
     await sheet.getByRole("button", { name: "Done" }).click();
     await button(page(HOST), "Start game").click();
     await appears(page(HOST).getByRole("heading", { name: "The game is on" }));
@@ -72,7 +80,7 @@ async function main(): Promise<number> {
     // The host decides at zero, so pick someone else: the host then plays both roles in the checks below only as host.
     let picked = await spin();
     for (let attempt = 0; picked === HOST && attempt < 8; attempt += 1) {
-      await exactButton(page(HOST), "Pass").click();
+      await passButton(page(HOST)).click();
       await exactButton(page(HOST), "Spin").waitFor({ timeout: 8000 });
       picked = await spin();
     }
@@ -113,9 +121,9 @@ async function main(): Promise<number> {
     await sleep((remaining + 2) * 1000);
     record("time-up: everyone is told, and the host is asked to decide", (await appears(page(HOST).getByText(`${TIME_UP} Choose Done or Pass for ${picked}.`), 8000)) && (await Promise.all(bystanders.map((p) => appears(p.getByText(`${TIME_UP} Waiting for the host to decide.`), 8000)))).every(Boolean));
     record("time-up: the turn is still open and the countdown is gone", (await appears(exactButton(target, "Done"))) && (await target.getByRole("timer").count()) === 0);
-    record("time-up: Skip is gone for the player, who can still finish or pass", (await target.getByRole("button", { name: /^Skip/ }).count()) === 0 && (await exactButton(target, "Pass").isVisible()));
-    record("time-up: the host can now pass for the player", await appears(exactButton(page(HOST), "Pass")));
-    await exactButton(page(HOST), "Pass").click();
+    record("time-up: Skip is gone for the player, who can still finish or pass", (await target.getByRole("button", { name: /^Skip/ }).count()) === 0 && (await passButton(target).isVisible()));
+    record("time-up: the host can now pass for the player", await appears(passButton(page(HOST))));
+    await passButton(page(HOST)).click();
     record("time-up: the host's Pass ends the turn for everyone", (await Promise.all(everyone().map((p) => appears(p.getByText(`${picked} passed.`), 8000)))).every(Boolean));
     record("time-up: the next turn waits for a spin, with no countdown", (await appears(exactButton(page(HOST), "Spin"))) && (await Promise.all(everyone().map((p) => p.getByRole("timer").count()))).every((n) => n === 0));
   } finally {

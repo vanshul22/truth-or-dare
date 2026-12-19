@@ -6,6 +6,7 @@ import {
   PROMPT_TYPE,
   PROMPT_TYPE_RULE,
   ROOM_MODE,
+  ROOM_STATUS,
   SELECTION_MODE,
   SKIP_UNLIMITED,
   TURN_OUTCOME,
@@ -200,7 +201,7 @@ describe("selection", () => {
 
 describe("re-spin", () => {
   it("is host-only, picks someone else and uses up the allowance", () => {
-    const { game, guestIds } = startedGame(3);
+    const { game, guestIds } = startedGame(3, { settings: { respinsPerTurn: 1 } });
     spinUntilTarget(game, guestIds[0]!);
     expect(errorCode(game.command(guestIds[0]!, COMMAND_TYPE.TURN_RESPIN))).toBe(ERROR_CODE.NOT_HOST);
 
@@ -215,15 +216,15 @@ describe("re-spin", () => {
   });
 
   it("lets the host re-spin when the host is the target", () => {
-    const { game } = startedGame(2);
+    const { game } = startedGame(2, { settings: { respinsPerTurn: 1 } });
     spinUntilTarget(game, game.hostId);
     expect(game.state.turn!.targetId).toBe(game.hostId);
     expect(game.command(game.hostId, COMMAND_TYPE.TURN_RESPIN).ok).toBe(true);
     expect(game.state.turn!.targetId).not.toBe(game.hostId);
   });
 
-  it("can be switched off", () => {
-    const { game } = startedGame(2, { settings: { respinsPerTurn: 0 } });
+  it("is off by default", () => {
+    const { game } = startedGame(2, {});
     game.spinAndReveal();
     expect(errorCode(game.command(game.hostId, COMMAND_TYPE.TURN_RESPIN))).toBe(ERROR_CODE.RESPIN_LIMIT);
   });
@@ -410,6 +411,54 @@ describe("skip", () => {
     game.must(game.command(target.id, COMMAND_TYPE.TURN_CHOOSE, { promptType: PROMPT_TYPE.TRUTH }));
     const other = [game.hostId, ...guestIds].find((id) => id !== target.id)!;
     expect(errorCode(game.command(other, COMMAND_TYPE.TURN_SKIP))).toBe(ERROR_CODE.NOT_ALLOWED);
+  });
+});
+
+describe("game length", () => {
+  it("ends the game after the chosen number of turns and keeps the stats for the results", () => {
+    const { game } = startedGame(2, { settings: { totalTurns: 5 } });
+    for (let turn = 1; turn <= 4; turn++) {
+      game.playTurn();
+      expect(game.state.status).toBe(ROOM_STATUS.PLAYING);
+      expect(game.state.turn).not.toBeNull();
+    }
+    game.playTurn();
+    expect(game.state.status).toBe(ROOM_STATUS.ENDED);
+    expect(game.state.turn).toBeNull();
+    expect(game.state.endedAt).not.toBeNull();
+    expect(game.state.players.reduce((sum, player) => sum + player.stats.done, 0)).toBe(5);
+  });
+
+  it("reports progress as turns played out of the total", () => {
+    const { game } = startedGame(2, { settings: { totalTurns: 5 } });
+    expect(buildSnapshot(game.state, game.now).progress).toEqual({ played: 0, total: 5 });
+    game.playTurn();
+    expect(buildSnapshot(game.state, game.now).progress).toEqual({ played: 1, total: 5 });
+  });
+});
+
+describe("pass allowance", () => {
+  it("rations passes per player for the whole game", () => {
+    const { game } = startedGame(1, { settings: { passesPerGame: 1 } });
+    const target = game.spinAndReveal();
+    game.must(game.command(target.id, COMMAND_TYPE.TURN_PASS));
+    expect(game.player(target.id).stats.passed).toBe(1);
+
+    game.spinAndReveal(); // the only other player is the host, so the same one may come round again
+    const again = game.state.turn!.targetId!;
+    if (again === target.id) {
+      expect(errorCode(game.command(target.id, COMMAND_TYPE.TURN_PASS))).toBe(ERROR_CODE.PASS_LIMIT);
+    } else {
+      game.must(game.command(again, COMMAND_TYPE.TURN_PASS));
+      expect(game.player(again).stats.passed).toBe(1);
+    }
+  });
+
+  it("allows no passes at all when the host sets 0", () => {
+    const { game } = startedGame(2, { settings: { passesPerGame: 0 } });
+    const target = game.spinAndReveal();
+    expect(errorCode(game.command(target.id, COMMAND_TYPE.TURN_PASS))).toBe(ERROR_CODE.PASS_LIMIT);
+    expect(game.state.turn!.phase).toBe(TURN_PHASE.CHOOSING);
   });
 });
 

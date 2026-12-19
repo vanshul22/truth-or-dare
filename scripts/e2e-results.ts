@@ -1,0 +1,100 @@
+/**
+ * End-to-end check of the game length and the results (real Chrome, real local game server).
+ *
+ *   1. NEXT_PUBLIC_REALTIME_URL=http://localhost:8787 NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000 pnpm build
+ *   2. pnpm dev:worker   (needs worker/.dev.vars)
+ *   3. pnpm e2e:results
+ *
+ * The host picks 5 turns in the lobby; two players play them; the screen counts the turns, the game ends by itself,
+ * both players see the same results with a share button, the room stays open, and the host can play again.
+ */
+import { chromium, type Page } from "playwright-core";
+import { appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT } from "./lib/e2e-kit";
+import { serveBuild } from "./lib/static-site";
+
+const PHONE = { width: 390, height: 844 };
+const HOST = "Riya";
+const GUEST = "Aman";
+const TURNS = 5;
+
+const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
+const exactButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const caption = (page: Page) => page.locator(".spinner-caption");
+const settled = (page: Page) => page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 }).then(() => true, () => false);
+
+async function main(): Promise<number> {
+  const health = await fetch("http://localhost:8787/v1/health").catch(() => null);
+  if (!health?.ok) throw new Error("The game server is not running. Start it with: pnpm dev:worker");
+  const site = await serveBuild({ dir: BUILD_DIR, port: SITE_PORT });
+  const browser = await chromium.launch({ channel: "chrome" });
+  const problems: string[] = [];
+  try {
+    const host = await newPage(browser, problems, HOST, PHONE);
+    const guest = await newPage(browser, problems, GUEST, PHONE);
+    const both = [host, guest];
+    const page = (name: string) => (name === HOST ? host : guest);
+
+    const code = await createRoom(host, { adult: false, attest: false, nickname: HOST, deck: /Friends \(Normal\)/ });
+    record("setup: the host created a room", code !== null);
+    if (code === null) return 1;
+    await open(guest, `/join?code=${code}`);
+    await guest.getByLabel("Your nickname").fill(GUEST);
+    await button(guest, "Join room").click();
+    await guest.waitForURL(ROOM_URL_PATTERN, { timeout: 15_000 });
+
+    await button(host, "Game settings").click();
+    const sheet = host.getByRole("dialog");
+    await sheet.locator("fieldset", { hasText: "Number of turns" }).locator("label", { hasText: new RegExp(`^${TURNS}$`) }).first().click();
+    let chosen = false;
+    for (let attempt = 0; attempt < 20 && !chosen; attempt++) {
+      chosen = await sheet.getByRole("radio", { name: String(TURNS), exact: true }).first().isChecked();
+      if (!chosen) await host.waitForTimeout(250);
+    }
+    record("settings: the host can choose the number of turns in the lobby", chosen);
+    await sheet.getByRole("button", { name: "Done" }).click();
+    await appears(guest.getByText(`${TURNS} turns.`));
+    await button(host, "Start game").click();
+    record("setup: the game starts for both", (await Promise.all(both.map((p) => appears(p.getByRole("heading", { name: "The game is on" }))))).every(Boolean));
+
+    for (let turn = 1; turn <= TURNS; turn++) {
+      const seen = await Promise.all(both.map((p) => appears(p.getByText(`Turn ${turn} of ${TURNS}`, { exact: true }).first())));
+      record(`progress: both screens say Turn ${turn} of ${TURNS}`, seen.every(Boolean));
+      await exactButton(host, "Spin").click();
+      await Promise.all(both.map(settled));
+      const picked = (await caption(host).innerText()).trim().replace(/ was picked\.$/, "");
+      await exactButton(page(picked), "Truth").click();
+      await appears(exactButton(page(picked), "Done"));
+      await exactButton(page(picked), "Done").click();
+      if (turn < TURNS) await appears(exactButton(host, "Spin"));
+    }
+
+    record("end: both players see the results when the last turn is done", (await Promise.all(both.map((p) => appears(p.getByRole("heading", { name: "Game over" }).first(), 10_000)))).every(Boolean));
+    const rows = await Promise.all(both.map((p) => p.getByRole("list", { name: "Results" }).getByRole("listitem").count()));
+    record("end: the results list both players", rows.every((n) => n === 2), `rows ${rows.join(",")}`);
+    record("end: the screen says how many turns were played", (await Promise.all(both.map((p) => appears(p.getByText(`${TURNS} turns played`))))).every(Boolean));
+    record("end: everybody has a Share results button", (await Promise.all(both.map((p) => appears(button(p, "Share results"))))).every(Boolean));
+    record("end: only the host can start another game", (await appears(button(host, "Play again"))) && (await button(guest, "Play again").count()) === 0);
+
+    await guest.reload({ waitUntil: "networkidle" });
+    record("end: the room stays open, a reload still shows the results", await appears(guest.getByRole("heading", { name: "Game over" }).first(), 10_000));
+
+    await button(host, "Play again").click();
+    record("again: the host's Play again takes everybody back to the lobby", (await Promise.all(both.map((p) => appears(p.getByRole("heading", { name: "Lobby" }).first(), 10_000)))).every(Boolean));
+  } finally {
+    await browser.close();
+    site.close();
+  }
+
+  record("no console errors or page errors in any flow", problems.length === 0, problems.join(" | "));
+  const failed = checks.filter((check) => !check.ok);
+  console.log(`\n${checks.length - failed.length}/${checks.length} checks passed.`);
+  return failed.length === 0 ? 0 : 1;
+}
+
+main().then(
+  (code) => process.exit(code),
+  (error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  },
+);

@@ -15,6 +15,11 @@ function skipsUsedBy(state: RoomState, turn: Turn): number {
   return state.players.find((player) => player.id === turn.targetId)?.stats.skipped ?? 0;
 }
 
+/** Passes the picked player has already used in this game. */
+function passesUsedBy(state: RoomState, turn: Turn): number {
+  return state.players.find((player) => player.id === turn.targetId)?.stats.passed ?? 0;
+}
+
 function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
   const limit = state.settings.skipsPerGame;
   const spinDone = turn.phase === TURN_PHASE.SPINNING && turn.spin !== null && now >= turn.spin.revealAt;
@@ -35,6 +40,7 @@ function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
     promptType: turn.promptType,
     prompt: turn.prompt === null ? null : { id: turn.prompt.id, text: turn.prompt.text, type: turn.prompt.type },
     skipsLeft: limit === SKIP_UNLIMITED ? null : Math.max(0, limit - skipsUsedBy(state, turn)),
+    passesLeft: Math.max(0, state.settings.passesPerGame - passesUsedBy(state, turn)),
     respinsLeft: Math.max(0, state.settings.respinsPerTurn - turn.respinsUsed),
     promptEndsAt: turn.promptEndsAt,
     promptLeftMs: turn.promptLeftMs,
@@ -70,6 +76,7 @@ export function buildSnapshot(state: RoomState, now: number): RoomSnapshot {
     })),
     turn: state.turn === null || state.status === ROOM_STATUS.ENDED ? null : publicTurn(state, state.turn, now),
     lastResult: state.lastResult === null ? null : { ...state.lastResult },
+    progress: { played: state.turn === null ? state.turnCounter : Math.max(0, state.turnCounter - 1), total: state.settings.totalTurns },
     serverNow: now,
     expiresAt: expiryAt(state),
   };

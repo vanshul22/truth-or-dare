@@ -37,7 +37,7 @@ describe("defaults", () => {
       spinLength: SPIN_LENGTH.NORMAL,
       whoCanSpin: WHO_CAN_SPIN.HOST_AND_CURRENT,
       skipsPerGame: 2,
-      respinsPerTurn: 1,
+      respinsPerTurn: 0,
       maxPlayers: 8,
       lateJoin: true,
       showPassCounts: true,

@@ -8,7 +8,7 @@ import { NOTICE_CODE, NOTICE_PARAM } from "./enums";
 import { reject } from "./errors";
 import { restartAbsenceTimers } from "./lifecycle";
 import { emptyStats, isHost, settingsPhase } from "./state";
-import { startTurn } from "./turns";
+import { endGame, startTurn } from "./turns";
 import type { Player, Run } from "./types";
 
 function requireHost(run: Run, actor: Player): void {
@@ -98,10 +98,7 @@ export function handleEnd(run: Run, actor: Player): void {
   if (state.status !== ROOM_STATUS.PLAYING && state.status !== ROOM_STATUS.PAUSED) {
     reject(ERROR_CODE.INVALID_PHASE, "There is no game to end.");
   }
-  state.status = ROOM_STATUS.ENDED;
-  state.endedAt = run.ctx.now;
-  state.turn = null;
-  pushNotice(run, NOTICE_CODE.GAME_ENDED);
+  endGame(run);
 }
 
 export function handlePlayAgain(run: Run, actor: Player): void {
