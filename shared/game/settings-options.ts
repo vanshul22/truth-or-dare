@@ -23,12 +23,34 @@ import type { RoomSettings, SettingKey } from "./settings";
 /** Skips per turn a host can choose. */
 export const SKIP_CHOICES = [0, 1, 2, 3, 5, SKIP_UNLIMITED] as const;
 /** How many turns (questions) one game lasts. Chosen in the lobby; there is no unlimited game. */
-export const TURN_LIMIT_CHOICES = [5, 10, 15, 20, 30, 50] as const;
+export const TURN_LIMIT_CHOICES = [5, 6, 10, 15, 20, 30, 50] as const;
 export const RESPIN_CHOICES = [0, 1, 2, 3] as const;
 /** Passes per player for the whole game. A pass is a refusal, so it is rationed like a skip; there is no "unlimited". */
 export const PASS_CHOICES = [0, 1, 2, 3, 5] as const;
 /** Seconds per prompt the host can choose; 0 turns the timer off. */
 export const TURN_TIMER_CHOICES = [0, 30, 60, 90, 120] as const;
+
+/** Three turns each in the usual two-player game. */
+export const DEFAULT_TURNS: (typeof TURN_LIMIT_CHOICES)[number] = 6;
+
+/** The biggest listed choice that does not go above `wanted`, and never below the smallest one. */
+function choiceAtMost<T extends number>(choices: readonly T[], wanted: number): T {
+  const fitting = choices.filter((choice) => choice <= wanted);
+  return (fitting.length > 0 ? Math.max(...fitting) : Math.min(...choices)) as T;
+}
+
+/**
+ * Skips and passes that suit a game of this length: one skip for every five turns and one pass for every ten
+ * (rounded up for passes), always at least one of each. The host can still change them afterwards.
+ */
+export function limitsForTurns(turns: number): { skipsPerGame: 1 | 2 | 3 | 5; passesPerGame: 1 | 2 | 3 | 5 } {
+  const skipChoices = SKIP_CHOICES.filter((choice): choice is 1 | 2 | 3 | 5 => typeof choice === "number" && choice >= 1);
+  const passChoices = PASS_CHOICES.filter((choice): choice is 1 | 2 | 3 | 5 => choice >= 1);
+  return {
+    skipsPerGame: choiceAtMost(skipChoices, Math.round(turns / 5)),
+    passesPerGame: choiceAtMost(passChoices, Math.ceil(turns / 10)),
+  };
+}
 
 export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSettings {
   return {
@@ -40,9 +62,9 @@ export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSett
     spinner: SPINNER.BOTTLE,
     spinLength: SPIN_LENGTH.NORMAL,
     whoCanSpin: WHO_CAN_SPIN.HOST_AND_CURRENT,
-    totalTurns: 15,
-    skipsPerGame: 2,
-    passesPerGame: 1,
+    totalTurns: DEFAULT_TURNS,
+    skipsPerGame: limitsForTurns(DEFAULT_TURNS).skipsPerGame,
+    passesPerGame: limitsForTurns(DEFAULT_TURNS).passesPerGame,
     respinsPerTurn: 0,
     turnTimerSec: 0,
     maxPlayers: DEFAULT_MAX_PLAYERS,

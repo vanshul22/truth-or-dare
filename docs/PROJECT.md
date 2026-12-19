@@ -30,6 +30,7 @@
 | M8e Chat and reactions | Done on its branch: memory-only chat (200 characters, last 50 messages, link and word filter, rate limits), eight emoji reactions that float up the screen, a host switch (on by default), per-player mute; 779 tests, 19 real-browser checks for chat, mobile audit and axe clean | v0.8.4 |
 | M8f Game length, passes, results | Done on its branch: the host picks 5 to 50 turns in the lobby (locked once the game starts), the game ends by itself and shows results with a Share button, passes are an allowance per player (default 1), re-spins default to 0, no text selection, pointer and sparkle cursors, Go to home on missing-room screens; 784 tests, 16 real-browser checks for results | v0.8.5 |
 | M8g More decks | Done on its branch: Icebreakers and Office mates, 9 decks and 600 prompts | v0.8.6 |
+| M8h Interface fixes, matrimony deck, DPDP review | Done on its branch: locked settings disabled, sticky error, chat preview and quick replies, "Getting to know you" deck (10 decks, 660 prompts), privacy page updated | v0.8.7 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -343,6 +344,31 @@
 - The content gates earned their keep: they rejected one prompt for containing "huge" (the contact rule matches the prefix "hug") and five prompts that were 76 to 100 percent similar to existing ones; all six were reworded.
 - Prompts are English only for now; the Hinglish pass (a `hinglish` field on every prompt and a language toggle) will cover all nine decks.
 - **Checks:** `pnpm content:launch` OK, 784 tests, `e2e:results` (plays a real game with Icebreakers) 16/16, `e2e:entry` 30/30, mobile audit (create, deck and landing scenes, 240 visits) and page accessibility audit (132 checks) clean.
+
+### M8h Interface fixes, a matrimony deck and a data-protection review (built 2026-12-19)
+**Owner requests:** a settings error that was only visible after scrolling up, easier chat and reactions, "add 1 more deck where a new person met because of shaadi.com, jeevansaathi, matrimony websites" (values, family, future plans), and "make sure to check for DPDP act as well".
+
+- **Settings.** Every setting that cannot change during a turn is now disabled while a turn is under way (before, only some were, so the server refused the rest), and a refusal appears in a banner that sticks to the top of the sheet whatever the scroll position.
+- **Chat and reactions, easier.** A new message from someone else pops up as a small preview over the game for five seconds (a CSS animation that removes itself, so no timer; nothing is shown with motion off) and opens the chat when tapped; the chat has four one-tap quick replies. The reaction row already stays open between taps.
+- **New deck "Getting to know you"** (id `getting-to-know`, 60 prompts: 33 truths and 27 dares, easy, medium and hard). Easy: favourites, festivals, childhood, home. Medium: family closeness, what a partner should be like, handling disagreement, habits. Hard: where to live, career and family balance, money, sharing the household, children, parents, deal-breakers. The dares are respectful and non-physical (tell, describe, plan, write three lines). Nothing is 18+, nothing about caste, religion or exact income. The library is now **10 decks and 660 prompts**.
+- **Data-protection review (India's DPDP Act, 2023).** This is an engineering check against the Act's main duties, **not legal advice**; take real advice before a public launch or before running public rooms.
+
+| Duty (DPDP Act) | Where we stand | Action |
+|---|---|---|
+| Notice and consent before processing | A nickname is typed by the person to take a seat; a photo is added only by choosing a file, and off by default (host switch) | Added a consent note beside the photo button; privacy page now lists every item kept (nickname, picture, chat in memory, seat key, browser ID) |
+| Purpose limitation and data minimisation | No accounts, email, phone, location; IP addresses are not stored by the game (only a temporary in-memory counter); chat is memory-only | None |
+| Storage limitation and erasure | Everything for a room is deleted when it closes (idle 30 min, empty 10 min, 15 min after a game, 12 h at most); photos can be removed by their owner or host | None; stated on the privacy page |
+| Rights to access, correction and erasure | Nothing persists after a room closes; inside a room the person can change their nickname, avatar and photo | Stated on the privacy page |
+| Children (under 18): verifiable parental consent, no tracking or targeted ads | We cannot verify age (guest-first, no accounts). No ads, analytics or tracking exist. 18+ content is behind a self-declaration | Privacy page asks under-18s to play with a guardian's agreement; photo note says the same. **Open risk:** a stronger design (age gate for the whole game, or photos only for attested adults) would be needed if the owner wants strict compliance |
+| Contact for questions and grievances | Only the repository's issue tracker is listed | **Owner action:** publish a contact email or form for the Data Fiduciary and a grievance route (an email address was not added by me, because it is the owner's personal detail) |
+| Breach notification | No personal data store exists beyond live rooms | Document an incident route in the runbook if a store is ever added |
+| Cross-border processing | Vercel and Cloudflare process data outside India while a room is open | Disclosed on the privacy page; the Act allows transfers unless the government restricts a country |
+| Public rooms with strangers (queued) | Raises the stakes: strangers, chat, photos, minors | Needs its own review before it is built: no photos and no 18+ in public rooms, host approval, reporting and removal |
+
+- **Results as a card.** The game-over screen is now a card: a graffiti "Game over" (the same word drawn three times with offset theme colours and a slight tilt, paint-splat blobs behind it, all CSS), a trophy and the winner's avatar and name ("share the win" for a tie, "Nobody won this time" if nobody finished a prompt), and a ranking with medals. Places follow done count, then fewer passes, then fewer skips; equal players share a place (1, 1, 3). "Share results" draws a 1080 x 1350 PNG on a canvas in the theme's own colours (winner, ranking, turns played) and hands it to the phone's share sheet, or downloads it and copies the text on a laptop. The ranking logic lives in `resultsView.ts` and is unit tested.
+- **Chat closes with the game.** Once the room is `ended`, the Chat and React buttons disappear on every device, the server refuses chat and reactions (`NOT_ALLOWED`) and no history is sent to someone who reconnects.
+- **Turn defaults follow the game length.** Default is 6 turns (three each in the usual two-player game); 6 joins the choices (5, 6, 10, 15, 20, 30, 50). `limitsForTurns` picks skips (one per five turns) and passes (one per ten, rounded up), at least one of each: 5 or 6 turns give 1 skip and 1 pass, 10 give 2 and 1, 15 give 3 and 2, 30 give 5 and 3, 50 give 5 and 5. Picking the number of turns in the create wizard or the lobby fills both in; the host can still change them. The lobby shows "about N turns each".
+- **Tests and checks:** unit tests for the preview helper, the chat script gained checks for the preview and the quick reply, content gates pass for 660 prompts; browser checks and audits are listed in the PR.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |

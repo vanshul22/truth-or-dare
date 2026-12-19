@@ -84,7 +84,7 @@ async function main(): Promise<number> {
     await exactButton(target, "Dare").click();
     record("prompt: every device shows the same dare", (await Promise.all(everyone().map((p) => appears(p.locator(`article[aria-label="Dare for ${first}"]`))))).every(Boolean) && (await Promise.all(everyone().map((p) => promptText(p).innerText()))).every((text, _i, all) => text === all[0]));
     const others = everyone().filter((p) => p !== target && p !== page(HOST));
-    record("prompt: the picked player sees Done, Skip (2 left) and Pass", (await appears(exactButton(target, "Done"))) && (await appears(exactButton(target, "Skip (2 left)"))) && (await appears(passButton(target))));
+    record("prompt: the picked player sees Done, Skip (1 left) and Pass", (await appears(exactButton(target, "Done"))) && (await appears(exactButton(target, "Skip (1 left)"))) && (await appears(passButton(target))));
     record("prompt: the host can mark it done but cannot skip or pass for someone else", first === HOST || ((await appears(exactButton(page(HOST), "Done"))) && (await page(HOST).getByRole("button", { name: /^(Skip|Pass)/ }).count()) === 0));
     record("prompt: other players have no turn buttons", (await Promise.all(others.map(async (p) => (await p.getByRole("button", { name: /^(Done|Skip|Pass)/ }).count()) === 0))).every(Boolean));
 
@@ -94,12 +94,11 @@ async function main(): Promise<number> {
     await sheet.getByRole("button", { name: "Done" }).click();
 
     const before = await promptText(target).innerText();
-    await exactButton(target, "Skip (2 left)").click();
-    const skipped = await appears(exactButton(target, "Skip (1 left)"));
-    const after = await promptText(target).innerText();
-    record("skip: a new prompt of the same kind and the count goes down", skipped && after !== before && (await appears(target.locator(`article[aria-label="Dare for ${first}"]`))));
     await exactButton(target, "Skip (1 left)").click();
-    record("skip: at the limit Skip disappears but Pass stays", (await target.getByRole("button", { name: /^Skip/ }).waitFor({ state: "detached", timeout: 5000 }).then(() => true, () => false)) && (await passButton(target).isVisible()));
+    const skipped = await target.getByRole("button", { name: /^Skip/ }).waitFor({ state: "detached", timeout: 5000 }).then(() => true, () => false);
+    const after = await promptText(target).innerText();
+    record("skip: a new prompt of the same kind", skipped && after !== before && (await appears(target.locator(`article[aria-label="Dare for ${first}"]`))));
+    record("skip: at the limit Skip disappears but Pass stays", skipped && (await passButton(target).isVisible()));
     await exactButton(target, "Done").click();
     record("done: everyone sees how the turn ended", (await Promise.all(everyone().map((p) => appears(p.getByText(`${first} did the dare.`))))).every(Boolean));
     record("done: the next turn waits for the host to spin", await appears(exactButton(page(HOST), "Spin")));

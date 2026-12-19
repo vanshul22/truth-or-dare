@@ -290,6 +290,10 @@
 
 **117. (M8f) What is the lesson from the test kit changing?** Adding a limit to a default broke tests that play hundreds of turns, not because the rule was wrong but because the tests assumed no limit. The fix is in one place: the test kit lifts the limit unless a test asks for it, and the tests about the limit ask for it.
 
+**118. (M8h) How did you check a guest-first game against India's DPDP Act?** By listing what is actually collected (nickname, an optional photo, a hashed seat key and browser ID, memory-only chat) and mapping each to the Act's duties: notice and consent (privacy page and a note at the photo button), minimisation and erasure (nothing outlives a room), children (the Act's under-18 rule cannot be met without verifying age, which a no-accounts game cannot do, so it is documented as an open risk with the stronger options), and a contact for grievances (the owner must supply one). It is an engineering review, not legal advice, and it says so.
+
+**119. (M8h) Why does a chat preview use a CSS animation instead of a timer?** A timer means state, effects and clean-up, and React's lint rules rightly dislike setting state in effects. A keyframe animation keyed by the message id restarts for every message and ends with the element hidden. With animation switched off (motion Off) the element simply stays hidden, which is the right behaviour for that setting.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
@@ -301,3 +305,7 @@
 
 ## 6. Glossary
 See [PROJECT.md §18](PROJECT.md).
+
+**120. (M8h) How is the shareable results picture made without a server?** On the phone, with a canvas: it draws the background, the title, the winner and the ranking using the theme's colour variables, turns it into a PNG and passes it to the browser's share sheet (`navigator.share` with a file). Where sharing files is not supported it downloads the picture and copies the text. No image ever leaves the device unless the person shares it, and the server does no image work, which keeps the free tier safe.
+
+**121. (M8h) Why do skips and passes depend on the number of turns?** A fixed allowance does not fit every game: two skips are generous in a 5-turn game and stingy in a 50-turn one. The helper `limitsForTurns` is a single pure function used by both the create wizard and the lobby, so the rule lives in one place, is unit tested against the schema, and the host can still override the result.

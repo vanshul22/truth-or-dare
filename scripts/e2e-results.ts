@@ -16,11 +16,11 @@ const PHONE = { width: 390, height: 844 };
 const HOST = "Riya";
 const GUEST = "Aman";
 const TURNS = 5;
+const FIRST_PLACE = "Place 1";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 const exactButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const caption = (page: Page) => page.locator(".spinner-caption");
-const settled = (page: Page) => page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 }).then(() => true, () => false);
 
 async function main(): Promise<number> {
   const health = await fetch("http://localhost:8787/v1/health").catch(() => null);
@@ -60,7 +60,7 @@ async function main(): Promise<number> {
       const seen = await Promise.all(both.map((p) => appears(p.getByText(`Turn ${turn} of ${TURNS}`, { exact: true }).first())));
       record(`progress: both screens say Turn ${turn} of ${TURNS}`, seen.every(Boolean));
       await exactButton(host, "Spin").click();
-      await Promise.all(both.map(settled));
+      await Promise.all(both.map((p) => caption(p).filter({ hasText: /was picked\./ }).waitFor({ timeout: 15_000 })));
       const picked = (await caption(host).innerText()).trim().replace(/ was picked\.$/, "");
       await exactButton(page(picked), "Truth").click();
       await appears(exactButton(page(picked), "Done"));
@@ -69,8 +69,15 @@ async function main(): Promise<number> {
     }
 
     record("end: both players see the results when the last turn is done", (await Promise.all(both.map((p) => appears(p.getByRole("heading", { name: "Game over" }).first(), 10_000)))).every(Boolean));
-    const rows = await Promise.all(both.map((p) => p.getByRole("list", { name: "Results" }).getByRole("listitem").count()));
-    record("end: the results list both players", rows.every((n) => n === 2), `rows ${rows.join(",")}`);
+    if (process.env.E2E_SHOTS) await host.screenshot({ path: `${process.env.E2E_SHOTS}/results-host.png` });
+    const rows = await Promise.all(both.map((p) => p.getByRole("list", { name: "Ranking" }).getByRole("listitem").count()));
+    record("end: the ranking lists both players", rows.every((n) => n === 2), `rows ${rows.join(",")}`);
+    const verdicts = await Promise.all(both.map((p) => p.getByText(/is the winner!|share the win!|Nobody won this time/).first().innerText().catch(() => "")));
+    record("end: the card says who won (or that nobody did), and both screens agree", verdicts.every((text) => text.length > 0) && verdicts[0] === verdicts[1], verdicts.join(" | "));
+    const places = await Promise.all(both.map((p) => p.getByRole("list", { name: "Ranking" }).getByText(/^Place \d$/).first().innerText().catch(() => "")));
+    record("end: the first row of the ranking is marked as a place", places.every((text) => text === FIRST_PLACE), places.join(" | "));
+    const chatGone = await Promise.all(both.map(async (p) => (await button(p, /^Chat/).count()) === 0 && (await button(p, "React").count()) === 0));
+    record("end: chat and reactions are closed once the game is over", chatGone.every(Boolean));
     record("end: the screen says how many turns were played", (await Promise.all(both.map((p) => appears(p.getByText(`${TURNS} turns played`))))).every(Boolean));
     record("end: everybody has a Share results button", (await Promise.all(both.map((p) => appears(button(p, "Share results"))))).every(Boolean));
     record("end: only the host can start another game", (await appears(button(host, "Play again"))) && (await button(guest, "Play again").count()) === 0);

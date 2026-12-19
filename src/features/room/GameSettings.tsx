@@ -8,7 +8,7 @@ import { HARD_MAX_PLAYERS, MIN_PLAYERS } from "../../../shared/game/constants";
 import { DECKS, isDeckAllowed } from "../../../shared/game/decks";
 import { DECK_IDS, DIFFICULTY, ROOM_MODE, SKIP_UNLIMITED, type Difficulty } from "../../../shared/game/enums";
 import type { RoomSettings, SettingKey, SettingsPatch } from "../../../shared/game/settings";
-import { canChangeSetting, PASS_CHOICES, RESPIN_CHOICES, SKIP_CHOICES, TURN_LIMIT_CHOICES, TURN_TIMER_CHOICES } from "../../../shared/game/settings-options";
+import { canChangeSetting, limitsForTurns, PASS_CHOICES, RESPIN_CHOICES, SKIP_CHOICES, TURN_LIMIT_CHOICES, TURN_TIMER_CHOICES } from "../../../shared/game/settings-options";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
@@ -131,7 +131,8 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
       </Group>
 
       <Group title="Turns">
-        <Segmented disabled={locked("totalTurns")} label="Number of turns (set before the game starts)" value={String(settings.totalTurns)} options={TURN_LIMIT_CHOICES.map((choice) => ({ value: String(choice), label: String(choice) }))} onChange={(value) => void change({ totalTurns: Number(value) as (typeof TURN_LIMIT_CHOICES)[number] })} />
+        <Segmented disabled={locked("totalTurns")} label="Number of turns (set before the game starts)" value={String(settings.totalTurns)} options={TURN_LIMIT_CHOICES.map((choice) => ({ value: String(choice), label: String(choice) }))} onChange={(value) => void change({ totalTurns: Number(value) as (typeof TURN_LIMIT_CHOICES)[number], ...limitsForTurns(Number(value)) })} />
+        <p className="text-xs text-muted">About {Math.max(1, Math.round(settings.totalTurns / Math.max(1, room.players.length)))} turns each with {room.players.length} players. Skips and passes follow the number of turns, and you can still change them.</p>
         <Segmented disabled={locked("skipsPerGame")} label="Skips per player (whole game)" value={String(settings.skipsPerGame)} options={SKIP_CHOICES.map((choice) => ({ value: String(choice), label: skipLabel(choice) }))} onChange={(value) => void change({ skipsPerGame: value === SKIP_UNLIMITED ? SKIP_UNLIMITED : (Number(value) as 0 | 1 | 2 | 3 | 5) })} />
         <Segmented disabled={locked("passesPerGame")} label="Passes per player (whole game)" value={String(settings.passesPerGame)} options={PASS_CHOICES.map((choice) => ({ value: String(choice), label: String(choice) }))} onChange={(value) => void change({ passesPerGame: Number(value) as (typeof PASS_CHOICES)[number] })} />
         <Segmented disabled={locked("respinsPerTurn")} label="Re-spins per turn" value={String(settings.respinsPerTurn)} options={RESPIN_CHOICES.map((choice) => ({ value: String(choice), label: respinLabel(choice) }))} onChange={(value) => void change({ respinsPerTurn: Number(value) })} />

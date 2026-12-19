@@ -10,6 +10,7 @@ import {
   validateSettings,
   type SettingKey,
 } from "./settings";
+import { limitsForTurns, TURN_LIMIT_CHOICES } from "./settings-options";
 
 const ctx = (overrides: Partial<{ isAdult: boolean; playerCount: number; phase: SettingsPhase }> = {}) => ({
   isAdult: false,
@@ -36,7 +37,9 @@ describe("defaults", () => {
       spinner: SPINNER.BOTTLE,
       spinLength: SPIN_LENGTH.NORMAL,
       whoCanSpin: WHO_CAN_SPIN.HOST_AND_CURRENT,
-      skipsPerGame: 2,
+      totalTurns: 6,
+      skipsPerGame: 1,
+      passesPerGame: 1,
       respinsPerTurn: 0,
       maxPlayers: 8,
       lateJoin: true,
@@ -177,5 +180,22 @@ describe("applySettingsPatch", () => {
     const current = defaultSettings();
     const result = applySettingsPatch(current, { spinner: undefined }, ctx());
     expect(result).toEqual({ ok: true, settings: current, changed: [] });
+  });
+});
+
+describe("limitsForTurns", () => {
+  it("gives one skip per five turns and one pass per ten, never fewer than one", () => {
+    expect(limitsForTurns(5)).toEqual({ skipsPerGame: 1, passesPerGame: 1 });
+    expect(limitsForTurns(6)).toEqual({ skipsPerGame: 1, passesPerGame: 1 });
+    expect(limitsForTurns(10)).toEqual({ skipsPerGame: 2, passesPerGame: 1 });
+    expect(limitsForTurns(15)).toEqual({ skipsPerGame: 3, passesPerGame: 2 });
+    expect(limitsForTurns(20)).toEqual({ skipsPerGame: 3, passesPerGame: 2 });
+    expect(limitsForTurns(30)).toEqual({ skipsPerGame: 5, passesPerGame: 3 });
+    expect(limitsForTurns(50)).toEqual({ skipsPerGame: 5, passesPerGame: 5 });
+  });
+  it("only ever returns values the schema accepts, for every turn choice", () => {
+    for (const turns of TURN_LIMIT_CHOICES) {
+      expect(roomSettingsSchema.safeParse({ ...defaultSettings(), totalTurns: turns, ...limitsForTurns(turns) }).success).toBe(true);
+    }
   });
 });

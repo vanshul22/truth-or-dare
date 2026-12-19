@@ -407,7 +407,7 @@ export class RoomDO extends DurableObject<Env> {
     });
     this.sendSnapshot(ws, []);
     const history = this.chat.history();
-    if (history.length > 0 && state.settings.chat && state.mode !== ROOM_MODE.LOCAL) this.send(ws, { type: SERVER_MESSAGE.CHAT_HISTORY, messages: history });
+    if (history.length > 0 && state.settings.chat && state.mode !== ROOM_MODE.LOCAL && state.status !== ROOM_STATUS.ENDED) this.send(ws, { type: SERVER_MESSAGE.CHAT_HISTORY, messages: history });
   }
 
   // ---------------------------------------------------------------- chat and reactions (memory only)
@@ -421,6 +421,10 @@ export class RoomDO extends DurableObject<Env> {
     }
     if (state.mode === ROOM_MODE.LOCAL || !state.settings.chat) {
       this.sendError(ws, ERROR_CODE.NOT_ALLOWED, state.mode === ROOM_MODE.LOCAL ? "Chat is for rooms where everyone has their own device." : "The host turned chat off.", undefined, ref);
+      return null;
+    }
+    if (state.status === ROOM_STATUS.ENDED) {
+      this.sendError(ws, ERROR_CODE.NOT_ALLOWED, "The game is over, so chat is closed.", undefined, ref);
       return null;
     }
     return attachment.playerId;

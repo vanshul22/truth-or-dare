@@ -27,6 +27,7 @@ export const LAUNCH_TARGETS: Readonly<Record<DeckId, { base: number; adult: numb
   [DECK_ID.GROUP_BOLD]: { base: 60, adult: 20 },
   [DECK_ID.ICEBREAKERS]: { base: 60, adult: 0 },
   [DECK_ID.OFFICE_MATES]: { base: 60, adult: 0 },
+  [DECK_ID.GETTING_TO_KNOW]: { base: 60, adult: 0 },
 };
 /** Truths and dares may each be at most this share of a pool (and so at least 1 minus this). */
 export const MAX_TYPE_SHARE = 0.6;

@@ -15,6 +15,13 @@ export type DeckInfo = {
 const { EASY, MEDIUM, HARD, EXTREME } = DIFFICULTY;
 
 export const DECKS: Readonly<Record<DeckId, DeckInfo>> = {
+  [DECK_ID.GETTING_TO_KNOW]: {
+    id: DECK_ID.GETTING_TO_KNOW,
+    label: "Getting to know you",
+    adultOnly: false,
+    hasAdultPool: false,
+    difficulties: [EASY, MEDIUM, HARD],
+  },
   [DECK_ID.ICEBREAKERS]: {
     id: DECK_ID.ICEBREAKERS,
     label: "Icebreakers",

@@ -16,7 +16,7 @@ import { DECKS } from "../../../shared/game/decks";
 import { HARD_MAX_PLAYERS, MIN_PLAYERS, NICKNAME_MAX_LENGTH } from "../../../shared/game/constants";
 import { DIFFICULTY, PROMPT_TYPE_RULE, ROOM_MODE, SKIP_UNLIMITED, SPINNER, type Difficulty, type PromptTypeRule, type RoomMode, type Spinner } from "../../../shared/game/enums";
 import { ERROR_CODE } from "../../../shared/protocol/errors";
-import { PASS_CHOICES, RESPIN_CHOICES, SKIP_CHOICES, TURN_LIMIT_CHOICES } from "../../../shared/game/settings-options";
+import { limitsForTurns, PASS_CHOICES, RESPIN_CHOICES, SKIP_CHOICES, TURN_LIMIT_CHOICES } from "../../../shared/game/settings-options";
 import { API_FAILURE, createRoomsApi, describeFailure, type ApiFailure } from "./api";
 import { currentDeviceId, localStore, rememberSeat } from "./browser";
 import { roomHref } from "./constants";
@@ -299,7 +299,7 @@ function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAcces
             label="Number of turns in the game"
             value={String(settings.totalTurns)}
             options={TURN_LIMIT_OPTIONS}
-            onChange={(value) => setState(updateSettings(state, { totalTurns: TURN_LIMIT_CHOICES.find((choice) => String(choice) === value) ?? settings.totalTurns }))}
+            onChange={(value) => setState(updateSettings(state, { totalTurns: Number(value) as typeof settings.totalTurns, ...limitsForTurns(Number(value)) }))}
           />
           <Segmented<string>
             label="Skips per player (whole game)"
