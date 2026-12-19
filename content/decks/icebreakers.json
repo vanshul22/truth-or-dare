@@ -8,10 +8,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What name would you give your autobiography?",
-      "hinglish": "Apni aatmakatha ka tum kya naam rakhoge?",
+      "text": "If your life was a film, what would it be called?",
+      "hinglish": "Tumhari zindagi pe film bane toh uska naam kya hoga?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-002",
@@ -20,10 +20,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which meal would you happily eat every week for a year?",
-      "hinglish": "Kaunsa khaana tum ek saal tak har hafte khushi se khaa sakte ho?",
+      "text": "One meal every week for a whole year. What do you pick?",
+      "hinglish": "Saal bhar har hafte ek hi khana. Kya chunoge?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -53,10 +53,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which song can you never skip when it comes on?",
-      "hinglish": "Kaunsa gaana aaye toh tum use kabhi skip nahi kar sakte?",
+      "text": "Which song makes you dance even on a sad day?",
+      "hinglish": "Kaunsa gaana udaasi mein bhi tumhe nachaa deta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-004",
@@ -65,10 +65,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is a small thing that always makes your day better?",
-      "hinglish": "Aisi kaunsi chhoti si cheez hai jo tumhara din hamesha accha bana deti hai?",
+      "text": "What tiny thing makes you feel today is a good day?",
+      "hinglish": "Kaunsi chhoti cheez se lagta hai ki aaj ka din accha hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-005",
@@ -77,10 +77,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "If you could instantly master one skill, what would it be?",
-      "hinglish": "Agar ek skill turant seekh sakte, toh kaunsi seekhoge?",
+      "text": "You can master one skill by tonight. What is it?",
+      "hinglish": "Aaj raat tak ek skill mein master ban sakte ho. Kaunsi?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -97,8 +97,8 @@
             "hinglish": "Nayi bhasha"
           },
           {
-            "text": "Public speaking",
-            "hinglish": "Public speaking"
+            "text": "Speaking on stage",
+            "hinglish": "Stage pe bolna"
           }
         ]
       }
@@ -110,10 +110,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What did you spend your very first pocket money on?",
-      "hinglish": "Apna sabse pehla pocket money tumne kis cheez par kharch kiya tha?",
+      "text": "You got your first money today. What would small you buy?",
+      "hinglish": "Aaj pehli pocket money mili hai. Chhota tum kya khareedta?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-007",
@@ -122,10 +122,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which city would you move to tomorrow if you could?",
-      "hinglish": "Agar kal kisi city mein shift ho sakte, toh kaunsi city chunoge?",
+      "text": "Which city would you pack your bags for tonight?",
+      "hinglish": "Kis sheher ke liye tum aaj raat hi bag pack kar loge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-008",
@@ -134,10 +134,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is your go-to comfort show or movie?",
-      "hinglish": "Tumhara go-to comfort show ya movie kaunsi hai?",
+      "text": "Which show have you watched again and again and still enjoy?",
+      "hinglish": "Kaunsa show tumne baar baar dekha hai aur phir bhi maza aata hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-009",
@@ -146,10 +146,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most useful thing you learned in school?",
-      "hinglish": "School mein tumne sabse kaam ki cheez kya seekhi?",
+      "text": "What did school teach you that you actually use?",
+      "hinglish": "School ki kaunsi seekh sach mein kaam aayi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-010",
@@ -158,10 +158,27 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Are you a morning person or a night owl, and why?",
-      "hinglish": "Tum subah ke insaan ho ya raat ke ullu, aur kyun?",
+      "text": "Are you a happy morning bird or an angry one before chai?",
+      "hinglish": "Tum subah khush uthte ho ya chai se pehle gusse wale?",
       "tags": [],
-      "rev": 1
+      "rev": 2,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Happy bird",
+            "hinglish": "Khush panchhi"
+          },
+          {
+            "text": "Do not talk to me",
+            "hinglish": "Mujhse baat mat karo"
+          },
+          {
+            "text": "Depends on sleep",
+            "hinglish": "Neend pe depend hai"
+          }
+        ]
+      }
     },
     {
       "id": "icebreakers-t-011",
@@ -170,10 +187,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is a food you refuse to share with anyone?",
-      "hinglish": "Kaunsa khaana tum kisi ke saath share nahi karte?",
+      "text": "Which food makes you say \"get your own plate\"?",
+      "hinglish": "Kis khane pe tum bolte ho \"apni plate alag lo\"?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-012",
@@ -182,10 +199,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the best gift you have ever received?",
-      "hinglish": "Tumhe ab tak ka sabse accha gift kaunsa mila hai?",
+      "text": "What gift do you still keep safe today?",
+      "hinglish": "Kaunsa gift tumne aaj tak sambhaal ke rakha hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-013",
@@ -194,10 +211,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What hobby would you pick up if you had a free weekend every week?",
-      "hinglish": "Agar har hafte ek free weekend milta, toh kaunsa hobby shuru karte?",
+      "text": "A free weekend every week. What do you start?",
+      "hinglish": "Har hafte khaali weekend mile toh kya shuru karoge?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "multi",
         "options": [
@@ -228,10 +245,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the funniest thing you have seen online lately?",
-      "hinglish": "Haal hi mein online tumne sabse funny kya dekha hai?",
+      "text": "What is the funniest thing you saw on your phone this week?",
+      "hinglish": "Is hafte phone pe sabse mazedaar cheez kya dekhi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-015",
@@ -240,10 +257,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which fictional world would you like to visit for a day?",
-      "hinglish": "Kaunsi kaalpanik duniya mein tum ek din ke liye jaana chahoge?",
+      "text": "Which film world would you live in for one day?",
+      "hinglish": "Kis film ki duniya mein ek din rehna chahoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-016",
@@ -252,10 +269,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is a harmless habit of yours that other people find strange?",
-      "hinglish": "Tumhari aisi kaunsi bekhatar aadat hai jo dusre logon ko ajeeb lagti hai?",
+      "text": "What do you do that makes people say \"who does that\"?",
+      "hinglish": "Aisa kya karte ho jispe log bolte hain \"aisa kaun karta hai\"?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-017",
@@ -264,10 +281,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What was your most awkward first impression of someone?",
-      "hinglish": "Kisi ke saath tumhara sabse awkward pehla impression kaunsa tha?",
+      "text": "What did you first think of someone, and how wrong were you?",
+      "hinglish": "Kisi ke baare mein pehle kya socha tha, aur kitne galat nikle?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-018",
@@ -276,10 +293,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is something you pretended to understand but never did?",
-      "hinglish": "Aisi kaunsi cheez hai jise samajhne ka tumne natak kiya par kabhi samjhi nahi?",
+      "text": "When did you say \"yes, got it\" but got nothing?",
+      "hinglish": "Kab tumne \"haan samajh gaya\" bola par kuch nahi samjhe?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-019",
@@ -288,10 +305,31 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the longest you have gone without your phone, and what happened?",
-      "hinglish": "Tum phone ke bina ab tak sabse zyada kitni der rahe ho, aur kya hua?",
+      "text": "Your phone is gone for a full day. What do you do first?",
+      "hinglish": "Poore din phone nahi milega. Sabse pehle kya karoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Sleep",
+            "hinglish": "So jaunga"
+          },
+          {
+            "text": "Step out",
+            "hinglish": "Bahar nikal jaunga"
+          },
+          {
+            "text": "Talk to family",
+            "hinglish": "Ghar walon se baat"
+          },
+          {
+            "text": "Panic",
+            "hinglish": "Ghabra jaunga"
+          }
+        ]
+      }
     },
     {
       "id": "icebreakers-t-020",
@@ -300,10 +338,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which compliment do you still remember years later?",
-      "hinglish": "Kaunsi tareef tumhe saalon baad bhi yaad hai?",
+      "text": "Which kind words from someone do you still remember?",
+      "hinglish": "Kisi ki kaunsi pyaari baat tumhe aaj tak yaad hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-021",
@@ -312,10 +350,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is a rule you break every single time?",
-      "hinglish": "Wo kaunsa rule hai jo tum har baar todte ho?",
+      "text": "What do you promise yourself at night and forget by morning?",
+      "hinglish": "Raat ko khud se kya wada karte ho jo subah bhool jaate ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-022",
@@ -324,10 +362,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the most spontaneous thing you have ever done?",
-      "hinglish": "Tumne ab tak ka sabse spontaneous kaam kya kiya hai?",
+      "text": "What did you do suddenly with no plan and loved it?",
+      "hinglish": "Bina plan ke achanak kya kiya tha jo bahut maza aaya?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-023",
@@ -336,10 +374,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is one thing on your bucket list that scares you a little?",
-      "hinglish": "Tumhari bucket list ki ek cheez kaunsi hai jo tumhe thoda daraati hai?",
+      "text": "Which dream of yours sounds a little scary but exciting?",
+      "hinglish": "Tumhara kaunsa sapna thoda darawna par mazedaar lagta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-024",
@@ -348,10 +386,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which app do you open the most when you are bored?",
-      "hinglish": "Bore hone par tum sabse zyada kaunsa app kholte ho?",
+      "text": "You are bored. Which app do your thumbs open by themselves?",
+      "hinglish": "Bore hote hi ungliyan khud kaunsa app khol deti hain?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -381,10 +419,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What was your worst haircut or outfit phase?",
-      "hinglish": "Tumhara sabse bura haircut ya outfit wala daur kaunsa tha?",
+      "text": "Which old hairstyle or outfit did you think was very cool?",
+      "hinglish": "Kaunsa purana hairstyle ya kapda tumhe bada cool lagta tha?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-026",
@@ -393,10 +431,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is a harmless lie you told as a kid that you still remember?",
-      "hinglish": "Bachpan mein tumne ek bekhatar jhooth kaunsa bola tha jo tumhe ab bhi yaad hai?",
+      "text": "What small lie did you tell as a kid that worked perfectly?",
+      "hinglish": "Bachpan ka kaunsa chhota jhooth ekdum chal gaya tha?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-027",
@@ -405,10 +443,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "When did you last laugh until you cried?",
-      "hinglish": "Aakhri baar tum kab itna hase ki aansu aa gaye?",
+      "text": "What made you laugh so much that your stomach hurt?",
+      "hinglish": "Kis baat pe itna hase the ki pet dukhne laga tha?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-028",
@@ -417,10 +455,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is the nicest thing a stranger ever did for you?",
-      "hinglish": "Kisi ajnabi ne tumhare liye ab tak ka sabse accha kaam kya kiya hai?",
+      "text": "Which stranger's kind act do you still think about?",
+      "hinglish": "Kis anjaan insaan ki madad tumhe aaj bhi yaad aati hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-029",
@@ -429,10 +467,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Which of your habits would surprise this group the most?",
-      "hinglish": "Tumhari kaunsi aadat is group ko sabse zyada hairaan karegi?",
+      "text": "What habit of yours would surprise everyone here?",
+      "hinglish": "Tumhari kaunsi aadat yahan sabko chaunka degi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-030",
@@ -441,10 +479,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "What is a talent you have that nobody here knows about?",
-      "hinglish": "Tumhara aisa kaunsa talent hai jiske baare mein yahan kisi ko nahi pata?",
+      "text": "What can you do that nobody here would guess?",
+      "hinglish": "Aisa kya kar sakte ho jo yahan koi soch bhi nahi sakta?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-001",
@@ -453,10 +491,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell a joke and let the group rate it out of ten.",
-      "hinglish": "Ek joke sunao aur group se dus mein se number dene do.",
+      "text": "Tell your best joke. The group gives marks out of ten.",
+      "hinglish": "Apna best joke sunao. Group das mein se number dega.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-002",
@@ -465,10 +503,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Say your name the way a movie trailer announcer would.",
-      "hinglish": "Apna naam aise bolo jaise movie trailer ka announcer bolta hai.",
+      "text": "Announce your own name like a huge superstar is entering.",
+      "hinglish": "Apna naam aise bolo jaise koi bahut bada superstar aa raha hai.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-003",
@@ -477,10 +515,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do your best impression of a famous person and let the group guess who.",
-      "hinglish": "Kisi mashhoor insaan ki nakal utaaro aur group ko guess karne do.",
+      "text": "Act like a famous star. The group has to guess who.",
+      "hinglish": "Kisi famous star ki acting karo. Group pehchaane kaun hai.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-004",
@@ -489,10 +527,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Speak in a whisper until your next turn.",
-      "hinglish": "Agli baari aane tak sirf phusphusakar bolo.",
+      "text": "Whisper like you are sharing a big secret until your next turn.",
+      "hinglish": "Agli turn tak aise dheere bolo jaise koi bada raaz bata rahe ho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-005",
@@ -501,10 +539,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Describe your day using only three words.",
-      "hinglish": "Apne din ko sirf teen shabdon mein batao.",
+      "text": "Tell us your day in only three words. Then act them out.",
+      "hinglish": "Apna din sirf teen shabd mein batao. Phir unki acting karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-006",
@@ -513,10 +551,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Make up a catchy slogan for the person on your left.",
-      "hinglish": "Apni baayi taraf baithe insaan ke liye ek catchy slogan banao.",
+      "text": "Make a catchy ad line for the person who spoke last.",
+      "hinglish": "Jisne abhi bola, uske liye ek mazedaar ad line banao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-007",
@@ -525,10 +563,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Hum the tune of a famous advert and see who recognises it.",
-      "hinglish": "Kisi mashhoor advert ki dhun gungunao aur dekho kaun pehchanta hai.",
+      "text": "Hum an old TV advert tune and see who remembers it.",
+      "hinglish": "Kisi purane TV ad ki dhun gungunao. Dekho kise yaad hai.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-008",
@@ -537,10 +575,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Give everyone in the group a nickname for the rest of the game.",
-      "hinglish": "Game ke baaki hisse ke liye group ke har insaan ko ek nickname do.",
+      "text": "Give each player a sweet or silly nickname for this game.",
+      "hinglish": "Is game ke liye har player ko ek pyaara ya funny naam do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-009",
@@ -549,10 +587,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Talk like a news reporter and describe the room around you.",
-      "hinglish": "News reporter ki tarah baat karo aur apne aas-paas ke kamre ka haal batao.",
+      "text": "Report your room like a reporter standing in a big storm.",
+      "hinglish": "Apne kamre ki reporting aise karo jaise bade toofan mein khade ho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-010",
@@ -561,10 +599,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Show the group how you look when you hear very good news, without using words.",
-      "hinglish": "Bina shabdon ke group ko dikhao ki bahut acchi khabar sunkar tum kaise dikhte ho.",
+      "text": "Show us your \"exam results are good\" face and dance.",
+      "hinglish": "\"Result accha aaya\" wala chehra aur dance dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-011",
@@ -573,10 +611,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Count backwards from twenty in a funny voice without taking a breath.",
-      "hinglish": "Funny awaaz mein bina saans liye bees se ulti ginti karo.",
+      "text": "Count from ten to one like a villain, getting scarier each time.",
+      "hinglish": "Das se ek tak villain ki tarah gino, har number aur darawna.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-012",
@@ -585,10 +623,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do five jumping jacks while telling us about your favourite hobby.",
-      "hinglish": "Apne favourite hobby ke baare mein batate hue paanch jumping jacks karo.",
+      "text": "Do five jumps while telling us your happiest memory of this week.",
+      "hinglish": "Paanch baar koodte hue is hafte ki sabse khush yaad batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-013",
@@ -597,10 +635,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Make the most dramatic face you can and hold it for ten seconds.",
-      "hinglish": "Jitna dramatic chehra bana sako banao aur dus second tak waise hi rakho.",
+      "text": "Act shocked as if your favourite snack is finished forever.",
+      "hinglish": "Aise shock dikhao jaise favourite snack hamesha ke liye khatam.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-014",
@@ -609,10 +647,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Teach the group a tiny dance move in thirty seconds.",
-      "hinglish": "Tees second mein group ko ek chhota sa dance move sikhao.",
+      "text": "Teach one simple dance step and everyone tries it once.",
+      "hinglish": "Ek aasaan dance step sikhao, sab ek baar try karenge.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-015",
@@ -621,10 +659,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Say today's date using only animal sounds and gestures.",
-      "hinglish": "Aaj ki taareekh sirf jaanwaron ki awaaz aur ishaaron se batao.",
+      "text": "Say today's date using only hands and animal sounds.",
+      "hinglish": "Aaj ki date sirf haathon aur jaanwar ki awaaz se batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-016",
@@ -633,10 +671,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Sing the chorus of any song, as loudly as the room allows.",
-      "hinglish": "Kisi bhi gaane ka chorus utni zor se gaao jitna kamra allow kare.",
+      "text": "Sing four lines of any song as if on a reality show.",
+      "hinglish": "Kisi bhi gaane ki chaar line reality show ki tarah gaao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-017",
@@ -645,10 +683,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do a one-minute stand-up comedy set about your morning.",
-      "hinglish": "Apni subah par ek minute ka stand-up comedy set karo.",
+      "text": "Do a short comedy act about your morning alarm.",
+      "hinglish": "Apne subah ke alarm pe ek chhota comedy act karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-018",
@@ -657,10 +695,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Let the group pick a word, then use it in every sentence until your next turn.",
-      "hinglish": "Group se ek shabd chunwao aur agli baari aane tak har sentence mein use bolo.",
+      "text": "The group picks a word. Put it in every line until your next turn.",
+      "hinglish": "Group ek shabd chune. Agli turn tak har line mein use daalo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-019",
@@ -669,10 +707,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Tell a short story in which every sentence starts with the next letter of the alphabet.",
-      "hinglish": "Ek chhoti kahani sunao jisme har sentence alphabet ke agle akshar se shuru ho.",
+      "text": "Tell a tiny story where each line starts with A, then B, then C.",
+      "hinglish": "Chhoti kahani sunao jisme line A se, phir B se, phir C se shuru ho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-020",
@@ -681,10 +719,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Act out a movie scene and let the others guess the film.",
-      "hinglish": "Film ka ek scene act karo aur baaki logon ko film guess karne do.",
+      "text": "Act a famous film scene playing both roles yourself.",
+      "hinglish": "Ek famous film scene ke dono role khud akele karke dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-021",
@@ -693,10 +731,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Speak in an accent of the group's choice for the next three turns.",
-      "hinglish": "Agle teen turn tak group ke chune hue accent mein baat karo.",
+      "text": "The group picks an accent. Ask for directions in it.",
+      "hinglish": "Group ek accent chune. Usi mein raasta poocho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-022",
@@ -705,10 +743,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Pitch a ridiculous startup idea like you are on a business show.",
-      "hinglish": "Business show ki tarah ek bekaar startup idea pitch karo.",
+      "text": "Sell a crazy business idea to the group like on a TV show.",
+      "hinglish": "Koi ajeeb business idea TV show ki tarah group ko becho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-023",
@@ -717,10 +755,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Narrate the next two minutes of the game like a sports commentator.",
-      "hinglish": "Game ke agle do minute sports commentator ki tarah sunao.",
+      "text": "Give cricket commentary as the next player takes their turn.",
+      "hinglish": "Agle player ki turn pe cricket commentary karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-024",
@@ -729,10 +767,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Draw a portrait of the person on your right in thirty seconds and show everyone.",
-      "hinglish": "Tees second mein apni daayi taraf baithe insaan ka portrait banao aur sabko dikhao.",
+      "text": "Draw anyone here in thirty seconds. They must say thank you.",
+      "hinglish": "Tees second mein kisi ka chehra banao. Unhe thank you bolna hoga.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-025",
@@ -741,10 +779,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Do your best robot dance for ten seconds.",
-      "hinglish": "Dus second tak apna best robot dance karo.",
+      "text": "Do a robot dance while the group makes the beats.",
+      "hinglish": "Group beat de aur tum robot dance karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-026",
@@ -753,10 +791,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Give a thirty-second motivational speech to an object near you.",
-      "hinglish": "Paas rakhi kisi cheez ko tees second ka motivational speech do.",
+      "text": "Give a big motivational speech to a tired chair or bottle.",
+      "hinglish": "Kisi thaki hui kursi ya bottle ko josh wala bhashan do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-027",
@@ -765,10 +803,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Imitate another player until the group guesses who it is.",
-      "hinglish": "Kisi dusre player ki nakal utaaro jab tak group guess na kar le.",
+      "text": "Copy how someone here talks until the group guesses who.",
+      "hinglish": "Yahan kisi ke bolne ka style copy karo jab tak group pehchaane.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-028",
@@ -777,10 +815,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Balance something light on your head and tell us a fun fact without dropping it.",
-      "hinglish": "Sar par koi halki cheez balance karo aur use girane bina ek fun fact batao.",
+      "text": "Balance something light on your head and tell a fun fact.",
+      "hinglish": "Sar pe koi halki cheez rakho aur ek mazedaar fact sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-029",
@@ -789,10 +827,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Say a tongue twister of the group's choice three times fast.",
-      "hinglish": "Group ke chune hue tongue twister ko teen baar tez bolo.",
+      "text": "Say \"red lorry, yellow lorry\" five times as fast as you can.",
+      "hinglish": "\"Kachcha aam, pakka aam\" paanch baar jitna tez ho sake bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-030",
@@ -801,10 +839,10 @@
       "setting": "any",
       "audience": "all",
       "minPlayers": 2,
-      "text": "Invent a secret handshake and teach it to the group in words and gestures.",
-      "hinglish": "Ek secret handshake banao aur use group ko shabdon aur ishaaron se sikhao.",
+      "text": "Make a secret group signal and use it once before the game ends.",
+      "hinglish": "Group ka ek secret signal banao aur game khatam hone tak use karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     }
   ]
 }

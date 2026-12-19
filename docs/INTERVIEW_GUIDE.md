@@ -308,6 +308,10 @@
 
 **128. (M8j) Two players reported that everyone looked the same colour. What was wrong?** Each player got the next hue in a list of 16, 22 degrees apart, so the first four were all red to orange. The fix is an order that jumps around the wheel, so any small group is far apart, with no change to what is stored.
 
+**129. (M8k) How do you rewrite 660 prompts without breaking the game?** The words change and the identity does not. Each prompt keeps its id and bumps `rev`, so the no-repeat memory and saved rooms still work. Drafts were plain text files, one line per prompt, merged by a script that fails on a missing or unknown id, and then the same schema, word lists, near-duplicate and launch gates that run in CI checked the result.
+
+**130. (M8k) The content checker rejected good prompts. What did you change, and why not reword them?** `kiss*` matched "kissa", the everyday Hinglish word for a story, and `hug*` matched "huge". Rewording around a false alarm would have made the writing worse for good, so the two wildcards became lists of real word forms, with a test that keeps "kissa" and "huge" allowed. The other hits were reworded.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
