@@ -152,6 +152,6 @@ describe("formatBalanceReport", () => {
     for (const deck of DECK_IDS) expect(report).toContain(deck);
     expect(report).toContain("60/60");
     expect(report).toContain("20/20");
-    expect(report).toContain("total: 480 prompts");
+    expect(report).toContain("total: 600 prompts");
   });
 });

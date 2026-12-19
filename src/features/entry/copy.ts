@@ -10,6 +10,8 @@ export const DECK_BLURB: Readonly<Record<DeckId, string>> = {
   [DECK_ID.OPPOSITE_GENDER_FRIENDS]: "Playful curiosity between friends.",
   [DECK_ID.GROUP_NORMAL]: "Easy party prompts that work for a big crowd.",
   [DECK_ID.GROUP_BOLD]: "Louder and braver, for groups who like a challenge.",
+  [DECK_ID.ICEBREAKERS]: "Easy, friendly prompts for people who have just met.",
+  [DECK_ID.OFFICE_MATES]: "Work-safe laughs for teammates, on or off a call.",
 };
 
 /** Added to a deck's description only for visitors who opened the create page with the private 18+ link parameter. */

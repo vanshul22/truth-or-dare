@@ -29,6 +29,7 @@
 | M8d Game rules and one-screen game | Done: skips are an allowance per player for the whole game (`skipsPerGame`); ending the game closes the room for every device (close code 4010); 18+ options only behind a private link parameter; a game screen that never scrolls and never changes height; mobile audit 414 visits clean, axe clean, 730 tests | v0.8.3 |
 | M8e Chat and reactions | Done on its branch: memory-only chat (200 characters, last 50 messages, link and word filter, rate limits), eight emoji reactions that float up the screen, a host switch (on by default), per-player mute; 779 tests, 19 real-browser checks for chat, mobile audit and axe clean | v0.8.4 |
 | M8f Game length, passes, results | Done on its branch: the host picks 5 to 50 turns in the lobby (locked once the game starts), the game ends by itself and shows results with a Share button, passes are an allowance per player (default 1), re-spins default to 0, no text selection, pointer and sparkle cursors, Go to home on missing-room screens; 784 tests, 16 real-browser checks for results | v0.8.5 |
+| M8g More decks | Done on its branch: Icebreakers and Office mates, 9 decks and 600 prompts | v0.8.6 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -335,6 +336,14 @@
 - **Tests:** engine tests for the pass allowance and the game length, a view test for the Pass button, `e2e:results` 16/16 (picks 5 turns, plays them with two browsers, checks the turn counter, the results on both screens, Share, that the room stays open after a reload and that Play again returns to the lobby). The testkit lifts both allowances to a million unless a test sets them, so long simulations are not cut short.
 - **Not done yet (queued, in the owner's words, see the memory note):** English and Hinglish text for every prompt with a language toggle above the question (and a saved setting); answers other players can see (quick replies for some questions, free text for the rest); +50 prompts in every deck and more decks; more "embarrassing" prompts in the Bold decks inside the Indian-law ceiling; more spinners; a party sound of about 3 seconds and a graffiti-style visual; a UI/UX polish pass; easier chat and reactions; a performance check (Lighthouse 86 vs 90); a settings error that is easy to miss when a turn is in progress; **public rooms** with a "Join a random group" page beside "Join with a code" (needs a registry of open rooms, host approval and stronger moderation).
 
+### M8g Two more decks (built 2026-12-19)
+**Owner request:** "cant we increase 1 or 2 more deck? I want to show more options to users".
+
+- **Icebreakers** (easy and medium, for people who have just met) and **Office mates** (work-safe, on or off a call), 60 prompts each (30 truths, 30 dares, all audiences, nothing 18+), so the library is now **9 decks and 600 prompts**. Each deck needed one `DECK_ID`, one entry in the deck catalogue, one import in the library, one launch target (60), a cover accent, a blurb and an icon (Handshake, Briefcase); the pickers and lobby lists read the catalogue, so nothing else changed.
+- The content gates earned their keep: they rejected one prompt for containing "huge" (the contact rule matches the prefix "hug") and five prompts that were 76 to 100 percent similar to existing ones; all six were reworded.
+- Prompts are English only for now; the Hinglish pass (a `hinglish` field on every prompt and a language toggle) will cover all nine decks.
+- **Checks:** `pnpm content:launch` OK, 784 tests, `e2e:results` (plays a real game with Icebreakers) 16/16, `e2e:entry` 30/30, mobile audit (create, deck and landing scenes, 240 visits) and page accessibility audit (132 checks) clean.
+
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
 |---|---|---|
@@ -603,7 +612,7 @@ Changing these never touches game state.
 **UI:** a SettingsSheet with two tabs, **Game** (editable by the host, read-only for others) and **My preferences**.
 
 ## 8. Curated question library (with the 18+ room toggle)
-- **Launch: 480 prompts** (inside the 300–500 target). **Long-term: 1,200+.** Quality comes before volume.
+- **Launch: 480 prompts (600 with the two M8g decks)** (inside the 300–500 target). **Long-term: 1,200+.** Quality comes before volume.
 
 | Deck | Base prompts (everyone) | 18+ pool (18+ rooms only) | Total |
 |---|---|---|---|
