@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DECK_ID, PLAYER_KIND, ROOM_MODE, ROOM_STATUS, SETTINGS_PHASE, TURN_PHASE, type RoomMode } from "../../../shared/game/enums";
 import { defaultSettings } from "../../../shared/game/settings-options";
 import type { PublicPlayer, RoomSnapshot } from "../../../shared/protocol/snapshot";
-import { actionsFor, bySeat, canAddSeats, initialOf, PLAYER_ACTION, playerHue, seatsLeft, settingsPhaseOf, startBlocker } from "./viewModel";
+import { actionsFor, bySeat, canAddSeats, initialOf, isGameStart, PLAYER_ACTION, playerHue, seatsLeft, settingsPhaseOf, startBlocker } from "./viewModel";
 
 const stats = { turns: 0, truths: 0, dares: 0, done: 0, passed: 0, skipped: 0, absent: 0 };
 const player = (id: string, seat: number, extra: Partial<PublicPlayer> = {}): PublicPlayer => ({
@@ -44,6 +44,19 @@ describe("settingsPhaseOf", () => {
     const turn = { id: 1, phase: TURN_PHASE.AWAITING_SPIN, spinnerId: null, targetId: null, spin: null, promptType: null, prompt: null, skipsLeft: 2, respinsLeft: 1, promptEndsAt: null, promptLeftMs: null, timedOut: false };
     expect(settingsPhaseOf(room({ status: ROOM_STATUS.PLAYING, turn }))).toBe(SETTINGS_PHASE.AWAITING_SPIN);
     expect(settingsPhaseOf(room({ status: ROOM_STATUS.PLAYING, turn: { ...turn, phase: TURN_PHASE.PROMPT } }))).toBe(SETTINGS_PHASE.LOCKED);
+  });
+});
+
+describe("isGameStart (when the Kasam oath is shown)", () => {
+  const turn = { id: 1, phase: TURN_PHASE.AWAITING_SPIN, spinnerId: null, targetId: null, spin: null, promptType: null, prompt: null, skipsLeft: 2, respinsLeft: 1, promptEndsAt: null, promptLeftMs: null, timedOut: false };
+  it("is true only at the first turn, before anyone has spun, in a running game", () => {
+    expect(isGameStart(room({ status: ROOM_STATUS.PLAYING, turn }))).toBe(true);
+  });
+  it("is false in the lobby, later in the game and for someone who reloads mid-game", () => {
+    expect(isGameStart(room())).toBe(false);
+    expect(isGameStart(room({ status: ROOM_STATUS.PLAYING, turn: { ...turn, id: 2 } }))).toBe(false);
+    expect(isGameStart(room({ status: ROOM_STATUS.PLAYING, turn: { ...turn, phase: TURN_PHASE.SPINNING } }))).toBe(false);
+    expect(isGameStart(room({ status: ROOM_STATUS.ENDED, turn }))).toBe(false);
   });
 });
 

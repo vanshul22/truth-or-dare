@@ -91,6 +91,31 @@ async function servePhoto(stub: DurableObjectStub<RoomDO>, playerId: string): Pr
   });
 }
 
+/** Reads a request body but gives up (null) as soon as it passes `limit` bytes, so an oversized upload is never held in memory. */
+async function readCapped(request: Request, limit: number): Promise<ArrayBuffer | null> {
+  if (request.body === null) return new ArrayBuffer(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes.buffer;
+}
+
 async function receivePhoto(request: Request, stub: DurableObjectStub<RoomDO>, playerId: string, cors: Record<string, string>): Promise<Response> {
   const authorization = request.headers.get(HEADER.AUTHORIZATION) ?? "";
   const actorId = request.headers.get(HEADER.PLAYER_ID) ?? "";
@@ -101,8 +126,8 @@ async function receivePhoto(request: Request, stub: DurableObjectStub<RoomDO>, p
   if (declared > PHOTO_MAX_BYTES) {
     return json(errorBody(ERROR_CODE.INVALID_PAYLOAD, "The photo is too large."), HTTP_STATUS.PAYLOAD_TOO_LARGE, cors);
   }
-  const bytes = await request.arrayBuffer();
-  if (bytes.byteLength > PHOTO_MAX_BYTES) {
+  const bytes = await readCapped(request, PHOTO_MAX_BYTES);
+  if (bytes === null) {
     return json(errorBody(ERROR_CODE.INVALID_PAYLOAD, "The photo is too large."), HTTP_STATUS.PAYLOAD_TOO_LARGE, cors);
   }
   const result = await stub.uploadPhoto({ actorId, token: authorization.slice(HEADER_VALUE.BEARER_PREFIX.length), playerId, bytes });

@@ -56,9 +56,9 @@ function PlayerRow({ room, player, me, open, onToggle, send, onError }: RowProps
 
   return (
     <li className="grid gap-2 rounded-control border border-border bg-surface p-3">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Avatar player={player} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-32">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-semibold">
             <span data-player-name className="min-w-0 break-words">
               {player.nickname}

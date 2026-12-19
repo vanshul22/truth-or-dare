@@ -15,6 +15,10 @@ export const settingsPhaseOf = (room: RoomSnapshot): SettingsPhase => {
 export const findPlayer = (room: RoomSnapshot, playerId: string | null): PublicPlayer | null =>
   playerId === null ? null : (room.players.find((player) => player.id === playerId) ?? null);
 
+/** The oath is taken once, at the very start of a game: the first turn, before anyone has spun. */
+export const isGameStart = (room: RoomSnapshot): boolean =>
+  room.status === ROOM_STATUS.PLAYING && room.turn?.id === 1 && room.turn.phase === TURN_PHASE.AWAITING_SPIN;
+
 export const isHostPlayer = (room: RoomSnapshot, playerId: string | null): boolean => playerId !== null && room.hostId === playerId;
 
 /** The order people sit in: by seat number, which never changes while they are in the room. */
