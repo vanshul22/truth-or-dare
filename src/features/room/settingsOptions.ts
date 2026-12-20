@@ -48,6 +48,10 @@ export const SPINNER_OPTIONS = [
   { value: SPINNER.BOTTLE, label: "Bottle" },
   { value: SPINNER.PEN, label: "Pen" },
   { value: SPINNER.WHEEL, label: "Wheel" },
+  { value: SPINNER.ARROW, label: "Arrow" },
+  { value: SPINNER.ROCKET, label: "Rocket" },
+  { value: SPINNER.MIC, label: "Mic" },
+  { value: SPINNER.SPOON, label: "Spoon" },
 ] as const;
 
 export const SPIN_LENGTH_OPTIONS = [

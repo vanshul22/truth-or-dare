@@ -65,6 +65,10 @@ const SPINNER_OPTIONS = [
   { value: SPINNER.BOTTLE, label: "Bottle", icon: <Icon icon={SPINNER_ICON.bottle} /> },
   { value: SPINNER.PEN, label: "Pen", icon: <Icon icon={SPINNER_ICON.pen} /> },
   { value: SPINNER.WHEEL, label: "Wheel", icon: <Icon icon={SPINNER_ICON.wheel} /> },
+  { value: SPINNER.ARROW, label: "Arrow", icon: <Icon icon={SPINNER_ICON.arrow} /> },
+  { value: SPINNER.ROCKET, label: "Rocket", icon: <Icon icon={SPINNER_ICON.rocket} /> },
+  { value: SPINNER.MIC, label: "Mic", icon: <Icon icon={SPINNER_ICON.mic} /> },
+  { value: SPINNER.SPOON, label: "Spoon", icon: <Icon icon={SPINNER_ICON.spoon} /> },
 ] as const;
 
 const TURN_LIMIT_OPTIONS = TURN_LIMIT_CHOICES.map((value) => ({ value: String(value), label: String(value) }));

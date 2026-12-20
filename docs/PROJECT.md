@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8n extra extreme level** (1,340 prompts). Next, queued by the owner: more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
+| Current milestone | **M8o more spinners and a party tune**. Next, queued by the owner: a UI polish pass, a performance check, then public rooms with a random-group join page |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -37,6 +37,7 @@
 | M8l Easy to play | Done: pop-ups no longer cover the turn buttons and now expire, invite links go straight to the nickname, two deck cards per row on phones | v0.8.11 |
 | M8m More prompts | Done: 50 more prompts in every deck (1,160 in all, English and Hinglish), 97 with tap options | v0.8.12 |
 | M8n Extra extreme | Done: a fourth level in the three Bold decks, 18+ pools doubled to 40, 1,340 prompts in all | v0.8.13 |
+| M8o Spinners and party | Done: arrow, rocket, mic and spoon spinners; a three second party tune when a game ends; vibration when picked and at the end | v0.8.14 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -450,6 +451,15 @@
 - **Old tabs.** A page left open since before the release shows a blank chip for the new level until it is reloaded. Nothing else breaks, so the protocol version stayed at 1.
 - **Still open.** The owner's review of the new wording, especially the Hinglish and the 18+ prompts.
 
+### M8o Spinners and party (built 2026-12-21)
+**Owner request:** more spinners, and a party theme of about three seconds with graffiti when a game ends. (The graffiti came with the results card in M8h.)
+
+- **Spinners.** Arrow, rocket, mic and spoon join bottle, pen and wheel. They reuse the same colour classes, so all six themes style them without new CSS, and they all point the same way, so the result never depends on the drawing.
+- **Party tune.** `src/features/party/fanfare.ts` synthesises it with Web Audio from a table of notes: no file to download, nothing to license.
+- **When it plays.** Only when a game ends in front of you. A reload on the results stays quiet, and so does a browser that has not been tapped, because it would otherwise play the tune at a random later moment.
+- **Preferences that now work.** The Sound, Volume and Vibration switches existed but did nothing. They now control the tune and a buzz when you are picked and when the game ends.
+- **Limits.** iPhones have no vibration for web pages, and an iPhone on silent mutes the tune.
+
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
 |---|---|---|
@@ -696,7 +706,7 @@ Sizes are 16, 20, 24 and 32 px with stroke 2 (1.75 in Minimal and Classic). Icon
 | Truth/Dare | Both (player chooses) / Truth only / Dare only (**Both**) | Lobby, paused, between turns |
 | Selection | Random / Turn-wise (**Random**) | Lobby, paused, between turns |
 | Avoid same player twice | On / Off (**On**) | Lobby, paused, between turns |
-| Spinner tool | Bottle / Pen / Wheel (**Bottle**) | Lobby, paused, between turns |
+| Spinner tool | Bottle / Pen / Wheel / Arrow / Rocket / Mic / Spoon (**Bottle**) | Lobby, paused, between turns |
 | Spin length | Short 2.5 s / Normal 3.5 s / Long 4.5 s (**Normal**) | Lobby, paused, between turns |
 | Who can spin | Host only / Host + current player (**Host + current**) | Lobby, paused, between turns |
 | Skips per player (whole game) | 0/1/2/3/5/∞ (**2**) | Lobby, paused, between turns |

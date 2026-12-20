@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 import type { LucideProps } from "lucide-react";
 
 /**
- * Two icons Lucide does not have, drawn on its 24px grid with round caps and joins so they sit
+ * Icons Lucide does not have, drawn on its 24px grid with round caps and joins so they sit
  * beside it. They accept the same props and inherit `currentColor`.
  */
 function createIcon(displayName: string, paths: ReactNodeFactory) {
@@ -45,5 +45,13 @@ export const WheelIcon = createIcon("WheelIcon", () => (
     <circle cx="12" cy="13" r="8" />
     <path d="M12 5v16M4 13h16M6.3 7.3l11.4 11.4M17.7 7.3 6.3 18.7" />
     <path d="M12 1.5v3" />
+  </>
+));
+
+/** A spoon, bowl up. */
+export const SpoonIcon = createIcon("SpoonIcon", () => (
+  <>
+    <ellipse cx="12" cy="7" rx="4" ry="5" />
+    <path d="M12 12v10" />
   </>
 ));

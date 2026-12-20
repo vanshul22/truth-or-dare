@@ -18,8 +18,8 @@ import { angleToSeatIndex } from "../shared/game/spin";
 
 const PHONE = { width: 390, height: 844 };
 const REVEAL_TOLERANCE_MS = 700;
-const TOOLS = [SPINNER.BOTTLE, SPINNER.PEN, SPINNER.WHEEL];
-const TOOL_LABEL = { [SPINNER.BOTTLE]: "Bottle", [SPINNER.PEN]: "Pen", [SPINNER.WHEEL]: "Wheel" };
+const TOOLS = Object.values(SPINNER);
+const TOOL_LABEL = { [SPINNER.BOTTLE]: "Bottle", [SPINNER.PEN]: "Pen", [SPINNER.WHEEL]: "Wheel", [SPINNER.ARROW]: "Arrow", [SPINNER.ROCKET]: "Rocket", [SPINNER.MIC]: "Mic", [SPINNER.SPOON]: "Spoon" };
 const SPINNER_ATTR = { STATE: "data-spin-state", ANGLE: "data-spinner-angle", TOOL: "data-spinner-tool" };
 const STATE = { IDLE: "idle", SPINNING: "spinning", SETTLED: "settled" };
 

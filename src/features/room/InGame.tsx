@@ -17,6 +17,7 @@ import { SettingsSheet } from "./SettingsSheet";
 import { ChatControls, type ChatProps } from "./ChatControls";
 import { LeaveButton } from "./Lobby";
 import { PICKER_PLACEMENT } from "./Reactions";
+import { usePartyMoments } from "../party/usePartyMoments";
 import { SpinnerStage } from "../spinner/SpinnerStage";
 import { TurnPanel } from "../turn/TurnPanel";
 import { isHostPlayer } from "./viewModel";
@@ -44,6 +45,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
   const [error, setError] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const isHost = isHostPlayer(room, me);
+  const { onPicked } = usePartyMoments(room.status, me);
   const turn = room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED ? room.turn : null;
 
   async function run(command: CommandInput) {
@@ -77,7 +79,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
       ) : (
         <>
           <section aria-label="Spinner" className="game-stage flex flex-col">
-            <SpinnerStage players={room.players} turn={turn} tool={room.settings.spinner} clockOffsetMs={clockOffsetMs} motion={prefs.motion} />
+            <SpinnerStage players={room.players} turn={turn} tool={room.settings.spinner} clockOffsetMs={clockOffsetMs} motion={prefs.motion} onPicked={onPicked} />
           </section>
           <section aria-label="Your turn" className="game-turn">
             <TurnPanel room={room} me={me} send={send} onError={setError} clockOffsetMs={clockOffsetMs} />
