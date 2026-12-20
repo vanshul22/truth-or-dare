@@ -30,6 +30,7 @@ export const DIFFICULTY_LABEL: Readonly<Record<(typeof DIFFICULTY)[keyof typeof 
   [DIFFICULTY.MEDIUM]: "Medium",
   [DIFFICULTY.HARD]: "Hard",
   [DIFFICULTY.EXTREME]: "Extreme",
+  [DIFFICULTY.EXTRA_EXTREME]: "Extra extreme",
 };
 
 export const PROMPT_TYPE_OPTIONS = [

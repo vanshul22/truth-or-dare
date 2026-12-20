@@ -52,7 +52,7 @@ export type PromptLanguage = ValueOf<typeof PROMPT_LANGUAGE>;
 export const PROMPT_AUDIENCE = { ALL: "all", ADULT: "adult" } as const;
 export type PromptAudience = ValueOf<typeof PROMPT_AUDIENCE>;
 
-export const DIFFICULTY = { EASY: "easy", MEDIUM: "medium", HARD: "hard", EXTREME: "extreme" } as const;
+export const DIFFICULTY = { EASY: "easy", MEDIUM: "medium", HARD: "hard", EXTREME: "extreme", EXTRA_EXTREME: "extra-extreme" } as const;
 export type Difficulty = ValueOf<typeof DIFFICULTY>;
 export const DIFFICULTIES = Object.values(DIFFICULTY);
 

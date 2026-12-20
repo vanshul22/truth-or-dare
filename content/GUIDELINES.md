@@ -33,10 +33,10 @@ Write what a funny friend would say out loud.
 3. **Nothing that exposes private data.** No passwords, codes, bank details, home addresses or live location. Contacting someone who is not in the game is allowed only if harmless (for example singing happy birthday), never deceptive or upsetting.
 4. **No minors, no hate, no humiliation of a protected group.** Reviewers reject anything that punches down. Slurs are never added to the blocklist as examples; they are caught in review.
 5. **Physical contact is in-person only.** Anything touching, hugging, kissing, feeding, lifting or carrying must be `in-person` and, in all-ages decks, mild.
-6. **18+ means bold: frank and sexual, between consenting adults, but not pornographic.** Everyone in an 18+ room has confirmed they are adults and chose to play it. In the 18+ pool, sex, fantasies, positions, turn-ons, hookups, bedroom preferences, dirty talk, innuendo and steamy dares are all fair game, and the harder the level the franker the wording (medium: flirty with a sexual edge, hard: openly sexual, extreme: explicit talk). Not allowed: pornographic or anatomical descriptions, anything coercive or non-consensual, minors, anything about a named real person, and anything dangerous. Every prompt can still be passed with no penalty. Contact dares and anything involving clothing are `in-person`. Couples Bold may assume an established couple; the 18+ pools of the friend decks stay playful and group-friendly.
+6. **18+ means bold: frank and sexual, between consenting adults, but not pornographic.** Everyone in an 18+ room has confirmed they are adults and chose to play it. In the 18+ pool, sex, fantasies, positions, turn-ons, hookups, bedroom preferences, dirty talk, innuendo and steamy dares are all fair game, and the harder the level the franker the wording (medium: flirty with a sexual edge, hard: openly sexual, extreme: explicit talk, extra extreme: the most embarrassing confessions and performances). Extra extreme goes further in cringe, not in description: it has the same limits as every level, with no wording about the sex act or orgasm itself, and no nudity on a call. Not allowed: pornographic or anatomical descriptions, anything coercive or non-consensual, minors, anything about a named real person, and anything dangerous. Every prompt can still be passed with no penalty. Contact dares and anything involving clothing are `in-person`. Couples Bold may assume an established couple; the 18+ pools of the friend decks stay playful and group-friendly.
 7. **No names.** Prompts address "you", "your partner", "the person on your left", never a specific player.
 8. **Truths invite a story**, not a yes/no. **Dares are doable in one minute** with what is in the room, and have a clear end.
-9. **Difficulty is about social risk, not danger.** Easy is safe with strangers, medium with acquaintances, hard with close friends, extreme with people who already trust each other.
+9. **Difficulty is about social risk, not danger.** Easy is safe with strangers, medium with acquaintances, hard with close friends, extreme with people who already trust each other, extra extreme (Bold decks only) with people who can laugh at anything together.
 10. **Two wordings, one prompt.** Every prompt has an English and a Hinglish line; a player reads whichever they chose, so both must pass every rule above. Review them side by side.
 11. **No near-duplicates.** Rewording a prompt keeps it the same prompt: the check fails at 75% character-trigram similarity between two prompts of the same type, across all decks.
 
@@ -45,8 +45,8 @@ Schema, unique ids, id prefix, difficulty belongs to the deck, audience placemen
 (`content/blocklist.json`, `banned`), adult wording only in `adult` prompts (`adultOnly`), physical wording only
 in `in-person` prompts (`contact`), dares are not questions, no near-duplicates.
 
-`pnpm content:launch` adds the launch gates: the volume targets (110 per deck, 20 in each 18+ pool, 110 for
-Couples Bold), a truth/dare split no more lopsided than 60/40, at least 4 prompts per difficulty and type, and
+`pnpm content:launch` adds the launch gates: the volume targets (110 per deck, 150 for Friends Bold and Group Bold,
+150 for Couples Bold, 40 in each 18+ pool), a truth/dare split no more lopsided than 60/40, at least 4 prompts per difficulty and type, and
 no coverage holes (every room mode and difficulty can always draw a prompt). It runs in `pnpm verify` and CI.
 
 ## Adding a term to the blocklist

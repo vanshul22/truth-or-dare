@@ -1486,6 +1486,528 @@
       "hinglish": "Partner door ho toh tum kya kya miss karte ho, khul ke batao.",
       "tags": [],
       "rev": 1
+    },
+    {
+      "id": "couples-bold-t-057",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What have you pretended to enjoy just to make your partner happy?",
+      "hinglish": "Partner ko khush rakhne ke liye kis cheez ko enjoy karne ka naatak kiya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-058",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is the most embarrassing thing that happened to you two in bed?",
+      "hinglish": "Tum dono ke saath bed mein sabse sharmnaak kya hua hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-059",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which move of your partner makes you laugh instead of melt?",
+      "hinglish": "Partner ki kis move par pighalne ke bajaye hansi aati hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-060",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "When did you two almost get caught, and whose fault was it?",
+      "hinglish": "Tum dono kab pakde jaate jaate bache, aur galti kiski thi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-061",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which fantasy are you scared your partner would laugh at?",
+      "hinglish": "Kis fantasy par tumhe darr hai ki partner hans dega?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-062",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What do you secretly do to get ready before a night together?",
+      "hinglish": "Saath wali raat se pehle chupke se kya tayyari karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-063",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which habit of your partner kills the mood every single time?",
+      "hinglish": "Partner ki kaunsi aadat har baar mood ka kachra kar deti hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-064",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "After sex, who is usually the first one asleep?",
+      "hinglish": "Sex ke baad aam taur par sabse pehle kaun so jaata hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Me",
+            "hinglish": "Main"
+          },
+          {
+            "text": "My partner",
+            "hinglish": "Mera partner"
+          },
+          {
+            "text": "Both of us",
+            "hinglish": "Hum dono"
+          },
+          {
+            "text": "Nobody sleeps",
+            "hinglish": "Koi nahi sota"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-bold-t-065",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What did you say in bed once that still makes you cringe?",
+      "hinglish": "Bed mein kabhi kya bol diya jo yaad karke aaj bhi sharm aati hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-066",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What tiny thing has ruined a very hot night for you two?",
+      "hinglish": "Kis chhoti si cheez ne tum dono ki garam raat kharab ki hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-067",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "How did you honestly feel the morning after your first night?",
+      "hinglish": "Pehli raat ke agle din tumhe sach mein kaisa laga tha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-068",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which outfit of your partner do you secretly find the hottest?",
+      "hinglish": "Partner ka kaunsa outfit tumhe chupke se sabse hot lagta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-069",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What did you imagine about your partner before anything happened?",
+      "hinglish": "Kuch hone se pehle partner ke baare mein kya kya socha tha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-070",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "If your love life needed a warning label, what would it say?",
+      "hinglish": "Tumhari love life par warning label hota toh kya likha hota?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-071",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which spot at home feels awkward now because of you two?",
+      "hinglish": "Ghar ki kaunsi jagah ab tum dono ki wajah se awkward lagti hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-072",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What bold thing do you want to try but blush to say?",
+      "hinglish": "Kaunsi bold cheez try karni hai jiska naam lene mein sharm aati hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-073",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "How would you score your partner's dirty talk out of ten, and why?",
+      "hinglish": "Partner ke dirty talk ko das mein se kitne doge, aur kyun?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-074",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which detail of your sex life did you leak to a friend?",
+      "hinglish": "Apni sex life ki kaunsi baat tumne dost ko bata di hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-075",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is your go to excuse when you are not in the mood?",
+      "hinglish": "Mood na ho toh tumhara pakka bahana kya hota hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "So tired",
+            "hinglish": "Bahut thakaan"
+          },
+          {
+            "text": "Headache",
+            "hinglish": "Sar dard"
+          },
+          {
+            "text": "Early morning",
+            "hinglish": "Subah jaldi hai"
+          },
+          {
+            "text": "I have none",
+            "hinglish": "Koi bahana nahi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-bold-t-076",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What shameless signal tells your partner you want some action?",
+      "hinglish": "Aaj mood hai, yeh batane ka tumhara besharam signal kya hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-055",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Copy your partner's in the mood signal. Let them rate your acting.",
+      "hinglish": "Partner ka mood wala signal copy karo, woh acting ko rate kare.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-056",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Replay your first awkward night together as a comedy scene.",
+      "hinglish": "Apni pehli awkward raat ko comedy scene banakar dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-057",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Give your partner a loud five star review of last time.",
+      "hinglish": "Pichhli baar ke liye partner ko zor se five star review do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-058",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Beg your partner for attention like a very filmy lover.",
+      "hinglish": "Ekdum filmy aashiq ban ke partner se attention ki bheekh maango.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-059",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Confess your most embarrassing fantasy in a cartoon voice.",
+      "hinglish": "Apni sabse sharmnaak fantasy cartoon wali awaaz mein batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-060",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Seduce your partner using only very bad film dialogues.",
+      "hinglish": "Sirf ghatiya filmy dialogues se partner ko seduce karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-061",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Let your partner give you a naughty name. Use it all game.",
+      "hinglish": "Partner tumhe ek naughty naam de, poore game wahi use karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-062",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Take off one sock as if it were the sexiest show on earth.",
+      "hinglish": "Ek moza aise utaaro jaise duniya ka sabse sexy show ho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-063",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Show your face when you want your partner and they are busy.",
+      "hinglish": "Partner busy ho aur tumhara mann ho, tab wali shakal dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-064",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Close your eyes while your partner teases you for twenty seconds.",
+      "hinglish": "Aankhein band karo aur partner bees second tumhe tease kare.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-065",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Give your partner the most awkward kiss you can, on purpose.",
+      "hinglish": "Jaan boojh ke partner ko sabse awkward wali kiss do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-066",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Feed your partner something sweet in your most seductive way.",
+      "hinglish": "Partner ko kuch meetha sabse seductive andaaz mein khilao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-067",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Report your last night alone together as breaking news.",
+      "hinglish": "Pichhli baar akele mein kya hua, breaking news ki tarah sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-068",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Whisper something so bold that your partner has to look away.",
+      "hinglish": "Kuch itna bold phusphusao ki partner ko nazar hatani pade.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-069",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Act a doorbell ringing at the worst possible moment for you two.",
+      "hinglish": "Sabse galat waqt par doorbell bajne wala scene act karke dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-070",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Describe your partner's bedroom style using only food names.",
+      "hinglish": "Partner ka bedroom style sirf khaane ke naam lekar batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-071",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Make your silliest sexy sound and let your partner score it.",
+      "hinglish": "Apni sabse ajeeb sexy awaaz nikaalo aur partner number de.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-072",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Interview for the job of your partner's lover, all over again.",
+      "hinglish": "Partner ke lover ki job ke liye dobara interview do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-073",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Sit close and say your naughtiest line with a straight face.",
+      "hinglish": "Paas baith ke bina hanse apni sabse naughty line bolo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-074",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Hug your partner from behind and whisper your plan for tonight.",
+      "hinglish": "Partner ko peeche se hug karo aur kaan mein raat ka plan batao.",
+      "tags": [],
+      "rev": 1
     }
   ]
 }

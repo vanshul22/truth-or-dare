@@ -31,7 +31,7 @@ describe("the authored library", () => {
 
   it("meets the launch targets: volume, truth/dare balance, no thin cells, no coverage holes", () => {
     expect(checkLaunchReadiness(loadLibrary())).toEqual([]);
-    expect(loadLibrary()).toHaveLength(1160);
+    expect(loadLibrary()).toHaveLength(1340);
   });
 
   it("loads into engine prompts with the deck filled in and no editorial fields", () => {

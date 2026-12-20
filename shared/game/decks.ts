@@ -12,7 +12,7 @@ export type DeckInfo = {
   difficulties: readonly Difficulty[];
 };
 
-const { EASY, MEDIUM, HARD, EXTREME } = DIFFICULTY;
+const { EASY, MEDIUM, HARD, EXTREME, EXTRA_EXTREME } = DIFFICULTY;
 
 export const DECKS: Readonly<Record<DeckId, DeckInfo>> = {
   [DECK_ID.GETTING_TO_KNOW]: {
@@ -48,7 +48,7 @@ export const DECKS: Readonly<Record<DeckId, DeckInfo>> = {
     label: "Friends (Bold)",
     adultOnly: false,
     hasAdultPool: true,
-    difficulties: [MEDIUM, HARD, EXTREME],
+    difficulties: [MEDIUM, HARD, EXTREME, EXTRA_EXTREME],
   },
   [DECK_ID.COUPLES_LOVE]: {
     id: DECK_ID.COUPLES_LOVE,
@@ -62,7 +62,7 @@ export const DECKS: Readonly<Record<DeckId, DeckInfo>> = {
     label: "Couples (Bold)",
     adultOnly: true,
     hasAdultPool: false,
-    difficulties: [MEDIUM, HARD, EXTREME],
+    difficulties: [MEDIUM, HARD, EXTREME, EXTRA_EXTREME],
   },
   [DECK_ID.OPPOSITE_GENDER_FRIENDS]: {
     id: DECK_ID.OPPOSITE_GENDER_FRIENDS,
@@ -83,7 +83,7 @@ export const DECKS: Readonly<Record<DeckId, DeckInfo>> = {
     label: "Group (Bold)",
     adultOnly: false,
     hasAdultPool: true,
-    difficulties: [MEDIUM, HARD, EXTREME],
+    difficulties: [MEDIUM, HARD, EXTREME, EXTRA_EXTREME],
   },
 };
 

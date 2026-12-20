@@ -1666,6 +1666,789 @@
       "hinglish": "Apni search history ko jasoosi kahani banake sunao, sab manghadant.",
       "tags": [],
       "rev": 1
+    },
+    {
+      "id": "friends-bold-t-067",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the most embarrassing thing you do when you are alone?",
+      "hinglish": "Akele mein tumhari sabse sharmnaak harkat kya hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-068",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which photo of yourself would you pay to delete from the world?",
+      "hinglish": "Apni kaunsi photo duniya se hatane ke liye paise de doge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-069",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the worst thing your parents ever caught you doing?",
+      "hinglish": "Mummy Papa ne tumhe sabse buri kaunsi harkat karte pakda hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-070",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which noise from you has broken a very silent room?",
+      "hinglish": "Ekdum shaant kamre mein tumhari kaunsi awaaz gunji hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "A burp",
+            "hinglish": "Dakaar"
+          },
+          {
+            "text": "A growling stomach",
+            "hinglish": "Pet ki gudgud"
+          },
+          {
+            "text": "A snort laugh",
+            "hinglish": "Naak wali hansi"
+          },
+          {
+            "text": "A voice crack",
+            "hinglish": "Awaaz ka phatna"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-bold-t-071",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the most desperate thing you did to get a reply?",
+      "hinglish": "Ek reply paane ke liye tumne sabse desperate kaam kya kiya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-072",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Who here have you secretly judged the hardest, and for what?",
+      "hinglish": "Yahan kisko tumne chupke se sabse zyada judge kiya, aur kis baat pe?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-073",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the grossest thing you did and then acted normal?",
+      "hinglish": "Sabse ghinona kaam kya kiya aur phir normal ban gaye?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-074",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which lie did you run so long that you started believing it?",
+      "hinglish": "Kaunsa jhooth itna lamba chalaya ki khud hi sach maan baithe?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-075",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "How many days in a row have you worn the same jeans?",
+      "hinglish": "Ek hi jeans lagataar kitne din pehni hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Up to 3",
+            "hinglish": "3 din tak"
+          },
+          {
+            "text": "4 to 10",
+            "hinglish": "4 se 10"
+          },
+          {
+            "text": "More than 10",
+            "hinglish": "10 se zyada"
+          },
+          {
+            "text": "I lost count",
+            "hinglish": "Ginti bhool gaye"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-bold-t-076",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did you wave back at someone who was waving at another?",
+      "hinglish": "Kab tumne kisi aur ke liye kiye gaye wave ka jawab de diya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-077",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which voice note of yours would make you vanish if played here?",
+      "hinglish": "Tumhara kaunsa voice note yahan baj jaye toh gayab hona chahoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-078",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is your most shameful food habit that nobody has seen?",
+      "hinglish": "Khaane ki kaunsi sharmnaak aadat hai jo kisi ne nahi dekhi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-079",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Whose profile do you open again and again but never admit?",
+      "hinglish": "Kiski profile baar baar kholte ho par kabhi maante nahi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-080",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which childhood thing do you still need before you can sleep?",
+      "hinglish": "Sone ke liye abhi bhi kaunsi bachpan wali cheez chahiye?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-081",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did you cry to get your way, and did it work?",
+      "hinglish": "Apni baat manwane ke liye kab roye, aur kaam bana kya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-082",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which app's screen time would shame you the most here?",
+      "hinglish": "Kis app ka screen time yahan dikhane mein sabse zyada sharm aayegi?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Reels",
+            "hinglish": "Reels"
+          },
+          {
+            "text": "Chats",
+            "hinglish": "Chat"
+          },
+          {
+            "text": "Games",
+            "hinglish": "Game"
+          },
+          {
+            "text": "Shopping",
+            "hinglish": "Shopping"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-bold-t-083",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did you pretend to understand until it got you in trouble?",
+      "hinglish": "Kya samajhne ka naatak kiya jab tak musibat mein nahi phas gaye?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-084",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which pet name from home would destroy your image here?",
+      "hinglish": "Ghar ka kaunsa naam yahan tumhari image barbaad kar dega?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-085",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the most stingy thing you have done to save money?",
+      "hinglish": "Paise bachane ke liye tumne sabse kanjoos kaam kya kiya hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-086",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Who here could blackmail you best, and with which story?",
+      "hinglish": "Yahan tumhe sabse badhiya blackmail kaun karega, kis kisse se?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-065",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Read your last sent message like an emotional news reader.",
+      "hinglish": "Apna aakhri bheja message emotional news reader ban ke padho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-066",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show the oldest selfie on your phone and defend the pose.",
+      "hinglish": "Phone ki sabse purani selfie dikhao aur us pose ki safai do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-067",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Sing a love song to your own front camera with full feeling.",
+      "hinglish": "Apne front camera ke liye poore dil se love song gao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-068",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Do your just woke up face, then your photo face. Get both rated.",
+      "hinglish": "Pehle subah wali shakal banao, phir photo wali, aur rating lo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-069",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Beg the group for forgiveness like a villain in the last scene.",
+      "hinglish": "Film ke aakhri scene wale villain ki tarah group se maafi maango.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-070",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Your phone is at one percent. Sob about it until we believe you.",
+      "hinglish": "Phone mein bas ek percent hai. Itna roo ki sabko yakeen ho jaaye.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-071",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do a slow motion hero entry and announce your worst habit.",
+      "hinglish": "Slow motion hero entry maaro aur apni sabse buri aadat batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-072",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "The group names your new reel. Act it out with full cringe.",
+      "hinglish": "Group tumhari nayi reel ka naam rakhe, tum poore cringe se karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-073",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Talk in a baby voice until your next turn comes.",
+      "hinglish": "Agli baari aane tak chhote bachche ki awaaz mein baat karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-074",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Hold a press conference about your most embarrassing rumour.",
+      "hinglish": "Apni sabse sharmnaak afwaah par press conference karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-075",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Walk the ramp while the group does live fashion commentary.",
+      "hinglish": "Ramp walk karo aur group live fashion commentary kare.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-076",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Say \"I am very cute\" in five moods. The group picks the best.",
+      "hinglish": "\"Main bahut cute hoon\" paanch mood mein bolo, group best chune.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-077",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Show the fourth photo in your gallery and tell its full story.",
+      "hinglish": "Gallery ki chauthi photo dikhao aur uski poori kahani sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-078",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Make a proud advertisement to sell your old socks.",
+      "hinglish": "Apne purane moze bechne ka ad poore garv se banao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-079",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Snore like your loudest relative for fifteen seconds.",
+      "hinglish": "Sabse zor wale rishtedaar jaise pandrah second kharrate maaro.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-080",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Propose to a water bottle and take its rejection very badly.",
+      "hinglish": "Paani ki bottle ko propose karo aur rejection par bura haal karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-081",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Gossip about yourself like a nosy aunty at a wedding.",
+      "hinglish": "Shaadi wali aunty ban ke khud ki hi chugli karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-082",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Laugh like a film villain until someone else cracks up.",
+      "hinglish": "Villain wali hansi tab tak hanso jab tak koi aur na hans de.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-083",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Perform your bathroom singing at full volume for twenty seconds.",
+      "hinglish": "Bathroom wali singing full volume mein bees second sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-084",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "The group writes your shaadi biodata. Read it with a straight face.",
+      "hinglish": "Group tumhara shaadi biodata banaye, tum bina hanse padho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-087",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Who nearly walked in on you, and what story did you invent?",
+      "hinglish": "Tumhe lagbhag kisne pakad liya tha, aur tumne kya kahani banayi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-088",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is the most awkward thing you have said during a makeout?",
+      "hinglish": "Makeout ke beech tumne sabse ajeeb baat kya boli hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-089",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which hookup would you erase from history, and why? No names.",
+      "hinglish": "Kaunsa hookup history se mitaana chahoge, aur kyun? Naam mat lena.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-090",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which spicy message did you once send to the wrong person?",
+      "hinglish": "Kaunsa garam message kabhi galat insaan ko chala gaya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-091",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Where were you caught getting cosy, and who caught you?",
+      "hinglish": "Romance karte hue kahan pakde gaye, aur kisne pakda?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-092",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which sound or face do you make in bed that you are shy about?",
+      "hinglish": "Bed mein apni kis awaaz ya shakal par tumhe sharm aati hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-093",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "How did your worst attempt at being seductive end?",
+      "hinglish": "Seductive banne ki tumhari sabse kharab koshish ka kya anjaam hua?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-094",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is the silliest thing that has ever killed the mood for you?",
+      "hinglish": "Sabse bewakoof cheez kya thi jisne tumhara mood khatam kiya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-095",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which celebrity fantasy would your friends never let you forget?",
+      "hinglish": "Kis celebrity wali fantasy par dost tumhe kabhi nahi chhodenge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-t-096",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What did you search about sex that you hope nobody ever sees?",
+      "hinglish": "Sex ke baare mein kya search kiya jo koi na dekhe toh achha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-085",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Act the panic when parents walk in on a steamy video call.",
+      "hinglish": "Garam video call ke beech Mummy Papa aa jayein, woh panic dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-086",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Give a sports replay of your most awkward makeout, no names.",
+      "hinglish": "Sabse ajeeb makeout ka sports replay sunao, naam ke bina.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-087",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Read your most shameless flirty line like the evening news.",
+      "hinglish": "Apni sabse besharam flirty line shaam ki news ki tarah padho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-088",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 3,
+      "text": "Do your sexiest walk and let the group score it out of ten.",
+      "hinglish": "Apni sabse sexy chaal dikhao aur group das mein se number de.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-089",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Give the camera your most seductive look for ten seconds.",
+      "hinglish": "Camera ko das second tak apna sabse seductive look do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-090",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Name your love life as a web series and voice its trailer.",
+      "hinglish": "Apni love life ki web series ka naam rakho aur trailer sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-091",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Read a vegetable shopping list in your most seductive voice.",
+      "hinglish": "Sabzi ki list apni sabse seductive awaaz mein padho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-092",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Cry on live television and apologise for your strangest turn on.",
+      "hinglish": "TV par rote hue apne sabse ajeeb turn on ke liye maafi maango.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-093",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Act how you look after a great night, then after a terrible one.",
+      "hinglish": "Zabardast raat ke baad aur bekaar raat ke baad wala haal dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-bold-d-094",
+      "type": "dare",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 3,
+      "text": "The group picks your bedroom nickname. Answer to it all game.",
+      "hinglish": "Group tumhara bedroom nickname rakhe, poore game usi par jawab do.",
+      "tags": [],
+      "rev": 1
     }
   ]
 }

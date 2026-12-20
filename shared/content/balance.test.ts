@@ -153,7 +153,7 @@ describe("formatBalanceReport", () => {
     const report = formatBalanceReport(launchLibrary());
     for (const deck of DECK_IDS) expect(report).toContain(deck);
     expect(report).toContain("110/110");
-    expect(report).toContain("20/20");
-    expect(report).toContain("total: 1160 prompts");
+    expect(report).toContain("40/40");
+    expect(report).toContain("total: 1340 prompts");
   });
 });
