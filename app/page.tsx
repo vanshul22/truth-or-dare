@@ -86,7 +86,7 @@ export default function HomePage() {
           </h2>
           <p className="text-muted">From easy icebreakers to dares you&apos;ll talk about for weeks.</p>
         </div>
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {DECK_IDS.filter((deck) => !DECKS[deck].adultOnly).map((deck) => (
             <li key={deck} className="grid content-start gap-2">
               <DeckCover deck={deck} />

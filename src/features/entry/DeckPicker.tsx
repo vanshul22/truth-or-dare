@@ -19,7 +19,7 @@ export function DeckPicker({ selected, isAdult, adultAccess, onSelect }: Props) 
   return (
     <fieldset>
       <legend className="sr-only">Deck</legend>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {DECK_IDS.filter((deck) => adultAccess || !DECKS[deck].adultOnly).map((deck) => {
           const locked = DECKS[deck].adultOnly && !isAdult;
           return (

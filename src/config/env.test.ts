@@ -22,6 +22,11 @@ describe("parseEnv", () => {
     ).toThrow(/valid http\(s\) URL/);
   });
 
+  it("rejects text that is not a URL at all", () => {
+    expect(() => parseEnv({ NEXT_PUBLIC_REALTIME_URL: "not a url", NEXT_PUBLIC_SITE_URL: "https://example.com" }, "production")).toThrow(/valid http\(s\) URL/);
+    expect(() => parseEnv({ NEXT_PUBLIC_REALTIME_URL: "https://", NEXT_PUBLIC_SITE_URL: "https://example.com" }, "production")).toThrow(/valid http\(s\) URL/);
+  });
+
   it("accepts a complete configuration and trims trailing slashes", () => {
     const env = parseEnv(
       {

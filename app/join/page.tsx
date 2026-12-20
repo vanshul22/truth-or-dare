@@ -12,9 +12,16 @@ export const metadata: Metadata = {
 export default function JoinPage() {
   return (
     <main className="px-4 py-6 sm:py-10">
-      <Suspense fallback={null}>
-        <JoinFlow />
-      </Suspense>
+      <div className="mx-auto grid w-full max-w-xl gap-6">
+        {/* Outside the Suspense boundary on purpose: the query string makes JoinFlow client-only, and a heading inside it would paint only after the script ran. */}
+        <div className="grid gap-1">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Join a room</h1>
+          <p className="text-muted">Enter the 6-character code from the host, or open the link they shared. Then pick a nickname.</p>
+        </div>
+        <Suspense fallback={null}>
+          <JoinFlow />
+        </Suspense>
+      </div>
     </main>
   );
 }
