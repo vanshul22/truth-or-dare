@@ -324,6 +324,12 @@
 
 **136. (M8n) Did the new level need a protocol version bump?** No. An old tab does not reject an unknown level, it only has no label for it until it reloads. A version bump would have thrown every open game out to fix a blank chip.
 
+**137. (M8o) How do you play a party tune without shipping an audio file?** Web Audio: each note is an oscillator with a volume envelope, scheduled on the audio clock from a small table. It costs no download and there is no licence to track. The tests check its length, that it follows the volume setting and that overlapping notes never add up loud enough to distort.
+
+**138. (M8o) Browsers block sound until the user interacts. What did you do?** The room page creates and resumes the audio context on the first tap. At the end of a game the code resumes it again, and plays only if it is really running. Scheduling into a suspended context would be worse than silence, because the tune would start later at the next tap.
+
+**139. (M8o) What broke when you added a spinner called spoon?** One test: it used "spoon" as its example of an invalid value. A good example of an invalid value is one nobody will ever add.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

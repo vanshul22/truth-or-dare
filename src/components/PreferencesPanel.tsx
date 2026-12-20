@@ -80,9 +80,9 @@ export function PreferencesPanel() {
       <Segmented<TextSize> label="Text size" value={prefs.textSize} options={TEXT_OPTIONS} onChange={(textSize) => setPrefs({ textSize })} />
 
       <div className="grid gap-1">
-        <Toggle label="Sound" checked={prefs.sound} onChange={(sound) => setPrefs({ sound })} icon={<Icon icon={prefs.sound ? ICON.SOUND_ON : ICON.SOUND_OFF} />} />
+        <Toggle label="Sound" description="A short party tune when a game ends" checked={prefs.sound} onChange={(sound) => setPrefs({ sound })} icon={<Icon icon={prefs.sound ? ICON.SOUND_ON : ICON.SOUND_OFF} />} />
         <Slider label="Volume" value={prefs.volume} min={VOLUME_MIN} max={VOLUME_MAX} disabled={!prefs.sound} onChange={(volume) => setPrefs({ volume })} />
-        <Toggle label="Vibration" description="Where your device supports it" checked={prefs.haptics} onChange={(haptics) => setPrefs({ haptics })} icon={<Icon icon={ICON.HAPTICS} />} />
+        <Toggle label="Vibration" description="When you are picked and when a game ends, on phones that allow it" checked={prefs.haptics} onChange={(haptics) => setPrefs({ haptics })} icon={<Icon icon={ICON.HAPTICS} />} />
         <Toggle label="Remember my last game setup" description="Pre-fills the next room you create" checked={prefs.rememberSetup} onChange={(rememberSetup) => setPrefs({ rememberSetup })} />
       </div>
 

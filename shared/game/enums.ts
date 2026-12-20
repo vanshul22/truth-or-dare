@@ -71,7 +71,7 @@ export const DECK_ID = {
 export type DeckId = ValueOf<typeof DECK_ID>;
 export const DECK_IDS = Object.values(DECK_ID);
 
-export const SPINNER = { BOTTLE: "bottle", PEN: "pen", WHEEL: "wheel" } as const;
+export const SPINNER = { BOTTLE: "bottle", PEN: "pen", WHEEL: "wheel", ARROW: "arrow", ROCKET: "rocket", MIC: "mic", SPOON: "spoon" } as const;
 export type Spinner = ValueOf<typeof SPINNER>;
 
 export const SPIN_LENGTH = { SHORT: "short", NORMAL: "normal", LONG: "long" } as const;

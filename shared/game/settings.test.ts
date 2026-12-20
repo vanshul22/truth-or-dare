@@ -51,7 +51,7 @@ describe("defaults", () => {
 describe("schema", () => {
   it("rejects unknown keys, bad enums and out-of-range numbers", () => {
     expect(roomSettingsSchema.safeParse({ ...defaultSettings(), extra: 1 }).success).toBe(false);
-    expect(settingsPatchSchema.safeParse({ spinner: "spoon" }).success).toBe(false);
+    expect(settingsPatchSchema.safeParse({ spinner: "fork" }).success).toBe(false);
     expect(settingsPatchSchema.safeParse({ maxPlayers: 17 }).success).toBe(false);
     expect(settingsPatchSchema.safeParse({ maxPlayers: 1 }).success).toBe(false);
     expect(settingsPatchSchema.safeParse({ respinsPerTurn: 4 }).success).toBe(false);

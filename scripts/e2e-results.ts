@@ -11,6 +11,9 @@
 import { chromium, type Page } from "playwright-core";
 import { answerTruth, appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinAndRead, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
+import { FANFARE } from "../src/features/party/fanfare";
+import { BUZZ } from "../src/features/party/usePartyMoments";
+import { PREFS_STORAGE_KEY } from "../src/theme/constants";
 
 const PHONE = { width: 390, height: 844 };
 const HOST = "Riya";
@@ -20,6 +23,24 @@ const FIRST_PLACE = "Place 1";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 const exactButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+/** Counts the tones a page starts and the buzzes it asks for, so a test can hear the party without ears. */
+async function listen(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const heard = { tones: 0, buzzes: [] as string[] };
+    Object.assign(globalThis, { heard });
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (this: OscillatorNode, when?: number) {
+      heard.tones += 1;
+      start.call(this, when);
+    };
+    navigator.vibrate = (pattern) => {
+      heard.buzzes.push(String(pattern));
+      return true;
+    };
+  });
+}
+const heardBy = (page: Page) => page.evaluate(() => (globalThis as unknown as { heard: { tones: number; buzzes: string[] } }).heard);
+
 async function main(): Promise<number> {
   const health = await fetch("http://localhost:8787/v1/health").catch(() => null);
   if (!health?.ok) throw new Error("The game server is not running. Start it with: pnpm dev:worker");
@@ -31,6 +52,9 @@ async function main(): Promise<number> {
     const guest = await newPage(browser, problems, GUEST, PHONE);
     const both = [host, guest];
     const page = (name: string) => (name === HOST ? host : guest);
+    await Promise.all(both.map(listen));
+    // The guest has switched sound off, so only the host’s phone should play the tune.
+    await guest.addInitScript((key) => localStorage.setItem(key, JSON.stringify({ sound: false })), PREFS_STORAGE_KEY);
 
     const code = await createRoom(host, { adult: false, attest: false, nickname: HOST, deck: /Icebreakers/ });
     record("setup: the host created a room", code !== null);
@@ -76,12 +100,24 @@ async function main(): Promise<number> {
     const chatGone = await Promise.all(both.map(async (p) => (await button(p, /^Chat/).count()) === 0 && (await button(p, "React").count()) === 0));
     record("end: chat and reactions are closed once the game is over", chatGone.every(Boolean));
     record("end: the screen says how many turns were played", (await Promise.all(both.map((p) => appears(p.getByText(`${TURNS} turns played`))))).every(Boolean));
+    await host.waitForFunction((tones) => (globalThis as unknown as { heard: { tones: number } }).heard.tones >= tones, FANFARE.length, { timeout: 3000 }).catch(() => undefined);
+    const [hostHeard, guestHeard] = await Promise.all([heardBy(host), heardBy(guest)]);
+    record("party: the tune plays once when the game ends", hostHeard.tones === FANFARE.length, `${hostHeard.tones} of ${FANFARE.length} tones`);
+    record("party: a phone with Sound off stays silent", guestHeard.tones === 0, `${guestHeard.tones} tones`);
+    const count = (list: string[], pattern: readonly number[]) => list.filter((entry) => entry === String(pattern)).length;
+    record("party: each phone buzzes when its player is picked", [hostHeard, guestHeard].every((heard) => count(heard.buzzes, BUZZ.PICKED) === TURNS / 2), JSON.stringify([hostHeard.buzzes, guestHeard.buzzes]));
+    record("party: and once more when the game ends", [hostHeard, guestHeard].every((heard) => count(heard.buzzes, BUZZ.GAME_OVER) === 1));
     record("end: everybody has a Share results button", (await Promise.all(both.map((p) => appears(button(p, "Share results"))))).every(Boolean));
     record("end: only the host can start another game", (await appears(button(host, "Play again"))) && (await button(guest, "Play again").count()) === 0);
 
     await guest.reload({ waitUntil: "networkidle" });
     record("end: the room stays open, a reload still shows the results", await appears(guest.getByRole("heading", { name: "Game over" }).first(), 10_000));
 
+    await host.reload({ waitUntil: "networkidle" });
+    await appears(host.getByRole("heading", { name: "Game over" }).first(), 10_000);
+    await host.waitForTimeout(1000);
+    const after = await heardBy(host);
+    record("party: a reload on the results stays quiet", after.tones === 0 && after.buzzes.length === 0, JSON.stringify(after));
     await button(host, "Play again").click();
     record("again: the host's Play again takes everybody back to the lobby", (await Promise.all(both.map((p) => appears(p.getByRole("heading", { name: "Lobby" }).first(), 10_000)))).every(Boolean));
   } finally {

@@ -46,6 +46,9 @@ import {
   Type,
   UserX,
   Users,
+  ArrowUp,
+  Mic,
+  Rocket,
   Vibrate,
   Volume2,
   VolumeX,
@@ -55,7 +58,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DECK_ID, ROOM_MODE, SPINNER, type DeckId, type RoomMode, type Spinner } from "../../shared/game/enums";
-import { BottleIcon, WheelIcon } from "./custom";
+import { BottleIcon, SpoonIcon, WheelIcon } from "./custom";
 
 export type AppIcon = LucideIcon;
 
@@ -128,6 +131,10 @@ export const SPINNER_ICON: Readonly<Record<Spinner, AppIcon>> = {
   [SPINNER.BOTTLE]: BottleIcon,
   [SPINNER.PEN]: PenLine,
   [SPINNER.WHEEL]: WheelIcon,
+  [SPINNER.ARROW]: ArrowUp,
+  [SPINNER.ROCKET]: Rocket,
+  [SPINNER.MIC]: Mic,
+  [SPINNER.SPOON]: SpoonIcon,
 };
 
 /** Standard sizes in pixels. */

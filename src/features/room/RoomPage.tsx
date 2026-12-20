@@ -30,6 +30,7 @@ import { InGame } from "./InGame";
 import { Lobby } from "./Lobby";
 import { NoticeToasts } from "./NoticeToasts";
 import { PhotoContext, type PhotoApi } from "./photoContext";
+import { useSoundUnlock } from "../party/usePartyMoments";
 import { TabTakeover } from "./TabTakeover";
 import { useRoomController } from "./useRoomController";
 
@@ -67,6 +68,7 @@ function storedEntry(code: string): Chosen | null {
 
 function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
   const { controller, state } = useRoomController(code, chosen.entry, chosen.session);
+  useSoundUnlock();
   const { tab, client } = state;
   const room = client.room;
   const allowPhotos = room?.settings.allowPhotos ?? false;

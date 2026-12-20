@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { MOTION, type Motion } from "@/theme/constants";
 import { SPINNER, type Spinner } from "../../../shared/game/enums";
 import type { PublicPlayer, PublicTurn } from "../../../shared/protocol/snapshot";
@@ -17,6 +17,8 @@ type Props = {
   tool: Spinner;
   clockOffsetMs: number | null;
   motion: Motion;
+  /** Called once when a spin this screen watched comes to rest. */
+  onPicked?: (playerId: string) => void;
 };
 
 /** Where seat chips sit, as a share of the stage, and the radius the chip sizes are worked out for. */
@@ -48,7 +50,7 @@ const percent = (unit: number) => `${(50 + unit * RING_RADIUS * 100).toFixed(3)}
  * The table: every seat on a ring and a spinner in the middle. The seat order comes from the server's plan
  * when there is one, so the picture and the result always agree.
  */
-export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Props) {
+export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion, onPicked }: Props) {
   const plan = turn?.spin ?? null;
   // The board fills the space the screen leaves it, so the seat chips are sized from the real board width.
   const [stagePx, setStagePx] = useState(ASSUMED_STAGE_PX);
@@ -73,6 +75,15 @@ export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Pro
   const isWheel = tool === SPINNER.WHEEL;
   const PointerTool = isWheel ? null : POINTER_TOOLS[tool];
   const turning = state === SPIN_STATE.SPINNING;
+
+  const targetId = target?.id ?? null;
+  const previousState = useRef(state);
+  const reportPicked = useEffectEvent((id: string) => onPicked?.(id));
+  useEffect(() => {
+    const before = previousState.current;
+    previousState.current = state;
+    if (before === SPIN_STATE.SPINNING && state === SPIN_STATE.SETTLED && targetId !== null) reportPicked(targetId);
+  }, [state, targetId]);
 
   const spinner = seats.find((player) => player.id === turn?.spinnerId);
   const announcement = turning ? "Spinning…" : target ? `${target.nickname} was picked.` : "";
