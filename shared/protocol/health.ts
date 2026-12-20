@@ -1,7 +1,7 @@
 import { z } from "zod";
+import { SERVICE_NAME } from "./health-guard";
 
-/** Name this service reports in its health response. */
-export const SERVICE_NAME = "tod-realtime" as const;
+export { SERVICE_NAME };
 
 /** Response of GET /v1/health. Used by the status page and the smoke tests. */
 export const healthResponseSchema = z.object({

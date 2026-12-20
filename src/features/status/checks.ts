@@ -1,4 +1,4 @@
-import { healthResponseSchema } from "@shared/protocol/health";
+import { isHealthResponse } from "@shared/protocol/health-guard";
 import { ECHO_MESSAGE, ROUTE, WS_CLOSE, WS_SCHEME } from "@shared/protocol/routes";
 
 /** `SKIPPED` means the check does not apply here (not a failure). */
@@ -19,7 +19,8 @@ async function checkHealth(baseUrl: string): Promise<CheckResult> {
   try {
     const response = await fetch(`${baseUrl}${ROUTE.HEALTH}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!response.ok) return { name, status: CHECK_STATUS.FAIL, detail: `HTTP ${response.status}` };
-    const body = healthResponseSchema.parse(await response.json());
+    const body: unknown = await response.json();
+    if (!isHealthResponse(body)) throw new Error("The health response was not what this service sends.");
     return { name, status: CHECK_STATUS.PASS, detail: `${body.service}, protocol v${body.protocolVersion}` };
   } catch (error) {
     return { name, status: CHECK_STATUS.FAIL, detail: error instanceof Error ? error.message : "Unknown error" };

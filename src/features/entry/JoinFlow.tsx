@@ -104,12 +104,7 @@ export function JoinFlow() {
   const invited = !changing && submitted === null && code !== null && lookup.phase === LOOKUP_PHASE.READY;
 
   return (
-    <div className="mx-auto grid w-full max-w-xl gap-6">
-      <div className="grid gap-1">
-        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Join a room</h1>
-        <p className="text-muted">{invited ? "Pick a nickname and you are in." : "Ask the host for the 6-character code, or open the link they shared."}</p>
-      </div>
-
+    <div className="grid gap-6">
       {invited ? null : (
         <form
           noValidate

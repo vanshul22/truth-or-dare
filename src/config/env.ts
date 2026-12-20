@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 /**
  * Public (browser-visible) configuration. There are no secrets in the web app.
  *
@@ -10,7 +8,16 @@ import { z } from "zod";
  *   forgotten Vercel variable fails the build instead of silently pointing at
  *   localhost.
  */
-const urlSchema = z.url({ protocol: /^https?$/ });
+const HTTP_PROTOCOLS: readonly string[] = ["http:", "https:"];
+
+/** A plain URL check instead of the validation library, which would cost the browser about 30 KB (ADR-017). */
+function isHttpUrl(value: string): boolean {
+  try {
+    return HTTP_PROTOCOLS.includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
 
 /** Value of NODE_ENV during `next build`. */
 export const NODE_ENV = { PRODUCTION: "production" } as const;
@@ -46,7 +53,7 @@ export function parseEnv(raw: RawEnv, nodeEnv: string | undefined): PublicEnv {
       problems.push(`${key} is required (production builds have no default).`);
       return "";
     }
-    if (!urlSchema.safeParse(value).success) {
+    if (!isHttpUrl(value)) {
       problems.push(`${key} must be a valid http(s) URL (got ${JSON.stringify(value)}).`);
     }
     return value.replace(/\/+$/, "");
