@@ -31,7 +31,7 @@
 | This project on Vercel | static export: 0 functions; budget ≤25% of the shared pool | Design |
 | Players per room | 2–16 (default max 8) | Design |
 | Room expiry | 30 min idle, 10 min with no sockets, 15 min after the game ends, 12 h hard limit | Design |
-| Prompt library | 1,160 prompts (990 for everyone, 170 for 18+ rooms), each in English and Hinglish; 480 at launch | Design |
+| Prompt library | 1,340 prompts (1,070 for everyone, 270 for 18+ rooms), each in English and Hinglish; 480 at launch | Design |
 | Themes | 6 (Neon, Minimal, Retro, Playful, Classic, Bubble) × light/dark | Design |
 | Heavy-use estimate | 300 rooms × 8 players × 2 h/day → over the SQLite write and duration limits | Estimate [E] |
 | Room DO tests (M2) | 333 tests total; 58 run inside the Workers runtime (eviction, write failure, expiry, abuse) | Measured |
@@ -319,6 +319,10 @@
 **133. (M8m) You added 500 prompts at once. How did you keep the quality from slipping?** The same gates that guard one prompt guard five hundred: schema, blocked words, adult and physical wording only where allowed, and near-duplicate detection across the old and new text together. The first run caught decks that were one dare short, option labels in the wrong column and six wording hits. The gates cannot judge whether a question is fun, so the owner still reviews the wording.
 
 **134. (M8m) Why raise the launch target when you add content?** The target is the floor CI enforces. Left at 60, a bad merge could drop half a deck and still pass. At 110 the new volume is protected the same way the launch volume was.
+
+**135. (M8n) What did it take to add a whole new difficulty level?** One value in the enum, two label maps, the deck catalogue and the content. Settings validation, the prompt selector, the pickers and the launch gates all read the deck's level list, so they followed without edits. The gates also refuse a level that could not serve some room mode, so the content had to arrive in the same change.
+
+**136. (M8n) Did the new level need a protocol version bump?** No. An old tab does not reject an unknown level, it only has no label for it until it reloads. A version bump would have thrown every open game out to fix a blank chip.
 
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |

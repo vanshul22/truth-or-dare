@@ -62,7 +62,7 @@ describe("18+ rooms and decks", () => {
   it("picks an unlocked deck and resets its difficulty levels", () => {
     const state = selectDeck(fresh({ isAdult: true }), DECK_ID.COUPLES_BOLD);
     expect(state.settings.deck).toBe(DECK_ID.COUPLES_BOLD);
-    expect(state.settings.difficulties).toEqual(["medium", "hard", "extreme"]);
+    expect(state.settings.difficulties).toEqual(["medium", "hard", "extreme", "extra-extreme"]);
   });
 
   it("turning 18+ off withdraws the confirmation and drops the adult-only deck", () => {

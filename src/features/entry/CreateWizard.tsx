@@ -77,6 +77,7 @@ const LEVEL_LABEL: Record<Difficulty, string> = {
   [DIFFICULTY.MEDIUM]: "Medium",
   [DIFFICULTY.HARD]: "Hard",
   [DIFFICULTY.EXTREME]: "Extreme",
+  [DIFFICULTY.EXTRA_EXTREME]: "Extra extreme",
 };
 
 type Start = { lastNickname: string; rememberSetup: boolean; saved: ReturnType<typeof loadSavedSetup> };

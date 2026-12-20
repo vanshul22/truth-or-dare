@@ -1749,6 +1749,267 @@
       "hinglish": "Apne favourite snack ke saath breakup wala scene karo.",
       "tags": [],
       "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-067",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "When someone is hot, what do you check out first, and get caught?",
+      "hinglish": "Koi hot dikhe toh pehle kya dekhte ho, aur pakde jaate ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-068",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "When did you flirt just to get a favour, and did it work?",
+      "hinglish": "Kaam nikalwane ke liye flirt kab kiya, aur chala kya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-069",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What does the other gender get completely wrong about bed?",
+      "hinglish": "Bed ke baare mein saamne wala gender kya poora galat samajhta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-070",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which claim on your dating profile is the biggest lie?",
+      "hinglish": "Dating profile par tumhara sabse bada jhooth kya hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-071",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is your fastest time from a first hello to a makeout?",
+      "hinglish": "Pehle hello se makeout tak tumhara sabse tez record kya hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-072",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which little move from someone made you want them instantly?",
+      "hinglish": "Saamne wale ki kis ada ne tumhe turant deewana kar diya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-073",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Have you kept a friendship going only because they are hot?",
+      "hinglish": "Kisi se sirf isliye dosti rakhi ki woh bahut hot hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-074",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "When did you last check an ex's profile, hoping to see what?",
+      "hinglish": "Ex ki profile aakhri baar kab dekhi, aur kya dekhne ki umeed thi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-075",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which dating rule do you break every single time?",
+      "hinglish": "Dating ka kaunsa rule tum har baar todte ho?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Texting too fast",
+            "hinglish": "Turant reply karna"
+          },
+          {
+            "text": "Calling an ex",
+            "hinglish": "Ex ko call karna"
+          },
+          {
+            "text": "Too much too soon",
+            "hinglish": "Sab kuch jaldi"
+          },
+          {
+            "text": "Falling too fast",
+            "hinglish": "Jaldi dil dena"
+          }
+        ]
+      }
+    },
+    {
+      "id": "opposite-gender-friends-t-076",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What would you tell a hookup but never tell a close friend?",
+      "hinglish": "Kaunsi baat hookup ko bataoge par pakke dost ko kabhi nahi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-065",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Show how you flirt at noon, then how you flirt after midnight.",
+      "hinglish": "Dopahar wala flirt aur aadhi raat wala flirt, dono dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-066",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Teach the other gender a short class on turning you on.",
+      "hinglish": "Saamne wale gender ko class do ki tumhe turn on kaise karein.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-067",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Act your reaction to hearing \"let us just be friends\".",
+      "hinglish": "\"Hum bas dost hain\" sunne wala apna reaction act karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-068",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Leave a sultry voice message for your future partner, out loud.",
+      "hinglish": "Future partner ke liye ek sexy voice message bolke sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-069",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Show your face when a very bold message pops up in a crowd.",
+      "hinglish": "Bheed mein bold message aa jaye toh apni shakal dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-070",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 3,
+      "text": "The group picks a film star. Flirt in exactly their style.",
+      "hinglish": "Group ek film star chune, tum usi ke style mein flirt karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-071",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Sell your best flirting skill like a late night shopping ad.",
+      "hinglish": "Apna best flirting hunar raat wale shopping ad ki tarah becho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-072",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Narrate your last crush like a steamy romance novel.",
+      "hinglish": "Apne last crush ki kahani garam romance novel ki tarah sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-073",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Without a word, give your best \"come here\" look.",
+      "hinglish": "Bina kuch bole apna sabse zabardast \"idhar aao\" wala look do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-074",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Give three bold tips on being unforgettable on a date.",
+      "hinglish": "Date par yaadgaar banne ke teen bold tips do.",
+      "tags": [],
+      "rev": 1
     }
   ]
 }

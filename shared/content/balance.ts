@@ -19,12 +19,12 @@ import { ISSUE_CODE, SEVERITY, type Issue } from "./issues";
 /** What the launch library must contain (PROJECT.md §8). Checked only in launch mode, so the library can grow towards it. */
 export const LAUNCH_TARGETS: Readonly<Record<DeckId, { base: number; adult: number }>> = {
   [DECK_ID.FRIENDS_NORMAL]: { base: 110, adult: 0 },
-  [DECK_ID.FRIENDS_BOLD]: { base: 110, adult: 20 },
+  [DECK_ID.FRIENDS_BOLD]: { base: 150, adult: 40 },
   [DECK_ID.COUPLES_LOVE]: { base: 110, adult: 0 },
-  [DECK_ID.COUPLES_BOLD]: { base: 0, adult: 110 },
-  [DECK_ID.OPPOSITE_GENDER_FRIENDS]: { base: 110, adult: 20 },
+  [DECK_ID.COUPLES_BOLD]: { base: 0, adult: 150 },
+  [DECK_ID.OPPOSITE_GENDER_FRIENDS]: { base: 110, adult: 40 },
   [DECK_ID.GROUP_NORMAL]: { base: 110, adult: 0 },
-  [DECK_ID.GROUP_BOLD]: { base: 110, adult: 20 },
+  [DECK_ID.GROUP_BOLD]: { base: 150, adult: 40 },
   [DECK_ID.ICEBREAKERS]: { base: 110, adult: 0 },
   [DECK_ID.OFFICE_MATES]: { base: 110, adult: 0 },
   [DECK_ID.GETTING_TO_KNOW]: { base: 110, adult: 0 },

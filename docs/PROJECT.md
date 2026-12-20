@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8m more prompts** (1,160 in the library). Next, queued by the owner: an extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
+| Current milestone | **M8n extra extreme level** (1,340 prompts). Next, queued by the owner: more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -36,6 +36,7 @@
 | M8k Fresh prompts | Done: all 660 prompts rewritten in English and Hinglish, 53 with tap options, even counts in every level | v0.8.10 |
 | M8l Easy to play | Done: pop-ups no longer cover the turn buttons and now expire, invite links go straight to the nickname, two deck cards per row on phones | v0.8.11 |
 | M8m More prompts | Done: 50 more prompts in every deck (1,160 in all, English and Hinglish), 97 with tap options | v0.8.12 |
+| M8n Extra extreme | Done: a fourth level in the three Bold decks, 18+ pools doubled to 40, 1,340 prompts in all | v0.8.13 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -440,6 +441,15 @@
 - **Gates.** The launch target rose from 60 to 110 a deck, so CI now fails if a deck shrinks. The blocklist and near-duplicate checks ran over old and new prompts together.
 - **Still open.** The owner's review of the new wording, especially the Hinglish and the 18+ level.
 
+### M8n Extra extreme (built 2026-12-20)
+**Owner request:** a level beyond Extreme with more embarrassing questions in all the Bold decks, and bigger 18+ pools.
+
+- **New level.** `extra-extreme`, shown as "Extra extreme", in Friends Bold, Group Bold and Couples Bold. Like the other levels it is ticked by default and the host can untick it.
+- **Content.** 40 per Bold deck (20 truths, 20 dares). Friends Bold and Group Bold also get 20 adult ones each, so their 18+ pools are 40. Opposite-gender friends has no extreme level, so its 20 new adult prompts are hard.
+- **Ceiling.** Extra extreme is more embarrassing, not more graphic: rule 6 of `content/GUIDELINES.md` applies unchanged.
+- **Old tabs.** A page left open since before the release shows a blank chip for the new level until it is reloaded. Nothing else breaks, so the protocol version stayed at 1.
+- **Still open.** The owner's review of the new wording, especially the Hinglish and the 18+ prompts.
+
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
 |---|---|---|
@@ -708,21 +718,23 @@ Changing these never touches game state.
 **UI:** a SettingsSheet with two tabs, **Game** (editable by the host, read-only for others) and **My preferences**.
 
 ## 8. Curated question library (with the 18+ room toggle)
-- **Library: 1,160 prompts** since M8m (480 at launch). **Long-term: 1,200+.** Quality comes before volume.
+- **Library: 1,340 prompts** since M8n (480 at launch). **Long-term: 1,200+**, now passed. Quality comes before volume.
 
 | Deck | Base prompts (everyone) | 18+ pool (18+ rooms only) | Total |
 |---|---|---|---|
 | friends-normal | 110 | — | 110 |
-| friends-bold | 110 | 20 | 130 |
+| friends-bold | 150 | 40 | 190 |
 | couples-love | 110 | — | 110 |
-| **couples-bold** | — | **110 (the whole deck is 18+)** | 110 |
-| opposite-gender-friends | 110 | 20 | 130 |
+| **couples-bold** | — | **150 (the whole deck is 18+)** | 150 |
+| opposite-gender-friends | 110 | 40 | 150 |
 | group-normal | 110 | — | 110 |
-| group-bold | 110 | 20 | 130 |
+| group-bold | 150 | 40 | 190 |
 | icebreakers | 110 | — | 110 |
 | office-mates | 110 | — | 110 |
 | getting-to-know | 110 | — | 110 |
-| **Total** | **990** | **170** | **1,160** |
+| **Total** | **1,070** | **270** | **1,340** |
+
+- **Levels:** the three Bold decks have a fourth level, **Extra extreme**, above Extreme.
 
 - **Prompt format:** `{id, deck, type, difficulty, setting: any|in-person|remote, audience: all|adult, minPlayers, text, tags, rev}`.
 - **Server rules:**
