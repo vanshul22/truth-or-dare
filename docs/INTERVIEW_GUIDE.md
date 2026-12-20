@@ -330,6 +330,14 @@
 
 **139. (M8o) What broke when you added a spinner called spoon?** One test: it used "spoon" as its example of an invalid value. A good example of an invalid value is one nobody will ever add.
 
+**140. (M9a) Your rule said no Zod in the browser, yet it was in every page. How?** One import: the environment config validated two URLs with a Zod schema, and the root layout imports that file. Nothing failed, the bundle just grew by about 30 KB. The fix was two small hand-written checks, and the lasting part was a test that walks the imports from the app folder and fails if any path reaches zod.
+
+**141. (M9a) How do you stop a performance rule from decaying?** Turn it into a test. A rule in a document is forgotten; a test that fails the build with the exact import chain is not. The guard was written first and seen to fail on the old code.
+
+**142. (M9a) Why was the join page empty in the static HTML?** Reading the query string forces a client-only page, so the server sent nothing inside the Suspense boundary. Moving the heading outside the boundary put real text in the HTML, so something paints before the script runs.
+
+**143. (M9a) Lighthouse gave 83, 87 and 96 for the same build. What do you report?** The median of three, and say that it varies by a few points. Simulated throttling on a busy laptop makes the main-thread numbers noisy, so one run proves little.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

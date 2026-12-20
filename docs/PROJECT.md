@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8o more spinners and a party tune**. Next, queued by the owner: a UI polish pass, a performance check, then public rooms with a random-group join page |
+| Current milestone | **M9a performance and polish**. Next, queued by the owner: public rooms with a random-group join page (needs its own privacy review) |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -38,6 +38,7 @@
 | M8m More prompts | Done: 50 more prompts in every deck (1,160 in all, English and Hinglish), 97 with tap options | v0.8.12 |
 | M8n Extra extreme | Done: a fourth level in the three Bold decks, 18+ pools doubled to 40, 1,340 prompts in all | v0.8.13 |
 | M8o Spinners and party | Done: arrow, rocket, mic and spoon spinners; a three second party tune when a game ends; vibration when picked and at the end | v0.8.14 |
+| M9a Performance and polish | Done: Zod out of the browser again (with a guard test), join heading in the static page, deck grids in 3 columns on wide screens; Lighthouse 91 / 90 / 89 / 92 | v0.8.15 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -204,7 +205,7 @@
 **Verification:** 563 unit tests in 41 files (up from 492). **End-to-end, 27 of 27 checks** in real Chrome: landing, rules and privacy; creating an all-ages and an 18+ room; the seat key stored; the room page; remembered nickname and deck; deck lock and unlock; attestation blocking; joining by invite link; 18+ join blocked without confirmation; short and unknown codes; a host browser offered "Go to the room"; the server refusing an 18+ room without attestation (400 `AGE_ATTESTATION_REQUIRED`) and the adult-only deck in an all-ages room; no console or network errors. **Accessibility:** axe over 132 page states reports nothing at any severity after fixes. The audit found real problems (the 18+ badge over a deck cover, error text below 4.5:1 in light themes, a heading-order skip); all are fixed. **Lighthouse (mobile, simulated, compressed local build):** Accessibility, Best Practices and SEO are 100 on all four pages. Prompt-leak check: 480 prompts against 68 built files, none found.
 
 **Deviations and findings:**
-1. **Lighthouse performance is below the plan's 90:** landing 86, create 86, rules about 91 (the gate says at least 90). The real LCP was 1.5 s; Lighthouse's simulated 4x CPU throttle gives about 3.3 s, and the cost is framework JavaScript on the main thread (total blocking time about 280 ms). What was done: font preload, a lazy-loaded preferences panel, immutable caching and compression in the local server. The rest needs the JavaScript budget re-baselined at M10 (see M4 finding 2). Accepted for now.
+1. **Lighthouse performance was below the plan's 90 (fixed in M9a, see its log):** landing 86, create 86, rules about 91 (the gate says at least 90). The real LCP was 1.5 s; Lighthouse's simulated 4x CPU throttle gives about 3.3 s, and the cost is framework JavaScript on the main thread (total blocking time about 280 ms). What was done: font preload, a lazy-loaded preferences panel, immutable caching and compression in the local server. The rest needs the JavaScript budget re-baselined at M10 (see M4 finding 2). Accepted for now.
 2. **The plan's "age gate" is host and guest attestation** (a self-declaration), not a separate gate page, and the wording says plainly that it is not age verification (ADR-014).
 3. **The room page is a stub.** Joining stores an intent; the lobby, seats and WebSocket arrive in M6.
 4. **Static-export prefetch quirk [C, measured]:** Next requests `/x/__next.x.__PAGE__.txt`, but the export writes `x/__next.x/__PAGE__.txt`. Vercel serves the dotted path (200); local servers need a mapping (applied before path normalising, because Windows flips slashes).
@@ -459,6 +460,16 @@
 - **When it plays.** Only when a game ends in front of you. A reload on the results stays quiet, and so does a browser that has not been tapped, because it would otherwise play the tune at a random later moment.
 - **Preferences that now work.** The Sound, Volume and Vibration switches existed but did nothing. They now control the tune and a buzz when you are picked and when the game ends.
 - **Limits.** iPhones have no vibration for web pages, and an iPhone on silent mutes the tune.
+
+### M9a Performance and polish (built 2026-12-21)
+**Owner request:** keep the game light on phones and laptops, make it look good, and make it easy to play.
+
+- **Root cause of the shortfall.** Zod had crept back into every page: `src/config/env.ts` used it to check two URLs, and the status page used the health schema. That was about 30 KB gzipped of script on every page, which ADR-017 had already ruled out. Both now use small Zod-free checks (`isHttpUrl`, `isHealthResponse`).
+- **A guard so it cannot return.** `src/config/zodFree.test.ts` walks the imports from `app/` and fails if any path reaches `zod`. It was seen to fail on the old code with two paths before the fix. A drift test keeps `isHealthResponse` equal to the Worker's schema.
+- **Join page.** It read the query string, so the whole page was client-only and the static HTML was empty. The heading now sits outside the Suspense boundary, so the first paint no longer waits for the script.
+- **Result** (Lighthouse, mobile, simulated throttling, median of 3, compressed local build): home 86 to 91, create 85 to 90, join 81 to 89, rules 91 to 92. First-load script per page fell by about 30 KB gzipped (home 224 to 195 KB). Scores vary by a few points between runs on the same build.
+- **Polish.** The home and create deck grids use 3 columns on wide screens, so nine decks make three even rows instead of leaving one card alone. Every main screen was looked at on a 390 px phone and a 1280 px laptop; the mobile audit (498 visits) and the entry suite pass.
+- **Still open.** The room page is still an empty page until its script loads (it needs the live connection anyway). Remaining cost is framework script on the main thread.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
