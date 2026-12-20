@@ -112,7 +112,7 @@ async function main(): Promise<number> {
       record(`${tool}: the same player and the same angle on all three devices (neon, retro, bubble)`, same, JSON.stringify(results));
       const pickedName = results[0]?.caption.replace(/ was picked\.$/, "") ?? "";
       record(`${tool}: the pointer's angle points at the picked player`, angleToSeatIndex(results[0]?.angle ?? NaN, order.length) === order.indexOf(pickedName), `${pickedName} at ${results[0]?.angle}`);
-      record(`${tool}: the host can re-spin and a guest cannot`, (await button(host, /Re-spin/).isVisible()) && (await button(aman, /Re-spin/).count()) === 0);
+      record(`${tool}: the host can re-spin and a guest cannot`, (await appears(button(host, /Re-spin/))) && (await button(aman, /Re-spin/).count()) === 0);
 
       if (tool === SPINNER.BOTTLE) {
         await button(host, /Re-spin/).click();
@@ -124,7 +124,7 @@ async function main(): Promise<number> {
 
       // Ending the game closes the room for everyone.
       await button(host, "End game").click();
-      await button(host, "Tap again to end").click();
+      await button(host, "End game?").click();
       record(`${tool}: ending the game closes the room on every device`, (await Promise.all(everyone.map((page) => appears(page.getByRole("heading", { name: "The host ended the game" }), 8000)))).every(Boolean));
     }
   } finally {

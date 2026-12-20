@@ -17,7 +17,7 @@ type Props = { role: AttestationRole; checked: boolean; onChange: (checked: bool
 export function AgeAttestation({ role, checked, onChange, error }: Props) {
   return (
     <section aria-labelledby="age-attestation-title" className="card grid items-center gap-4 p-4 sm:grid-cols-[7rem_1fr] sm:p-5">
-      <AgeGate className="mx-auto w-24 sm:w-full" />
+      <AgeGate className="mx-auto max-w-24 sm:max-w-none" />
       <div className="grid gap-2">
         <h2 id="age-attestation-title" className="font-display text-xl font-bold">
           Adults only

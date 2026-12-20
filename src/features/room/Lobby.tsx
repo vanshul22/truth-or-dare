@@ -40,8 +40,8 @@ export function LeaveButton({ onLeave, compact = false }: { onLeave: () => Promi
   return (
     <Button variant={BUTTON_VARIANT.GHOST} onClick={() => (confirm ? void onLeave() : setConfirm(true))} onBlur={() => setConfirm(false)} icon={<Icon icon={ICON.LEAVE} />}>
       <span className={`whitespace-nowrap ${compact && !confirm ? "sr-only min-[400px]:not-sr-only" : ""}`}>
-        {confirm ? "Tap again" : "Leave"}
-        <span className="sr-only sm:not-sr-only">{confirm ? " to leave" : " room"}</span>
+        {confirm ? "Leave?" : "Leave"}
+        {confirm ? null : <span className="sr-only sm:not-sr-only"> room</span>}
       </span>
     </Button>
   );

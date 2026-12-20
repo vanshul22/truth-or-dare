@@ -105,7 +105,7 @@ async function main(): Promise<number> {
     record("language: switching back restores the English wording", await reader.waitForFunction((was) => document.querySelector("article p")?.textContent === was, english, { timeout: 5000 }).then(() => true, () => false));
     const others = everyone().filter((p) => p !== target && p !== page(HOST));
     record("prompt: the picked player sees Done, Skip (1 left) and Pass", (await appears(exactButton(target, "Done"))) && (await appears(exactButton(target, "Skip (1 left)"))) && (await appears(passButton(target))));
-    record("prompt: the host can mark it done but cannot skip or pass for someone else", first === HOST || ((await appears(exactButton(page(HOST), "Done"))) && (await page(HOST).getByRole("button", { name: /^(Skip|Pass)/ }).count()) === 0));
+    record("prompt: the host can mark it done but cannot skip or pass for someone else", first === HOST || ((await appears(exactButton(page(HOST), `Done for ${first}`))) && (await page(HOST).getByRole("button", { name: /^(Skip|Pass)/ }).count()) === 0));
     record("prompt: other players have no turn buttons", (await Promise.all(others.map(async (p) => (await p.getByRole("button", { name: /^(Done|Skip|Pass)/ }).count()) === 0))).every(Boolean));
 
     await button(page(HOST), "Game settings").click();
@@ -160,7 +160,7 @@ async function main(): Promise<number> {
     // --- Round 5: host leaves, the next player takes over ---------------------------------------------
     const heir = GUESTS[0] as string;
     await button(page(HOST), "Leave").click();
-    await button(page(HOST), /Tap again/).click();
+    await button(page(HOST), "Leave?").click();
     record("host: leaving hands the room to the next player straight away", await appears(button(page(heir), "Pause"), 8000));
     record("host: the new host can spin", await appears(spinButton(page(heir))));
     await button(page(heir), "Pause").click();

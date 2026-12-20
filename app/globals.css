@@ -21,3 +21,11 @@
   --font-sans: var(--ff-body);
   --font-display: var(--ff-display);
 }
+
+/* The retro pixel face is very wide: on phones, titles in tight spaces use its body face.
+   Outside every layer on purpose, so it wins over the font utility on the element. */
+@media (max-width: 639px) {
+  [data-theme="retro"] .snug-title {
+    font-family: var(--font-body);
+  }
+}

@@ -67,7 +67,7 @@ async function main(): Promise<number> {
     const small = await joinByInvite(browser, problems, code, "Mo", "small", SMALL_PHONE);
     record("lobby: no horizontal overflow on a 320 px phone", (await appears(lobbyHeading(small))) && (await overflow(small)) <= 0, (await widest(small)).join(" | "));
     await button(small, "Leave room").click();
-    await button(small, /Tap again to leave/).click();
+    await button(small, "Leave?").click();
     record("leave: a guest can leave, and the others see it", (await appears(small.getByRole("heading", { name: "You left the room" }))) && (await listIs(host, ["Riya", "Aman", "Zoya"])));
     await small.context().close();
 
@@ -141,7 +141,7 @@ async function main(): Promise<number> {
     record("game: pausing reaches everyone", await appears(host.getByRole("heading", { name: "The game is paused" })));
     await button(aman, "Resume").click();
     await button(aman, "End game").click();
-    await button(aman, "Tap again to end").click();
+    await button(aman, "End game?").click();
     const closedFor = (page: Page) => appears(page.getByRole("heading", { name: "The host ended the game" }), 8000);
     // Neha's page was left on the join screen by the one-seat-per-browser check above, so only the two devices still in the game are asserted.
     record("game: ending closes the room for everyone, on every device", (await Promise.all([host, aman].map(closedFor))).every(Boolean));
@@ -174,7 +174,7 @@ async function main(): Promise<number> {
     record("local game: pausing is shown", await appears(local.getByRole("heading", { name: "The game is paused" })));
     await button(local, "Resume").click();
     await button(local, "End game").click();
-    await button(local, "Tap again to end").click();
+    await button(local, "End game?").click();
     record("local game: ending closes the room", await closedFor(local));
 
   } finally {

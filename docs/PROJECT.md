@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8k fresh prompts** built on branch `m8k-fresh-prompts` (all 660 prompts rewritten: shorter, funnier, easier words). Next, queued by the owner: +50 prompts in every deck (with Hinglish and more option questions) and more decks, extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
+| Current milestone | **M8l easy to play** built on branch `m8l-easy-play` (usability fixes found by playing on two phone screens). Next, queued by the owner: +50 prompts in every deck (with Hinglish and more option questions) and more decks, extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -33,7 +33,8 @@
 | M8h Interface fixes, matrimony deck, DPDP review | Done on its branch: locked settings disabled, sticky error, chat preview and quick replies, "Getting to know you" deck (10 decks, 660 prompts), privacy page updated | v0.8.7 |
 | M8i Hinglish | Done on its branch: all 660 prompts in English and Hinglish, a language toggle above the question, a saved per-device language choice, Hinglish lint and Hindi blocklist terms; 800 tests, 28 turn checks | v0.8.8 |
 | M8j Answer options | Done: the picked player answers a truth by typing or tapping options (46 option questions), everyone sees it, nothing outlives the room; four interface fixes | v0.8.9 |
-| M8k Fresh prompts | Done on its branch: all 660 prompts rewritten in English and Hinglish, 53 with tap options, even counts in every level | v0.8.10 |
+| M8k Fresh prompts | Done: all 660 prompts rewritten in English and Hinglish, 53 with tap options, even counts in every level | v0.8.10 |
+| M8l Easy to play | Done on its branch: pop-ups no longer cover the turn buttons and now expire, invite links go straight to the nickname, two deck cards per row on phones | v0.8.11 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -410,6 +411,24 @@
 - **Ids.** Rewritten prompts keep their id and bump `rev`; removed ids are not reused.
 - **Lint fix.** The wildcards `kiss*` and `hug*` flagged "kissa" (Hinglish for a story) and "huge". Both now list the real word forms.
 - **Still open.** The owner's review of the new wording, especially the Hinglish and the 18+ level.
+
+### M8l Easy to play (built 2026-12-20)
+**Owner request:** the game should be easy to play with no usability problems. **How:** one game played on two phone screens with a picture of every step, read by eye.
+
+| Found | Fixed |
+|---|---|
+| "Aman joined" and "The game started" covered Spin, Pass, Done and the answer | Pop-ups sit at the top, at most two, and taps pass through them |
+| They never went away in a busy game: each render passed a new callback, which restarted the 4 s timer | `useEffectEvent`, so only a newer pop-up restarts it |
+| "Spinning…" shown before anyone had spun | "Nobody yet" until it spins |
+| A second tap said only "Tap again" | "End game?" and "Leave?" |
+| The host saw a bright "Done" under someone else's question | "Done for Aman", in the quieter style |
+| The finished-turn tick drew at about 150 px instead of 32 | `max-w-8`, which the frame's `w-full` cannot override |
+| Invite links showed a code box that pushed Join off the screen | The nickname comes first; "Use a different code" stays available |
+| One deck card per row on phones, ten decks to scroll | Two per row |
+| A new chat message preview sat over Pass and Done for 5 s, and was 38 px tall | It shows over the spinner, 44 px tall |
+| The retro pixel font did not fit half-width deck cards or the answer sheet header on small phones | Those titles use the body face on phones |
+
+- **Checks.** A new chat check keeps the room busy and confirms pop-ups still expire; it fails on the previous build.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |

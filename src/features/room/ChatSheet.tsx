@@ -96,7 +96,8 @@ export function ChatSheet({ room, me, chat: { messages: chat, onSend, seenId, on
       </Button>
       {preview ? (
         // Restarted for every new message (the key), it fades itself out with CSS, so there is no timer to manage.
-        <button key={preview.id} type="button" role="status" onClick={() => setOpen(true)} className="chat-preview card fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-sm items-center gap-2 px-3 py-2 text-left text-sm shadow-lg">
+        // It sits over the spinner, never over the buttons of a turn.
+        <button key={preview.id} type="button" role="status" onClick={() => setOpen(true)} className="chat-preview card fixed inset-x-3 top-[calc(7rem+env(safe-area-inset-top))] z-30 mx-auto flex min-h-11 max-w-sm items-center gap-2 px-3 py-2 text-left text-sm shadow-lg">
           <Icon icon={ICON.CHAT} size={18} className="shrink-0" />
           <span className="min-w-0 truncate">
             <strong>{previewName}:</strong> {preview.text}
