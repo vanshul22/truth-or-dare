@@ -805,6 +805,711 @@
       "hinglish": "Sirf samose banane wali company ka mission bade josh se sunao.",
       "tags": [],
       "rev": 2
+    },
+    {
+      "id": "office-mates-t-031",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is your first move when you reach your desk?",
+      "hinglish": "Desk pe pahunchte hi tumhara pehla kaam kya hota hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Check messages",
+            "hinglish": "Message check"
+          },
+          {
+            "text": "Get chai",
+            "hinglish": "Chai lena"
+          },
+          {
+            "text": "Chat with people",
+            "hinglish": "Gappe maarna"
+          },
+          {
+            "text": "Stare at the screen",
+            "hinglish": "Screen ghoorna"
+          }
+        ]
+      }
+    },
+    {
+      "id": "office-mates-t-032",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Office, home or a cafe: where do you work best?",
+      "hinglish": "Office, ghar ya cafe: tumhara kaam sabse achha kahan hota hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Office",
+            "hinglish": "Office"
+          },
+          {
+            "text": "Home",
+            "hinglish": "Ghar"
+          },
+          {
+            "text": "A cafe",
+            "hinglish": "Cafe"
+          },
+          {
+            "text": "Nowhere, honestly",
+            "hinglish": "Sach bolun toh kahin nahi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "office-mates-t-033",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "How many work chats do you have muted right now?",
+      "hinglish": "Abhi tumne kaam ki kitni chats mute kar rakhi hain?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "None",
+            "hinglish": "Ek bhi nahi"
+          },
+          {
+            "text": "One or two",
+            "hinglish": "Ek do"
+          },
+          {
+            "text": "Many",
+            "hinglish": "Bahut saari"
+          },
+          {
+            "text": "All of them",
+            "hinglish": "Saari ki saari"
+          }
+        ]
+      }
+    },
+    {
+      "id": "office-mates-t-034",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which day of the week do you like the least?",
+      "hinglish": "Hafte ka kaunsa din tumhe sabse kam pasand hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Monday",
+            "hinglish": "Monday"
+          },
+          {
+            "text": "Wednesday",
+            "hinglish": "Wednesday"
+          },
+          {
+            "text": "Friday evening",
+            "hinglish": "Friday shaam"
+          },
+          {
+            "text": "Sunday night",
+            "hinglish": "Sunday raat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "office-mates-t-035",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the one thing on your desk you cannot work without?",
+      "hinglish": "Desk pe kaunsi ek cheez ke bina tum kaam nahi kar sakte?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-036",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which lunch box in this office do you wait for?",
+      "hinglish": "Is office mein kiske tiffin ka tumhe intezaar rehta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-037",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What do you do in the last ten minutes before leaving?",
+      "hinglish": "Nikalne se pehle ke aakhri das minute mein kya karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-038",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which phrase do you type most in work messages?",
+      "hinglish": "Kaam ke messages mein tum sabse zyada kya likhte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-039",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What was your very first job, and what did it teach you?",
+      "hinglish": "Tumhari sabse pehli naukri kya thi, aur usne kya sikhaya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-040",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which holiday do you start planning months early?",
+      "hinglish": "Kis chhutti ki planning tum mahino pehle shuru kar dete ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-041",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would you sell in the office canteen if you ran it?",
+      "hinglish": "Office canteen tum chalate toh kya bechte?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-042",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which keyboard shortcut or trick are you proud of?",
+      "hinglish": "Kis shortcut ya trick pe tumhe garv hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-043",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What keeps you awake in a long meeting?",
+      "hinglish": "Lambi meeting mein tumhe jaaga hua kya rakhta hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Chai or coffee",
+            "hinglish": "Chai ya coffee"
+          },
+          {
+            "text": "Doodling",
+            "hinglish": "Doodling"
+          },
+          {
+            "text": "My phone",
+            "hinglish": "Mera phone"
+          },
+          {
+            "text": "Nothing does",
+            "hinglish": "Kuch nahi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "office-mates-t-044",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did you once pretend to finish while still working on it?",
+      "hinglish": "Kab tumne bola \"ho gaya\" jabki kaam abhi chal raha tha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-045",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which person here would you want on your side in a crisis?",
+      "hinglish": "Musibat ke waqt yahan kise apni team mein chahoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-046",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the most creative reason you gave to leave early?",
+      "hinglish": "Jaldi nikalne ka sabse creative bahana kya diya tha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-047",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which work habit of yours would you not teach a new joiner?",
+      "hinglish": "Apni kaunsi kaam wali aadat naye joiner ko nahi sikhaoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-048",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did you reply \"noted\" without reading anything?",
+      "hinglish": "Kab bina padhe tumne \"noted\" likh diya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-049",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is something your family thinks you do at work?",
+      "hinglish": "Ghar walon ko lagta hai tum office mein kya karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-050",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which task do you keep pushing to tomorrow?",
+      "hinglish": "Kaunsa kaam tum roz kal pe taalte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-051",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did you learn from a junior that surprised you?",
+      "hinglish": "Kisi junior se tumne kya seekha jisse tum hairaan hue?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-052",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Whose calm do you wish you had on a busy day?",
+      "hinglish": "Bhaag daud wale din tum kiska thanda dimaag udhaar lena chahoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-053",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "If you could skip one part of your job forever, which part?",
+      "hinglish": "Job ka ek hissa hamesha ke liye hata sako toh kaunsa?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-054",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What was your most nervous moment before a presentation?",
+      "hinglish": "Presentation se pehle tum sabse zyada kab ghabraye the?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-055",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which small win at work did nobody notice?",
+      "hinglish": "Kaam pe tumhari kaunsi chhoti jeet kisi ne notice nahi ki?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-t-056",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would make you come to office smiling every day?",
+      "hinglish": "Kya ho jaye toh tum roz muskurate hue office aao?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-031",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show how you look at the clock at five minutes to closing.",
+      "hinglish": "Chhutti se paanch minute pehle tum ghadi ko kaise dekhte ho, dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-032",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act like your laptop froze just before you saved.",
+      "hinglish": "Acting karo ki save karne se pehle laptop hang ho gaya.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-033",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Make your best \"I am listening\" face for a whole meeting line.",
+      "hinglish": "Meeting wala \"haan main sun raha hoon\" face bana ke dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-034",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do the sound of a printer that refuses to print.",
+      "hinglish": "Print karne se mana karne wale printer ki awaaz nikalo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-035",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Say \"Can you see my screen\" in three different voices.",
+      "hinglish": "\"Meri screen dikh rahi hai\" teen alag awaazon mein bolo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-036",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Take an imaginary call from a client who only says hello.",
+      "hinglish": "Aise client ka call lo jo sirf hello hello bolta rehta hai.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-037",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Name five office items without using your hands to point.",
+      "hinglish": "Bina ishaara kiye office ki paanch cheezon ke naam batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-038",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act out the walk to the tea machine after a hard meeting.",
+      "hinglish": "Bhaari meeting ke baad chai machine tak ki chaal dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-039",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show your typing style when a deadline is one minute away.",
+      "hinglish": "Deadline ek minute door ho toh tum kaise type karte ho, dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-040",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Give your chair a performance review.",
+      "hinglish": "Apni kursi ka performance review do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-041",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Explain what a spreadsheet is to a five year old.",
+      "hinglish": "Paanch saal ke bachche ko samjhao ki spreadsheet kya hoti hai.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-042",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Open an imaginary salary message and react to it.",
+      "hinglish": "Salary ka message aaya hai aisi acting karke reaction do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-043",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Write today's plan in the air, very importantly, and underline it.",
+      "hinglish": "Aaj ka plan badi shaan se hawa mein likho aur underline karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-044",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Give each teammate a job they would be great at outside work.",
+      "hinglish": "Har teammate ko office ke bahar ka ek perfect kaam do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-045",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Pitch a new office holiday and give three strong reasons.",
+      "hinglish": "Ek nayi office chhutti ka prastaav do, teen solid wajah ke saath.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-046",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Run a ten second meeting and make a decision nobody needs.",
+      "hinglish": "Das second ki meeting lo aur ek bilkul bekaar faisla karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-047",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Read your last work message like a film villain.",
+      "hinglish": "Apna aakhri kaam wala message film villain ki tarah padho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-048",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Make a safety video about surviving the office fridge.",
+      "hinglish": "Office fridge se bach ke rehne pe ek safety video banao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-049",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Interview a teammate for the post of chief snack officer.",
+      "hinglish": "Ek teammate ka \"chief snack officer\" ki post ke liye interview lo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-050",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Defend why you need a second monitor like a court lawyer.",
+      "hinglish": "Vakeel ki tarah saabit karo ki tumhe doosra monitor chahiye.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-051",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Announce this month's funniest moment like an awards night.",
+      "hinglish": "Is mahine ka sabse funny kissa awards night ki tarah announce karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-052",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Sing a sad song about a weekend that ended too soon.",
+      "hinglish": "Jaldi khatam hue weekend pe ek dard bhara gaana gaao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-053",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show how you say \"no problem\" when it is a big problem.",
+      "hinglish": "Badi problem hone pe bhi \"no problem\" kaise bolte ho, dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "office-mates-d-054",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Present your weekend plans as if they are quarterly results.",
+      "hinglish": "Apna weekend plan quarterly results ki tarah present karo.",
+      "tags": [],
+      "rev": 1
     }
   ]
 }

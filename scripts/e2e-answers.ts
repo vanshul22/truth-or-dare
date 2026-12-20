@@ -9,7 +9,7 @@
  * options. Only the picked player can answer, a link is refused inside the sheet, and the other device sees the answer.
  */
 import { chromium, type Page } from "playwright-core";
-import { answerButton, answerDialog, answerTruth, appears, BUILD_DIR, checks, createRoom, joinByInvite, newPage, record, SITE_PORT, spinButton } from "./lib/e2e-kit";
+import { answerButton, answerDialog, answerTruth, appears, BUILD_DIR, checks, createRoom, joinByInvite, newPage, record, SITE_PORT, spinAndRead, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 const LAPTOP = { width: 1280, height: 800 };
@@ -22,7 +22,6 @@ const LINK_ANSWER = "see www.example.com";
 const DECK = /Getting to know you/;
 
 const exactButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const caption = (page: Page) => page.locator(".spinner-caption");
 const shots = process.env.E2E_SHOTS;
 
 async function main(): Promise<number> {
@@ -50,9 +49,7 @@ async function main(): Promise<number> {
     const seen = { text: false, options: false };
     let refusalChecked = false;
     for (let turn = 1; turn <= TURNS && !(seen.text && seen.options && refusalChecked); turn += 1) {
-      await spinButton(host).click();
-      await Promise.all([host, guest].map((p) => caption(p).filter({ hasText: /was picked\./ }).waitFor({ timeout: 15_000 })));
-      const picked = (await caption(host).innerText()).trim().replace(/ was picked\.$/, "");
+      const picked = await spinAndRead(host, [guest]);
       const target = page(picked);
       const other = picked === HOST ? guest : host;
       await exactButton(target, "Truth").click();

@@ -805,6 +805,711 @@
       "hinglish": "Sabke mood ke hisaab se is room ka mausam batao.",
       "tags": [],
       "rev": 2
+    },
+    {
+      "id": "group-normal-t-031",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What role do you play at every family wedding?",
+      "hinglish": "Har family shaadi mein tumhara role kya hota hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Dance floor star",
+            "hinglish": "Dance floor ka star"
+          },
+          {
+            "text": "Food critic",
+            "hinglish": "Khane ka critic"
+          },
+          {
+            "text": "Hiding in a corner",
+            "hinglish": "Kone mein gayab"
+          },
+          {
+            "text": "Running errands",
+            "hinglish": "Bhaag daud"
+          }
+        ]
+      }
+    },
+    {
+      "id": "group-normal-t-032",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "On a group trip, which job do you always end up with?",
+      "hinglish": "Group trip pe tumhare hisse hamesha kaunsa kaam aata hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "The planner",
+            "hinglish": "Planner"
+          },
+          {
+            "text": "The photographer",
+            "hinglish": "Photographer"
+          },
+          {
+            "text": "The money keeper",
+            "hinglish": "Hisaab wala"
+          },
+          {
+            "text": "The sleeper",
+            "hinglish": "Sone wala"
+          }
+        ]
+      }
+    },
+    {
+      "id": "group-normal-t-033",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which street food could you never say no to?",
+      "hinglish": "Kaunsa street food tum kabhi mana nahi kar sakte?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Golgappe",
+            "hinglish": "Golgappe"
+          },
+          {
+            "text": "Momos",
+            "hinglish": "Momos"
+          },
+          {
+            "text": "Vada pav",
+            "hinglish": "Vada pav"
+          },
+          {
+            "text": "Chole bhature",
+            "hinglish": "Chole bhature"
+          }
+        ]
+      }
+    },
+    {
+      "id": "group-normal-t-034",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which season are you, and why should we believe it?",
+      "hinglish": "Tum kaunsa mausam ho, aur hum kyun maanein?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-035",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the first thing you do after getting home?",
+      "hinglish": "Ghar pahunchte hi sabse pehle kya karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-036",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which advert jingle still lives rent free in your head?",
+      "hinglish": "Kaunse ad ka jingle aaj bhi tumhare dimaag mein bajta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-037",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "You open a small food stall. What will you call it?",
+      "hinglish": "Tum ek chhota khane ka thela kholte ho. Naam kya rakhoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-038",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which festival food do you wait for all year?",
+      "hinglish": "Kis tyohaar ke khaane ka tum poore saal intezaar karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-039",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is your best trick to get the biggest share of snacks?",
+      "hinglish": "Snacks mein sabse bada hissa lene ki tumhari best trick kya hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-040",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Mountains, beach, village or your own bed?",
+      "hinglish": "Pahad, beach, gaon ya apna bistar?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Mountains",
+            "hinglish": "Pahad"
+          },
+          {
+            "text": "Beach",
+            "hinglish": "Beach"
+          },
+          {
+            "text": "A quiet village",
+            "hinglish": "Shaant gaon"
+          },
+          {
+            "text": "My own bed",
+            "hinglish": "Apna bistar"
+          }
+        ]
+      }
+    },
+    {
+      "id": "group-normal-t-041",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which game do you get far too serious about?",
+      "hinglish": "Kaunsa game khelte waqt tum zaroorat se zyada serious ho jaate ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-042",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is one thing you can talk about for hours?",
+      "hinglish": "Kis ek topic pe tum ghanton bol sakte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-043",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which thing do you always forget when you leave home?",
+      "hinglish": "Ghar se nikalte waqt tum hamesha kya bhool jaate ho?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Keys",
+            "hinglish": "Chaabi"
+          },
+          {
+            "text": "Charger",
+            "hinglish": "Charger"
+          },
+          {
+            "text": "Wallet",
+            "hinglish": "Wallet"
+          },
+          {
+            "text": "Water bottle",
+            "hinglish": "Paani ki bottle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "group-normal-t-044",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who here would survive a week without a phone, and who would not?",
+      "hinglish": "Yahan kaun ek hafta bina phone ke jee lega, aur kaun nahi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-045",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Who in this group would win a talking contest?",
+      "hinglish": "Is group mein bolne ka competition kaun jeetega?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-046",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Whose cooking here would you politely avoid?",
+      "hinglish": "Yahan kiske haath ka khaana tum pyaar se taal doge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-047",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which plan of this group got cancelled that you were happy about?",
+      "hinglish": "Group ka kaunsa plan cancel hua jisse tum andar se khush the?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-048",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Who here would become a millionaire first, and by doing what?",
+      "hinglish": "Yahan sabse pehle crorepati kaun banega, aur kya karke?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-049",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the silliest reason you ever skipped a function?",
+      "hinglish": "Kisi function mein na jaane ka sabse ajeeb bahana kya tha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-050",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did you act like an expert and get fully caught?",
+      "hinglish": "Kab tum expert bane aur buri tarah pakde gaye?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-051",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What thing in your phone gallery would confuse all of us?",
+      "hinglish": "Tumhari gallery mein aisi kya cheez hai jo hum sabko chakra degi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-052",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which person here would you pick to speak for you in an argument?",
+      "hinglish": "Jhagde mein apni taraf se bolne ke liye yahan kise chunoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-053",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did you do to get out of housework that actually worked?",
+      "hinglish": "Ghar ke kaam se bachne ka kaunsa jugaad sach mein chal gaya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-054",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is something everyone loves that you just cannot stand?",
+      "hinglish": "Aisi kya cheez hai jo sabko pasand hai par tumhe bilkul nahi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-055",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the most filmy thing you have done in real life?",
+      "hinglish": "Asli life mein tumne sabse filmy kaam kya kiya hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-t-056",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "If you could swap families with anyone here, whom would you pick?",
+      "hinglish": "Agar yahan kisi se family badal sako, toh kisse badloge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-031",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act like an auntie asking about marks, salary and marriage.",
+      "hinglish": "Marks, salary aur shaadi poochne wali aunty ki acting karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-032",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do an auction for the chair you are using. Start at one rupee.",
+      "hinglish": "Jis kursi pe ho uski neelaami karo. Shuruaat ek rupaye se.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-033",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Say \"good morning\" in five different moods, one after another.",
+      "hinglish": "\"Good morning\" paanch alag alag mood mein bolke dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-034",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show how you walk when you see a dog on your lane.",
+      "hinglish": "Gali mein kutta dikh jaye toh tum kaise chalte ho, dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-035",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Imitate a pressure cooker with full sound and feelings.",
+      "hinglish": "Pressure cooker ki poori awaaz aur feeling ke saath nakal karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-036",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do a toothpaste advert using whatever is in your hand.",
+      "hinglish": "Jo cheez haath mein hai usi se toothpaste ka ad bana do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-037",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Pretend to be stuck to your chair and beg for help.",
+      "hinglish": "Aisa natak karo ki kursi se chipak gaye ho aur madad maango.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-038",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Count to fifteen like a child playing hide and seek.",
+      "hinglish": "Chhupan chhupai wale bachche ki tarah pandrah tak gino.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-039",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Read the next thing you see as if it is a love letter.",
+      "hinglish": "Jo cheez saamne likhi dikhe, use love letter ki tarah padho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-040",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do your impression of someone fighting for an auto fare.",
+      "hinglish": "Auto ke kiraye pe ladne wale insaan ki acting karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-041",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Give a news interview about how you lost one sock.",
+      "hinglish": "Ek moza kaise gum hua, ispe news interview do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-042",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Make the group guess a fruit from your face alone.",
+      "hinglish": "Sirf chehre ke expression se group ko ek phal guess karwao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-043",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Mime cooking a full meal in thirty seconds, taste test included.",
+      "hinglish": "Tees second mein poora khaana banane ki acting karo, chakhna bhi.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-044",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Give out three silly awards to people here and explain each.",
+      "hinglish": "Yahan teen logon ko ajeeb awards do aur wajah batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-045",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Host a quick quiz about yourself. Three questions, no mercy.",
+      "hinglish": "Apne baare mein teen sawaal ka quiz lo. Koi raham nahi.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-046",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Arrange everyone by who sleeps most, and defend your list.",
+      "hinglish": "Sabko neend ke hisaab se line mein lagao aur apni list ka bachaav karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-047",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Improvise a shayari about the weather and demand \"wah wah\".",
+      "hinglish": "Mausam pe turant shayari banao aur \"wah wah\" maango.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-048",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Pick two players and narrate their imaginary business deal.",
+      "hinglish": "Do players chuno aur unki imaginary business deal ki commentary karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-049",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Deliver a very serious apology to your phone charger.",
+      "hinglish": "Apne phone charger se poori seriousness ke saath maafi maango.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-050",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Lead the group in a slogan about tonight, march style.",
+      "hinglish": "Aaj raat pe ek naara banao aur group se julus wale andaaz mein lagwao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-051",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act as a shopkeeper who has no change and offers toffees instead.",
+      "hinglish": "Chhutte na hone pe toffee thamane wale dukaandaar ki acting karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-052",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Perform your own life story in three very dramatic scenes.",
+      "hinglish": "Apni life story teen bahut dramatic scenes mein dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-053",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Make a prediction for each player like a roadside astrologer.",
+      "hinglish": "Sadak wale jyotishi ki tarah har player ka bhavishya batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "group-normal-d-054",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Recreate a famous movie poster with the others in ten seconds.",
+      "hinglish": "Das second mein baaki logon ke saath ek mashoor film poster banao.",
+      "tags": [],
+      "rev": 1
     }
   ]
 }

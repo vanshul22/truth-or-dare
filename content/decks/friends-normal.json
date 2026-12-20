@@ -825,6 +825,728 @@
       "hinglish": "Ek victory dance banao aur sabse copy karwao.",
       "tags": [],
       "rev": 2
+    },
+    {
+      "id": "friends-normal-t-031",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "How many alarms do you need to wake up once?",
+      "hinglish": "Ek baar uthne ke liye tumhe kitne alarm chahiye?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Just one",
+            "hinglish": "Sirf ek"
+          },
+          {
+            "text": "Two or three",
+            "hinglish": "Do ya teen"
+          },
+          {
+            "text": "Five or more",
+            "hinglish": "Paanch se zyada"
+          },
+          {
+            "text": "Mum is my alarm",
+            "hinglish": "Mummy hi alarm hai"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-normal-t-032",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What do you do first when the wifi stops working?",
+      "hinglish": "Wifi band ho jaye toh sabse pehle kya karte ho?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Restart the router",
+            "hinglish": "Router restart"
+          },
+          {
+            "text": "Shout for help",
+            "hinglish": "Ghar mein chillana"
+          },
+          {
+            "text": "Use mobile data",
+            "hinglish": "Mobile data"
+          },
+          {
+            "text": "Just stare at it",
+            "hinglish": "Bas ghoorna"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-normal-t-033",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which kind of Maggi person are you?",
+      "hinglish": "Tum kis type ki Maggi wale ho?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Soupy",
+            "hinglish": "Soup wali"
+          },
+          {
+            "text": "Dry",
+            "hinglish": "Sookhi"
+          },
+          {
+            "text": "Loaded with veggies",
+            "hinglish": "Sabzi wali"
+          },
+          {
+            "text": "Extra masala",
+            "hinglish": "Extra masala"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-normal-t-034",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Window seat, aisle seat or sleeping through the whole trip?",
+      "hinglish": "Window seat, aisle seat ya poore raaste sona?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Window seat",
+            "hinglish": "Window seat"
+          },
+          {
+            "text": "Aisle seat",
+            "hinglish": "Aisle seat"
+          },
+          {
+            "text": "Sleep all the way",
+            "hinglish": "Poore raaste neend"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-normal-t-035",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which film dialogue do you keep using in real life?",
+      "hinglish": "Kaunsa film dialogue tum asli life mein baar baar maarte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-036",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the most useless thing you are still keeping?",
+      "hinglish": "Sabse bekaar cheez kaunsi hai jo tumne abhi tak sambhaal ke rakhi hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-037",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is your signature dance step at every wedding?",
+      "hinglish": "Har shaadi mein tumhara pakka wala dance step kaunsa hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-038",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which family group message makes you roll your eyes the most?",
+      "hinglish": "Family group ka kaunsa message dekh ke tumhari aankhein ghoom jaati hain?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-039",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which song should play every time you walk into a room?",
+      "hinglish": "Tumhari entry pe har baar kaunsa gaana bajna chahiye?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-040",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is your favourite thing to eat when it rains?",
+      "hinglish": "Baarish mein tumhe sabse zyada kya khaane ka mann karta hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Pakode",
+            "hinglish": "Pakode"
+          },
+          {
+            "text": "Maggi",
+            "hinglish": "Maggi"
+          },
+          {
+            "text": "Chai and biscuit",
+            "hinglish": "Chai biskut"
+          },
+          {
+            "text": "Bhutta",
+            "hinglish": "Bhutta"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-normal-t-041",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What weird habit do you have while eating?",
+      "hinglish": "Khaate waqt tumhari sabse ajeeb aadat kya hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-042",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What can your chai or coffee order tell us about you?",
+      "hinglish": "Tumhara chai ya coffee ka order tumhare baare mein kya batata hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-043",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which game from your childhood would you still win today?",
+      "hinglish": "Bachpan ka kaunsa khel tum aaj bhi jeet jaoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-044",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which friend here would you trust to choose your wedding outfit?",
+      "hinglish": "Apni shaadi ke kapde chunne ke liye yahan kis dost pe bharosa karoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-045",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who here replies in one second, and who replies next year?",
+      "hinglish": "Yahan kaun ek second mein reply karta hai, aur kaun agle saal?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-046",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who here gives the worst advice with full confidence?",
+      "hinglish": "Yahan kaun poore confidence se sabse bekaar salah deta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-047",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Whose profile did you check last, and what were you looking for?",
+      "hinglish": "Aakhri baar kiski profile check ki thi, aur kya dhoondh rahe the?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-048",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did your parents catch you doing that you still deny?",
+      "hinglish": "Mummy papa ne tumhe kya karte pakda jisse tum aaj bhi mukarte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-049",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did you laugh at the worst possible moment?",
+      "hinglish": "Kab tumhari hansi sabse galat time pe nikal gayi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-050",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What was your worst gift to someone, and did they notice?",
+      "hinglish": "Tumne kisi ko sabse bekaar gift kya diya, aur unhe pata chala?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-051",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which plan did you cancel just to stay in bed?",
+      "hinglish": "Sirf bistar mein pade rehne ke liye tumne kaunsa plan cancel kiya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-052",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the biggest drama you started over food?",
+      "hinglish": "Khane ko leke tumne sabse bada drama kab kiya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-053",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What do you judge others for, but secretly do yourself?",
+      "hinglish": "Kis baat pe tum doosron ko judge karte ho, par khud chupke se karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-054",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Your most liked photo. How much was it edited?",
+      "hinglish": "Tumhari sabse zyada like wali photo. Usme kitni editing thi?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Not at all",
+            "hinglish": "Bilkul nahi"
+          },
+          {
+            "text": "Only a filter",
+            "hinglish": "Bas ek filter"
+          },
+          {
+            "text": "Quite a lot",
+            "hinglish": "Kaafi zyada"
+          },
+          {
+            "text": "Not even my face",
+            "hinglish": "Woh main hoon hi nahi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "friends-normal-t-055",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which friend's habit have you started copying without noticing?",
+      "hinglish": "Kis dost ki aadat tumne bina soche apna li hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-t-056",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did you last say sorry for without meaning it?",
+      "hinglish": "Aakhri baar bina dil se sorry kis baat pe bola tha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-031",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Make a railway station announcement about your mood today.",
+      "hinglish": "Aaj ke apne mood ki railway station wali announcement karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-032",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Call out today's vegetable rates like a loud market seller.",
+      "hinglish": "Sabzi mandi wale ki tarah zor se aaj ke bhaav sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-033",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Say the alphabet like a very strict school teacher.",
+      "hinglish": "ABCD ek bahut strict teacher ki tarah sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-034",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Describe your last meal like a fancy food critic.",
+      "hinglish": "Apne aakhri khaane ko bade food critic ki tarah describe karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-035",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act like one mosquito has been bothering you all night.",
+      "hinglish": "Aisi acting karo jaise ek machchar ne raat bhar pareshaan kiya ho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-036",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Explain the internet like a proud grandparent who just learnt it.",
+      "hinglish": "Internet aise samjhao jaise dadu ne abhi abhi seekha ho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-037",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do a slow motion hero entry and freeze on the last step.",
+      "hinglish": "Slow motion mein hero wali entry maaro aur aakhri step pe ruk jao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-038",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Say goodnight to your phone as if it is your little child.",
+      "hinglish": "Apne phone ko chhote bachche ki tarah good night bolo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-039",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show your exact reaction when the food delivery rings the bell.",
+      "hinglish": "Food delivery wala bell bajaye toh tumhara exact reaction dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-040",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Try to take a perfect selfie while a strong wind is blowing.",
+      "hinglish": "Tez hawa mein perfect selfie lene ki acting karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-041",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Name five things around you that start with the same letter.",
+      "hinglish": "Aas paas ki paanch cheezein batao jo ek hi letter se shuru hoti hain.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-042",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Dance to your favourite song in total silence for twenty seconds.",
+      "hinglish": "Bina kisi awaaz ke apne favourite gaane pe bees second naacho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-043",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Recite a school prayer like a heartbroken singer.",
+      "hinglish": "School ki prayer ek dil toote singer ki tarah gaao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-044",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show your last three emojis and tell one story that joins them.",
+      "hinglish": "Apne aakhri teen emoji dikhao aur teeno ko jodke ek kahani sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-045",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act out how you behave when your crush sends a text.",
+      "hinglish": "Crush ka message aaye toh tum kya karte ho, acting karke dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-046",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Speak exactly the way you do on a phone call with your family.",
+      "hinglish": "Ghar walon se phone pe jaise baat karte ho, waise hi bolke dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-047",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act your parents seeing your exam result for the first time.",
+      "hinglish": "Tumhara exam result dekhte hue mummy papa ki acting karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-048",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Give a serious speech on why the last slice should be yours.",
+      "hinglish": "Aakhri pizza slice tumhe hi kyun milna chahiye, ispe serious bhashan do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-049",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Record a very dramatic voice note asking for your charger back.",
+      "hinglish": "Apna charger wapas maangne ka ek bahut dramatic voice note banao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-050",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show the oldest photo you have handy and explain the scene.",
+      "hinglish": "Apni sabse purani photo dikhao aur poora scene samjhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-051",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Judge each player's dance potential like a talent show expert.",
+      "hinglish": "Talent show ke judge bankar har player ke dance ko number do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-052",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Let the group give you one word. Turn it into a two line song.",
+      "hinglish": "Group se ek word lo aur uspe do line ka gaana banao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-053",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Let someone choose your selfie pose, and take it proudly.",
+      "hinglish": "Kisi ko apna selfie pose chunne do, aur poore garv se photo lo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "friends-normal-d-054",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Convince us in thirty seconds that you are the funniest one here.",
+      "hinglish": "Tees second mein saabit karo ki yahan sabse funny tum hi ho.",
+      "tags": [],
+      "rev": 1
     }
   ]
 }

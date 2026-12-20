@@ -31,7 +31,7 @@
 | This project on Vercel | static export: 0 functions; budget ≤25% of the shared pool | Design |
 | Players per room | 2–16 (default max 8) | Design |
 | Room expiry | 30 min idle, 10 min with no sockets, 15 min after the game ends, 12 h hard limit | Design |
-| Launch content | 480 prompts (360 base + 120 in 18+ pools); long-term 1,200+ | Design |
+| Prompt library | 1,160 prompts (990 for everyone, 170 for 18+ rooms), each in English and Hinglish; 480 at launch | Design |
 | Themes | 6 (Neon, Minimal, Retro, Playful, Classic, Bubble) × light/dark | Design |
 | Heavy-use estimate | 300 rooms × 8 players × 2 h/day → over the SQLite write and duration limits | Estimate [E] |
 | Room DO tests (M2) | 333 tests total; 58 run inside the Workers runtime (eviction, write failure, expiry, abuse) | Measured |
@@ -315,6 +315,10 @@
 **131. (M8l) All the audits were green. How did you find that pop-ups hid the Spin button?** By playing a game on two phone-sized screens and looking at a picture of every step. The layout audit compares controls with controls, and a pop-up is not a control, so it could not see this.
 
 **132. (M8l) Why did a 4 second pop-up stay on screen for a whole game?** Its timer effect listed the dismiss callback as a dependency, and the parent passed a new function on every render, so a busy room restarted the timer again and again. `useEffectEvent` reads the latest callback without making it a dependency. The first test I wrote passed on the broken build because it had long quiet gaps, so it was rewritten to keep the room busy until it failed, and then fixed.
+
+**133. (M8m) You added 500 prompts at once. How did you keep the quality from slipping?** The same gates that guard one prompt guard five hundred: schema, blocked words, adult and physical wording only where allowed, and near-duplicate detection across the old and new text together. The first run caught decks that were one dare short, option labels in the wrong column and six wording hits. The gates cannot judge whether a question is fun, so the owner still reviews the wording.
+
+**134. (M8m) Why raise the launch target when you add content?** The target is the floor CI enforces. Left at 60, a bad merge could drop half a deck and still pass. At 110 the new volume is protected the same way the launch volume was.
 
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |

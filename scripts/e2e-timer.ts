@@ -10,7 +10,7 @@
  * everyone is told, Skip is gone, and the host decides.
  */
 import { chromium, type Page } from "playwright-core";
-import { appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinButton } from "./lib/e2e-kit";
+import { appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinAndRead, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 const PHONE = { width: 390, height: 844 };
@@ -22,8 +22,6 @@ const TIME_UP = "Time's up!";
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 const exactButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const passButton = (page: Page) => page.getByRole("button", { name: /^Pass( \(\d+ left\))?$/ });
-const caption = (page: Page) => page.locator(".spinner-caption");
-const settled = (page: Page) => page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 }).then(() => true, () => false);
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** The seconds shown on a device's countdown, e.g. "0:27" -> 27, or null when there is no countdown. */
@@ -73,9 +71,7 @@ async function main(): Promise<number> {
     await appears(page(HOST).getByRole("heading", { name: "The game is on" }));
 
     async function spin(): Promise<string> {
-      await spinButton(page(HOST)).click();
-      await Promise.all(everyone().map(settled));
-      return (await caption(page(HOST)).innerText()).trim().replace(/ was picked\.$/, "");
+      return spinAndRead(page(HOST), everyone());
     }
     // The host decides at zero, so pick someone else: the host then plays both roles in the checks below only as host.
     let picked = await spin();

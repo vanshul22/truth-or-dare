@@ -785,6 +785,707 @@
       "hinglish": "Bar mein anjaan ban ke flirt karo jab tak partner haar na maane.",
       "tags": [],
       "rev": 4
+    },
+    {
+      "id": "couples-bold-t-031",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Who usually makes the first move between you two?",
+      "hinglish": "Tum dono mein pehel aksar kaun karta hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Me",
+            "hinglish": "Main"
+          },
+          {
+            "text": "My partner",
+            "hinglish": "Mera partner"
+          },
+          {
+            "text": "Both equally",
+            "hinglish": "Dono barabar"
+          },
+          {
+            "text": "Whoever is bolder today",
+            "hinglish": "Jiska mann zyada ho"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-bold-t-032",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Morning, afternoon or late night: when are you most in the mood?",
+      "hinglish": "Subah, dopahar ya raat: tumhara mood sabse zyada kab banta hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Morning",
+            "hinglish": "Subah"
+          },
+          {
+            "text": "Lazy afternoon",
+            "hinglish": "Aalsi dopahar"
+          },
+          {
+            "text": "Late night",
+            "hinglish": "Der raat"
+          },
+          {
+            "text": "Any time",
+            "hinglish": "Kabhi bhi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-bold-t-033",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which smell of your partner drives you a little crazy?",
+      "hinglish": "Partner ki kaunsi khushboo tumhe thoda pagal kar deti hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-034",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What does your partner wear to bed that you love most?",
+      "hinglish": "Raat ko partner kya pehne toh tumhe sabse achha lagta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-035",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which song should play when you two get close?",
+      "hinglish": "Jab tum dono kareeb aao toh kaunsa gaana bajna chahiye?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-036",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Where do you love being kissed the most?",
+      "hinglish": "Tumhe kahan kiss karwana sabse zyada pasand hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-037",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What did your partner do in public that secretly turned you on?",
+      "hinglish": "Partner ne sabke beech kya kiya jisse tum andar se garam ho gaye?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-038",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is your partner's sneakiest way of asking for more?",
+      "hinglish": "Aur zyada maangne ka partner ka chupa tareeka kya hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-039",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Slow and teasing, or fast and wild: what wins with you?",
+      "hinglish": "Dheere aur tadpa ke, ya tez aur junglee: tumhe kya pasand hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Slow and teasing",
+            "hinglish": "Dheere aur tadpa ke"
+          },
+          {
+            "text": "Fast and wild",
+            "hinglish": "Tez aur junglee"
+          },
+          {
+            "text": "Both in one night",
+            "hinglish": "Dono ek hi raat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-bold-t-040",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "When did your partner look so hot that you forgot to speak?",
+      "hinglish": "Partner kab itna hot laga ki tum bolna hi bhool gaye?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-041",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is your favourite place to have sex other than the bed?",
+      "hinglish": "Bistar ke alawa sex ke liye tumhari favourite jagah kaunsi hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-042",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What sound does your partner make that you cannot resist?",
+      "hinglish": "Partner ki kaunsi awaaz sunke tum khud ko rok nahi paate?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-043",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which dirty word or name do you like hearing in bed?",
+      "hinglish": "Bistar mein kaunsa naughty naam ya shabd sunna pasand hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-044",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What was your most risky moment of nearly getting caught?",
+      "hinglish": "Pakde jaane se tum dono sabse kareeb se kab bache?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-045",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What do you want to do to your partner for a whole night?",
+      "hinglish": "Poori raat partner ke saath kya karna chahte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-046",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which role would you love your partner to play for you?",
+      "hinglish": "Partner tumhare liye kaunsa role play kare toh maza aa jaye?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "A strict boss",
+            "hinglish": "Sakht boss"
+          },
+          {
+            "text": "A naughty stranger",
+            "hinglish": "Naughty ajnabi"
+          },
+          {
+            "text": "A doctor",
+            "hinglish": "Doctor"
+          },
+          {
+            "text": "Your filmy hero",
+            "hinglish": "Filmy hero"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-bold-t-047",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What did your partner do in bed that surprised you the most?",
+      "hinglish": "Bistar mein partner ne kya karke tumhe sabse zyada hairaan kiya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-048",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "When did you fake being tired, and when did you fake not being?",
+      "hinglish": "Kab thakaan ka bahana banaya, aur kab thake hone par bhi haan bola?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-049",
+      "type": "truth",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What is the naughtiest dream you have had about your partner?",
+      "hinglish": "Partner ko leke tumhara sabse naughty sapna kya tha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-050",
+      "type": "truth",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "How many rounds is your record, and who gave up first?",
+      "hinglish": "Ek raat mein tumhara record kitne round ka hai, aur pehle kaun thaka?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-051",
+      "type": "truth",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which part of sex do you wish lasted much longer?",
+      "hinglish": "Sex ka kaunsa hissa tum chahte ho ki aur lamba chale?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "The teasing",
+            "hinglish": "Tadpana"
+          },
+          {
+            "text": "Foreplay",
+            "hinglish": "Foreplay"
+          },
+          {
+            "text": "The main event",
+            "hinglish": "Asli khel"
+          },
+          {
+            "text": "The cuddling after",
+            "hinglish": "Baad ki cuddling"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-bold-t-052",
+      "type": "truth",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Lights on, lights off or candles, and what do you like to see?",
+      "hinglish": "Light on, off ya mombatti, aur tum kya dekhna pasand karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-053",
+      "type": "truth",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What toy, food or game would you bring to bed, and how?",
+      "hinglish": "Bistar mein kaunsa toy, khaana ya game laoge, aur kaise?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-054",
+      "type": "truth",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which fantasy of yours involves a place we should not name?",
+      "hinglish": "Tumhari kaunsi fantasy kisi ajeeb jagah pe puri hoti hai, batao?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-055",
+      "type": "truth",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "What one thing in bed do you do best? Ask your partner too.",
+      "hinglish": "Bistar mein tum sabse achha kya karte ho? Partner se bhi poochho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-t-056",
+      "type": "truth",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Tell the truth: what sends you over the edge every time?",
+      "hinglish": "Sach batao: kaunsi cheez tumhe har baar had paar karwa deti hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-031",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Give your partner that look for ten seconds. No words.",
+      "hinglish": "Das second partner ko woh wali nazar do. Bina kuch bole.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-032",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Leave a soft kiss somewhere your partner does not expect.",
+      "hinglish": "Partner ko aisi jagah halke se kiss karo jahan woh soch bhi na sake.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-033",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Give your partner's best bedroom move a film title.",
+      "hinglish": "Partner ki sabse mast bedroom move ko ek film ka naam do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-034",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Send your partner a secret signal that means \"tonight\".",
+      "hinglish": "Partner ko \"aaj raat\" wala ek chupa ishaara bana ke do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-035",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Run your fingers slowly down your partner's arm and tease.",
+      "hinglish": "Partner ki baazu pe dheere se ungliyan chalake unhe tadpao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-036",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Say \"come here\" in the most tempting voice you have.",
+      "hinglish": "Apni sabse mohak awaaz mein partner ko \"idhar aao\" bolo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-037",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Show your partner the dance you would do only for them.",
+      "hinglish": "Sirf partner ke liye wala dance unhe dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-038",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Rate your partner's flirting tonight, then show how it is done.",
+      "hinglish": "Aaj ki partner ki flirting ko number do, phir khud karke dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-039",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Tell your partner a bedroom rule for tonight and seal it.",
+      "hinglish": "Aaj raat ke liye bistar ka ek rule batao aur kiss se pakka karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-040",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Kiss from your partner's hand up to the shoulder, slowly.",
+      "hinglish": "Partner ke haath se kandhe tak dheere dheere kiss karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-041",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Describe your next night together using only three dirty words.",
+      "hinglish": "Agli raat ko sirf teen naughty shabdon mein batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-042",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Sit in your partner's lap and whisper a naughty promise.",
+      "hinglish": "Partner ki god mein baith ke ek naughty vaada kaan mein bolo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-043",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Tell your partner what to do with their hands, step by step.",
+      "hinglish": "Partner ko batao ki unke haath kya karein, ek ek karke.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-044",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Act how you look when you want it but will not say it.",
+      "hinglish": "Mann ho par bolna na ho, tab tum kaise dikhte ho, acting karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-045",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Whisper the best thing your partner has ever done to you.",
+      "hinglish": "Partner ne tumhare saath jo sabse mast kiya, kaan mein batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-046",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Unbutton or untie one thing on your partner, with your eyes on them.",
+      "hinglish": "Aankhon mein dekhte hue partner ka ek button ya gaanth kholo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-047",
+      "type": "dare",
+      "difficulty": "extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Show your favourite position with your clothes on.",
+      "hinglish": "Apni favourite position kapde pehne hue dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-048",
+      "type": "dare",
+      "difficulty": "extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Trace a naughty word on your partner's back. They must guess.",
+      "hinglish": "Partner ki peeth pe ungli se naughty word likho. Woh guess karein.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-049",
+      "type": "dare",
+      "difficulty": "extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Kiss your partner as deeply as you like for thirty seconds.",
+      "hinglish": "Tees second tak partner ko jitna gehra chaho utna kiss karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-050",
+      "type": "dare",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Tell your partner the exact plan for after this game ends.",
+      "hinglish": "Game khatam hone ke baad ka poora plan partner ko batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-051",
+      "type": "dare",
+      "difficulty": "extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Give your partner a slow tease and stop right before the kiss.",
+      "hinglish": "Partner ko dheere dheere tadpao aur kiss se theek pehle ruk jao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-052",
+      "type": "dare",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Narrate your wildest night like a sports commentator.",
+      "hinglish": "Apni sabse junglee raat ki sports commentary karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-053",
+      "type": "dare",
+      "difficulty": "extreme",
+      "setting": "in-person",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Let your partner choose where your next kiss goes.",
+      "hinglish": "Agla kiss kahan ho, yeh partner ko tay karne do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-bold-d-054",
+      "type": "dare",
+      "difficulty": "extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Say in full detail what you miss when your partner is away.",
+      "hinglish": "Partner door ho toh tum kya kya miss karte ho, khul ke batao.",
+      "tags": [],
+      "rev": 1
     }
   ]
 }

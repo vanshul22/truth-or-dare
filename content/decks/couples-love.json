@@ -827,6 +827,699 @@
       "hinglish": "Partner ko tees second haath ki malish do aur review maango.",
       "tags": [],
       "rev": 2
+    },
+    {
+      "id": "couples-love-t-031",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who says sorry first after a fight?",
+      "hinglish": "Ladai ke baad pehle sorry kaun bolta hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Me",
+            "hinglish": "Main"
+          },
+          {
+            "text": "My partner",
+            "hinglish": "Mera partner"
+          },
+          {
+            "text": "Whoever is hungry",
+            "hinglish": "Jise bhookh lagi ho"
+          },
+          {
+            "text": "We just order food",
+            "hinglish": "Seedha khana order"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-love-t-032",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who takes longer to get ready?",
+      "hinglish": "Taiyaar hone mein zyada time kaun lagata hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Me",
+            "hinglish": "Main"
+          },
+          {
+            "text": "My partner",
+            "hinglish": "Mera partner"
+          },
+          {
+            "text": "Both, sadly",
+            "hinglish": "Dono hi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-love-t-033",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "in-person",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the best way to win your partner back after a fight?",
+      "hinglish": "Ladai ke baad partner ko manane ka best tareeka kya hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Food",
+            "hinglish": "Khana"
+          },
+          {
+            "text": "A long hug",
+            "hinglish": "Lambi jhappi"
+          },
+          {
+            "text": "A silly face",
+            "hinglish": "Ajeeb sa face"
+          },
+          {
+            "text": "Just talking",
+            "hinglish": "Bas baat karna"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-love-t-034",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who controls the TV remote at home?",
+      "hinglish": "Ghar pe TV remote kiske kabze mein rehta hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Me",
+            "hinglish": "Main"
+          },
+          {
+            "text": "My partner",
+            "hinglish": "Mera partner"
+          },
+          {
+            "text": "Whoever grabs it",
+            "hinglish": "Jo pehle jhapte"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-love-t-035",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which outfit of your partner do you like the most?",
+      "hinglish": "Partner ka kaunsa kapda tumhe sabse zyada pasand hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-036",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What food do you two always order together?",
+      "hinglish": "Tum dono hamesha saath mein kya order karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-037",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which photo of you two is your favourite, and why?",
+      "hinglish": "Tum dono ki kaunsi photo tumhe sabse pyaari hai, aur kyun?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-038",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the cutest thing your partner does when sleepy?",
+      "hinglish": "Neend mein partner sabse pyaari harkat kya karta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-039",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which emoji from your partner makes you smile?",
+      "hinglish": "Partner ka kaunsa emoji dekh ke tum muskura dete ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-040",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did you two laugh about most recently?",
+      "hinglish": "Tum dono haal hi mein kis baat pe sabse zyada hanse?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-041",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who is more likely to forget an anniversary?",
+      "hinglish": "Saalgirah bhoolne ka chance kiska zyada hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Me",
+            "hinglish": "Main"
+          },
+          {
+            "text": "My partner",
+            "hinglish": "Mera partner"
+          },
+          {
+            "text": "Never, both of us",
+            "hinglish": "Kabhi nahi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couples-love-t-042",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is one habit of yours your partner has to tolerate?",
+      "hinglish": "Tumhari kaunsi aadat partner ko jhelni padti hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-043",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did your partner surprise you without any occasion?",
+      "hinglish": "Partner ne bina kisi mauke ke tumhe kab surprise kiya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-044",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What small thing makes you miss your partner instantly?",
+      "hinglish": "Kaunsi chhoti cheez dekh ke partner ki turant yaad aati hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-045",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which quality of your partner do you wish you had?",
+      "hinglish": "Partner ki kaunsi khoobi tum khud mein chahte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-046",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did your partner say that you still think about?",
+      "hinglish": "Partner ki kaunsi baat aaj bhi tumhare dil mein hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-047",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is a fight you two had that is funny now?",
+      "hinglish": "Kaunsa jhagda tab serious tha par ab yaad karke hansi aati hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-048",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would you like to hear from your partner more often?",
+      "hinglish": "Partner se kya baat baar baar sunna chahte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-049",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is something you find hard to tell your partner?",
+      "hinglish": "Partner se kaunsi baat kehna tumhe mushkil lagta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-050",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did you feel a little jealous and hid it?",
+      "hinglish": "Kab thodi jalan hui aur tumne chhupa li?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-051",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What do you need from your partner on your worst day?",
+      "hinglish": "Sabse bure din pe tumhe partner se kya chahiye?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-052",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which promise to your partner matters most to you?",
+      "hinglish": "Partner se kiya kaunsa vaada tumhare liye sabse zaroori hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-053",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What scares you a little about loving someone this much?",
+      "hinglish": "Kisi se itna pyaar karne mein tumhe kya cheez darati hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-054",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would you do differently if you met them again today?",
+      "hinglish": "Agar aaj pehli baar milo toh kya alag karoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-055",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did your partner see you at your weakest?",
+      "hinglish": "Partner ne tumhe sabse kamzor pal mein kab dekha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-t-056",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What has your partner changed in you for the better?",
+      "hinglish": "Partner ne tum mein kya badla jo achha hua?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-031",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Introduce your partner like the star guest of a big show.",
+      "hinglish": "Partner ko bade show ke chief guest ki tarah introduce karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-032",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Guess what your partner wants to eat right now.",
+      "hinglish": "Guess karo ki partner ka abhi kya khaane ka mann hai.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-033",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show how your partner looks when they are fake angry.",
+      "hinglish": "Partner jhootha gussa karta hai toh kaisa dikhta hai, dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-034",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Name five things you like about your partner in ten seconds.",
+      "hinglish": "Das second mein partner ki paanch pyaari baatein batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-035",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Recreate the face your partner makes in selfies.",
+      "hinglish": "Partner selfie mein jo face banata hai, hoobahoo banao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-036",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "in-person",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Give your partner a warm hug for ten whole seconds.",
+      "hinglish": "Partner ko poore das second ki pyaari jhappi do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-037",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Sing your partner's name in a sweet made up tune.",
+      "hinglish": "Partner ka naam apni banayi dhun mein gaao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-038",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Order dinner for both of you like a very fancy waiter.",
+      "hinglish": "Fancy waiter ban ke dono ke liye dinner ka order sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-039",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act out how your partner wakes up, snooze and all.",
+      "hinglish": "Partner subah kaise uthta hai, snooze samet acting karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-040",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Read your last chat with your partner in a filmy voice.",
+      "hinglish": "Partner ke saath aakhri chat ke do message filmy awaaz mein padho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-041",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Propose to your partner again, on one knee, with anything.",
+      "hinglish": "Ghutne pe baith ke kisi bhi cheez se partner ko dobara propose karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-042",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Tell the story of your best day together like a fairy tale.",
+      "hinglish": "Saath bitaya sabse achha din pariyon ki kahani ki tarah sunao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-043",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "in-person",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Feed your partner a pretend cake and clean their chin.",
+      "hinglish": "Partner ko jhootha cake khilao aur unki thodi bhi saaf karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-044",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do a short couple's advert selling your love to the others.",
+      "hinglish": "Apne pyaar ka ek chhota sa ad banake sabko becho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-045",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Answer for your partner: their dream holiday. They rate you.",
+      "hinglish": "Partner ki taraf se batao unki dream holiday. Woh number denge.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-046",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Say three sweet things without using \"love\" or \"cute\".",
+      "hinglish": "\"Love\" aur \"cute\" bole bina teen meethi baatein kaho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-047",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Look at your partner and say one thing you are sorry for.",
+      "hinglish": "Partner ki taraf dekho aur ek baat ke liye sorry bolo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-048",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Tell your partner the moment you were sure about them.",
+      "hinglish": "Partner ko batao woh pal jab tumhe unpe pakka yakeen hua.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-049",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Describe your partner to an imagined grandchild.",
+      "hinglish": "Apne hone wale naati pote ko partner ke baare mein batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-050",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "in-person",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Hold your partner's hand and name one fear you share.",
+      "hinglish": "Partner ka haath pakdo aur ek saanjha darr batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-051",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "in-person",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Promise one small change and seal it with a little finger.",
+      "hinglish": "Ek chhota badlaav promise karo aur choti ungli se pakka karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-052",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Thank your partner for something hard they did for you.",
+      "hinglish": "Partner ne tumhare liye jo mushkil kaam kiya, uska shukriya kaho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-053",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Speak for thirty seconds about why you still choose them.",
+      "hinglish": "Tees second bolo ki tum aaj bhi unhe hi kyun chunte ho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "couples-love-d-054",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Write one line you want your partner to remember forever.",
+      "hinglish": "Ek line likho jo partner hamesha yaad rakhe, phir sunao.",
+      "tags": [],
+      "rev": 1
     }
   ]
 }
