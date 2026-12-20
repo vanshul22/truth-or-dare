@@ -9,7 +9,7 @@
  * both players see the same results with a share button, the room stays open, and the host can play again.
  */
 import { chromium, type Page } from "playwright-core";
-import { answerTruth, appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinButton } from "./lib/e2e-kit";
+import { answerTruth, appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinAndRead, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 const PHONE = { width: 390, height: 844 };
@@ -20,8 +20,6 @@ const FIRST_PLACE = "Place 1";
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 const exactButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const caption = (page: Page) => page.locator(".spinner-caption");
-
 async function main(): Promise<number> {
   const health = await fetch("http://localhost:8787/v1/health").catch(() => null);
   if (!health?.ok) throw new Error("The game server is not running. Start it with: pnpm dev:worker");
@@ -60,9 +58,7 @@ async function main(): Promise<number> {
     for (let turn = 1; turn <= TURNS; turn++) {
       const seen = await Promise.all(both.map((p) => appears(p.getByText(`Turn ${turn} of ${TURNS}`, { exact: true }).first())));
       record(`progress: both screens say Turn ${turn} of ${TURNS}`, seen.every(Boolean));
-      await spinButton(host).click();
-      await Promise.all(both.map((p) => caption(p).filter({ hasText: /was picked\./ }).waitFor({ timeout: 15_000 })));
-      const picked = (await caption(host).innerText()).trim().replace(/ was picked\.$/, "");
+      const picked = await spinAndRead(host, [guest]);
       await exactButton(page(picked), "Truth").click();
       lastAnswer = await answerTruth(page(picked), `My answer number ${turn}`);
       if (turn < TURNS) await appears(spinButton(host));

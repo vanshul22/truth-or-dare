@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M8l easy to play** built on branch `m8l-easy-play` (usability fixes found by playing on two phone screens). Next, queued by the owner: +50 prompts in every deck (with Hinglish and more option questions) and more decks, extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
+| Current milestone | **M8m more prompts** (1,160 in the library). Next, queued by the owner: an extra-extreme embarrassing tier, more spinners, a party sound, a UI polish pass, a performance check, then public rooms with a random-group join page |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -34,7 +34,8 @@
 | M8i Hinglish | Done on its branch: all 660 prompts in English and Hinglish, a language toggle above the question, a saved per-device language choice, Hinglish lint and Hindi blocklist terms; 800 tests, 28 turn checks | v0.8.8 |
 | M8j Answer options | Done: the picked player answers a truth by typing or tapping options (46 option questions), everyone sees it, nothing outlives the room; four interface fixes | v0.8.9 |
 | M8k Fresh prompts | Done: all 660 prompts rewritten in English and Hinglish, 53 with tap options, even counts in every level | v0.8.10 |
-| M8l Easy to play | Done on its branch: pop-ups no longer cover the turn buttons and now expire, invite links go straight to the nickname, two deck cards per row on phones | v0.8.11 |
+| M8l Easy to play | Done: pop-ups no longer cover the turn buttons and now expire, invite links go straight to the nickname, two deck cards per row on phones | v0.8.11 |
+| M8m More prompts | Done: 50 more prompts in every deck (1,160 in all, English and Hinglish), 97 with tap options | v0.8.12 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -430,6 +431,15 @@
 
 - **Checks.** A new chat check keeps the room busy and confirms pop-ups still expire; it fails on the previous build.
 
+### M8m More prompts (built 2026-12-20)
+**Owner request:** there are too few questions; add 50 to every deck, and keep the counts even.
+
+- **What changed.** Each of the 10 decks gained 26 truths and 24 dares, so the library went from 660 to 1,160. It is 26 and 24, not 25 and 25, because every level of every deck holds an even number.
+- **Tap options.** 44 of the new truths offer them.
+- **18+ pools** inside Friends Bold, Group Bold and Opposite-Gender Friends stay at 20. All 50 new Couples Bold prompts are 18+, because the whole deck is.
+- **Gates.** The launch target rose from 60 to 110 a deck, so CI now fails if a deck shrinks. The blocklist and near-duplicate checks ran over old and new prompts together.
+- **Still open.** The owner's review of the new wording, especially the Hinglish and the 18+ level.
+
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
 |---|---|---|
@@ -698,18 +708,21 @@ Changing these never touches game state.
 **UI:** a SettingsSheet with two tabs, **Game** (editable by the host, read-only for others) and **My preferences**.
 
 ## 8. Curated question library (with the 18+ room toggle)
-- **Launch: 480 prompts (600 with the two M8g decks)** (inside the 300–500 target). **Long-term: 1,200+.** Quality comes before volume.
+- **Library: 1,160 prompts** since M8m (480 at launch). **Long-term: 1,200+.** Quality comes before volume.
 
 | Deck | Base prompts (everyone) | 18+ pool (18+ rooms only) | Total |
 |---|---|---|---|
-| friends-normal | 60 (30 truths, 30 dares) | — | 60 |
-| friends-bold | 60 | 20 | 80 |
-| couples-love | 60 | — | 60 |
-| **couples-bold** | — | **60 (the whole deck is 18+)** | 60 |
-| opposite-gender-friends | 60 | 20 | 80 |
-| group-normal | 60 | — | 60 |
-| group-bold | 60 | 20 | 80 |
-| **Total** | **360** | **120** | **480** |
+| friends-normal | 110 | — | 110 |
+| friends-bold | 110 | 20 | 130 |
+| couples-love | 110 | — | 110 |
+| **couples-bold** | — | **110 (the whole deck is 18+)** | 110 |
+| opposite-gender-friends | 110 | 20 | 130 |
+| group-normal | 110 | — | 110 |
+| group-bold | 110 | 20 | 130 |
+| icebreakers | 110 | — | 110 |
+| office-mates | 110 | — | 110 |
+| getting-to-know | 110 | — | 110 |
+| **Total** | **990** | **170** | **1,160** |
 
 - **Prompt format:** `{id, deck, type, difficulty, setting: any|in-person|remote, audience: all|adult, minPlayers, text, tags, rev}`.
 - **Server rules:**

@@ -1069,6 +1069,686 @@
       "hinglish": "Sabse kharab pick up line jo suni, woh aur apna reaction dikhao.",
       "tags": [],
       "rev": 2
+    },
+    {
+      "id": "opposite-gender-friends-t-041",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who texts \"did you reach home?\" the most in your circle?",
+      "hinglish": "Tumhare group mein \"ghar pahunch gaye?\" sabse zyada kaun poochta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-042",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which side takes longer to decide what to eat?",
+      "hinglish": "Kya khaana hai, yeh tay karne mein kaun zyada time leta hai?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Boys",
+            "hinglish": "Ladke"
+          },
+          {
+            "text": "Girls",
+            "hinglish": "Ladkiyan"
+          },
+          {
+            "text": "Both equally",
+            "hinglish": "Dono barabar"
+          },
+          {
+            "text": "Only me",
+            "hinglish": "Sirf main"
+          }
+        ]
+      }
+    },
+    {
+      "id": "opposite-gender-friends-t-043",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who gives better gifts: boys or girls?",
+      "hinglish": "Achhe gift kaun deta hai: ladke ya ladkiyan?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Boys",
+            "hinglish": "Ladke"
+          },
+          {
+            "text": "Girls",
+            "hinglish": "Ladkiyan"
+          },
+          {
+            "text": "Depends on the person",
+            "hinglish": "Insaan pe hai"
+          }
+        ]
+      }
+    },
+    {
+      "id": "opposite-gender-friends-t-044",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the one thing friends always borrow from you?",
+      "hinglish": "Dost tumse hamesha kaunsi cheez maangte hain?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-045",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which film shows a boy and girl friendship the best?",
+      "hinglish": "Kis film mein ladka ladki ki dosti sabse achhi dikhayi hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-046",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would your friend of the other side order for you?",
+      "hinglish": "Tumhara dost ya sahili tumhare liye kya order karega?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-047",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who in your life gives the most honest fashion advice?",
+      "hinglish": "Tumhare kapdon pe sabse sachchi raay kaun deta hai?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-048",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What topic can you only discuss with your best friend?",
+      "hinglish": "Kaunsi baat tum sirf apne best friend se karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-049",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who here would you call to rescue you from a boring date?",
+      "hinglish": "Boring date se bachane ke liye yahan kise phone karoge?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-050",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is the sweetest thing a friend did on your birthday?",
+      "hinglish": "Birthday pe kisi dost ne sabse pyaara kya kiya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-051",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which thing about the other side still confuses you?",
+      "hinglish": "Doosri side ki kaunsi baat tumhe aaj bhi samajh nahi aati?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-052",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is a green flag you notice in a friend right away?",
+      "hinglish": "Dost mein kaunsi achhi baat tum turant pakad lete ho?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "They listen",
+            "hinglish": "Woh sunte hain"
+          },
+          {
+            "text": "They are kind to everyone",
+            "hinglish": "Sabse narmi"
+          },
+          {
+            "text": "They keep their word",
+            "hinglish": "Zubaan ke pakke"
+          },
+          {
+            "text": "They make me laugh",
+            "hinglish": "Hansate hain"
+          }
+        ]
+      }
+    },
+    {
+      "id": "opposite-gender-friends-t-053",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is a red flag that you still ignored once?",
+      "hinglish": "Kaunsa khatre ka ishaara dekh ke bhi tumne ek baar andekha kiya?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-054",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who do you ask before replying to a tricky message?",
+      "hinglish": "Tricky message ka jawab dene se pehle kisse poochte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-055",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did your family assume about you and a friend?",
+      "hinglish": "Kisi dost ko leke ghar walon ne kya galat samjha?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-056",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What do you wish boys or girls would just say directly?",
+      "hinglish": "Ladke ya ladkiyan kaunsi baat seedha keh dein toh achha ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-057",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which of your habits would your friend tell your date about?",
+      "hinglish": "Tumhari date ko tumhara dost tumhari kaunsi aadat batayega?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-058",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did a friend's partner get jealous of you, or you of them?",
+      "hinglish": "Kab dost ke partner ko tumse jalan hui, ya tumhe unse?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-059",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Have you ever liked a friend and kept quiet? Just react.",
+      "hinglish": "Kabhi kisi dost ko pasand kiya aur chup rahe? Bas reaction do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-060",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would you do if your best friend confessed feelings?",
+      "hinglish": "Best friend pyaar ka izhaar kar de toh kya karoge?",
+      "tags": [],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Say yes",
+            "hinglish": "Haan bol doge"
+          },
+          {
+            "text": "Gently say no",
+            "hinglish": "Pyaar se mana"
+          },
+          {
+            "text": "Ask for time",
+            "hinglish": "Time maangoge"
+          },
+          {
+            "text": "Run away",
+            "hinglish": "Bhaag jaoge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "opposite-gender-friends-t-061",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which friend did you drift from and still miss?",
+      "hinglish": "Kis dost se door ho gaye aur aaj bhi yaad karte ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-062",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did you say to a friend that you wish you could take back?",
+      "hinglish": "Kisi dost se kaunsi baat kehke aaj tak pachtate ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-063",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What do you hide from friends when you are going through a lot?",
+      "hinglish": "Mushkil waqt mein tum doston se kya chhupate ho?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-064",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who here changed your opinion about their whole gender?",
+      "hinglish": "Yahan kisne doosre gender ke baare mein tumhari soch badal di?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-065",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "When did a friendship end over something small, and whose fault?",
+      "hinglish": "Kab chhoti si baat pe dosti toot gayi, aur galti kiski thi?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-t-066",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would you not want your future partner to ask friends?",
+      "hinglish": "Tum nahi chahoge ki hone wala partner doston se kya pooche?",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-041",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act like a girl or boy reacting to a friend's new haircut.",
+      "hinglish": "Dost ke naye haircut pe doosri side wala reaction acting mein dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-042",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show how two friends greet after meeting a year later.",
+      "hinglish": "Saal bhar baad milne wale do doston ka salaam dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-043",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Give a friend here a new contact name and explain it.",
+      "hinglish": "Yahan kisi dost ka naya contact naam rakho aur wajah batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-044",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do a shopping trip mime with a very tired friend.",
+      "hinglish": "Thake hue dost ke saath shopping wali mime karke dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-045",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Say \"we are just friends\" in five suspicious ways.",
+      "hinglish": "\"Hum bas dost hain\" paanch shak wale andaaz mein bolo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-046",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Recommend a song to each side and explain your choice.",
+      "hinglish": "Dono side ko ek ek gaana suggest karo aur wajah batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-047",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act out how you pretend to like a friend's cooking.",
+      "hinglish": "Dost ke banaye khaane ko pasand karne ka natak dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-048",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Make a two line friendship shayari and point at someone.",
+      "hinglish": "Dosti pe do line ki shayari banao aur kisi ki taraf ishaara karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-049",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Give dating advice to the group like a fake love guru.",
+      "hinglish": "Nakli love guru ban ke group ko dating ki salah do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-050",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act how boys and girls reply to \"I am fine\". Both sides.",
+      "hinglish": "\"Main theek hoon\" pe ladke aur ladkiyan kya karte hain, dono dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-051",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Interview one friend of the other side about their type.",
+      "hinglish": "Doosri side ke ek dost se unki pasand ka interview lo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-052",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do the walk of someone who just saw their crush.",
+      "hinglish": "Crush dikhne ke baad wali chaal chal ke dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-053",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Explain cricket or make-up as if you are the top expert.",
+      "hinglish": "Cricket ya makeup, jo kam aata ho, use bade expert ki tarah samjhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-054",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 3,
+      "text": "Let the others pick your ideal match type and you react.",
+      "hinglish": "Baaki log tumhari ideal type batayein aur tum reaction do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-055",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Send a voice in the chat thanking a friend, very filmy.",
+      "hinglish": "Ek dost ko bahut filmy andaaz mein shukriya bolo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-056",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show the \"I am not jealous\" face while clearly jealous.",
+      "hinglish": "Jalte hue bhi \"mujhe jalan nahi\" wala chehra banao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-057",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Say one thing you were wrong about with the other side.",
+      "hinglish": "Doosri side ke baare mein tum kahan galat the, batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-058",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act out a confession scene, then turn it into a snack order.",
+      "hinglish": "Pyaar ke izhaar wala scene karo aur end mein snack order kar do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-059",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Tell a friend here the thing you rely on them for.",
+      "hinglish": "Yahan kisi dost ko batao ki tum unpe kis baat ke liye tike ho.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-060",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Play both sides of a fight over who replied late.",
+      "hinglish": "Late reply wale jhagde mein dono taraf ka role karo.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-061",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Give an honest rating of your own flirting and show why.",
+      "hinglish": "Apni flirting ko sachchi rating do aur namoona dikhao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-062",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Describe your dream partner using only food words.",
+      "hinglish": "Apne sapnon ke partner ko sirf khaane ke shabdon mein batao.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-063",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Let someone of the other side ask you one bold question.",
+      "hinglish": "Doosri side ke kisi ko ek bold sawaal poochne do.",
+      "tags": [],
+      "rev": 1
+    },
+    {
+      "id": "opposite-gender-friends-d-064",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Do a breakup scene with your favourite snack.",
+      "hinglish": "Apne favourite snack ke saath breakup wala scene karo.",
+      "tags": [],
+      "rev": 1
     }
   ]
 }

@@ -152,8 +152,8 @@ describe("formatBalanceReport", () => {
   it("lists every deck with its progress and the total", () => {
     const report = formatBalanceReport(launchLibrary());
     for (const deck of DECK_IDS) expect(report).toContain(deck);
-    expect(report).toContain("60/60");
+    expect(report).toContain("110/110");
     expect(report).toContain("20/20");
-    expect(report).toContain("total: 660 prompts");
+    expect(report).toContain("total: 1160 prompts");
   });
 });

@@ -147,6 +147,20 @@ export class Link {
 export const SPIN_BUTTON = /^Spin( for .+)?$/;
 export const spinButton = (page: Page) => page.getByRole("button", { name: SPIN_BUTTON });
 
+/**
+ * Spins from `spinner` and returns who was picked, once every watcher shows it. The last turn's "was picked."
+ * stays up until the server answers, so wait for this spin to start before reading a name.
+ */
+export async function spinAndRead(spinner: Page, watchers: readonly Page[]): Promise<string> {
+  const caption = spinner.locator(".spinner-caption");
+  await spinButton(spinner).click();
+  await caption.filter({ hasText: "Spinning" }).waitFor({ timeout: 15_000 });
+  await caption.filter({ hasText: /was picked\./ }).waitFor({ timeout: 15_000 });
+  const announced = (await caption.innerText()).trim();
+  await Promise.all(watchers.map((page) => page.locator(".spinner-caption").filter({ hasText: announced }).waitFor({ timeout: 15_000 })));
+  return announced.replace(/ was picked\.$/, "");
+}
+
 export const answerButton = (page: Page) => page.getByRole("button", { name: "Answer", exact: true });
 export const answerDialog = (page: Page) => page.getByRole("dialog", { name: "Your answer" });
 

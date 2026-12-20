@@ -10,7 +10,7 @@
  * player's turn is skipped by the host; the host leaves, the next player takes over and can pause and resume.
  */
 import { chromium, type Page } from "playwright-core";
-import { answerButton, answerDialog, appears, BUILD_DIR, checks, createRoom, Link, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinButton } from "./lib/e2e-kit";
+import { answerButton, answerDialog, appears, BUILD_DIR, checks, createRoom, Link, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinAndRead, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 const PHONE = { width: 390, height: 844 };
@@ -20,9 +20,7 @@ const GUESTS = ["Aman", "Zoya"];
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 const exactButton = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const passButton = (page: Page) => page.getByRole("button", { name: /^Pass( \(\d+ left\))?$/ });
-const caption = (page: Page) => page.locator(".spinner-caption");
 const promptText = (page: Page) => page.locator("article p").first();
-const settled = (page: Page) => page.locator('.spinner[data-spin-state="settled"]').waitFor({ timeout: 15_000 }).then(() => true, () => false);
 
 async function joinAs(page: Page, code: string, nickname: string): Promise<void> {
   await open(page, `/join?code=${code}`);
@@ -59,12 +57,7 @@ async function main(): Promise<number> {
 
     /** The host spins; returns the name of the player who was picked once every device has settled. */
     async function spin(): Promise<string> {
-      await spinButton(page(HOST)).click();
-      await Promise.all(everyone().map(settled));
-      // The wheel can still look settled from the last turn, so wait for the words that name this one.
-      await caption(page(HOST)).filter({ hasText: /was picked\./ }).waitFor({ timeout: 15_000 });
-      const text = (await caption(page(HOST)).innerText()).trim();
-      return text.replace(/ was picked\.$/, "");
+      return spinAndRead(page(HOST), everyone());
     }
     /** Spins until someone other than `avoid` is picked, ending the turns of the others. */
     async function spinUntilNot(avoid: string): Promise<string> {
