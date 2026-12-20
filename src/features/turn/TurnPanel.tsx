@@ -111,7 +111,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
             <AnswerReveal reveal={view.reveal} />
           ) : room.lastResult ? (
             <p className="flex items-center gap-2 text-sm font-semibold text-muted" aria-live="polite">
-              <TurnDone className="w-8" title="" />
+              <TurnDone className="max-w-8 shrink-0" title="" />
               {describeResult(room.lastResult)}
             </p>
           ) : null}
@@ -188,8 +188,14 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
           <AnswerSheet key={view.promptKey} spec={view.answerSpec} question={view.promptText ?? ""} busy={busy} onSend={answer} onAloud={() => void act({ type: COMMAND_TYPE.TURN_DONE, turnId })} />
         ) : null}
         {view.step === TURN_STEP.PROMPT && view.canDone && !view.canAnswer ? (
-          <Button onClick={() => act({ type: COMMAND_TYPE.TURN_DONE, turnId })} disabled={busy} icon={<Icon icon={ICON.DONE} />}>
-            Done
+          <Button
+            variant={view.doneFor === null ? BUTTON_VARIANT.PRIMARY : BUTTON_VARIANT.SECONDARY}
+            onClick={() => act({ type: COMMAND_TYPE.TURN_DONE, turnId })}
+            disabled={busy}
+            icon={<Icon icon={ICON.DONE} />}
+            className="max-w-full"
+          >
+            <span className="truncate">{view.doneFor === null ? "Done" : `Done for ${view.doneFor}`}</span>
           </Button>
         ) : null}
         {view.canSkip ? (

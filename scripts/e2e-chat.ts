@@ -128,6 +128,14 @@ async function main(): Promise<number> {
     await closeChat(host);
     record("game: a message sent in the game reaches the other player's badge", await appears(guest.locator(".game-bar").getByRole("button", { name: /^Chat.*1 unread/ })));
 
+    // A busy room must not keep old pop-ups alive: reactions keep both screens changing past a pop-up's lifetime.
+    await button(guest, "React").click();
+    for (let sent = 0; sent < 4; sent += 1) {
+      await button(guest, "Send 🔥").click();
+      await host.waitForTimeout(2000);
+    }
+    record("notices: pop-ups clear by themselves even while the room is busy", (await host.getByRole("log", { name: "Room updates" }).locator("p").count()) === 0);
+
     // --- the host turns it off ----------------------------------------------------------------------------
     await chatSetting(host, false);
     record("settings: turning chat off removes it for everyone", (await Promise.all([host, guest].map(async (page) => {

@@ -117,6 +117,11 @@ describe("turnView: who may do what", () => {
     expect(turnView({ ...waiting, settings: { ...waiting.settings, whoCanSpin: WHO_CAN_SPIN.HOST } }, "a").spinningFor).toBeNull();
   });
 
+  it("names the player when the host would be finishing their turn", () => {
+    expect(turnView(room(), "a").doneFor).toBe("B");
+    expect(turnView(room(), "b").doneFor).toBeNull();
+  });
+
   it("offers Re-spin to the host only while re-spins remain", () => {
     const choosing = room({ turn: turn({ phase: TURN_PHASE.CHOOSING, promptType: null, prompt: null }) });
     expect(turnView(choosing, "a").canRespin).toBe(true);

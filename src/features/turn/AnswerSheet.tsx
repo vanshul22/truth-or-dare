@@ -77,7 +77,7 @@ export function AnswerSheet({ spec, question, busy, onSend, onAloud }: Props) {
             }}
           >
             <div className="flex flex-wrap items-center gap-2">
-              <h2 id={`${id}-title`} className="mr-auto font-display text-lg font-bold whitespace-nowrap">
+              <h2 id={`${id}-title`} className="snug-title mr-auto font-display text-base font-bold whitespace-nowrap min-[360px]:text-lg">
                 Your answer
               </h2>
               <LanguageSwitch />

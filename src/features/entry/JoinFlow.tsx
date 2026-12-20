@@ -82,6 +82,7 @@ export function JoinFlow() {
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [typedError, setTypedError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [changing, setChanging] = useState(false);
   const client = useIsClient();
 
   const code = submitted ?? (isValidRoomCode(urlCode) ? urlCode : null);
@@ -99,39 +100,44 @@ export function JoinFlow() {
 
   const notFound = lookup.phase === LOOKUP_PHASE.FAILED && lookup.failure.kind === API_FAILURE.SERVER && lookup.failure.code === ERROR_CODE.ROOM_NOT_FOUND;
 
+  /** Came by invite link and the room is there: the code box would only push the nickname off the screen. */
+  const invited = !changing && submitted === null && code !== null && lookup.phase === LOOKUP_PHASE.READY;
+
   return (
     <div className="mx-auto grid w-full max-w-xl gap-6">
       <div className="grid gap-1">
         <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Join a room</h1>
-        <p className="text-muted">Ask the host for the 6-character code, or open the link they shared.</p>
+        <p className="text-muted">{invited ? "Pick a nickname and you are in." : "Ask the host for the 6-character code, or open the link they shared."}</p>
       </div>
 
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          onFind();
-        }}
-        className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
-      >
-        <TextField
-          label="Room code"
-          value={typed}
-          onValueChange={(value) => setTyped(extractRoomCode(value))}
-          error={typedError}
-          placeholder="K7M2QX"
-          inputMode="text"
-          autoCapitalize="characters"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={200}
-          className="text-center font-mono text-2xl font-bold tracking-[0.3em] uppercase"
-        />
-        <Button type="submit" icon={<Icon icon={ICON.KEY} />} className="sm:mb-0">
-          Find room
-        </Button>
-      </form>
+      {invited ? null : (
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            onFind();
+          }}
+          className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
+        >
+          <TextField
+            label="Room code"
+            value={typed}
+            onValueChange={(value) => setTyped(extractRoomCode(value))}
+            error={typedError}
+            placeholder="K7M2QX"
+            inputMode="text"
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={200}
+            className="text-center font-mono text-2xl font-bold tracking-[0.3em] uppercase"
+          />
+          <Button type="submit" icon={<Icon icon={ICON.KEY} />} className="sm:mb-0">
+            Find room
+          </Button>
+        </form>
+      )}
 
       <div aria-live="polite" className="grid gap-5">
         {lookup.phase === LOOKUP_PHASE.LOADING ? (
@@ -177,6 +183,14 @@ export function JoinFlow() {
           </>
         ) : null}
       </div>
+
+      {invited ? (
+        <div>
+          <Button variant={BUTTON_VARIANT.GHOST} onClick={() => setChanging(true)} icon={<Icon icon={ICON.KEY} />}>
+            Use a different code
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -101,13 +101,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
           ) : null}
           {isHost && (room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED) ? (
             <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => (confirmEnd ? void run({ type: COMMAND_TYPE.GAME_END }) : setConfirmEnd(true))} onBlur={() => setConfirmEnd(false)} icon={<Icon icon={ICON.STOP} />} className="whitespace-nowrap">
-              {confirmEnd ? (
-                <>
-                  Tap again<span className="sr-only min-[400px]:not-sr-only"> to end</span>
-                </>
-              ) : (
-                <span className={FROM_PHONE}>End game</span>
-              )}
+              {confirmEnd ? "End game?" : <span className={FROM_PHONE}>End game</span>}
             </Button>
           ) : null}
           {!isHost ? <p className="line-clamp-2 text-sm font-semibold">Only the host can pause or end the game.</p> : null}

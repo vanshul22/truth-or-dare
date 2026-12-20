@@ -33,6 +33,8 @@ export type TurnView = {
   skipsLeft: number | null;
   passesLeft: number;
   canDone: boolean;
+  /** The host may finish this other player's turn: the button says whose. */
+  doneFor: string | null;
   canMarkAbsent: boolean;
   promptType: PromptType | null;
   promptText: string | null;
@@ -121,6 +123,7 @@ export function turnView(room: RoomSnapshot, me: string | null, language: Prompt
     skipsLeft,
     passesLeft,
     canDone: active && step === TURN_STEP.PROMPT && (targetActs || isHost),
+    doneFor: isHost && !targetActs && target !== null ? target.nickname : null,
     canMarkAbsent: active && isHost && target !== null && !target.online && (step === TURN_STEP.SPINNING || step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT),
     promptType: turn?.promptType ?? null,
     promptText: promptTextIn(turn?.prompt, language),

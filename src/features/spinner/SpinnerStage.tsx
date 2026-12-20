@@ -24,7 +24,7 @@ const RING_RADIUS = 0.4;
 const ASSUMED_STAGE_PX = 288;
 
 /** One side of the "who spins, who is picked" strip: a picture beside a role word and the name. */
-function Contender({ player, role }: { player: PublicPlayer | undefined; role: string }) {
+function Contender({ player, role, pending }: { player: PublicPlayer | undefined; role: string; pending?: string }) {
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
       {player ? (
@@ -36,7 +36,7 @@ function Contender({ player, role }: { player: PublicPlayer | undefined; role: s
       )}
       <span className="grid min-w-0 text-left leading-tight">
         <span className="text-xs font-bold uppercase tracking-wide text-muted">{role}</span>
-        <span className="truncate text-sm font-semibold">{player ? player.nickname : "Spinning…"}</span>
+        <span className="truncate text-sm font-semibold">{player ? player.nickname : pending}</span>
       </span>
     </div>
   );
@@ -99,7 +99,7 @@ export function SpinnerStage({ players, turn, tool, clockOffsetMs, motion }: Pro
               <span aria-hidden="true" className="font-display text-lg font-extrabold text-muted">
                 vs
               </span>
-              <Contender player={target} role="Picked" />
+              <Contender player={target} role="Picked" pending={turning ? "Spinning…" : "Nobody yet"} />
             </>
           )}
         </div>

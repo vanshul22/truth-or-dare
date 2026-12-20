@@ -19,13 +19,13 @@ export function DeckPicker({ selected, isAdult, adultAccess, onSelect }: Props) 
   return (
     <fieldset>
       <legend className="sr-only">Deck</legend>
-      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {DECK_IDS.filter((deck) => adultAccess || !DECKS[deck].adultOnly).map((deck) => {
           const locked = DECKS[deck].adultOnly && !isAdult;
           return (
             <label
               key={deck}
-              className={`group grid gap-2 rounded-card p-1 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${locked ? "cursor-not-allowed" : "cursor-pointer"}`}
+              className={`group grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2 rounded-card p-1 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${locked ? "cursor-not-allowed" : "cursor-pointer"}`}
             >
               <input type="radio" name={name} value={deck} checked={selected === deck} disabled={locked} onChange={() => onSelect(deck)} className="sr-only" />
               <span className={`relative block rounded-card transition-transform ${locked ? "opacity-55 grayscale" : "group-hover:-translate-y-0.5"} ${selected === deck ? "ring-4 ring-primary ring-offset-2 ring-offset-background" : ""}`}>
@@ -38,7 +38,7 @@ export function DeckPicker({ selected, isAdult, adultAccess, onSelect }: Props) 
                   </span>
                 ) : null}
               </span>
-              <span className="px-1 text-sm text-muted">
+              <span className="px-1 text-xs text-muted sm:text-sm">
                 {DECK_BLURB[deck]}
                 {adultAccess && ADULT_DECK_NOTE[deck] ? ` ${ADULT_DECK_NOTE[deck]}` : null}
                 {locked ? <strong className="mt-1 block text-text">Locked: only for 18+ rooms (turn on 18+ in the Audience step).</strong> : null}

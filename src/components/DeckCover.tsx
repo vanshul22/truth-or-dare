@@ -27,14 +27,14 @@ export function DeckCover({ deck, showAdultBadge = false }: { deck: DeckId; show
   const accent = ACCENT[deck];
   const info = DECKS[deck];
   return (
-    <div className={`card relative isolate flex aspect-[3/2] flex-col justify-end overflow-hidden p-4 ${accent.fill} ${accent.ink}`}>
+    <div className={`card relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden p-3 sm:aspect-[3/2] sm:p-4 ${accent.fill} ${accent.ink}`}>
       <span className="absolute -top-8 -right-8 size-32 rounded-full bg-white/20" aria-hidden="true" />
-      <span className="absolute bottom-6 left-24 size-14 rounded-full bg-black/10" aria-hidden="true" />
-      <span className="absolute top-4 left-5" aria-hidden="true">
-        <Icon icon={DECK_ICON[deck]} size={44} />
+      <span className="absolute bottom-6 left-24 hidden size-14 rounded-full bg-black/10 sm:block" aria-hidden="true" />
+      <span className="absolute top-3 left-3 sm:top-4 sm:left-5" aria-hidden="true">
+        <Icon icon={DECK_ICON[deck]} className="size-7 sm:size-11" />
       </span>
       {showAdultBadge && (info.adultOnly || info.hasAdultPool) ? <AdultBadge className="absolute top-4 right-4 border-border!" /> : null}
-      <span className="font-display text-lg leading-tight font-bold">{info.label}</span>
+      <span className="snug-title font-display text-base leading-tight font-bold sm:text-lg">{info.label}</span>
     </div>
   );
 }

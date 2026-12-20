@@ -312,6 +312,10 @@
 
 **130. (M8k) The content checker rejected good prompts. What did you change, and why not reword them?** `kiss*` matched "kissa", the everyday Hinglish word for a story, and `hug*` matched "huge". Rewording around a false alarm would have made the writing worse for good, so the two wildcards became lists of real word forms, with a test that keeps "kissa" and "huge" allowed. The other hits were reworded.
 
+**131. (M8l) All the audits were green. How did you find that pop-ups hid the Spin button?** By playing a game on two phone-sized screens and looking at a picture of every step. The layout audit compares controls with controls, and a pop-up is not a control, so it could not see this.
+
+**132. (M8l) Why did a 4 second pop-up stay on screen for a whole game?** Its timer effect listed the dismiss callback as a dependency, and the parent passed a new function on every render, so a busy room restarted the timer again and again. `useEffectEvent` reads the latest callback without making it a dependency. The first test I wrote passed on the broken build because it had long quiet gaps, so it was rewritten to keep the room busy until it failed, and then fixed.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
