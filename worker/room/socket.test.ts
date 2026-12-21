@@ -23,6 +23,28 @@ async function roomWithHost(options: Parameters<typeof createRoomOverHttp>[0] = 
   return { room, host };
 }
 
+describe("the host's own questions", () => {
+  it("sends the list to the host only; everyone else gets the counts", async () => {
+    const { room, host } = await roomWithHost();
+    const guest = await TestClient.join(room.code, "Guest", 2);
+    await host.waitForSnapshot((state) => state.players.length === 2);
+    host.send(cmd(COMMAND_TYPE.QUESTION_ADD, { kind: PROMPT_TYPE.DARE, text: "Do your best chicken dance" }));
+    const forHost = await host.waitForSnapshot((state) => state.customQuestions.dares === 1);
+    expect(forHost.customQuestions.list?.[0]).toMatchObject({ text: "Do your best chicken dance", type: PROMPT_TYPE.DARE });
+    const forGuest = await guest.client.waitForSnapshot((state) => state.customQuestions.dares === 1);
+    expect(forGuest.customQuestions.list).toBeNull();
+    expect(JSON.stringify(guest.client.messages)).not.toContain("chicken dance");
+  });
+
+  it("refuses a guest who tries to add one", async () => {
+    const { room } = await roomWithHost();
+    const guest = await TestClient.join(room.code, "Guest", 2);
+    guest.client.send(cmd(COMMAND_TYPE.QUESTION_ADD, { kind: PROMPT_TYPE.TRUTH, text: "What is your secret?" }));
+    const error = await guest.client.waitFor(SERVER_MESSAGE.ERROR);
+    expect(error.code).toBe(ERROR_CODE.NOT_HOST);
+  });
+});
+
 describe("handshake", () => {
   it("welcomes a resuming host with a snapshot and no token", async () => {
     const { room, host } = await roomWithHost();

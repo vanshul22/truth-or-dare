@@ -59,7 +59,7 @@ export function Lobby({ room, me, send, onLeave, chat }: Props) {
     setStarting(true);
     const result = await send({ type: COMMAND_TYPE.GAME_START });
     setStarting(false);
-    setError(result.ok ? null : describeCommandError(result.code));
+    setError(result.ok ? null : describeCommandError(result.code, result.details));
   }
 
   async function onCopyCode() {

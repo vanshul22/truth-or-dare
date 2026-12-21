@@ -50,7 +50,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
 
   async function run(command: CommandInput) {
     const result = await send(command);
-    setError(result.ok ? null : describeCommandError(result.code));
+    setError(result.ok ? null : describeCommandError(result.code, result.details));
     setConfirmEnd(false);
   }
 

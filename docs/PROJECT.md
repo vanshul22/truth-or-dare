@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M9a performance and polish**. Next, queued by the owner: public rooms with a random-group join page (needs its own privacy review) |
+| Current milestone | **M9b the host's own questions** (then M9c monitoring). Next, queued by the owner: public rooms with a random-group join page (needs its own privacy review) |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -39,6 +39,7 @@
 | M8n Extra extreme | Done: a fourth level in the three Bold decks, 18+ pools doubled to 40, 1,340 prompts in all | v0.8.13 |
 | M8o Spinners and party | Done: arrow, rocket, mic and spoon spinners; a three second party tune when a game ends; vibration when picked and at the end | v0.8.14 |
 | M9a Performance and polish | Done: Zod out of the browser again (with a guard test), join heading in the static page, deck grids in 3 columns on wide screens; Lighthouse 91 / 90 / 89 / 92 | v0.8.15 |
+| M9b Own questions | Done: a Questions setting (ready-made decks or the host's own list); the list stays in the room only, host-only to see and edit | v0.8.16 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -470,6 +471,16 @@
 - **Result** (Lighthouse, mobile, simulated throttling, median of 3, compressed local build): home 86 to 91, create 85 to 90, join 81 to 89, rules 91 to 92. First-load script per page fell by about 30 KB gzipped (home 224 to 195 KB). Scores vary by a few points between runs on the same build.
 - **Polish.** The home and create deck grids use 3 columns on wide screens, so nine decks make three even rows instead of leaving one card alone. Every main screen was looked at on a 390 px phone and a 1280 px laptop; the mobile audit (498 visits) and the entry suite pass.
 - **Still open.** The room page is still an empty page until its script loads (it needs the live connection anyway). Remaining cost is framework script on the main thread.
+
+### M9b The host's own questions (built 2026-12-22)
+**Owner request:** in the settings, ask whether the room wants custom questions or ready-made ones; players may add their own questions, and they are not saved in a database.
+
+- **The setting.** "Questions": *Ready-made* (the decks, as before) or *Our own*. Changeable in the lobby, while paused and between turns. A new room always starts on ready-made; the remembered setup does not carry the choice over.
+- **Who types them.** The host only (up to 40 per room, 4 to 160 characters, a truth or a dare). Links and blocked words are refused with the chat rules. The same question twice is ignored. This was my reading of "their question"; letting every player add questions is a possible extension.
+- **Where they live.** On the room, in that room's own storage, and nowhere else (ADR-031). They go away with the room and are not in logs. Privacy page updated.
+- **Who sees them.** Everyone sees the counts. Only the host's connection receives the list, so a dare stays a surprise until it is drawn.
+- **Playing.** With "Our own", prompts come from the list (the deck and levels are ignored and hidden in the settings). A truth is answered in a text box. Nothing repeats until the list is used up. Hinglish shows the host's words (there is no translation). The game will not start, and the setting cannot be switched on mid-game, until the list has what the room needs: a truth and a dare, or just one kind when the room is truth-only or dare-only.
+- **Checks.** 868+ unit tests, socket tests (a guest never receives the list), a persistence test, and a new browser suite `pnpm e2e:custom` (12 checks); lobby and turn suites still pass.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -1036,6 +1047,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 027 | **Chat is memory-only in the room's Durable Object, relayed and never stored; reactions are fire-and-forget** | Free tier: SQLite rows written are the tightest limit (100k a day), the BRD excludes chat history, and a message that arrives late is worse than one that is missing | History can vanish when the object is evicted; the sender must wait for the echo to know a message went through; no moderation beyond filters, rate limits and per-player mute |
 | 029 | **Every prompt carries both wordings; the reader's device picks one:** `text` and `hinglish` travel together for the current prompt, and the language is a per-device preference | Owner decision: any player can switch for themselves, above the question. No round trip on switching; the pool is still never sent; a game can mix readers | A prompt message is about 100 bytes larger; two wordings per prompt to review and keep in step; the Hinglish blocklist must be kept as carefully as the English one |
 | 030 | **An answer is part of the turn's result, not a chat message:** one validated `turn.answer` command ends the turn, and the answer rides on the last result in the snapshot | Only one player answers and cannot edit it (owner decisions), so there is nothing to collect, tally or order | No new table or extra write path; the answer lasts until the next turn's result replaces it, so a late joiner sees only the latest one |
+| 031 | **The host's own questions live in the room, not in a database:** a `customQuestions` list on the room state (a `custom_json` column in that room's own SQLite, schema v3), host-only to add or remove (`question.add`, `question.remove`), deleted with the room. The shared snapshot carries counts only; the host's own copy carries the list | The owner asked for custom questions that are not saved in a database. Room storage is already wiped when the room closes, and keeping it there means a server restart mid-game does not lose the list. Players never see a dare before it is drawn. Not chosen: memory only (a restart would empty the list mid-game), and any store outside the room |
 | 028 | **A game has a fixed length and ends by itself with results; passes are rationed like skips** | Owner decisions: no infinite games, and unlimited passes make the game pointless | Natural endings keep the room open for 15 minutes (host End game still closes it at once); an old room without `totalTurns` reads the default of 15 |
 
 ## 18. Glossary

@@ -659,23 +659,24 @@ export class RoomDO extends DurableObject<Env> {
     const state = this.state;
     if (state === null) return;
     const now = Date.now();
-    this.send(ws, { type: SERVER_MESSAGE.SNAPSHOT, v: state.version, room: buildSnapshot(state, now), notices });
+    const forHost = state.hostId !== null && this.attachmentOf(ws).playerId === state.hostId;
+    this.send(ws, { type: SERVER_MESSAGE.SNAPSHOT, v: state.version, room: buildSnapshot(state, now, forHost), notices });
   }
 
-  /** The same snapshot to every connected player (built and serialised once). */
+  /** The same snapshot to every connected player, built and serialised once; the host gets a second copy that also carries their own questions. */
   private broadcast(notices: Notice[]): void {
     const state = this.state;
     if (state === null) return;
-    const text = JSON.stringify({
-      type: SERVER_MESSAGE.SNAPSHOT,
-      v: state.version,
-      room: buildSnapshot(state, Date.now()),
-      notices,
-    } satisfies ServerMessage);
+    const now = Date.now();
+    const serialise = (forHost: boolean) =>
+      JSON.stringify({ type: SERVER_MESSAGE.SNAPSHOT, v: state.version, room: buildSnapshot(state, now, forHost), notices } satisfies ServerMessage);
+    const everyone = serialise(false);
+    const hostCopy = state.customQuestions.length > 0 ? serialise(true) : everyone;
     for (const ws of this.ctx.getWebSockets()) {
-      if (this.attachmentOf(ws).playerId === null) continue;
+      const { playerId } = this.attachmentOf(ws);
+      if (playerId === null) continue;
       try {
-        ws.send(text);
+        ws.send(playerId === state.hostId ? hostCopy : everyone);
       } catch {
         // closed meanwhile
       }

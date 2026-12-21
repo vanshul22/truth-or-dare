@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS, TURN_PHASE } from "@shared/game/enums";
+import { PLAYER_KIND, PROMPT_TYPE, ROOM_MODE, ROOM_STATUS, TURN_PHASE } from "@shared/game/enums";
 import { COMMAND_TYPE } from "@shared/protocol/commands";
 import { TestGame } from "../engine/testkit";
 import { migrate, RoomStore, SCHEMA_VERSION, type TokenMap } from "./persistence";
@@ -58,6 +58,29 @@ describe("RoomStore", () => {
     expect(loaded!.tokens).toEqual(tokens);
     expect(loaded!.state.turn!.phase).toBe(TURN_PHASE.CHOOSING);
     expect(loaded!.state.status).toBe(ROOM_STATUS.PLAYING);
+  });
+
+  it("keeps the host's own questions with the room, so a restart does not lose them", async () => {
+    const game = sampleGame();
+    game.state.customQuestions = [
+      { id: "c-1", type: PROMPT_TYPE.TRUTH, text: "What is your secret talent?" },
+      { id: "c-2", type: PROMPT_TYPE.DARE, text: "Do a silly dance" },
+    ];
+    const loaded = await withStore((store) => {
+      store.save(game.state, tokensFor(game));
+      return store.load();
+    });
+    expect(loaded!.state.customQuestions).toEqual(game.state.customQuestions);
+  });
+
+  it("opens a room saved before the questions existed, with an empty list", async () => {
+    const game = sampleGame();
+    const loaded = await withStore((store, state) => {
+      store.save(game.state, tokensFor(game));
+      state.storage.sql.exec("UPDATE room SET custom_json = '[]'");
+      return store.load();
+    });
+    expect(loaded!.state.customQuestions).toEqual([]);
   });
 
   it("returns null for an object that was never given a room", async () => {

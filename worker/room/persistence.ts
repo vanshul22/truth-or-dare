@@ -1,5 +1,6 @@
 import { defaultSettings } from "@shared/game/settings-options";
 import type { PlayerKind, RoomMode, RoomStatus } from "@shared/game/enums";
+import type { CustomQuestion } from "@shared/game/custom-questions";
 import type { PhotoMime } from "@shared/game/photo";
 import type { RoomSettings } from "@shared/game/settings";
 import type { PlayerStats } from "@shared/protocol/snapshot";
@@ -15,7 +16,7 @@ import type { Player, RoomState, Turn, TurnResult } from "../engine/types";
  */
 
 /** Bump when the tables change; `migrate` upgrades older databases step by step. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 const ROOM_ROW_ID = 1;
 
 export type TokenRecord = { hash: string; exp: number };
@@ -61,6 +62,10 @@ export function migrate(sql: SqlStorage): void {
     sql.exec("ALTER TABLE players ADD COLUMN photo_rev INTEGER NOT NULL DEFAULT 0");
     sql.exec("CREATE TABLE IF NOT EXISTS photos (player_id TEXT PRIMARY KEY, rev INTEGER NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL)");
   }
+  if (current < 3) {
+    // v3 (ADR-031): the host's own questions. They live in the room's own storage and are deleted with it.
+    sql.exec("ALTER TABLE room ADD COLUMN custom_json TEXT NOT NULL DEFAULT '[]'");
+  }
   sql.exec("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", SCHEMA_VERSION_KEY, String(SCHEMA_VERSION));
 }
 
@@ -91,6 +96,7 @@ function roomValues(state: RoomState): SqlStorageValue[] {
     state.lastActivityAt,
     state.endedAt,
     state.hardExpiresAt,
+    json(state.customQuestions),
   ];
 }
 
@@ -118,8 +124,8 @@ function playerValues(player: Player, token: TokenRecord | undefined): SqlStorag
 const ROOM_UPSERT = `INSERT OR REPLACE INTO room (
   id, code, epoch, version, status, mode, is_adult, host_id, settings_json, turn_json,
   next_seat, turn_counter, last_result_json, cursor_json, used_prompts, recent_cmds,
-  host_offline_since, all_offline_since, created_at, last_activity_at, ended_at, hard_expires_at
-) VALUES (${Array.from({ length: 22 }, () => "?").join(", ")})`;
+  host_offline_since, all_offline_since, created_at, last_activity_at, ended_at, hard_expires_at, custom_json
+) VALUES (${Array.from({ length: 23 }, () => "?").join(", ")})`;
 
 const PLAYER_UPSERT = `INSERT OR REPLACE INTO players (
   id, seat, nickname, color, avatar, photo_rev, kind, controller_id, device_hash, age_attested,
@@ -170,6 +176,7 @@ function rowToState(row: Row, players: Player[]): RoomState {
     turnCounter: num(row["turn_counter"]!),
     lastResult: row["last_result_json"] === null ? null : (JSON.parse(str(row["last_result_json"]!)) as TurnResult),
     cursor: JSON.parse(str(row["cursor_json"]!)) as RoomState["cursor"],
+    customQuestions: JSON.parse(str(row["custom_json"] ?? "[]")) as CustomQuestion[],
     usedPrompts: JSON.parse(str(row["used_prompts"]!)) as string[],
     recentCmds: JSON.parse(str(row["recent_cmds"]!)) as string[],
     hostOfflineSince: maybeNum(row["host_offline_since"]!),

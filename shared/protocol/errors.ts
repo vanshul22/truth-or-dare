@@ -27,6 +27,10 @@ export const ERROR_CODE = {
   NO_PROMPTS: "NO_PROMPTS",
   /** A chat message was refused; `details.reason` says why (see `CHAT_REFUSAL`). */
   CHAT_REFUSED: "CHAT_REFUSED",
+  /** The host's own question was refused; `details.reason` is a `QUESTION_REFUSAL`. */
+  QUESTION_REFUSED: "QUESTION_REFUSED",
+  /** "Our own questions" is chosen but the list has no truth or no dare that the room needs; `details.reason` says which. */
+  CUSTOM_QUESTIONS_MISSING: "CUSTOM_QUESTIONS_MISSING",
   /** A typed or picked answer was refused: wrong shape for the question, a link or a blocked word. */
   ANSWER_REFUSED: "ANSWER_REFUSED",
 } as const;

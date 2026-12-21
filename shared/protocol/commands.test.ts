@@ -11,6 +11,8 @@ const samples: Record<CommandType, Record<string, unknown>> = {
   [COMMAND_TYPE.SEAT_REMOVE]: { playerId: "p2" },
   [COMMAND_TYPE.PLAYER_KICK]: { playerId: "p2" },
   [COMMAND_TYPE.HOST_TRANSFER]: { playerId: "p2" },
+  [COMMAND_TYPE.QUESTION_ADD]: { kind: PROMPT_TYPE.DARE, text: "Do your best dance move." },
+  [COMMAND_TYPE.QUESTION_REMOVE]: { questionId: "c-1" },
   [COMMAND_TYPE.PLAYER_SET_AVATAR]: { playerId: "p2", avatar: 3 },
   [COMMAND_TYPE.PLAYER_REMOVE_PHOTO]: { playerId: "p2" },
   [COMMAND_TYPE.ROOM_LEAVE]: {},

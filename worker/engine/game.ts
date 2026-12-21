@@ -7,6 +7,7 @@ import { pushNotice } from "./effects";
 import { NOTICE_CODE, NOTICE_PARAM } from "./enums";
 import { reject } from "./errors";
 import { restartAbsenceTimers } from "./lifecycle";
+import { requireCustomQuestionsReady } from "./questions";
 import { emptyStats, isHost, settingsPhase } from "./state";
 import { endGame, startTurn } from "./turns";
 import type { Player, Run } from "./types";
@@ -55,6 +56,10 @@ export function handleUpdateSettings(
   }
   if (result.changed.length === 0) return;
   state.settings = result.settings;
+  // Once a game is under way, "Our own questions" must already have what the room needs. In the lobby the host can still be typing.
+  if (state.status !== ROOM_STATUS.LOBBY && (result.changed.includes("questionSource") || result.changed.includes("promptTypes"))) {
+    requireCustomQuestionsReady(run);
+  }
   // Turning photos off removes every photo (the stored bytes are deleted with the next save).
   if (result.changed.includes("allowPhotos") && !result.settings.allowPhotos) {
     for (const player of state.players) player.photoRev = 0;
@@ -70,6 +75,7 @@ export function handleStart(run: Run, actor: Player): void {
   const problems = validateSettings(state.settings, { isAdult: state.isAdult, playerCount: state.players.length });
   if (problems.length > 0) reject(ERROR_CODE.INVALID_PAYLOAD, "The settings are not valid.", { [ERROR_DETAIL.PROBLEMS]: problems });
 
+  requireCustomQuestionsReady(run);
   resetGame(run);
   state.status = ROOM_STATUS.PLAYING;
   startTurn(run);

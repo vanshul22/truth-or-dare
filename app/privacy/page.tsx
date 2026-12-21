@@ -38,6 +38,9 @@ export default function PrivacyPage() {
             the room closes.
           </li>
           <li>
+            <strong>The host&apos;s own questions</strong>, if the host chooses &quot;Our own&quot; and types some: they are kept in the room&apos;s own storage only, shown to nobody but the host until one is asked, and deleted when the room closes. They are never copied to a database or a log.
+          </li>
+          <li>
             <strong>A secret seat key</strong> that lets your browser come back after a refresh or a lost connection. The server keeps only a scrambled (hashed) copy.
           </li>
           <li>

@@ -1,3 +1,4 @@
+import { countQuestions } from "@shared/game/custom-questions";
 import { ROOM_STATUS, SKIP_UNLIMITED, TURN_PHASE } from "@shared/game/enums";
 import { expiryAt } from "./lifecycle";
 import { bySeat, isOnline } from "./state";
@@ -50,7 +51,8 @@ function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
 
 export type { PublicPlayer, PublicResult, PublicTurn, RoomSnapshot } from "@shared/protocol/snapshot";
 
-export function buildSnapshot(state: RoomState, now: number): RoomSnapshot {
+/** `forHost` adds the host's own list of questions; everyone else only gets the counts, so a custom dare stays a surprise. */
+export function buildSnapshot(state: RoomState, now: number, forHost = false): RoomSnapshot {
   const hidePassed = !state.settings.showPassCounts;
   return {
     version: state.version,
@@ -61,6 +63,7 @@ export function buildSnapshot(state: RoomState, now: number): RoomSnapshot {
     status: state.status,
     hostId: state.hostId,
     settings: { ...state.settings, difficulties: [...state.settings.difficulties] },
+    customQuestions: { ...countQuestions(state.customQuestions), list: forHost ? state.customQuestions.map((question) => ({ ...question })) : null },
     players: bySeat(state.players).map((player) => ({
       id: player.id,
       seat: player.seat,

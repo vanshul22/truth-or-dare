@@ -5,6 +5,7 @@ import {
   PLAYER_KIND,
   PROMPT_AUDIENCE,
   PROMPT_TYPE,
+  QUESTION_SOURCE,
   ROOM_MODE,
   ROOM_STATUS,
   SKIP_UNLIMITED,
@@ -50,6 +51,7 @@ function randomCommand(rng: Rng, state: RoomState, step: number): Command {
         { maxPlayers: 2 + randomInt(rng, 15) },
         { lateJoin: rng() < 0.7 },
         { showPassCounts: rng() < 0.5 },
+        { questionSource: pickOne(rng, Object.values(QUESTION_SOURCE)) },
         {},
       ];
       return { ...base, type, patch: pickOne(rng, patches) } as Command;
@@ -60,6 +62,12 @@ function randomCommand(rng: Rng, state: RoomState, step: number): Command {
     case COMMAND_TYPE.PLAYER_KICK:
     case COMMAND_TYPE.HOST_TRANSFER:
       return { ...base, type, playerId: someone } as Command;
+    case COMMAND_TYPE.QUESTION_ADD:
+      return { ...base, type, kind: pickOne(rng, Object.values(PROMPT_TYPE)), text: `Question number ${randomInt(rng, 60)} for the group` } as Command;
+    case COMMAND_TYPE.QUESTION_REMOVE: {
+      const known = state.customQuestions.length > 0 ? pickOne(rng, state.customQuestions).id : "none";
+      return { ...base, type, questionId: known } as Command;
+    }
     case COMMAND_TYPE.TURN_CHOOSE:
       return { ...base, type, turnId, promptType: pickOne(rng, Object.values(PROMPT_TYPE)) };
     case COMMAND_TYPE.TURN_SPIN:

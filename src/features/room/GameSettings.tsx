@@ -6,16 +6,18 @@ import { Icon } from "@/components/ui/Icon";
 import { ICON, SPINNER_ICON } from "@/icons/icons";
 import { HARD_MAX_PLAYERS, MIN_PLAYERS } from "../../../shared/game/constants";
 import { DECKS, isDeckAllowed } from "../../../shared/game/decks";
-import { DECK_IDS, DIFFICULTY, ROOM_MODE, SKIP_UNLIMITED, type Difficulty } from "../../../shared/game/enums";
+import { DECK_IDS, DIFFICULTY, QUESTION_SOURCE, ROOM_MODE, SKIP_UNLIMITED, type Difficulty } from "../../../shared/game/enums";
 import type { RoomSettings, SettingKey, SettingsPatch } from "../../../shared/game/settings";
 import { canChangeSetting, limitsForTurns, PASS_CHOICES, RESPIN_CHOICES, SKIP_CHOICES, TURN_LIMIT_CHOICES, TURN_TIMER_CHOICES } from "../../../shared/game/settings-options";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
 import { describeCommandError } from "./copy";
+import { CustomQuestionsEditor } from "./CustomQuestionsEditor";
 import {
   DIFFICULTY_LABEL,
   PROMPT_TYPE_OPTIONS,
+  QUESTION_SOURCE_OPTIONS,
   respinLabel,
   timerLabel,
   SELECTION_OPTIONS,
@@ -43,7 +45,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 export function SettingsSummary({ room }: { room: RoomSnapshot }) {
   return (
     <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-      {summarizeSettings(room.settings, deckLabel(room)).map((row) => (
+      {summarizeSettings(room.settings, deckLabel(room), room.customQuestions).map((row) => (
         <div key={row.name} className="flex items-baseline justify-between gap-3 border-b border-border py-1.5">
           <dt className="text-sm text-muted">{row.name}</dt>
           <dd className="text-right font-semibold">{row.value}</dd>
@@ -63,9 +65,10 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
 
   async function change(patch: SettingsPatch) {
     const result = await send({ type: COMMAND_TYPE.ROOM_UPDATE_SETTINGS, patch });
-    setError(result.ok ? null : describeCommandError(result.code));
+    setError(result.ok ? null : describeCommandError(result.code, result.details));
   }
 
+  const ownQuestions = settings.questionSource === QUESTION_SOURCE.CUSTOM;
   const deckLevels = DECKS[settings.deck].difficulties;
   function toggleDifficulty(level: Difficulty) {
     const has = settings.difficulties.includes(level);
@@ -87,7 +90,20 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
         {error}
       </p>
 
+      <Group title="Questions">
+        <Segmented
+          disabled={locked("questionSource")}
+          label="Where do the questions come from?"
+          value={settings.questionSource}
+          options={QUESTION_SOURCE_OPTIONS}
+          onChange={(questionSource) => void change({ questionSource })}
+        />
+        {ownQuestions ? <CustomQuestionsEditor room={room} send={send} /> : <p className="text-xs text-muted">Ready-made questions come from the deck you pick below. Choose “Our own” to type your own for this room.</p>}
+      </Group>
+
       <Group title="Cards">
+        {ownQuestions ? null : (
+        <>
         <label className="grid gap-1.5">
           <span className="text-sm font-semibold text-muted">Deck</span>
           <select
@@ -114,6 +130,8 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
             ))}
           </div>
         </fieldset>
+        </>
+        )}
         <Segmented disabled={locked("promptTypes")} label="Truth or dare" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => void change({ promptTypes })} />
         <Toggle disabled={locked("avoidRepeat")} label="Avoid repeating a player" description="Nobody is picked twice in a row." checked={settings.avoidRepeat} onChange={(avoidRepeat) => void change({ avoidRepeat })} />
       </Group>

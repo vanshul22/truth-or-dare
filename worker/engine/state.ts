@@ -143,6 +143,7 @@ export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRo
       turnCounter: 0,
       lastResult: null,
       cursor: { lastTargetId: null, lastSeat: null },
+      customQuestions: [],
       usedPrompts: [],
       recentCmds: [],
       hostOfflineSince: null,

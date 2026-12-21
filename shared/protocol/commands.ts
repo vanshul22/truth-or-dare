@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { OPTIONS_MAX } from "../game/answers";
 import { AVATAR_COUNT } from "../game/constants";
+import { QUESTION_INPUT_MAX_CHARS } from "../game/custom-questions";
 import { PROMPT_TYPE } from "../game/enums";
 import { settingsPatchSchema } from "../game/settings";
 import { COMMAND_TYPE as T } from "./command-types";
@@ -25,6 +26,8 @@ export const commandSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal(T.SEAT_REMOVE), cmdId, playerId }),
   z.strictObject({ type: z.literal(T.PLAYER_KICK), cmdId, playerId }),
   z.strictObject({ type: z.literal(T.HOST_TRANSFER), cmdId, playerId }),
+  z.strictObject({ type: z.literal(T.QUESTION_ADD), cmdId, kind: z.enum(PROMPT_TYPE), text: z.string().max(QUESTION_INPUT_MAX_CHARS) }),
+  z.strictObject({ type: z.literal(T.QUESTION_REMOVE), cmdId, questionId: z.string().min(1).max(64) }),
   z.strictObject({ type: z.literal(T.PLAYER_SET_AVATAR), cmdId, playerId, avatar: z.number().int().min(0).max(AVATAR_COUNT - 1) }),
   z.strictObject({ type: z.literal(T.PLAYER_REMOVE_PHOTO), cmdId, playerId }),
   simple(T.ROOM_LEAVE),

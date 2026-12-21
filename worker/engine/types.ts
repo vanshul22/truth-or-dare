@@ -7,6 +7,7 @@ import type {
   TurnOutcome,
   TurnPhase,
 } from "@shared/game/enums";
+import type { CustomQuestion } from "@shared/game/custom-questions";
 import type { Prompt, PromptProvider } from "@shared/game/prompts";
 import type { Rng } from "@shared/game/rng";
 import type { RoomSettings } from "@shared/game/settings";
@@ -102,6 +103,8 @@ export type RoomState = {
   lastResult: TurnResult | null;
   /** Memory for target selection: who played last and where they sat. */
   cursor: { lastTargetId: string | null; lastSeat: number | null };
+  /** The host's own questions; used when the setting says "Our own". Kept only in the room and deleted with it. */
+  customQuestions: CustomQuestion[];
   /** Prompts already shown in this game (the no-repeat list). */
   usedPrompts: string[];
   /** "actorId:cmdId" of recently applied commands (idempotency ring). */
