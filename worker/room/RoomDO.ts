@@ -33,6 +33,9 @@ import {
   MESSAGE_BURST,
   MESSAGES_PER_SECOND,
 } from "./limits";
+import { NOTICE_CODE } from "@shared/protocol/notices";
+import { emojiIn, STAT_METRIC, type StatEvent } from "@shared/protocol/stats";
+import { countOf, trackStats } from "../stats/track";
 import { ChatHub } from "./chat";
 import { RoomStore, type TokenMap, type TokenRecord } from "./persistence";
 import { SlidingWindow, TokenBucket } from "./rateLimit";
@@ -151,6 +154,7 @@ export class RoomDO extends DurableObject<Env> {
     }
     this.state = created.state;
     this.tokens = tokens;
+    this.track([countOf(STAT_METRIC.ROOMS, 1, created.state.mode), countOf(STAT_METRIC.JOINS)]);
     await this.arm();
     return { ok: true, playerId: created.hostId, token, epoch };
   }
@@ -438,6 +442,10 @@ export class RoomDO extends DurableObject<Env> {
       this.sendError(ws, result.code, result.message, result.reason === null ? undefined : { [ERROR_DETAIL.REASON]: result.reason }, ref);
       return;
     }
+    // Only the count and the emoji symbols are kept for the owner's numbers, never the words.
+    const symbols = new Map<string, number>();
+    for (const symbol of emojiIn(text)) symbols.set(symbol, (symbols.get(symbol) ?? 0) + 1);
+    this.track([countOf(STAT_METRIC.CHAT_MESSAGES), ...[...symbols].map(([symbol, count]) => countOf(STAT_METRIC.CHAT_EMOJI, count, symbol))]);
     const others = JSON.stringify({ type: SERVER_MESSAGE.CHAT, message: result.message } satisfies ServerMessage);
     const mine = JSON.stringify({ type: SERVER_MESSAGE.CHAT, message: result.message, ref } satisfies ServerMessage);
     for (const socket of this.ctx.getWebSockets()) {
@@ -454,6 +462,7 @@ export class RoomDO extends DurableObject<Env> {
   private handleReaction(ws: WebSocket, attachment: Attachment, emoji: ReactionEmoji): void {
     const playerId = this.chatSender(ws, attachment);
     if (playerId === null || !this.chat.allowReaction(playerId, Date.now())) return;
+    this.track([countOf(STAT_METRIC.REACTIONS, 1, emoji)]);
     const text = JSON.stringify({ type: SERVER_MESSAGE.REACTION, id: this.chat.nextId(Date.now()), from: playerId, emoji } satisfies ServerMessage);
     for (const socket of this.ctx.getWebSockets()) {
       if (this.attachmentOf(socket).playerId === null) continue;
@@ -513,6 +522,7 @@ export class RoomDO extends DurableObject<Env> {
       this.state = result.state;
     }
     this.runEffects(result.effects);
+    if (result.changed) this.track(statsFrom(result.effects, result.state));
     if (result.changed && !expired) this.broadcast(noticesOf(result.effects));
     if (expired) {
       await this.destroy(closeCode);
@@ -533,6 +543,11 @@ export class RoomDO extends DurableObject<Env> {
       if (effect.type === EFFECT_TYPE.JOINED && joinToken !== undefined) tokens.set(effect.playerId, joinToken);
     }
     return tokens;
+  }
+
+  /** Sends usage counts for the owner; never delays or breaks the game (see `trackStats`). */
+  private track(events: readonly StatEvent[]): void {
+    trackStats(this.env, this.ctx, events);
   }
 
   private runEffects(effects: readonly Effect[]): void {
@@ -693,6 +708,22 @@ export class RoomDO extends DurableObject<Env> {
 }
 
 const fail = (code: ErrorCode, message: string): { ok: false; error: ProtocolError } => ({ ok: false, error: { code, message } });
+
+/** What one accepted change means for the owner's numbers: new players, a game starting, a game ending. */
+function statsFrom(effects: readonly Effect[], state: RoomState): StatEvent[] {
+  const events: StatEvent[] = [];
+  let joins = 0;
+  for (const effect of effects) {
+    if (effect.type === EFFECT_TYPE.JOINED) joins += 1;
+    if (effect.type !== EFFECT_TYPE.NOTICE) continue;
+    if (effect.code === NOTICE_CODE.GAME_STARTED) {
+      events.push(countOf(STAT_METRIC.GAMES_STARTED), countOf(STAT_METRIC.PLAYERS_IN_GAMES, state.players.length));
+    }
+    if (effect.code === NOTICE_CODE.GAME_ENDED) events.push(countOf(STAT_METRIC.GAMES_ENDED));
+  }
+  if (joins > 0) events.push(countOf(STAT_METRIC.JOINS, joins));
+  return events;
+}
 
 function noticesOf(effects: readonly Effect[]): Notice[] {
   const notices: Notice[] = [];

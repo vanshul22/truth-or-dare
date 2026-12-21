@@ -346,6 +346,14 @@
 
 **147. (M9b) The commands have a 4 KB frame limit. How do you send 40 questions?** One at a time. Add and remove are small commands, each well under the limit, so no special case was needed for a large payload.
 
+**148. (M9c) How do you measure usage without analytics tools or tracking?** The server already sees every join, game start, chat and reaction, so it adds one to a counter in its own storage. One row per day, metric and key, in a small Durable Object. No cookies, no third party, nothing about a person.
+
+**149. (M9c) The owner asked to read the chats. Why didn't you build that?** Because the privacy page tells players chat is never saved and disappears with the room. Storing it would quietly break that promise. The honest options are counts now, or a visible change to the policy with consent and a retention limit if the owner really wants it.
+
+**150. (M9c) How do you keep the statistics from slowing a game down?** The call runs after the response is sent, errors are swallowed, and a variable switches it off. A game never waits for, or fails because of, a counter.
+
+**151. (M9c) How is the owner's page protected on a public site?** The route does not exist (404) until a secret of at least 32 characters is set. The token is compared after hashing both sides, so timing tells nothing, and the page never stores it.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

@@ -16,12 +16,14 @@
   "durable_objects": {
     "bindings": [
       { "name": "ECHO", "class_name": "EchoDO" },
-      { "name": "ROOM", "class_name": "RoomDO" }
+      { "name": "ROOM", "class_name": "RoomDO" },
+      { "name": "STATS", "class_name": "StatsDO" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["EchoDO"] },
-    { "tag": "v2", "new_sqlite_classes": ["RoomDO"] }
+    { "tag": "v2", "new_sqlite_classes": ["RoomDO"] },
+    { "tag": "v3", "new_sqlite_classes": ["StatsDO"] }
   ],
 
   // ALLOWED_ORIGINS is a comma-separated list; a leading "*." matches subdomains.
@@ -29,6 +31,9 @@
     "ALLOWED_ORIGINS": "https://truth-or-dare-nu-seven.vercel.app",
     "ENABLE_DEV_ROUTES": "false",
     // Kill switch: set to "false" to stop new rooms being created (existing rooms keep working).
-    "CREATE_ROOMS_ENABLED": "true"
+    "CREATE_ROOMS_ENABLED": "true",
+    // Daily usage counts for the owner (counts only, ADR-032). "false" stops recording; nothing else changes.
+    // The page that reads them needs the ADMIN_TOKEN secret (a Worker secret, never in this file).
+    "STATS_ENABLED": "true"
   }
 }

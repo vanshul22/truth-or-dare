@@ -16,8 +16,9 @@ export default function PrivacyPage() {
       <DocSection title="What we don't do">
         <ul>
           <li>There are no accounts, passwords or email addresses.</li>
-          <li>There are no ads, no analytics and no tracking cookies.</li>
+          <li>There are no ads, no analytics services and no tracking cookies.</li>
           <li>We don&apos;t sell or share data, and we don&apos;t keep chat or game history.</li>
+          <li>The only thing we count over time is how much the game is used (see &quot;Plain counts&quot; below). Those counts never contain words, names or room codes.</li>
           <li>We don&apos;t send you messages and we don&apos;t build a profile of you.</li>
         </ul>
       </DocSection>
@@ -39,6 +40,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>The host&apos;s own questions</strong>, if the host chooses &quot;Our own&quot; and types some: they are kept in the room&apos;s own storage only, shown to nobody but the host until one is asked, and deleted when the room closes. They are never copied to a database or a log.
+          </li>
+          <li>
+            <strong>Plain counts</strong>, kept for 90 days so the owner can see how the game is used: how many rooms, players and games there were each day, how many chat messages and reactions were sent, and how often each emoji was used. They are numbers only. The words of a message, nicknames, answers and room codes are never part of them, and no number points at a person.
           </li>
           <li>
             <strong>A secret seat key</strong> that lets your browser come back after a refresh or a lost connection. The server keeps only a scrambled (hashed) copy.
