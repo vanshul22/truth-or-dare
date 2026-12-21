@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M9b the host's own questions** (then M9c monitoring). Next, queued by the owner: public rooms with a random-group join page (needs its own privacy review) |
+| Current milestone | **M9c usage numbers for the owner**. Next, queued by the owner: public rooms with a random-group join page (needs its own privacy review) |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -40,6 +40,7 @@
 | M8o Spinners and party | Done: arrow, rocket, mic and spoon spinners; a three second party tune when a game ends; vibration when picked and at the end | v0.8.14 |
 | M9a Performance and polish | Done: Zod out of the browser again (with a guard test), join heading in the static page, deck grids in 3 columns on wide screens; Lighthouse 91 / 90 / 89 / 92 | v0.8.15 |
 | M9b Own questions | Done: a Questions setting (ready-made decks or the host's own list); the list stays in the room only, host-only to see and edit | v0.8.16 |
+| M9c Usage numbers | Done: daily counts of rooms, players, games, chat messages and emoji (counts only) kept 90 days, read on `/admin` or by `curl` with an owner token | v0.8.17 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M10 Hardening | Not started | — |
 
@@ -481,6 +482,16 @@
 - **Who sees them.** Everyone sees the counts. Only the host's connection receives the list, so a dare stays a surprise until it is drawn.
 - **Playing.** With "Our own", prompts come from the list (the deck and levels are ignored and hidden in the settings). A truth is answered in a text box. Nothing repeats until the list is used up. Hinglish shows the host's words (there is no translation). The game will not start, and the setting cannot be switched on mid-game, until the list has what the room needs: a truth and a dare, or just one kind when the room is truth-only or dare-only.
 - **Checks.** 868+ unit tests, socket tests (a guest never receives the list), a persistence test, and a new browser suite `pnpm e2e:custom` (12 checks); lobby and turn suites still pass.
+
+### M9c Usage numbers for the owner (built 2026-12-22)
+**Owner request:** a way to see how many players played the game on which day, which emoji they use and which they do not, and how to check chats.
+
+- **What is counted** (ADR-032): rooms (by mode), players who joined, games started and ended, seats at the table when a game starts, chat messages, reactions, and every emoji, split into reactions and emoji typed in chat. Days are India time; kept 90 days.
+- **Where to see it.** `/admin` on the site (token typed each time, kept in the page's memory only) or the `curl` in runbook 16.7. It shows a per-day table, an emoji table and "reaction emoji nobody used".
+- **Not done on purpose: reading chats.** Chat text is held in memory and is gone when the room closes, and the privacy page says so. Storing it so the owner could read it would break that promise to players and need a consent and retention rule. Counts of messages and emoji are provided instead. If the owner still wants to read messages, it is a separate decision (privacy page, consent and a short retention), not a quiet change.
+- **Cost.** One call to the stats object per accepted change worth counting (a join, a game start or end, a chat message, a reaction). It is switched off with `STATS_ENABLED=false`, runs after the answer and never stops a game. It adds to the daily Durable Object request count, which matters only in the heavy scenario of the capacity plan.
+- **Owner step needed:** set the `ADMIN_TOKEN` secret (runbook 16.7). Until then `/admin` says the numbers are not switched on.
+- **Checks.** Unit tests for the report, the day boundary and emoji reading; Worker tests for the stats object, the token check and a real room feeding it (seen to fail with tracking off).
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -999,6 +1010,8 @@ There is no user data to back up: rooms are temporary by design. The code and th
 ### 16.7 Monitoring
 Workers Logs (structured JSON: room code, event, latency; routine events sampled at 10%, errors at 100%; 0.5 GB/day free **[C]**), the Cloudflare and Vercel dashboards, and `GET /v1/health`. No paid monitoring.
 
+**Usage numbers (M9c, ADR-032).** A `StatsDO` object keeps daily counts (India time, 90 days): rooms, players joined, games started and ended, players in games, chat messages, reactions and each emoji (reaction and typed in chat). Counts only: no words, names or room codes. To read them: open `/admin` on the site and type the token, or `curl -H "Authorization: Bearer <token>" "https://tod-realtime.truth-or-dare.workers.dev/v1/admin/stats?days=14"`. **One-time setup by the owner:** pick a random token of at least 32 characters and run `pnpm exec wrangler secret put ADMIN_TOKEN --config worker/wrangler.jsonc` (or add it in the Cloudflare dashboard under the Worker's settings, Variables and Secrets). Until it is set the route answers 404. Rotate it the same way. `STATS_ENABLED=false` in `worker/wrangler.jsonc` stops all recording. **Chat text is deliberately not stored**: the privacy page promises it vanishes with the room.
+
 ### 16.1b Local checks added at M6
 - With `pnpm dev:worker` running, build against it (`NEXT_PUBLIC_REALTIME_URL=http://localhost:8787 NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000 pnpm build`, after `rm -rf .next out`), then run `pnpm e2e:lobby`, `pnpm audit:mobile` (screenshots go to `%TEMP%\mobile-audit`) and `pnpm audit:a11y:rooms`. The scripts serve the build on port 3000 themselves, so nothing else may hold that port.
 - Scripts must call `process.exit`; a script left running keeps its static server and port.
@@ -1048,6 +1061,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 029 | **Every prompt carries both wordings; the reader's device picks one:** `text` and `hinglish` travel together for the current prompt, and the language is a per-device preference | Owner decision: any player can switch for themselves, above the question. No round trip on switching; the pool is still never sent; a game can mix readers | A prompt message is about 100 bytes larger; two wordings per prompt to review and keep in step; the Hinglish blocklist must be kept as carefully as the English one |
 | 030 | **An answer is part of the turn's result, not a chat message:** one validated `turn.answer` command ends the turn, and the answer rides on the last result in the snapshot | Only one player answers and cannot edit it (owner decisions), so there is nothing to collect, tally or order | No new table or extra write path; the answer lasts until the next turn's result replaces it, so a late joiner sees only the latest one |
 | 031 | **The host's own questions live in the room, not in a database:** a `customQuestions` list on the room state (a `custom_json` column in that room's own SQLite, schema v3), host-only to add or remove (`question.add`, `question.remove`), deleted with the room. The shared snapshot carries counts only; the host's own copy carries the list | The owner asked for custom questions that are not saved in a database. Room storage is already wiped when the room closes, and keeping it there means a server restart mid-game does not lose the list. Players never see a dare before it is drawn. Not chosen: memory only (a restart would empty the list mid-game), and any store outside the room |
+| 032 | **Usage numbers are counts in their own object, never content:** `StatsDO` (SQLite, one row per day, metric and key), fed by `RoomDO` with `waitUntil` and swallowed errors; read through a bearer-token route that does not exist until the `ADMIN_TOKEN` secret (32+ characters) is set | The owner asked how many players play each day, which emoji are used and how to check chats. Counts answer the first two without storing anything personal. Chat text is not stored because the privacy page promises it is never saved, and reading people's messages needs their knowledge and a retention rule. Not chosen: Workers Analytics Engine (needs a paid plan to query on our terms), a database outside Cloudflare (new vendor, new quota), logging chat to Workers Logs |
 | 028 | **A game has a fixed length and ends by itself with results; passes are rationed like skips** | Owner decisions: no infinite games, and unlimited passes make the game pointless | Natural endings keep the room open for 15 minutes (host End game still closes it at once); an old room without `totalTurns` reads the default of 15 |
 
 ## 18. Glossary

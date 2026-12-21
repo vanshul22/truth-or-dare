@@ -3,6 +3,8 @@ export const ROUTE = {
   HEALTH: "/v1/health",
   /** POST creates a room. */
   ROOMS: "/v1/rooms",
+  /** The owner's usage counts (GET, needs the ADMIN_TOKEN secret). */
+  ADMIN_STATS: "/v1/admin/stats",
   /** Local-development WebSocket echo; the Worker only serves it when `ENABLE_DEV_ROUTES` is on. */
   DEV_ECHO: "/v1/dev/echo",
 } as const;

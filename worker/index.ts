@@ -22,10 +22,12 @@ import {
 } from "./http";
 import { isOriginAllowed, parseAllowedOrigins } from "./origin";
 import { RoomDO } from "./room/RoomDO";
+import { handleAdminStats } from "./stats/admin";
+import { StatsDO } from "./stats/StatsDO";
 import { CREATE_ROOM_BODY_MAX_BYTES, CREATE_ROOMS_PER_MINUTE, ROOM_CODE_ATTEMPTS } from "./room/limits";
 import { SlidingWindow } from "./room/rateLimit";
 
-export { EchoDO, RoomDO };
+export { EchoDO, RoomDO, StatsDO };
 
 const ERROR_STATUS: Partial<Record<ErrorCode, number>> = {
   [ERROR_CODE.ROOM_NOT_FOUND]: HTTP_STATUS.NOT_FOUND,
@@ -216,6 +218,10 @@ export default {
         protocolVersion: PROTOCOL_VERSION,
       });
       return json(body, HTTP_STATUS.OK, cors);
+    }
+
+    if (url.pathname === ROUTE.ADMIN_STATS && request.method === HTTP_METHOD.GET) {
+      return handleAdminStats(request, env, url, cors);
     }
 
     // Everything below needs a browser origin, so scripts and crawlers cannot create or probe rooms.

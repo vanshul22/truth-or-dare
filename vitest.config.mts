@@ -39,7 +39,7 @@ export default defineConfig({
             wrangler: { configPath: "./worker/wrangler.jsonc" },
             // Test-only overrides of the production vars in wrangler.jsonc (not an environment).
             miniflare: {
-              bindings: { ALLOWED_ORIGINS: "http://localhost:3000", ENABLE_DEV_ROUTES: "true" },
+              bindings: { ALLOWED_ORIGINS: "http://localhost:3000", ENABLE_DEV_ROUTES: "true", ADMIN_TOKEN: "test-owner-token-0123456789-abcdefghij" },
             },
           }),
         ],
