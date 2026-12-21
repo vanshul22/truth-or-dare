@@ -1,9 +1,11 @@
 import { isBlockedPlayerText } from "@shared/content/chat-filter";
 import { checkAnswer, type RevealedAnswer } from "@shared/game/answers";
 import { cleanChatText } from "@shared/game/chat";
+import { drawCustom } from "@shared/game/custom-questions";
 import {
   PROMPT_TYPE,
   PROMPT_TYPE_RULE,
+  QUESTION_SOURCE,
   SKIP_UNLIMITED,
   TURN_OUTCOME,
   TURN_PHASE,
@@ -170,18 +172,20 @@ export function handleRespin(run: Run, actor: Player, command: CommandOf<typeof 
 /** Draws a prompt, keeping the no-repeat list (and resetting it for a pool that is used up). */
 function drawPrompt(run: Run, type: PromptType): Prompt {
   const { state, ctx } = run;
-  const result = ctx.prompts.draw(
-    {
-      deck: state.settings.deck,
-      difficulties: state.settings.difficulties,
-      type,
-      isAdult: state.isAdult,
-      mode: state.mode,
-      playerCount: state.players.length,
-      usedIds: new Set(state.usedPrompts),
-    },
-    ctx.rng,
-  );
+  const query = {
+    deck: state.settings.deck,
+    difficulties: state.settings.difficulties,
+    type,
+    isAdult: state.isAdult,
+    mode: state.mode,
+    playerCount: state.players.length,
+    usedIds: new Set(state.usedPrompts),
+  };
+  // "Our own questions" ignore the deck and the levels: the host's list is the whole pool.
+  const result =
+    state.settings.questionSource === QUESTION_SOURCE.CUSTOM
+      ? drawCustom(state.customQuestions, type, query.usedIds, ctx.rng, state.settings.deck)
+      : ctx.prompts.draw(query, ctx.rng);
   if (result === null) reject(ERROR_CODE.NO_PROMPTS, "There are no prompts for these settings.");
   if (result.exhaustedIds.length > 0) {
     const forgotten = new Set(result.exhaustedIds);

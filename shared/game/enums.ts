@@ -40,6 +40,10 @@ export type PromptType = ValueOf<typeof PROMPT_TYPE>;
 export const PROMPT_TYPE_RULE = { BOTH: "both", TRUTH: "truth", DARE: "dare" } as const;
 export type PromptTypeRule = ValueOf<typeof PROMPT_TYPE_RULE>;
 
+/** Where the questions come from: the built-in decks, or a list the host typed for this room. */
+export const QUESTION_SOURCE = { READY_MADE: "ready-made", CUSTOM: "custom" } as const;
+export type QuestionSource = ValueOf<typeof QUESTION_SOURCE>;
+
 /** `IN_PERSON` prompts need people in the same room; `REMOTE` ones work over a call. */
 export const PROMPT_SETTING = { ANY: "any", IN_PERSON: "in-person", REMOTE: "remote" } as const;
 export type PromptSetting = ValueOf<typeof PROMPT_SETTING>;

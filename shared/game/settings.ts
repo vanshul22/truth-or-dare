@@ -6,6 +6,7 @@ import {
   DIFFICULTIES,
   DIFFICULTY,
   PROMPT_TYPE_RULE,
+  QUESTION_SOURCE,
   SELECTION_MODE,
   SETTINGS_FAILURE,
   SKIP_UNLIMITED,
@@ -20,6 +21,8 @@ export const roomSettingsSchema = z.strictObject({
   deck: z.enum(DECK_ID),
   difficulties: z.array(z.enum(DIFFICULTY)).min(1).max(DIFFICULTIES.length),
   promptTypes: z.enum(PROMPT_TYPE_RULE),
+  /** Built-in decks, or the questions the host typed for this room (kept only in the room, never in a database). */
+  questionSource: z.enum(QUESTION_SOURCE),
   selection: z.enum(SELECTION_MODE),
   avoidRepeat: z.boolean(),
   spinner: z.enum(SPINNER),

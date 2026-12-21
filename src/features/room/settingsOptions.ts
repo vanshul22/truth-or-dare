@@ -1,4 +1,4 @@
-import { DIFFICULTY, PROMPT_TYPE_RULE, SELECTION_MODE, SPIN_LENGTH, SPINNER, WHO_CAN_SPIN, SKIP_UNLIMITED } from "../../../shared/game/enums";
+import { DIFFICULTY, PROMPT_TYPE_RULE, QUESTION_SOURCE, SELECTION_MODE, SPIN_LENGTH, SPINNER, WHO_CAN_SPIN, SKIP_UNLIMITED } from "../../../shared/game/enums";
 import type { RoomSettings } from "../../../shared/game/settings";
 import { RESPIN_CHOICES, SKIP_CHOICES, TURN_TIMER_CHOICES } from "../../../shared/game/settings-options";
 
@@ -8,6 +8,7 @@ export const SETTING_LABEL: Readonly<Record<keyof RoomSettings, string>> = {
   deck: "deck",
   difficulties: "difficulty",
   promptTypes: "truth or dare",
+  questionSource: "questions",
   selection: "who's next",
   avoidRepeat: "avoid repeats",
   spinner: "spinner",
@@ -37,6 +38,11 @@ export const PROMPT_TYPE_OPTIONS = [
   { value: PROMPT_TYPE_RULE.BOTH, label: "Both" },
   { value: PROMPT_TYPE_RULE.TRUTH, label: "Truth only" },
   { value: PROMPT_TYPE_RULE.DARE, label: "Dare only" },
+] as const;
+
+export const QUESTION_SOURCE_OPTIONS = [
+  { value: QUESTION_SOURCE.READY_MADE, label: "Ready-made" },
+  { value: QUESTION_SOURCE.CUSTOM, label: "Our own" },
 ] as const;
 
 export const SELECTION_OPTIONS = [
@@ -72,10 +78,16 @@ export const timerLabel = (choice: (typeof TURN_TIMER_CHOICES)[number]): string 
 const labelOf = <T extends string>(options: readonly { value: T; label: string }[], value: T): string => options.find((option) => option.value === value)?.label ?? value;
 
 /** The current settings as short "name: value" lines, for people who cannot edit them. */
-export function summarizeSettings(settings: RoomSettings, deckName: string): Array<{ name: string; value: string }> {
+export function summarizeSettings(settings: RoomSettings, deckName: string, custom: { truths: number; dares: number }): Array<{ name: string; value: string }> {
+  const own = settings.questionSource === QUESTION_SOURCE.CUSTOM;
   return [
-    { name: "Deck", value: deckName },
-    { name: "Difficulty", value: settings.difficulties.map((difficulty) => DIFFICULTY_LABEL[difficulty]).join(", ") },
+    { name: "Questions", value: own ? `Our own (${custom.truths} truths, ${custom.dares} dares)` : "Ready-made decks" },
+    ...(own
+      ? []
+      : [
+          { name: "Deck", value: deckName },
+          { name: "Difficulty", value: settings.difficulties.map((difficulty) => DIFFICULTY_LABEL[difficulty]).join(", ") },
+        ]),
     { name: "Truth or dare", value: labelOf(PROMPT_TYPE_OPTIONS, settings.promptTypes) },
     { name: "Who's next", value: labelOf(SELECTION_OPTIONS, settings.selection) },
     { name: "Avoid repeats", value: settings.avoidRepeat ? "On" : "Off" },

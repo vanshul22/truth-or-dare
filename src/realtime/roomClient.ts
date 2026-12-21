@@ -49,7 +49,7 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 /** A command without its id; the client adds one. */
 export type CommandInput = DistributiveOmit<Command, "cmdId">;
 
-export type CommandResult = { ok: true } | { ok: false; code: ErrorCode | typeof COMMAND_OFFLINE; message: string };
+export type CommandResult = { ok: true } | { ok: false; code: ErrorCode | typeof COMMAND_OFFLINE; message: string; details?: Record<string, unknown> };
 
 export type NoticeEntry = { id: number; notice: Notice };
 /** A reaction someone just sent. `seq` grows with each one, so the screen can tell new ones from ones it has shown. */
@@ -445,7 +445,7 @@ export class RoomClient extends Emitter<ClientState> {
     const entry = typeof message.cmdId === "string" ? this.pending.get(message.cmdId) : undefined;
     if (entry !== undefined && typeof message.cmdId === "string") {
       this.pending.delete(message.cmdId);
-      entry.resolve({ ok: false, code, message: text });
+      entry.resolve({ ok: false, code, message: text, ...(isRecord(message.details) ? { details: message.details } : {}) });
       return;
     }
     this.lastRefusal = code;

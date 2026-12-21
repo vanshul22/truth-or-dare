@@ -3,6 +3,7 @@ import { DECKS } from "./decks";
 import {
   DECK_ID,
   PROMPT_TYPE_RULE,
+  QUESTION_SOURCE,
   SELECTION_MODE,
   SETTINGS_PHASE,
   SKIP_UNLIMITED,
@@ -57,6 +58,7 @@ export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSett
     deck,
     difficulties: [...DECKS[deck].difficulties],
     promptTypes: PROMPT_TYPE_RULE.BOTH,
+    questionSource: QUESTION_SOURCE.READY_MADE,
     selection: SELECTION_MODE.RANDOM,
     avoidRepeat: true,
     spinner: SPINNER.BOTTLE,
@@ -85,6 +87,7 @@ const CHANGEABLE_IN: Readonly<Record<SettingKey, readonly SettingsPhase[]>> = {
   deck: EDITABLE_BETWEEN_TURNS,
   difficulties: EDITABLE_BETWEEN_TURNS,
   promptTypes: EDITABLE_BETWEEN_TURNS,
+  questionSource: EDITABLE_BETWEEN_TURNS,
   selection: EDITABLE_BETWEEN_TURNS,
   avoidRepeat: EDITABLE_BETWEEN_TURNS,
   spinner: EDITABLE_BETWEEN_TURNS,

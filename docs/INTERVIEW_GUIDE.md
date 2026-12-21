@@ -338,6 +338,14 @@
 
 **143. (M9a) Lighthouse gave 83, 87 and 96 for the same build. What do you report?** The median of three, and say that it varies by a few points. Simulated throttling on a busy laptop makes the main-thread numbers noisy, so one run proves little.
 
+**144. (M9b) The owner wanted custom questions "not saved in a database". Where do they live?** On the room's own state, in that room's storage, which is deleted when the room closes. That is not a database in the owner's sense: no shared store, no log, nothing that outlives the room. It also means a server restart in the middle of a game does not empty the list. Memory-only would have been simpler and would have lost it.
+
+**145. (M9b) How do you keep a custom dare secret from the other players?** The server builds the room snapshot once and sends it to everyone, so the list is not in it, only the counts. The host's connection gets a second copy that also carries the list. A socket test checks that a guest's messages never contain the text.
+
+**146. (M9b) Why can't a game start with "Our own" and an empty list?** A truth or a dare would be asked for and nothing could be drawn, which stalls the turn. The server checks at the start and when the setting is switched mid-game, and names what is missing ("at least one dare") instead of failing later.
+
+**147. (M9b) The commands have a 4 KB frame limit. How do you send 40 questions?** One at a time. Add and remove are small commands, each well under the limit, so no special case was needed for a large payload.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

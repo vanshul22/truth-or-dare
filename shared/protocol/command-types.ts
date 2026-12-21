@@ -7,6 +7,8 @@ export const COMMAND_TYPE = {
   SEAT_REMOVE: "seat.remove",
   PLAYER_KICK: "player.kick",
   HOST_TRANSFER: "host.transfer",
+  QUESTION_ADD: "question.add",
+  QUESTION_REMOVE: "question.remove",
   PLAYER_SET_AVATAR: "player.setAvatar",
   PLAYER_REMOVE_PHOTO: "player.removePhoto",
   ROOM_LEAVE: "room.leave",

@@ -4,6 +4,7 @@ import {
   DECK_IDS,
   DIFFICULTIES,
   PROMPT_TYPE_RULE,
+  QUESTION_SOURCE,
   ROOM_MODE,
   SELECTION_MODE,
   SPIN_LENGTH,
@@ -38,6 +39,7 @@ const SETTING_CHECKS: { [K in keyof RoomSettings]: (value: unknown) => value is 
   difficulties: (value): value is RoomSettings["difficulties"] =>
     Array.isArray(value) && value.length > 0 && value.length <= DIFFICULTIES.length && value.every(isOneOfList(DIFFICULTIES)),
   promptTypes: oneOf(PROMPT_TYPE_RULE),
+  questionSource: oneOf(QUESTION_SOURCE),
   selection: oneOf(SELECTION_MODE),
   avoidRepeat: isBoolean,
   spinner: oneOf(SPINNER),
@@ -63,6 +65,8 @@ export function sanitizeSettings(raw: unknown): RoomSettings {
   for (const key of Object.keys(SETTING_CHECKS) as (keyof RoomSettings)[]) {
     if (SETTING_CHECKS[key](source[key])) result[key] = source[key];
   }
+  // A new room always starts with the ready-made questions: the host's own list does not carry over.
+  result.questionSource = defaultSettings().questionSource;
   // Difficulties must belong to the deck; otherwise use the deck's own levels.
   const allowed = DECKS[result.deck as DeckId].difficulties;
   const difficulties = result.difficulties as RoomSettings["difficulties"];

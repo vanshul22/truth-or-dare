@@ -1,3 +1,5 @@
+import { CUSTOM_QUESTION_MAX, CUSTOM_QUESTION_MAX_CHARS, CUSTOM_QUESTION_MIN_CHARS, QUESTION_REFUSAL } from "../../../shared/game/custom-questions";
+import { PROMPT_TYPE } from "../../../shared/game/enums";
 import { ERROR_CODE, ERROR_DETAIL, type ErrorCode } from "../../../shared/protocol/errors";
 import { NOTICE_CODE, NOTICE_PARAM, type Notice } from "../../../shared/protocol/notices";
 import { SETTING_LABEL } from "./settingsOptions";
@@ -53,6 +55,29 @@ export function describeNotice(notice: Notice): string {
   }
 }
 
+function describeQuestionRefusal(reason: unknown): string {
+  switch (reason) {
+    case QUESTION_REFUSAL.TOO_SHORT:
+      return `Write at least ${CUSTOM_QUESTION_MIN_CHARS} characters.`;
+    case QUESTION_REFUSAL.TOO_LONG:
+      return `Keep it under ${CUSTOM_QUESTION_MAX_CHARS} characters.`;
+    case QUESTION_REFUSAL.TOO_MANY:
+      return `A room can hold ${CUSTOM_QUESTION_MAX} questions. Remove one first.`;
+    case QUESTION_REFUSAL.BLOCKED:
+      return "That has a link or a blocked word. Change it and try again.";
+    default:
+      return "That question could not be added.";
+  }
+}
+
+/** Says which kind of question the list still needs before the game can use it. */
+function describeMissingQuestions(reason: unknown): string {
+  const missing = typeof reason === "string" ? reason.split(",") : [];
+  const both = missing.includes(PROMPT_TYPE.TRUTH) && missing.includes(PROMPT_TYPE.DARE);
+  const what = both ? "at least one truth and one dare" : missing.includes(PROMPT_TYPE.TRUTH) ? "at least one truth" : "at least one dare";
+  return `Add ${what} to your own questions first, or switch back to ready-made.`;
+}
+
 /** What a failed command means for a person. */
 export function describeCommandError(code: ErrorCode | typeof COMMAND_OFFLINE, details?: Record<string, unknown>): string {
   switch (code) {
@@ -83,7 +108,11 @@ export function describeCommandError(code: ErrorCode | typeof COMMAND_OFFLINE, d
     case ERROR_CODE.RESPIN_LIMIT:
       return "No re-spins left this turn.";
     case ERROR_CODE.NO_PROMPTS:
-      return "There are no prompts for these settings. Ask the host to change the deck or levels.";
+      return "There are no prompts for these settings. Ask the host to change the deck or levels, or to add questions.";
+    case ERROR_CODE.QUESTION_REFUSED:
+      return describeQuestionRefusal(details?.[ERROR_DETAIL.REASON]);
+    case ERROR_CODE.CUSTOM_QUESTIONS_MISSING:
+      return describeMissingQuestions(details?.[ERROR_DETAIL.REASON]);
     case ERROR_CODE.NO_ELIGIBLE_PLAYER:
       return "Nobody is available to pick right now.";
     case ERROR_CODE.RATE_LIMITED:

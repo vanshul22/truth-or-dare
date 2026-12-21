@@ -1,4 +1,5 @@
 import type { AnswerSpec, RevealedAnswer } from "../game/answers";
+import type { CustomQuestion } from "../game/custom-questions";
 import type { PlayerKind, PromptType, RoomMode, RoomStatus, TurnOutcome, TurnPhase } from "../game/enums";
 import type { RoomSettings } from "../game/settings";
 
@@ -66,6 +67,9 @@ export type PublicResult = {
   answer: RevealedAnswer | null;
 };
 
+/** The host's own questions: everyone sees how many there are, only the host receives the list itself. */
+export type PublicCustomQuestions = { truths: number; dares: number; list: CustomQuestion[] | null };
+
 export type RoomSnapshot = {
   version: number;
   epoch: string;
@@ -75,6 +79,7 @@ export type RoomSnapshot = {
   status: RoomStatus;
   hostId: string | null;
   settings: RoomSettings;
+  customQuestions: PublicCustomQuestions;
   players: PublicPlayer[];
   turn: PublicTurn | null;
   lastResult: PublicResult | null;

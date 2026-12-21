@@ -17,6 +17,7 @@ import {
   handleSeatRemove,
   handleTransfer,
 } from "./membership";
+import { handleQuestionAdd, handleQuestionRemove } from "./questions";
 import { requirePlayer } from "./state";
 import {
   handleChoose,
@@ -45,6 +46,10 @@ function runCommand(run: Run, actor: Player, command: Command): void {
       return handleKick(run, actor, command);
     case C.HOST_TRANSFER:
       return handleTransfer(run, actor, command);
+    case C.QUESTION_ADD:
+      return handleQuestionAdd(run, actor, command);
+    case C.QUESTION_REMOVE:
+      return handleQuestionRemove(run, actor, command);
     case C.PLAYER_SET_AVATAR:
       return handleSetAvatar(run, actor, command);
     case C.PLAYER_REMOVE_PHOTO:

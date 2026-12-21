@@ -1,8 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { ERROR_CODE, ERROR_CODES } from "../../../shared/protocol/errors";
+import { QUESTION_REFUSAL } from "../../../shared/game/custom-questions";
+import { ERROR_CODE, ERROR_CODES, ERROR_DETAIL } from "../../../shared/protocol/errors";
 import { NOTICE_CODE, NOTICE_PARAM } from "../../../shared/protocol/notices";
 import { COMMAND_OFFLINE, END_REASON } from "@/realtime/constants";
 import { describeCommandError, describeEnd, describeNotice, describeRefusal } from "./copy";
+
+describe("the host's own questions", () => {
+  it("says why a question was refused", () => {
+    expect(describeCommandError(ERROR_CODE.QUESTION_REFUSED, { [ERROR_DETAIL.REASON]: QUESTION_REFUSAL.BLOCKED })).toMatch(/link or a blocked word/);
+    expect(describeCommandError(ERROR_CODE.QUESTION_REFUSED, { [ERROR_DETAIL.REASON]: QUESTION_REFUSAL.TOO_SHORT })).toMatch(/at least 4/);
+    expect(describeCommandError(ERROR_CODE.QUESTION_REFUSED)).toMatch(/could not be added/);
+  });
+  it("says which kind the list still needs", () => {
+    expect(describeCommandError(ERROR_CODE.CUSTOM_QUESTIONS_MISSING, { [ERROR_DETAIL.REASON]: "truth,dare" })).toMatch(/one truth and one dare/);
+    expect(describeCommandError(ERROR_CODE.CUSTOM_QUESTIONS_MISSING, { [ERROR_DETAIL.REASON]: "dare" })).toMatch(/at least one dare/);
+  });
+});
 
 describe("describeNotice", () => {
   it("names the person", () => {

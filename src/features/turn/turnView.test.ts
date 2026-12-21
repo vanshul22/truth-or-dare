@@ -41,6 +41,7 @@ const turn = (extra: Partial<PublicTurn> = {}): PublicTurn => ({
 const room = (extra: Partial<RoomSnapshot> = {}, players: PublicPlayer[] = [player("a", 0), player("b", 1), player("c", 2)]): RoomSnapshot => ({
   version: 1,
   progress: { played: 0, total: 15 },
+  customQuestions: { truths: 0, dares: 0, list: null },
   epoch: "e",
   code: "ABC234",
   mode: ROOM_MODE.REMOTE,

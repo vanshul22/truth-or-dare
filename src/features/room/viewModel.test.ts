@@ -22,6 +22,7 @@ const player = (id: string, seat: number, extra: Partial<PublicPlayer> = {}): Pu
 const room = (extra: Partial<RoomSnapshot> = {}): RoomSnapshot => ({
   version: 1,
   progress: { played: 0, total: 15 },
+  customQuestions: { truths: 0, dares: 0, list: null },
   epoch: "e",
   code: "K7M2QX",
   mode: ROOM_MODE.REMOTE,

@@ -34,6 +34,7 @@
     "e2e:chat": "tsx scripts/e2e-chat.ts",
     "e2e:results": "tsx scripts/e2e-results.ts",
     "e2e:answers": "tsx scripts/e2e-answers.ts",
+    "e2e:custom": "tsx scripts/e2e-custom.ts",
     "audit:mobile": "tsx scripts/audit-mobile.ts",
     "audit:a11y": "tsx scripts/audit-a11y.ts",
     "audit:a11y:rooms": "tsx scripts/audit-a11y-rooms.ts",
