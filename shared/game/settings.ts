@@ -41,6 +41,8 @@ export const roomSettingsSchema = z.strictObject({
   allowPhotos: z.boolean(),
   /** Players may chat and send reactions (remote rooms only: a shared-screen room has nobody to chat with). */
   chat: z.boolean(),
+  /** Open rooms only: newcomers wait until the host lets them in. Has no effect in a private room. */
+  joinApproval: z.boolean(),
 });
 
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;
@@ -52,7 +54,7 @@ export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
 export { canChangeSetting, defaultSettings } from "./settings-options";
 import { canChangeSetting } from "./settings-options";
 
-export type SettingsContext = { isAdult: boolean; playerCount: number };
+export type SettingsContext = { isAdult: boolean; playerCount: number; /** An open room (strangers can ask to join). */ isPublic?: boolean };
 
 export type SettingsProblem = { field: SettingKey; message: string };
 
@@ -72,6 +74,9 @@ export function validateSettings(settings: RoomSettings, context: SettingsContex
       problems.push({ field: "difficulties", message: `"${difficulty}" is listed twice.` });
     }
     seen.add(difficulty);
+  }
+  if (context.isPublic === true && settings.allowPhotos) {
+    problems.push({ field: "allowPhotos", message: "Photos are not allowed in open rooms." });
   }
   if (settings.maxPlayers < context.playerCount) {
     problems.push({

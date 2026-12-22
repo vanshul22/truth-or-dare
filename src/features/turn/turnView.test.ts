@@ -46,6 +46,8 @@ const room = (extra: Partial<RoomSnapshot> = {}, players: PublicPlayer[] = [play
   code: "ABC234",
   mode: ROOM_MODE.REMOTE,
   isAdult: false,
+  isPublic: false,
+  joinRequests: null,
   status: ROOM_STATUS.PLAYING,
   hostId: "a",
   settings: defaultSettings(),

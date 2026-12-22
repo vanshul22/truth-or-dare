@@ -4,7 +4,7 @@ import type { CustomQuestion } from "@shared/game/custom-questions";
 import type { PhotoMime } from "@shared/game/photo";
 import type { RoomSettings } from "@shared/game/settings";
 import type { PlayerStats } from "@shared/protocol/snapshot";
-import type { Player, RoomState, Turn, TurnResult } from "../engine/types";
+import type { JoinRequest, Player, RoomState, Turn, TurnResult } from "../engine/types";
 
 /**
  * Durable Object SQLite storage for one room (PROJECT.md §3).
@@ -16,7 +16,7 @@ import type { Player, RoomState, Turn, TurnResult } from "../engine/types";
  */
 
 /** Bump when the tables change; `migrate` upgrades older databases step by step. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 const ROOM_ROW_ID = 1;
 
 export type TokenRecord = { hash: string; exp: number };
@@ -66,6 +66,12 @@ export function migrate(sql: SqlStorage): void {
     // v3 (ADR-031): the host's own questions. They live in the room's own storage and are deleted with it.
     sql.exec("ALTER TABLE room ADD COLUMN custom_json TEXT NOT NULL DEFAULT '[]'");
   }
+  if (current < 4) {
+    // v4 (ADR-033): open rooms. Whether the room is listed, who waits to be let in, and the browsers the host turned away.
+    sql.exec("ALTER TABLE room ADD COLUMN is_public INTEGER NOT NULL DEFAULT 0");
+    sql.exec("ALTER TABLE room ADD COLUMN requests_json TEXT NOT NULL DEFAULT '[]'");
+    sql.exec("ALTER TABLE room ADD COLUMN blocked_json TEXT NOT NULL DEFAULT '[]'");
+  }
   sql.exec("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", SCHEMA_VERSION_KEY, String(SCHEMA_VERSION));
 }
 
@@ -97,6 +103,9 @@ function roomValues(state: RoomState): SqlStorageValue[] {
     state.endedAt,
     state.hardExpiresAt,
     json(state.customQuestions),
+    bool(state.isPublic),
+    json(state.joinRequests),
+    json(state.blocked),
   ];
 }
 
@@ -124,8 +133,9 @@ function playerValues(player: Player, token: TokenRecord | undefined): SqlStorag
 const ROOM_UPSERT = `INSERT OR REPLACE INTO room (
   id, code, epoch, version, status, mode, is_adult, host_id, settings_json, turn_json,
   next_seat, turn_counter, last_result_json, cursor_json, used_prompts, recent_cmds,
-  host_offline_since, all_offline_since, created_at, last_activity_at, ended_at, hard_expires_at, custom_json
-) VALUES (${Array.from({ length: 23 }, () => "?").join(", ")})`;
+  host_offline_since, all_offline_since, created_at, last_activity_at, ended_at, hard_expires_at, custom_json,
+  is_public, requests_json, blocked_json
+) VALUES (${Array.from({ length: 26 }, () => "?").join(", ")})`;
 
 const PLAYER_UPSERT = `INSERT OR REPLACE INTO players (
   id, seat, nickname, color, avatar, photo_rev, kind, controller_id, device_hash, age_attested,
@@ -163,11 +173,14 @@ function rowToState(row: Row, players: Player[]): RoomState {
     epoch: str(row["epoch"]!),
     mode: str(row["mode"]!) as RoomMode,
     isAdult: num(row["is_adult"]!) === 1,
+    isPublic: num(row["is_public"] ?? 0) === 1,
     status: str(row["status"]!) as RoomStatus,
     hostId: maybeStr(row["host_id"]!),
     // Rooms saved before a setting existed get its default (rooms live hours, so this is a short-lived concern).
     settings: { ...defaultSettings(), ...(JSON.parse(str(row["settings_json"]!)) as RoomSettings) },
     players,
+    joinRequests: JSON.parse(str(row["requests_json"] ?? "[]")) as JoinRequest[],
+    blocked: JSON.parse(str(row["blocked_json"] ?? "[]")) as string[],
     nextSeat: num(row["next_seat"]!),
     turn:
       row["turn_json"] === null

@@ -4,6 +4,7 @@ import { ERROR_CODE, type ErrorCode, type ProtocolError } from "@shared/protocol
 import { healthResponseSchema, SERVICE_NAME, type HealthResponse } from "@shared/protocol/health";
 import { createRoomRequestSchema, type CreateRoomResponse } from "@shared/protocol/rooms";
 import { PHOTO_MAX_BYTES } from "@shared/game/constants";
+import type { PublicRoomsResponse } from "@shared/protocol/public-rooms";
 import { ROOM_PATH_SUFFIX, ROUTE } from "@shared/protocol/routes";
 import { PROTOCOL_VERSION } from "@shared/protocol/version";
 import { EchoDO } from "./echo/EchoDO";
@@ -24,10 +25,11 @@ import { isOriginAllowed, parseAllowedOrigins } from "./origin";
 import { RoomDO } from "./room/RoomDO";
 import { handleAdminStats } from "./stats/admin";
 import { StatsDO } from "./stats/StatsDO";
-import { CREATE_ROOM_BODY_MAX_BYTES, CREATE_ROOMS_PER_MINUTE, ROOM_CODE_ATTEMPTS } from "./room/limits";
+import { DIRECTORY_OBJECT_NAME, DirectoryDO } from "./directory/DirectoryDO";
+import { CREATE_ROOM_BODY_MAX_BYTES, CREATE_ROOMS_PER_MINUTE, LIST_ROOMS_PER_MINUTE, ROOM_CODE_ATTEMPTS } from "./room/limits";
 import { SlidingWindow } from "./room/rateLimit";
 
-export { EchoDO, RoomDO, StatsDO };
+export { DirectoryDO, EchoDO, RoomDO, StatsDO };
 
 const ERROR_STATUS: Partial<Record<ErrorCode, number>> = {
   [ERROR_CODE.ROOM_NOT_FOUND]: HTTP_STATUS.NOT_FOUND,
@@ -55,16 +57,38 @@ function corsHeaders(origin: string | null, allowed: readonly string[]): Record<
  * best-effort brake (the strict limits are inside each room). Bounded so it cannot grow forever.
  */
 const creationLimiters = new Map<string, SlidingWindow>();
+const listingLimiters = new Map<string, SlidingWindow>();
 const MAX_TRACKED_CLIENTS = 2000;
 
-function mayCreateRoom(client: string, now: number): boolean {
-  let limiter = creationLimiters.get(client);
+function allowPerMinute(limiters: Map<string, SlidingWindow>, perMinute: number, client: string, now: number): boolean {
+  let limiter = limiters.get(client);
   if (limiter === undefined) {
-    if (creationLimiters.size >= MAX_TRACKED_CLIENTS) creationLimiters.clear();
-    limiter = new SlidingWindow(CREATE_ROOMS_PER_MINUTE, 60_000);
-    creationLimiters.set(client, limiter);
+    if (limiters.size >= MAX_TRACKED_CLIENTS) limiters.clear();
+    limiter = new SlidingWindow(perMinute, 60_000);
+    limiters.set(client, limiter);
   }
   return limiter.allow(now);
+}
+
+const mayCreateRoom = (client: string, now: number): boolean => allowPerMinute(creationLimiters, CREATE_ROOMS_PER_MINUTE, client, now);
+const mayListRooms = (client: string, now: number): boolean => allowPerMinute(listingLimiters, LIST_ROOMS_PER_MINUTE, client, now);
+
+/** The open rooms people can ask to join. Empty (not an error) while open rooms are switched off. */
+async function listOpenRooms(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+  const empty: PublicRoomsResponse = { rooms: [] };
+  if (env.PUBLIC_ROOMS_ENABLED !== ENV_FLAG.ON) return json(empty, HTTP_STATUS.OK, cors);
+  const client = request.headers.get(HEADER.CONNECTING_IP) ?? UNKNOWN_CLIENT;
+  if (!mayListRooms(client, Date.now())) {
+    return json(errorBody(ERROR_CODE.RATE_LIMITED, "Too many requests. Try again in a moment."), HTTP_STATUS.TOO_MANY_REQUESTS, cors);
+  }
+  try {
+    const stub = env.DIRECTORY.get(env.DIRECTORY.idFromName(DIRECTORY_OBJECT_NAME));
+    const body: PublicRoomsResponse = { rooms: await stub.list() };
+    return json(body, HTTP_STATUS.OK, cors);
+  } catch (error) {
+    console.error("listOpenRooms: the list is unavailable", error);
+    return json(errorBody(ERROR_CODE.SERVICE_DEGRADED, "The list of open rooms is unavailable right now."), HTTP_STATUS.SERVICE_UNAVAILABLE, cors);
+  }
 }
 
 /** `/v1/rooms/:code`, `/v1/rooms/:code/ws` or `/v1/rooms/:code/photos/:playerId` -> its parts; null for anything else. */
@@ -167,6 +191,9 @@ async function createRoom(request: Request, env: Env, cors: Record<string, strin
     return json(errorBody(ERROR_CODE.INVALID_PAYLOAD, message), HTTP_STATUS.BAD_REQUEST, cors);
   }
   const request_ = parsed.data;
+  if (request_.isPublic === true && env.PUBLIC_ROOMS_ENABLED !== ENV_FLAG.ON) {
+    return json(errorBody(ERROR_CODE.SERVICE_DEGRADED, "Open rooms are paused right now. You can still make a private room."), HTTP_STATUS.SERVICE_UNAVAILABLE, cors);
+  }
 
   const rng = cryptoRng();
   for (let attempt = 0; attempt < ROOM_CODE_ATTEMPTS; attempt++) {
@@ -176,6 +203,7 @@ async function createRoom(request: Request, env: Env, cors: Record<string, strin
       code,
       mode: request_.mode,
       isAdult: request_.isAdult,
+      isPublic: request_.isPublic === true,
       nickname: request_.nickname,
       deviceId: request_.deviceId,
       ageAttested: request_.ageAttested,
@@ -222,6 +250,13 @@ export default {
 
     if (url.pathname === ROUTE.ADMIN_STATS && request.method === HTTP_METHOD.GET) {
       return handleAdminStats(request, env, url, cors);
+    }
+
+    if (url.pathname === ROUTE.PUBLIC_ROOMS && request.method === HTTP_METHOD.GET) {
+      if (origin === null) {
+        return json(errorBody(HTTP_ERROR.ORIGIN_REQUIRED, "Requests must come from the website."), HTTP_STATUS.FORBIDDEN, cors);
+      }
+      return listOpenRooms(request, env, cors);
     }
 
     // Everything below needs a browser origin, so scripts and crawlers cannot create or probe rooms.

@@ -24,6 +24,7 @@ export const SETTING_LABEL: Readonly<Record<keyof RoomSettings, string>> = {
   showPassCounts: "pass counts",
   allowPhotos: "player photos",
   chat: "chat",
+  joinApproval: "letting people in",
 };
 
 export const DIFFICULTY_LABEL: Readonly<Record<(typeof DIFFICULTY)[keyof typeof DIFFICULTY], string>> = {

@@ -46,3 +46,11 @@ export const PHOTO_SIZE_PX = 96;
 export const PHOTO_MAX_BYTES = 24_000;
 /** Photo uploads accepted per room per minute (a loose brake; each upload is also one SQLite write). */
 export const PHOTO_UPLOADS_PER_MINUTE = 12;
+
+/** Open rooms (strangers can ask to join, ADR-033). */
+/** How many people may wait for the host at once in one room. */
+export const MAX_JOIN_REQUESTS = 8;
+/** A request the host has not answered in this long is dropped (the person sees "no answer"). */
+export const JOIN_REQUEST_EXPIRES_MS = 3 * 60_000;
+/** Devices a host can turn away for good in one room (kept only as salted hashes, deleted with the room). */
+export const MAX_BLOCKED_DEVICES = 40;

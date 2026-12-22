@@ -7,6 +7,8 @@ import { reject, Rejection } from "./errors";
 import { handleEnd, handlePause, handlePlayAgain, handleResume, handleStart, handleUpdateSettings } from "./game";
 import { handlePresence, handleTick, normalize } from "./lifecycle";
 import {
+  handleApprove,
+  handleDecline,
   handleJoin,
   handleKick,
   handleLeave,
@@ -46,6 +48,10 @@ function runCommand(run: Run, actor: Player, command: Command): void {
       return handleKick(run, actor, command);
     case C.HOST_TRANSFER:
       return handleTransfer(run, actor, command);
+    case C.JOIN_APPROVE:
+      return handleApprove(run, actor, command);
+    case C.JOIN_DECLINE:
+      return handleDecline(run, actor, command);
     case C.QUESTION_ADD:
       return handleQuestionAdd(run, actor, command);
     case C.QUESTION_REMOVE:

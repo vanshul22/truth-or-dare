@@ -6,6 +6,8 @@ export const COMMAND_TYPE = {
   SEAT_ADD: "seat.add",
   SEAT_REMOVE: "seat.remove",
   PLAYER_KICK: "player.kick",
+  JOIN_APPROVE: "join.approve",
+  JOIN_DECLINE: "join.decline",
   HOST_TRANSFER: "host.transfer",
   QUESTION_ADD: "question.add",
   QUESTION_REMOVE: "question.remove",

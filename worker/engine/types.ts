@@ -50,6 +50,17 @@ export type Player = {
   stats: PlayerStats;
 };
 
+/** Someone who asked to join an open room and waits for the host. Not a player yet: they see and can do nothing in the room. */
+export type JoinRequest = {
+  /** Becomes the player's id when the host lets them in, so their guest token keeps working. */
+  id: string;
+  nickname: string;
+  /** sha256 of the browser's device id; never sent to clients. */
+  deviceHash: string | null;
+  ageAttested: boolean;
+  requestedAt: number;
+};
+
 export type TurnSpin = SpinPlan & {
   /** Seat order at the time of the spin, so every client draws the same wheel. */
   seatIds: string[];
@@ -93,10 +104,16 @@ export type RoomState = {
   epoch: string;
   mode: RoomMode;
   isAdult: boolean;
+  /** An open room (ADR-033): listed for strangers, adults only, no photos. Fixed at creation. */
+  isPublic: boolean;
   status: RoomStatus;
   hostId: string | null;
   settings: RoomSettings;
   players: Player[];
+  /** Open rooms: people waiting for the host to let them in. */
+  joinRequests: JoinRequest[];
+  /** Open rooms: browsers (salted hashes) the host turned away for good. Deleted with the room. */
+  blocked: string[];
   nextSeat: number;
   turn: Turn | null;
   turnCounter: number;
@@ -141,6 +158,7 @@ export type EngineInput =
 
 export type Effect =
   | { type: typeof EFFECT_TYPE.JOINED; playerId: string }
+  | { type: typeof EFFECT_TYPE.QUEUED; requestId: string }
   | { type: typeof EFFECT_TYPE.DISCONNECT; playerId: string; closeCode: CloseCode }
   | { type: typeof EFFECT_TYPE.NOTICE; code: NoticeCode; params?: NoticeParams }
   | { type: typeof EFFECT_TYPE.EXPIRED };

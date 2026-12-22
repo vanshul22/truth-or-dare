@@ -20,6 +20,8 @@ import type { RoomInfoResponse } from "@shared/protocol/rooms";
 import { PROTOCOL_VERSION } from "@shared/protocol/version";
 import { EFFECT_TYPE, INPUT_TYPE } from "../engine/enums";
 import { createRoom, nextDeadline, reduce, type Effect, type EngineInput, type EngineResult, type RoomState } from "../engine";
+import { needsApproval } from "../engine/membership";
+import { listingFor, updateListing } from "../directory/sync";
 import { buildSnapshot } from "../engine/snapshot";
 import { canActFor, getPlayer } from "../engine/state";
 import { errorBody, HEADER, HEADER_VALUE, HTTP_STATUS, jsonResponse } from "../http";
@@ -60,6 +62,8 @@ export type InitInput = {
   code: string;
   mode: RoomMode;
   isAdult: boolean;
+  /** An open room: listed for strangers (the Worker has already checked that open rooms are switched on). */
+  isPublic?: boolean;
   nickname: string;
   deviceId: string;
   ageAttested: boolean;
@@ -99,6 +103,8 @@ export class RoomDO extends DurableObject<Env> {
   /** Chat lives in memory only (never in SQLite), so it costs no database writes. */
   // Replaced whenever a room is created or destroyed, so one room's chat can never reach the next room that reuses this object.
   private chat = new ChatHub();
+  /** What the list of open rooms was last told about this room ('' = removed), so it is only told when something changes. */
+  private listedAs: string | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -135,6 +141,7 @@ export class RoomDO extends DurableObject<Env> {
         epoch,
         mode: input.mode,
         isAdult: input.isAdult,
+        ...(input.isPublic === undefined ? {} : { isPublic: input.isPublic }),
         hostNickname: input.nickname,
         hostDeviceHash: deviceHash,
         ageAttested: input.ageAttested,
@@ -155,6 +162,7 @@ export class RoomDO extends DurableObject<Env> {
     this.state = created.state;
     this.tokens = tokens;
     this.track([countOf(STAT_METRIC.ROOMS, 1, created.state.mode), countOf(STAT_METRIC.JOINS)]);
+    this.syncListing();
     await this.arm();
     return { ok: true, playerId: created.hostId, token, epoch };
   }
@@ -169,6 +177,9 @@ export class RoomDO extends DurableObject<Env> {
       code: state.code,
       mode: state.mode,
       isAdult: state.isAdult,
+      isPublic: state.isPublic,
+      adultsOnly: state.isAdult || state.isPublic,
+      needsApproval: needsApproval(state),
       status: state.status,
       playerCount: state.players.length,
       maxPlayers,
@@ -392,10 +403,24 @@ export class RoomDO extends DurableObject<Env> {
       this.closeQuietly(ws, CLOSE_CODES.JOIN_REFUSED);
       return;
     }
+    const queued = result.effects.find((effect) => effect.type === EFFECT_TYPE.QUEUED);
+    if (queued?.type === EFFECT_TYPE.QUEUED) {
+      // An open room: the request is with the host. The socket is remembered under the request id, which becomes the player id
+      // if the host lets them in. They get no snapshot (and so see nothing of the room) until then.
+      ws.serializeAttachment({ ...this.attachmentOf(ws), playerId: queued.requestId } satisfies Attachment);
+      this.send(ws, { type: SERVER_MESSAGE.WELCOME, protocol: PROTOCOL_VERSION, playerId: queued.requestId, token, epoch: this.state?.epoch ?? "", serverNow: Date.now(), pending: true });
+      return;
+    }
     const joined = result.effects.find((effect) => effect.type === EFFECT_TYPE.JOINED);
     if (joined?.type !== EFFECT_TYPE.JOINED) return;
     ws.serializeAttachment({ ...this.attachmentOf(ws), playerId: joined.playerId } satisfies Attachment);
     this.welcome(ws, joined.playerId, token);
+  }
+
+  /** Whether this socket belongs to someone in the room (not to a request still waiting outside it). */
+  private isSeated(ws: WebSocket): boolean {
+    const { playerId } = this.attachmentOf(ws);
+    return playerId !== null && this.state !== null && getPlayer(this.state, playerId) !== undefined;
   }
 
   private welcome(ws: WebSocket, playerId: string, token?: string): void {
@@ -419,7 +444,7 @@ export class RoomDO extends DurableObject<Env> {
   /** The sender, or null (with the reason already sent) when chat is not available to them. */
   private chatSender(ws: WebSocket, attachment: Attachment, ref?: string): string | null {
     const state = this.state;
-    if (state === null || attachment.playerId === null) {
+    if (state === null || attachment.playerId === null || getPlayer(state, attachment.playerId) === undefined) {
       this.sendError(ws, ERROR_CODE.NOT_ALLOWED, "Say hello first.", undefined, ref);
       return null;
     }
@@ -450,7 +475,7 @@ export class RoomDO extends DurableObject<Env> {
     const mine = JSON.stringify({ type: SERVER_MESSAGE.CHAT, message: result.message, ref } satisfies ServerMessage);
     for (const socket of this.ctx.getWebSockets()) {
       const other = this.attachmentOf(socket).playerId;
-      if (other === null) continue;
+      if (other === null || !this.isSeated(socket)) continue;
       try {
         socket.send(other === playerId ? mine : others);
       } catch {
@@ -465,7 +490,7 @@ export class RoomDO extends DurableObject<Env> {
     this.track([countOf(STAT_METRIC.REACTIONS, 1, emoji)]);
     const text = JSON.stringify({ type: SERVER_MESSAGE.REACTION, id: this.chat.nextId(Date.now()), from: playerId, emoji } satisfies ServerMessage);
     for (const socket of this.ctx.getWebSockets()) {
-      if (this.attachmentOf(socket).playerId === null) continue;
+      if (!this.isSeated(socket)) continue;
       try {
         socket.send(text);
       } catch {
@@ -524,6 +549,7 @@ export class RoomDO extends DurableObject<Env> {
     this.runEffects(result.effects);
     if (result.changed) this.track(statsFrom(result.effects, result.state));
     if (result.changed && !expired) this.broadcast(noticesOf(result.effects));
+    if (result.changed && !expired) this.syncListing();
     if (expired) {
       await this.destroy(closeCode);
     } else {
@@ -535,14 +561,27 @@ export class RoomDO extends DurableObject<Env> {
   /** Token records after this change: a joiner gets theirs, players who left lose theirs. */
   private nextTokens(state: RoomState, effects: readonly Effect[], joinToken: TokenRecord | undefined): TokenMap {
     const tokens: TokenMap = new Map();
-    for (const player of state.players) {
-      const existing = this.tokens.get(player.id);
-      if (existing !== undefined) tokens.set(player.id, existing);
+    // People waiting outside an open room keep their token too: it becomes their seat key if the host lets them in.
+    for (const id of [...state.players.map((player) => player.id), ...state.joinRequests.map((request) => request.id)]) {
+      const existing = this.tokens.get(id);
+      if (existing !== undefined) tokens.set(id, existing);
     }
     for (const effect of effects) {
       if (effect.type === EFFECT_TYPE.JOINED && joinToken !== undefined) tokens.set(effect.playerId, joinToken);
+      if (effect.type === EFFECT_TYPE.QUEUED && joinToken !== undefined) tokens.set(effect.requestId, joinToken);
     }
     return tokens;
+  }
+
+  /** Keeps the list of open rooms in step with this room. Only told when what the list shows has changed. */
+  private syncListing(): void {
+    const state = this.state;
+    if (state === null || !state.isPublic) return;
+    const entry = listingFor(state);
+    const key = entry === null ? "" : JSON.stringify(entry);
+    if (key === this.listedAs) return;
+    this.listedAs = key;
+    updateListing(this.env, this.ctx, state.code, entry);
   }
 
   /** Sends usage counts for the owner; never delays or breaks the game (see `trackStats`). */
@@ -561,6 +600,8 @@ export class RoomDO extends DurableObject<Env> {
 
   /** Tells everyone the room is over, then deletes all of its data and its alarm. */
   private async destroy(closeCode: CloseCode = CLOSE_CODES.ROOM_CLOSED): Promise<void> {
+    if (this.state?.isPublic === true) updateListing(this.env, this.ctx, this.state.code, null);
+    this.listedAs = null;
     for (const ws of this.ctx.getWebSockets()) {
       this.send(ws, { type: SERVER_MESSAGE.ROOM_CLOSED });
       this.closeQuietly(ws, closeCode);
@@ -613,6 +654,10 @@ export class RoomDO extends DurableObject<Env> {
       if (player.kind === PLAYER_KIND.DEVICE && player.online !== connected.has(player.id)) {
         await this.apply({ type: INPUT_TYPE.PRESENCE, playerId: player.id, online: connected.has(player.id) });
       }
+    }
+    // A request whose page closed while the room was asleep is no longer asking.
+    for (const request of state.joinRequests) {
+      if (!connected.has(request.id)) await this.apply({ type: INPUT_TYPE.PRESENCE, playerId: request.id, online: false });
     }
   }
 
@@ -686,10 +731,10 @@ export class RoomDO extends DurableObject<Env> {
     const serialise = (forHost: boolean) =>
       JSON.stringify({ type: SERVER_MESSAGE.SNAPSHOT, v: state.version, room: buildSnapshot(state, now, forHost), notices } satisfies ServerMessage);
     const everyone = serialise(false);
-    const hostCopy = state.customQuestions.length > 0 ? serialise(true) : everyone;
+    const hostCopy = state.customQuestions.length > 0 || state.joinRequests.length > 0 ? serialise(true) : everyone;
     for (const ws of this.ctx.getWebSockets()) {
       const { playerId } = this.attachmentOf(ws);
-      if (playerId === null) continue;
+      if (playerId === null || getPlayer(state, playerId) === undefined) continue;
       try {
         ws.send(playerId === state.hostId ? hostCopy : everyone);
       } catch {

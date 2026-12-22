@@ -43,6 +43,7 @@ export function handleUpdateSettings(
   const { state } = run;
   const result = applySettingsPatch(state.settings, command.patch, {
     isAdult: state.isAdult,
+    isPublic: state.isPublic,
     playerCount: state.players.length,
     phase: settingsPhase(state),
   });
@@ -72,7 +73,7 @@ export function handleStart(run: Run, actor: Player): void {
   const { state } = run;
   if (state.status !== ROOM_STATUS.LOBBY) reject(ERROR_CODE.INVALID_PHASE, "The game has already started.");
   requireEnoughPlayers(run);
-  const problems = validateSettings(state.settings, { isAdult: state.isAdult, playerCount: state.players.length });
+  const problems = validateSettings(state.settings, { isAdult: state.isAdult, isPublic: state.isPublic, playerCount: state.players.length });
   if (problems.length > 0) reject(ERROR_CODE.INVALID_PAYLOAD, "The settings are not valid.", { [ERROR_DETAIL.PROBLEMS]: problems });
 
   requireCustomQuestionsReady(run);

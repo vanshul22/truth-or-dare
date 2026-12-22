@@ -13,6 +13,8 @@ export type InputType = ValueOf<typeof INPUT_TYPE>;
 /** Kinds of effect the reducer asks its caller to perform. */
 export const EFFECT_TYPE = {
   JOINED: "joined",
+  /** An open room: someone asked to join and now waits for the host. */
+  QUEUED: "queued",
   DISCONNECT: "disconnect",
   NOTICE: "notice",
   EXPIRED: "expired",
@@ -27,6 +29,8 @@ export const DEADLINE_TYPE = {
   HOST_GRACE: "hostGrace",
   ABSENT: "absent",
   PROMPT_TIME: "promptTime",
+  /** A request to join an open room that the host has not answered. */
+  REQUEST_EXPIRE: "requestExpire",
   EXPIRE: "expire",
 } as const;
 export type DeadlineType = ValueOf<typeof DEADLINE_TYPE>;
