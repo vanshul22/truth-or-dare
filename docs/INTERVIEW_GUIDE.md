@@ -354,6 +354,16 @@
 
 **151. (M9c) How is the owner's page protected on a public site?** The route does not exist (404) until a secret of at least 32 characters is set. The token is compared after hashing both sides, so timing tells nothing, and the page never stores it.
 
+**152. (M9d) Durable Objects can't be listed. How does the list of open rooms work?** One more object, the directory. Each open room pushes its own row when something changes and removes it when it fills, starts or closes. Rows also expire, so a lost message cannot leave a dead room listed for ever.
+
+**153. (M9d) How do you stop an unapproved person seeing the game?** A request is not a player. It gets a token but no snapshot, chat or reactions, and the server only sends the list of requests to the host.
+
+**154. (M9d) Publishing room codes changes the threat model. What broke?** Connection slots: strangers could open sockets and never say hello, locking the host out. Now a full room drops its oldest silent socket, counts closing sockets against a ceiling, and limits new connections per address. A test filled a room with silent sockets and failed on the old code.
+
+**155. (M9d) Why is blocking only best-effort?** It remembers a hashed random ID from the browser. Anything stronger would need accounts or stored IP addresses, and the privacy page promises neither. The page says so plainly.
+
+**156. (M9d) Why no 18+ or photos in open rooms?** Ages are self-declared and nobody checks pictures. With strangers, the cost of being wrong is much higher than among friends who shared a code.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|
