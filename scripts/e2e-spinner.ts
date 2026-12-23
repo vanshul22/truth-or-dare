@@ -124,7 +124,7 @@ async function main(): Promise<number> {
 
       // Ending the game closes the room for everyone.
       await button(host, "End game").click();
-      await button(host, "End game?").click();
+      await button(host, "Tap again to end").click();
       record(`${tool}: ending the game closes the room on every device`, (await Promise.all(everyone.map((page) => appears(page.getByRole("heading", { name: "The host ended the game" }), 8000)))).every(Boolean));
     }
   } finally {

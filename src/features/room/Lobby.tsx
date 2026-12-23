@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AdultBadge } from "@/components/ui/Chips";
 import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Icon } from "@/components/ui/Icon";
 import { ICON, MODE_ICON } from "@/icons/icons";
 import { EmptyLobby } from "@/illustrations/EmptyLobby";
@@ -37,14 +38,12 @@ export function ActionBar({ children }: { children: React.ReactNode }) {
 
 /** Leaving takes a second tap, so a slip does not drop you out of the game. */
 export function LeaveButton({ onLeave, compact = false }: { onLeave: () => Promise<void>; compact?: boolean }) {
-  const [confirm, setConfirm] = useState(false);
   return (
-    <Button variant={BUTTON_VARIANT.GHOST} onClick={() => (confirm ? void onLeave() : setConfirm(true))} onBlur={() => setConfirm(false)} icon={<Icon icon={ICON.LEAVE} />}>
-      <span className={`whitespace-nowrap ${compact && !confirm ? "sr-only min-[400px]:not-sr-only" : ""}`}>
-        {confirm ? "Leave?" : "Leave"}
-        {confirm ? null : <span className="sr-only sm:not-sr-only"> room</span>}
+    <ConfirmButton variant={BUTTON_VARIANT.GHOST} confirmText="Tap again to leave" onConfirm={() => void onLeave()} icon={<Icon icon={ICON.LEAVE} />}>
+      <span className={compact ? "sr-only min-[400px]:not-sr-only" : ""}>
+        Leave<span className="sr-only sm:not-sr-only"> room</span>
       </span>
-    </Button>
+    </ConfirmButton>
   );
 }
 

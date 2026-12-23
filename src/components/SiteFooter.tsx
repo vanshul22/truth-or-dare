@@ -3,7 +3,9 @@ import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
 import { ROUTES } from "@/features/entry/constants";
 
-export const REPOSITORY_URL = "https://github.com/vanshul22/truth-or-dare";
+/** The one way to reach the developer that the site publishes. */
+export const CONTACT_EMAIL = "vkvanshulkesharwani54+truthanddare@gmail.com";
+export const CONTACT_HREF = `mailto:${CONTACT_EMAIL}`;
 /** Where people can chip in to keep the game free. */
 export const SUPPORT_URL = "https://buymeacoffee.com/vanshul22";
 
@@ -22,11 +24,8 @@ export function SiteFooter() {
         <Link href={ROUTES.DESIGN} className={LINK}>
           Look and feel
         </Link>
-        <Link href={ROUTES.STATUS} className={LINK}>
-          System status
-        </Link>
-        <a href={REPOSITORY_URL} className={LINK} rel="noreferrer">
-          Source code
+        <a href={CONTACT_HREF} className={LINK}>
+          Contact me
         </a>
         <a href={SUPPORT_URL} className={`${LINK} gap-1.5 font-semibold text-text`} target="_blank" rel="noopener noreferrer">
           <Icon icon={ICON.COFFEE} size={18} /> Buy me a coffee

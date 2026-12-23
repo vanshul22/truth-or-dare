@@ -42,13 +42,13 @@ export default function RulesPage() {
             <strong>Done:</strong> you answered the truth or completed the dare.
           </li>
           <li>
-            <strong>Pass:</strong> you would rather not. Passing is always allowed, there is no limit and no penalty.
+            <strong>Pass:</strong> you would rather not. No reason needed. Each player gets a number of passes for the whole game, set by the host.
           </li>
           <li>
-            <strong>Skip:</strong> swap the prompt for another of the same kind. The host decides how many skips each turn allows (two by default).
+            <strong>Skip:</strong> swap the prompt for another of the same kind. The host decides how many skips each player gets for the whole game.
           </li>
           <li>
-            <strong>Re-spin:</strong> the host can spin again before the prompt is shown. Once per turn by default, and never landing on the same person twice in a row.
+            <strong>Re-spin:</strong> the host can spin again before the prompt is shown, if re-spins are switched on (they are off to start with).
           </li>
           <li>
             <strong>Away:</strong> if the chosen player is offline for a minute, or the host says so, their turn is marked absent and the game moves on.
@@ -74,7 +74,7 @@ export default function RulesPage() {
 
       <DocSection title="House rules">
         <ul>
-          <li>Be kind. Nobody should feel pressured, and a pass is always fine.</li>
+          <li>Be kind. Nobody should feel pressured, and passing is always fine.</li>
           <li>Don&apos;t do anything dangerous, illegal or that you would regret, whatever the prompt says.</li>
           <li>Only do dares that involve other people when they are happy to take part.</li>
           <li>Use a nickname you would be comfortable with everyone seeing.</li>

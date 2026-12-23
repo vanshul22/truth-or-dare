@@ -44,9 +44,9 @@ async function main(): Promise<number> {
 
     // --- choose "Our own" ---------------------------------------------------------------------------
     let sheet = await openSettings(host);
-    record("settings: ready-made is the default and no question box is shown", (await sheet.getByLabel("Your question").count()) === 0 && (await sheet.getByLabel("Deck").count()) === 1);
+    record("settings: ready-made is the default and no question box is shown", (await sheet.getByLabel("Your question").count()) === 0 && (await sheet.getByLabel("Deck", { exact: true }).count()) === 1);
     await sheet.locator("fieldset", { hasText: "Where do the questions come from?" }).locator("label", { hasText: "Our own" }).click();
-    record("settings: choosing Our own shows the question box and hides the deck", (await appears(sheet.getByLabel("Your question"))) && (await sheet.getByLabel("Deck").count()) === 0);
+    record("settings: choosing Our own shows the question box and hides the deck", (await appears(sheet.getByLabel("Your question"))) && (await sheet.getByLabel("Deck", { exact: true }).count()) === 0);
     await sheet.getByRole("button", { name: "Done" }).click();
 
     await exactButton(host, "Start game").click();

@@ -364,6 +364,8 @@
 
 **156. (M9d) Why no 18+ or photos in open rooms?** Ages are self-declared and nobody checks pictures. With strangers, the cost of being wrong is much higher than among friends who shared a code.
 
+**157. (M9e) A feature passed its tests but the owner said it "was not there". Why?** The test chose "Our own" in the lobby. During a game the room rejects the switch while the list is empty, and the list editor only appeared after the switch, so neither could happen first. Testing the path a real host takes, mid-game, found it.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

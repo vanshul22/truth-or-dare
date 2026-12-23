@@ -108,6 +108,7 @@ async function main(): Promise<number> {
     record("party: each phone buzzes when its player is picked", [hostHeard, guestHeard].every((heard) => count(heard.buzzes, BUZZ.PICKED) === TURNS / 2), JSON.stringify([hostHeard.buzzes, guestHeard.buzzes]));
     record("party: and once more when the game ends", [hostHeard, guestHeard].every((heard) => count(heard.buzzes, BUZZ.GAME_OVER) === 1));
     record("end: everybody has a Share results button", (await Promise.all(both.map((p) => appears(button(p, "Share results"))))).every(Boolean));
+    record("end: the results have a Home link", (await Promise.all(both.map((p) => appears(p.getByLabel("Results").getByRole("link", { name: "Home", exact: true }))))).every(Boolean));
     record("end: only the host can start another game", (await appears(button(host, "Play again"))) && (await button(guest, "Play again").count()) === 0);
 
     await guest.reload({ waitUntil: "networkidle" });

@@ -42,6 +42,7 @@
 | M9b Own questions | Done: a Questions setting (ready-made decks or the host's own list); the list stays in the room only, host-only to see and edit | v0.8.16 |
 | M9c Usage numbers | Done: daily counts of rooms, players, games, chat messages and emoji (counts only) kept 90 days, read on `/admin` or by `curl` with an owner token | v0.8.17 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
+| M9e Easier setup | Done: own questions work mid-game, "i" buttons on settings, deck cards open create, clearer two-tap buttons, one contact address | v0.9.1 |
 | M9d Open rooms | Done: a host can list a remote room for strangers, approve or block who joins; adults only, no 18+, no photos. Also bolder Couples (Bold) top level, everyday Hinglish and centred deck rows | v0.9.0 |
 | M10 Hardening | Not started | — |
 
@@ -500,10 +501,22 @@
 - **Host.** "Who can join?" on the first step, for remote rooms: only people I invite (default) or anyone. Opening a room asks the host to confirm they are 18+ and offers "I approve each person" (on).
 - **Stranger.** The join page lists open rooms (refreshed every 15 seconds) with a "Surprise me" pick, then asks for a nickname and the 18+ confirmation. With approval on, they wait; the host sees "Let in", "Not now" or "Block".
 - **Listing** (ADR-033). A `DirectoryDO` keeps one row per listed room. A room is listed only in the lobby, with a free seat and the host online; rows expire after 35 minutes if a room disappears without saying so. `PUBLIC_ROOMS_ENABLED=false` empties the list and stops new open rooms.
-- **Privacy review for strangers.** Adults only; never 18+ prompts; no photos; chat starts off; the list shows nickname, deck, turns, seats and code; blocking stores a hashed browser ID in that room only, and no IP address is stored. **Still open:** no private report channel or grievance contact (the owner must supply a contact address), age is self-declared, and blocking is easy to get round.
+- **Privacy review for strangers.** Adults only; never 18+ prompts; no photos; chat starts off; the list shows nickname, deck, turns, seats and code; blocking stores a hashed browser ID in that room only, and no IP address is stored. **Still open:** no in-game report button (the contact address added in M9e is the way to report), age is self-declared, and blocking is easy to get round.
 - **Abuse limits.** At most 8 people waiting per room, 3 minutes each; a full room drops its oldest silent connection; 60 new connections a minute per address (IPv6 by /64). **Known limit:** someone deliberately leaving dozens of half-closed sockets could block one room; the proper fix is checking the seat token when the connection is opened.
 - **Content in the same release.** The 40 Couples (Bold) "Extra extreme" prompts were rewritten to be openly sexual (guideline rule 6 updated); textbook Hindi was replaced across the decks and a word guard added; the deck rows now centre a short last row.
 - **Checks.** Engine, Worker and client unit tests, and a browser suite `pnpm e2e:open` (10 checks, phone-sized).
+
+### M9e Easier setup (built 2026-12-23)
+**Owner requests** after playing the live game:
+
+- **"Our own" did not work during a game.** The room refuses the switch while the list is empty, the question box only showed after the switch, and the switch was locked during a turn. Now the box opens first, the game switches when the list is ready, and the setting can change at any time; the card on screen stays.
+- **"i" buttons** explain each game setting, by hover, tap or keyboard.
+- **Home page.** Deck cards open the create page with that deck (`/create?deck=…`); the picture and the three "how it works" steps open it too.
+- **Two-tap buttons** now turn red and say "Tap again to end" or "Tap again to leave". "End game?" looked unchanged.
+- **Game over** has a Home button.
+- **Words.** Passes are no longer described as unlimited; the rules page matches today's skips and re-spins; "Remote" says people can sit together.
+- **Contact.** One contact address, in the footer and on the privacy page. The source code and system status links are gone. This also closes the "no grievance contact" gap noted for open rooms.
+- **Checks.** An engine test (failed on the old rule) and `pnpm e2e:setup`, phone-sized.
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |

@@ -12,11 +12,13 @@ export const ROUTES = {
 } as const;
 
 /** Query-string keys. Room links are `/room?code=K7M2QX` because the site is a static export. */
-export const QUERY = { CODE: "code", ADULT_ACCESS: "after-dark" } as const;
+export const QUERY = { CODE: "code", ADULT_ACCESS: "after-dark", DECK: "deck" } as const;
 
 /** The value that switches the 18+ options on when it is the value of `QUERY.ADULT_ACCESS`. Nothing on the site links to it. */
 export const ADULT_ACCESS_VALUE = "1";
 
+/** The create page with a deck already picked. */
+export const createHref = (deck: string): string => `${ROUTES.CREATE}?${QUERY.DECK}=${encodeURIComponent(deck)}`;
 export const roomHref = (code: string): string => `${ROUTES.ROOM}?${QUERY.CODE}=${encodeURIComponent(code)}`;
 export const joinHref = (code?: string): string => (code ? `${ROUTES.JOIN}?${QUERY.CODE}=${encodeURIComponent(code)}` : ROUTES.JOIN);
 
