@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SlidingWindow, TokenBucket } from "./rateLimit";
+import { clientKey, SlidingWindow, TokenBucket } from "./rateLimit";
 import { constantTimeEqual, generateEpoch, generatePlayerId, generateToken, hashDevice, hashToken } from "./tokens";
 
 describe("TokenBucket", () => {
@@ -50,5 +50,17 @@ describe("tokens", () => {
     expect(constantTimeEqual("abc", "abc")).toBe(true);
     expect(constantTimeEqual("abc", "abd")).toBe(false);
     expect(constantTimeEqual("abc", "abcd")).toBe(false);
+  });
+});
+
+describe("client key", () => {
+  it("counts an IPv4 address whole", () => {
+    expect(clientKey("203.0.113.7")).toBe("203.0.113.7");
+  });
+
+  it("counts every address of one IPv6 network as one client", () => {
+    expect(clientKey("2001:db8:1:2:aaaa:bbbb:cccc:dddd")).toBe(clientKey("2001:DB8:1:2::1"));
+    expect(clientKey("2001:db8::1")).toBe("2001:db8:0:0");
+    expect(clientKey("2001:db8:1:3::1")).not.toBe(clientKey("2001:db8:1:2::1"));
   });
 });

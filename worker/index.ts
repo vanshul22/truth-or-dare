@@ -27,7 +27,7 @@ import { handleAdminStats } from "./stats/admin";
 import { StatsDO } from "./stats/StatsDO";
 import { DIRECTORY_OBJECT_NAME, DirectoryDO } from "./directory/DirectoryDO";
 import { CONNECTIONS_PER_MINUTE, CREATE_ROOM_BODY_MAX_BYTES, CREATE_ROOMS_PER_MINUTE, LIST_ROOMS_PER_MINUTE, ROOM_CODE_ATTEMPTS } from "./room/limits";
-import { SlidingWindow } from "./room/rateLimit";
+import { clientKey, SlidingWindow } from "./room/rateLimit";
 
 export { DirectoryDO, EchoDO, RoomDO, StatsDO };
 
@@ -62,11 +62,14 @@ const connectionLimiters = new Map<string, SlidingWindow>();
 const MAX_TRACKED_CLIENTS = 2000;
 
 function allowPerMinute(limiters: Map<string, SlidingWindow>, perMinute: number, client: string, now: number): boolean {
-  let limiter = limiters.get(client);
+  const key = clientKey(client);
+  let limiter = limiters.get(key);
   if (limiter === undefined) {
-    if (limiters.size >= MAX_TRACKED_CLIENTS) limiters.clear();
+    // Forget the longest-tracked address only, so filling the table does not lift everyone else's limit.
+    const oldest = limiters.size >= MAX_TRACKED_CLIENTS ? limiters.keys().next().value : undefined;
+    if (oldest !== undefined) limiters.delete(oldest);
     limiter = new SlidingWindow(perMinute, 60_000);
-    limiters.set(client, limiter);
+    limiters.set(key, limiter);
   }
   return limiter.allow(now);
 }
