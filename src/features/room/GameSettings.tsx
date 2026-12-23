@@ -168,7 +168,11 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
           onChange={(maxPlayers) => void change({ maxPlayers })}
         />
         <Toggle disabled={locked("lateJoin")} label="Allow late joining" description="Let people join after the game has started." checked={settings.lateJoin} onChange={(lateJoin) => void change({ lateJoin })} />
-        <Toggle disabled={locked("allowPhotos")} label="Allow player photos" description="Players can add a photo next to their avatar. Photos are not checked automatically, so turn this on only with people you trust. Turning it off deletes every photo." checked={settings.allowPhotos} onChange={(allowPhotos) => void change({ allowPhotos })} />
+        {room.isPublic ? (
+          <Toggle disabled={locked("joinApproval")} label="I approve each person" description="People who ask to join wait until you let them in." checked={settings.joinApproval} onChange={(joinApproval) => void change({ joinApproval })} />
+        ) : (
+          <Toggle disabled={locked("allowPhotos")} label="Allow player photos" description="Players can add a photo next to their avatar. Photos are not checked automatically, so turn this on only with people you trust. Turning it off deletes every photo." checked={settings.allowPhotos} onChange={(allowPhotos) => void change({ allowPhotos })} />
+        )}
         {room.mode === ROOM_MODE.LOCAL ? null : (
           <Toggle disabled={locked("chat")} label="Chat and reactions" description="Players can message each other and send emoji. Messages are never saved and vanish when the room closes." checked={settings.chat} onChange={(chat) => void change({ chat })} />
         )}

@@ -16,6 +16,7 @@ import { describeCommandError } from "./copy";
 import { ChatControls, type ChatProps } from "./ChatControls";
 import { PICKER_PLACEMENT } from "./Reactions";
 import { InviteBox } from "./InviteBox";
+import { JoinRequests } from "./JoinRequests";
 import { PlayerList } from "./PlayerList";
 import { SeatManager } from "./SeatManager";
 import { SettingsSheet } from "./SettingsSheet";
@@ -92,6 +93,7 @@ export function Lobby({ room, me, send, onLeave, chat }: Props) {
         </header>
 
         <div className="grid gap-5">
+          <JoinRequests room={room} send={send} />
           <section aria-label="Players" className="grid gap-3">
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="font-display text-xl font-bold">Players</h2>

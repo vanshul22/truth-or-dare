@@ -64,6 +64,8 @@ export type ClientState = {
   refusal: ErrorCode | null;
   playerId: string | null;
   room: RoomSnapshot | null;
+  /** Open room: the request to join is with the host; there is no seat or room to show yet. */
+  waiting: boolean;
   notices: readonly NoticeEntry[];
   /** The most recent chat messages, oldest first. Never stored: a reload starts from what the server still remembers. */
   chat: readonly ChatMessage[];
@@ -95,6 +97,7 @@ export const INITIAL_CLIENT_STATE: ClientState = {
   refusal: null,
   playerId: null,
   room: null,
+  waiting: false,
   notices: [],
   chat: [],
   reactions: [],
@@ -121,6 +124,8 @@ export function socketUrl(baseUrl: string, code: string): string {
 export class RoomClient extends Emitter<ClientState> {
   private socket: SocketLike | null = null;
   private identity: { playerId: string; token: string } | null = null;
+  /** Given with a request the host has not answered. It becomes the identity only once they let this person in. */
+  private requested: Identity | null = null;
   private readonly pending = new Map<string, Pending>();
   private readonly chatPending = new Map<string, { resolve: (result: ChatSendResult) => void; timer: unknown }>();
   private reactionSeq = 0;
@@ -403,7 +408,12 @@ export class RoomClient extends Emitter<ClientState> {
   private onWelcome(message: Record<string, unknown>): void {
     if (typeof message.playerId !== "string") return;
     const token = typeof message.token === "string" ? message.token : null;
-    if (token !== null) {
+    const waiting = message.pending === true;
+    this.requested = null;
+    if (token !== null && waiting) {
+      // Not kept: if the link drops, the request is gone on the server, so this browser asks again.
+      if (typeof message.epoch === "string") this.requested = { playerId: message.playerId, token, epoch: message.epoch };
+    } else if (token !== null) {
       this.identity = { playerId: message.playerId, token };
       if (typeof message.epoch === "string") this.options.onIdentity?.({ playerId: message.playerId, token, epoch: message.epoch });
     }
@@ -412,6 +422,7 @@ export class RoomClient extends Emitter<ClientState> {
     this.set({
       connection: CONNECTION.ONLINE,
       playerId: message.playerId,
+      waiting,
       attempt: 0,
       refusal: null,
       clockOffsetMs: this.state.clockOffsetMs ?? (typeof message.serverNow === "number" ? message.serverNow - this.deps.now() : null),
@@ -432,7 +443,13 @@ export class RoomClient extends Emitter<ClientState> {
     const incoming = Array.isArray(message.notices) ? (message.notices as Notice[]) : [];
     const added = incoming.map((notice) => ({ id: ++this.seq, notice }));
     const notices = [...this.state.notices, ...added].slice(-TIMING.MAX_QUEUED_NOTICES);
-    this.set({ room: room as unknown as RoomSnapshot, notices });
+    if (this.requested !== null) {
+      // A first snapshot after waiting means the host said yes.
+      this.identity = { playerId: this.requested.playerId, token: this.requested.token };
+      this.options.onIdentity?.(this.requested);
+      this.requested = null;
+    }
+    this.set({ room: room as unknown as RoomSnapshot, notices, waiting: false });
   }
 
   private onError(message: Record<string, unknown>): void {
@@ -461,6 +478,8 @@ export class RoomClient extends Emitter<ClientState> {
         return this.end(END_REASON.LEFT);
       case CLOSE_CODES.KICKED:
         return this.end(END_REASON.KICKED);
+      case CLOSE_CODES.DECLINED:
+        return this.end(END_REASON.DECLINED);
       case CLOSE_CODES.ROOM_CLOSED:
         return this.end(END_REASON.ROOM_CLOSED);
       case CLOSE_CODES.GAME_ENDED:

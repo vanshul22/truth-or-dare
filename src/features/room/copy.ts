@@ -156,6 +156,8 @@ export function describeEnd(reason: EndReason, refusal: ErrorCode | null): EndCo
   switch (reason) {
     case END_REASON.KICKED:
       return { title: "You were removed from the room", body: "The host removed you. You can create your own room or join another one." };
+    case END_REASON.DECLINED:
+      return { title: "You weren't let in", body: "The host didn't add you, or didn't answer in time. Try another open room." };
     case END_REASON.GAME_ENDED:
       return { title: "The host ended the game", body: "Thanks for playing! The room is closed for everyone. Start a new one whenever you like." };
     case END_REASON.ROOM_CLOSED:

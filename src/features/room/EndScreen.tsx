@@ -50,6 +50,11 @@ export function EndScreen({ code, reason, refusal, onReconnect }: Props) {
             Join again
           </Link>
         ) : null}
+        {reason === END_REASON.DECLINED ? (
+          <Link href={ROUTES.JOIN} className={LINK_PRIMARY}>
+            Find another room
+          </Link>
+        ) : null}
         <Link href={ROUTES.CREATE} className={reason === END_REASON.ROOM_CLOSED || reason === END_REASON.GAME_ENDED ? LINK_PRIMARY : LINK}>
           Create a room
         </Link>

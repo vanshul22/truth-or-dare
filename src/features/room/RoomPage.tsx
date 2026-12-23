@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useIsClient } from "@/hooks/useIsClient";
 import { ICON } from "@/icons/icons";
@@ -87,6 +87,21 @@ function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
     return <EndScreen code={code} reason={client.endReason} refusal={client.refusal} onReconnect={() => controller.reconnect()} />;
   }
   if (tab === TAB_STATE.OTHER_TAB) return <TabTakeover code={code} onUseHere={() => controller.takeOver()} />;
+  if (!room && client.waiting) {
+    return (
+      <>
+        <ConnectionBanner connection={client.connection} problem={client.problem} onDismissProblem={() => controller.dismissProblem()} />
+        <div className="mx-auto grid max-w-md justify-items-center gap-4 px-4 py-10 text-center">
+          <h1 className="font-display text-3xl font-extrabold">Asking the host</h1>
+          <Loading text="Waiting for the host to let you in…" />
+          <p className="text-muted">Keep this page open. They can see your nickname.</p>
+          <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => void controller.leave()} icon={<Icon icon={ICON.LEAVE} />}>
+            Cancel request
+          </Button>
+        </div>
+      </>
+    );
+  }
   if (!room) {
     return (
       <>

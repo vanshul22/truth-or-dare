@@ -18,6 +18,8 @@ export const END_REASON = {
   /** This player left on purpose. */
   LEFT: "left",
   KICKED: "kicked",
+  /** Open room: the host did not let this person in, or did not answer in time. */
+  DECLINED: "declined",
   ROOM_CLOSED: "roomClosed",
   /** The host ended the game, which closes the room for everyone. */
   GAME_ENDED: "gameEnded",

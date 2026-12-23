@@ -10,6 +10,7 @@ import { ROOM_STATUS, type RoomStatus } from "../../../shared/game/enums";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "./copy";
+import { JoinRequests } from "./JoinRequests";
 import { OathGate } from "./OathGate";
 import { PlayersSheet } from "./PlayersSheet";
 import { ResultsPanel } from "./ResultsPanel";
@@ -57,6 +58,11 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
   return (
     <div className="game-shell">
       <OathGate room={room} me={me} />
+      {room.joinRequests ? (
+        <div className="fixed inset-x-0 top-16 z-30 mx-auto w-full max-w-md px-3">
+          <JoinRequests room={room} send={send} />
+        </div>
+      ) : null}
       <header className="game-bar flex min-h-[3.25rem] items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="truncate font-display text-lg font-extrabold max-[399px]:sr-only sm:text-2xl">{HEADING[room.status]}</h1>
