@@ -7,9 +7,6 @@ import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
 import { SUPPORT_URL } from "@/components/SiteFooter";
 import { ROUTES } from "@/features/entry/constants";
-import { AnswerReveal } from "@/features/turn/AnswerReveal";
-import { revealOf } from "@/features/turn/turnView";
-import { usePrefs } from "@/prefs/usePrefs";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
@@ -27,9 +24,6 @@ const IMAGE_FILE = "truth-or-dare-results.png";
 export function ResultsPanel({ room, me, send }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const { prefs } = usePrefs();
-  // The last turn ends the game at once, so its answer is shown here instead of before the next spin.
-  const reveal = revealOf(room.lastResult, prefs.language);
   const ranked = rankPlayers(room.players);
   const places = placesOf(ranked);
   const winners = winnersOf(room.players);
@@ -73,11 +67,11 @@ export function ResultsPanel({ room, me, send }: Props) {
   }
 
   return (
-    <div className="game-results flex min-h-0 flex-col gap-3 overflow-y-auto py-2">
-      <section aria-label="Results card" className="results-card relative isolate grid gap-4 overflow-hidden rounded-card border-2 border-border p-4 text-center">
+    <div className="game-results mx-auto flex min-h-0 w-full max-w-3xl flex-col gap-3 overflow-y-auto py-2">
+      <section aria-label="Results card" className="results-card relative isolate grid gap-4 overflow-hidden rounded-card border-2 border-border p-4 text-center md:grid-cols-2 md:items-center md:gap-x-6 md:p-6">
         <span className="results-splat results-splat-a" aria-hidden="true" />
         <span className="results-splat results-splat-b" aria-hidden="true" />
-        <h2 className="graffiti font-display" data-text="GAME OVER">
+        <h2 className="graffiti font-display md:col-span-2" data-text="GAME OVER">
           Game over
         </h2>
 
@@ -124,12 +118,6 @@ export function ResultsPanel({ room, me, send }: Props) {
           })}
         </ol>
       </section>
-
-      {reveal ? (
-        <div className="flex justify-center">
-          <AnswerReveal reveal={reveal} />
-        </div>
-      ) : null}
 
       <div className="flex flex-wrap justify-center gap-3">
         <Button onClick={() => void share()} disabled={busy} icon={<Icon icon={ICON.SHARE} />}>

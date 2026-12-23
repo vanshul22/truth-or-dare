@@ -34,16 +34,19 @@ export function AdminStats() {
   return (
     <div className="grid gap-6">
       <form
-        className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
+        className="grid"
         onSubmit={(event) => {
           event.preventDefault();
           void load(days);
         }}
       >
-        <TextField label="Owner token" type="password" autoComplete="off" value={token} onValueChange={setToken} hint="Not stored. You type it each time." />
-        <Button type="submit" disabled={busy || token.trim() === ""}>
-          Show the numbers
-        </Button>
+        <TextField label="Owner token" type="password" autoComplete="off" value={token} onValueChange={setToken} hint="Not stored. You type it each time."
+          action={
+            <Button type="submit" disabled={busy || token.trim() === ""}>
+              Show the numbers
+            </Button>
+          }
+        />
       </form>
       <p role="alert" className="text-sm font-semibold empty:hidden">
         {problem}

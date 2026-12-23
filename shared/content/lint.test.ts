@@ -86,7 +86,7 @@ describe("lintLibrary", () => {
     });
 
     it("rejects a difficulty the deck does not have", () => {
-      const extreme = prompt(DECK_ID.FRIENDS_NORMAL, { difficulty: DIFFICULTY.EXTREME });
+      const extreme = prompt(DECK_ID.FRIENDS_NORMAL, { difficulty: DIFFICULTY.EXTRA_EXTREME });
       expect(codes([file(DECK_ID.FRIENDS_NORMAL, extreme)])).toEqual([ISSUE_CODE.DIFFICULTY_NOT_IN_DECK]);
     });
   });

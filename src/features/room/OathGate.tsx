@@ -7,6 +7,7 @@ import { ICON } from "@/icons/icons";
 import { ROOM_MODE } from "../../../shared/game/enums";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { Avatar } from "./Avatar";
+import { pickOath } from "./oaths";
 import { findPlayer, isGameStart } from "./viewModel";
 import { useStartSound } from "../party/usePartyMoments";
 
@@ -23,6 +24,7 @@ export function OathGate({ room, me }: Props) {
   const player = findPlayer(room, me);
   const shared = room.mode === ROOM_MODE.LOCAL;
   useStartSound(open);
+  const oath = pickOath(room.epoch);
 
   useEffect(() => {
     if (open && dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -43,13 +45,14 @@ export function OathGate({ room, me }: Props) {
           <span className="oath-hand">🤚</span>
         </div>
         <h2 id="oath-title" className="font-display text-3xl font-extrabold">
-          Kasam khao!
+          {oath.title}
         </h2>
         <div id="oath-text" className="grid gap-2">
           <p className="font-semibold">
-            {shared ? "We all swear" : "I swear"} to tell the truth to every question that comes up, and to do my dares honestly. If I can&apos;t, I will say Pass instead of lying.
+            {shared ? "We all swear" : "I swear"} {oath.promise}
           </p>
-          <p className="text-muted">Hum sab kasam khaate hain: jo bhi sawaal aaye, sach hi bolenge. Na bol paaye toh Pass.</p>
+          <p className="text-muted">{oath.hinglish}</p>
+          <p className="text-sm text-muted">Truth means truth, a dare gets done, and if you can&apos;t, say Pass instead of lying.</p>
         </div>
         <Button onClick={() => setOpen(false)} icon={<Icon icon={ICON.PASS} />} className="w-full">
           {shared ? "Kasam! We swear" : "Kasam! I swear"}

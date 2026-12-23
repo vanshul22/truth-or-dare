@@ -2,6 +2,8 @@
 
 import { useId } from "react";
 import { ICON } from "@/icons/icons";
+import { canVibrate } from "@/features/party/usePartyMoments";
+import { useIsClient } from "@/hooks/useIsClient";
 import { usePrefs } from "@/prefs/usePrefs";
 import { VOLUME_MAX, VOLUME_MIN } from "@/prefs/schema";
 import { PROMPT_LANGUAGE, type PromptLanguage } from "../../shared/game/enums";
@@ -60,6 +62,7 @@ function ThemeChoice({ theme, selected, onSelect, groupName }: { theme: Theme; s
 export function PreferencesPanel() {
   const { prefs, setPrefs, resetPrefs } = usePrefs();
   const themeGroup = useId();
+  const client = useIsClient();
   return (
     <div className="grid gap-8">
       <fieldset>
@@ -82,7 +85,7 @@ export function PreferencesPanel() {
       <div className="grid gap-1">
         <Toggle label="Sound" description="A short party tune when a game ends" checked={prefs.sound} onChange={(sound) => setPrefs({ sound })} icon={<Icon icon={prefs.sound ? ICON.SOUND_ON : ICON.SOUND_OFF} />} />
         <Slider label="Volume" value={prefs.volume} min={VOLUME_MIN} max={VOLUME_MAX} disabled={!prefs.sound} onChange={(volume) => setPrefs({ volume })} />
-        <Toggle label="Vibration" description="When you are picked and when a game ends, on phones that allow it" checked={prefs.haptics} onChange={(haptics) => setPrefs({ haptics })} icon={<Icon icon={ICON.HAPTICS} />} />
+        <Toggle label="Vibration" description={client && !canVibrate() ? "This browser can't vibrate. No iPhone browser allows websites to." : "When you are picked and when a game ends. Silent mode or battery saver can block it."} checked={prefs.haptics} onChange={(haptics) => setPrefs({ haptics })} icon={<Icon icon={ICON.HAPTICS} />} />
         <Toggle label="Remember my last game setup" description="Pre-fills the next room you create" checked={prefs.rememberSetup} onChange={(rememberSetup) => setPrefs({ rememberSetup })} />
       </div>
 

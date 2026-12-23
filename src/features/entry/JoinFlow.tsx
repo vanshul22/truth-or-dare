@@ -154,7 +154,7 @@ export function JoinFlow() {
             event.preventDefault();
             onFind();
           }}
-          className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
+          className="grid"
         >
           <TextField
             label="Room code"
@@ -169,10 +169,12 @@ export function JoinFlow() {
             spellCheck={false}
             maxLength={200}
             className="text-center font-mono text-2xl font-bold tracking-[0.3em] uppercase"
+            action={
+              <Button type="submit" icon={<Icon icon={ICON.KEY} />}>
+                Find room
+              </Button>
+            }
           />
-          <Button type="submit" icon={<Icon icon={ICON.KEY} />} className="sm:mb-0">
-            Find room
-          </Button>
         </form>
       )}
 

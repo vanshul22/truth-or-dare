@@ -20,6 +20,7 @@ import { ChatControls, type ChatProps } from "./ChatControls";
 import { LeaveButton } from "./Lobby";
 import { PICKER_PLACEMENT } from "./Reactions";
 import { usePartyMoments } from "../party/usePartyMoments";
+import { ROOM_MODE } from "../../../shared/game/enums";
 import { SpinnerStage } from "../spinner/SpinnerStage";
 import { TurnPanel } from "../turn/TurnPanel";
 import { isHostPlayer } from "./viewModel";
@@ -46,7 +47,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
   const { prefs } = usePrefs();
   const [error, setError] = useState<string | null>(null);
   const isHost = isHostPlayer(room, me);
-  const { onPicked } = usePartyMoments(room.status, me);
+  const { onPicked } = usePartyMoments(room.status, me, room.mode === ROOM_MODE.LOCAL);
   const turn = room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED ? room.turn : null;
 
   async function run(command: CommandInput) {

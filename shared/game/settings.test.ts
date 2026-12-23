@@ -145,7 +145,7 @@ describe("applySettingsPatch", () => {
   });
 
   it("rejects difficulties the deck does not have", () => {
-    const result = applySettingsPatch(defaultSettings(DECK_ID.FRIENDS_NORMAL), { difficulties: [DIFFICULTY.EXTREME] }, ctx());
+    const result = applySettingsPatch(defaultSettings(DECK_ID.FRIENDS_NORMAL), { difficulties: [DIFFICULTY.EXTRA_EXTREME] }, ctx());
     expect(result).toMatchObject({ ok: false, reason: SETTINGS_FAILURE.INVALID });
   });
 

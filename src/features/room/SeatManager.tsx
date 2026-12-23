@@ -41,7 +41,7 @@ export function SeatManager({ room, send }: { room: RoomSnapshot; send: (command
           event.preventDefault();
           void onAdd();
         }}
-        className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
+        className="grid"
       >
         <div ref={input}>
           <TextField
@@ -59,11 +59,13 @@ export function SeatManager({ room, send }: { room: RoomSnapshot; send: (command
             spellCheck={false}
             enterKeyHint="done"
             disabled={left === 0}
+            action={
+              <Button type="submit" disabled={busy || left === 0} icon={<Icon icon={ICON.ADD} />}>
+                Add
+              </Button>
+            }
           />
         </div>
-        <Button type="submit" disabled={busy || left === 0} icon={<Icon icon={ICON.ADD} />}>
-          Add
-        </Button>
       </form>
     </section>
   );

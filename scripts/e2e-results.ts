@@ -90,7 +90,13 @@ async function main(): Promise<number> {
 
     record("end: both players see the results when the last turn is done", (await Promise.all(both.map((p) => appears(p.getByRole("heading", { name: "Game over" }).first(), 10_000)))).every(Boolean));
     if (process.env.E2E_SHOTS) await host.screenshot({ path: `${process.env.E2E_SHOTS}/results-host.png` });
-    record("end: the results still show the answer to the last question", (await Promise.all(both.map((p) => appears(p.getByRole("region", { name: "Last answer" }).getByText(lastAnswer, { exact: true }))))).every(Boolean), lastAnswer);
+    record("end: the results do not repeat the last answer", (await Promise.all(both.map(async (p) => (await p.getByRole("region", { name: "Last answer" }).count()) === 0 && (await p.getByText(lastAnswer, { exact: true }).count()) === 0))).every(Boolean), lastAnswer);
+    if (process.env.E2E_SHOTS) {
+      const phone = host.viewportSize()!;
+      await host.setViewportSize({ width: 1366, height: 800 });
+      await host.screenshot({ path: `${process.env.E2E_SHOTS}/results-laptop.png` });
+      await host.setViewportSize(phone);
+    }
     const rows = await Promise.all(both.map((p) => p.getByRole("list", { name: "Ranking" }).getByRole("listitem").count()));
     record("end: the ranking lists both players", rows.every((n) => n === 2), `rows ${rows.join(",")}`);
     const verdicts = await Promise.all(both.map((p) => p.getByText(/is the winner!|share the win!|Nobody won this time/).first().innerText().catch(() => "")));

@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import { ROOM_MODE, ROOM_STATUS } from "@shared/game/enums";
 import { isValidRoomCode } from "@shared/game/room-code";
 import { ERROR_CODE } from "@shared/protocol/errors";
-import { roomInfoPath, ROUTE } from "@shared/protocol/routes";
+import { ROOM_PATH_SUFFIX, roomInfoPath, ROUTE } from "@shared/protocol/routes";
 import { ENV_FLAG, HEADER, HEADER_VALUE, HTTP_ERROR, HTTP_METHOD, HTTP_STATUS } from "../http";
 import worker from "../index";
+import { LOOKUPS_PER_MINUTE, PHOTOS_PER_MINUTE } from "./limits";
 import { call, createRoomOverHttp, deviceId, freshAddress, ORIGIN, roomInfo } from "./testClient";
 
 const post = (body: unknown, headers: Record<string, string> = { [HEADER.ORIGIN]: ORIGIN }) =>
@@ -106,6 +107,23 @@ describe("POST /v1/rooms", () => {
     const other = await post(validBody, { [HEADER.ORIGIN]: ORIGIN, [HEADER.CONNECTING_IP]: "203.0.113.78" });
     expect(other.status).toBe(HTTP_STATUS.CREATED);
   });
+});
+
+describe("guessing room codes", () => {
+  it("is slowed down per address, for both the room lookup and photos", async () => {
+    const from = (address: string) => ({ [HEADER.ORIGIN]: ORIGIN, [HEADER.CONNECTING_IP]: address });
+    const guess = async (path: string, address: string, times: number) => {
+      const seen: number[] = [];
+      for (let i = 0; i < times; i++) seen.push((await call(path, { headers: from(address) })).status);
+      return seen;
+    };
+    const lookups = await guess(roomInfoPath("ZZZZZZ"), "203.0.113.90", LOOKUPS_PER_MINUTE + 1);
+    expect(lookups.slice(0, -1).every((status) => status === HTTP_STATUS.NOT_FOUND)).toBe(true);
+    expect(lookups.at(-1)).toBe(HTTP_STATUS.TOO_MANY_REQUESTS);
+    const photos = await guess(`${roomInfoPath("ZZZZZZ")}/${ROOM_PATH_SUFFIX.PHOTOS}/abcdefgh1234`, "203.0.113.91", PHOTOS_PER_MINUTE + 1);
+    expect(photos.at(-1)).toBe(HTTP_STATUS.TOO_MANY_REQUESTS);
+    expect((await call(roomInfoPath("ZZZZZZ"), { headers: from("203.0.113.92") })).status).toBe(HTTP_STATUS.NOT_FOUND);
+  }, 30_000);
 });
 
 describe("GET /v1/rooms/:code", () => {

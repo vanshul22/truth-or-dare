@@ -150,6 +150,12 @@ async function main(): Promise<number> {
     const local = await newPage(browser, problems, "local", PHONE);
     const localCode = await createRoom(local, { adult: false, attest: false, nickname: "Mira", deck: /Friends \(Normal\)/, mode: /Local group/ });
     record("local room: the host gets the seat manager and no invite box", localCode !== null && (await appears(local.getByRole("heading", { name: "Add friends on this screen" }))) && (await local.getByRole("heading", { name: "Invite friends" }).count()) === 0);
+    const viewport = local.viewportSize()!;
+    await local.setViewportSize({ width: 800, height: 900 });
+    const nameBox = (await local.getByLabel("Name", { exact: true }).boundingBox())!;
+    const addBox = (await local.getByRole("button", { name: "Add", exact: true }).boundingBox())!;
+    record("local room: the Add button lines up with the Name box", Math.abs(nameBox.y - addBox.y) < 2 && Math.abs(nameBox.height - addBox.height) < 2, `box ${nameBox.y}/${nameBox.height}, button ${addBox.y}/${addBox.height}`);
+    await local.setViewportSize(viewport);
     const addSeat = async (name: string) => {
       await local.getByLabel("Name", { exact: true }).fill(name);
       await local.getByRole("button", { name: "Add", exact: true }).click();

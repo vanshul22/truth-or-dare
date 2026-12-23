@@ -28,6 +28,10 @@ export const CREATE_ROOMS_PER_MINUTE = 10;
 export const CREATE_ROOM_BODY_MAX_BYTES = 4096;
 /** Times one IP address may read the list of open rooms per minute (the join page asks about four times a minute). */
 export const LIST_ROOMS_PER_MINUTE = 20;
+/** Room lookups per address per minute: a party joining from one Wi-Fi needs a few each, a code guesser needs thousands. Best effort, like the others. */
+export const LOOKUPS_PER_MINUTE = 60;
+/** Photo requests per address per minute: a full room on one Wi-Fi fetches every photo on every phone. */
+export const PHOTOS_PER_MINUTE = 300;
 /** How often a room-code collision is retried before giving up. */
 export const ROOM_CODE_ATTEMPTS = 5;
 
