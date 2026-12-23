@@ -5,7 +5,9 @@ import { CLOSE_CODES, ERROR_CODE, ERROR_DETAIL } from "@shared/protocol/errors";
 import { CLIENT_MESSAGE, SERVER_MESSAGE } from "@shared/protocol/messages";
 import { NOTICE_CODE } from "@shared/protocol/notices";
 import { PROTOCOL_VERSION } from "@shared/protocol/version";
-import { MAX_RATE_STRIKES, MESSAGE_BURST } from "./limits";
+import { MAX_JOIN_REQUESTS } from "@shared/game/constants";
+import { defaultSettings } from "@shared/game/settings-options";
+import { EXTRA_SOCKETS, MAX_RATE_STRIKES, MESSAGE_BURST } from "./limits";
 import { createRoomOverHttp, deviceId, TestClient } from "./testClient";
 
 const GUEST_NAME = "Guest";
@@ -414,5 +416,20 @@ describe("modes", () => {
     host.send(cmd(COMMAND_TYPE.SEAT_ADD, { nickname: "Sam" }));
     const snapshot = await host.waitForSnapshot((state) => state.players.length === 2);
     expect(snapshot.players[1]).toMatchObject({ nickname: "Sam", kind: PLAYER_KIND.LOCAL, controllerId: snapshot.hostId, online: true });
+  });
+});
+
+describe("connections that never say who they are", () => {
+  it("cannot lock the host out of an open room", async () => {
+    const room = await createRoomOverHttp({ isPublic: true, settings: { ...defaultSettings(), maxPlayers: 2 } });
+    const silent: TestClient[] = [];
+    // Every slot the room has: two players, the reconnect slack and the waiting line.
+    for (let index = 0; index < 2 + EXTRA_SOCKETS + MAX_JOIN_REQUESTS; index++) silent.push(await TestClient.connect(room.code));
+
+    const host = await TestClient.resume(room.code, room.playerId, room.token);
+
+    expect(host.closeCode).toBeNull();
+    await silent[0]?.waitForClose();
+    expect(silent[0]?.closeCode).toBe(CLOSE_CODES.HELLO_TIMEOUT);
   });
 });

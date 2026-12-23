@@ -252,7 +252,7 @@ export class RoomDO extends DurableObject<Env> {
     }
     // People waiting outside an open room get their own allowance, so they can never crowd out players who are reconnecting.
     const socketLimit = Math.min(state.settings.maxPlayers, HARD_MAX_PLAYERS) + EXTRA_SOCKETS + (state.isPublic ? MAX_JOIN_REQUESTS : 0);
-    if (this.ctx.getWebSockets().length >= socketLimit) {
+    if (!this.makeRoomForSocket(socketLimit)) {
       return jsonResponse(errorBody(ERROR_CODE.ROOM_FULL, "Too many connections to this room."), HTTP_STATUS.SERVICE_UNAVAILABLE);
     }
     const pair = new WebSocketPair();
@@ -672,6 +672,21 @@ export class RoomDO extends DurableObject<Env> {
   }
 
   // ---------------------------------------------------------------- sending
+
+  /**
+   * Whether one more connection fits. A full room drops its oldest connection that never said who it is, so
+   * strangers holding silent sockets (an open room's code is public) cannot keep players from getting back in.
+   */
+  private makeRoomForSocket(limit: number): boolean {
+    const open = this.ctx.getWebSockets().filter((ws) => ws.readyState === SOCKET_OPEN);
+    if (open.length < limit) return true;
+    const silent = open
+      .filter((ws) => this.attachmentOf(ws).playerId === null)
+      .sort((a, b) => this.attachmentOf(a).connectedAt - this.attachmentOf(b).connectedAt)[0];
+    if (silent === undefined) return false;
+    this.closeQuietly(silent, CLOSE_CODES.HELLO_TIMEOUT);
+    return true;
+  }
 
   private attachmentOf(ws: WebSocket): Attachment {
     const value = ws.deserializeAttachment() as Attachment | null;
