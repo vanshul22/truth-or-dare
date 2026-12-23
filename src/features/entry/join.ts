@@ -30,10 +30,10 @@ export type JoinForm = { nickname: string; ageAttested: boolean };
 export const JOIN_AGE_MESSAGE = "Please confirm you are 18 or older to join this room.";
 
 /** Why this person can't join yet, or null when the details are complete. */
-export function joinProblem(info: Pick<RoomInfoResponse, "isAdult">, form: JoinForm): string | null {
+export function joinProblem(info: Pick<RoomInfoResponse, "adultsOnly">, form: JoinForm): string | null {
   const nickname = nicknameProblem(form.nickname);
   if (nickname) return nickname;
-  if (info.isAdult && !form.ageAttested) return JOIN_AGE_MESSAGE;
+  if (info.adultsOnly && !form.ageAttested) return JOIN_AGE_MESSAGE;
   return null;
 }
 

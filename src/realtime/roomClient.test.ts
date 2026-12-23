@@ -458,3 +458,31 @@ describe("chat and reactions", () => {
     expect(offline.harness.sockets).toHaveLength(0);
   });
 });
+
+describe("asking to join an open room", () => {
+  const pending = { ...welcome("r1", "tok-request-0123456789"), pending: true };
+
+  function asking() {
+    const identity = vi.fn();
+    const context = setup(JOIN, identity);
+    context.client.start();
+    context.harness.socket.open();
+    context.harness.socket.receive(pending);
+    return { ...context, identity };
+  }
+
+  it("waits, and keeps no seat until the host says yes", () => {
+    const { client, harness, identity } = asking();
+    expect(client.getState()).toMatchObject({ waiting: true, room: null });
+    expect(identity).not.toHaveBeenCalled();
+    harness.socket.receive(snapshot(2));
+    expect(client.getState().waiting).toBe(false);
+    expect(identity).toHaveBeenCalledWith({ playerId: "r1", token: "tok-request-0123456789", epoch: "e1" });
+  });
+
+  it("ends when the host does not let them in", () => {
+    const { client, harness } = asking();
+    harness.socket.drop(CLOSE_CODES.DECLINED);
+    expect(client.getState()).toMatchObject({ connection: CONNECTION.ENDED, endReason: END_REASON.DECLINED });
+  });
+});

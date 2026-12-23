@@ -22,7 +22,7 @@ export function call(path: string, init: RequestInit = {}): Promise<Response> {
   return exports.default.fetch(new Request(`${BASE}${path}`, init));
 }
 
-export type CreateOptions = { mode?: RoomMode; isAdult?: boolean; nickname?: string; device?: number; settings?: object };
+export type CreateOptions = { mode?: RoomMode; isAdult?: boolean; isPublic?: boolean; nickname?: string; device?: number; settings?: object };
 
 export async function createRoomOverHttp(options: CreateOptions = {}): Promise<CreateRoomResponse & { status: number }> {
   const response = await call(ROUTE.ROOMS, {
@@ -31,9 +31,10 @@ export async function createRoomOverHttp(options: CreateOptions = {}): Promise<C
     body: JSON.stringify({
       mode: options.mode ?? ROOM_MODE.REMOTE,
       isAdult: options.isAdult ?? false,
+      ...(options.isPublic === undefined ? {} : { isPublic: options.isPublic }),
       nickname: options.nickname ?? "Host",
       deviceId: deviceId(options.device ?? 1),
-      ageAttested: options.isAdult ?? false,
+      ageAttested: (options.isAdult ?? false) || (options.isPublic ?? false),
       ...(options.settings === undefined ? {} : { settings: options.settings }),
     }),
   });
@@ -61,9 +62,9 @@ export class TestClient {
     });
   }
 
-  static async connect(code: string): Promise<TestClient> {
+  static async connect(code: string, address = freshAddress()): Promise<TestClient> {
     const response = await call(roomSocketPath(code), {
-      headers: { [HEADER.UPGRADE]: HEADER_VALUE.WEBSOCKET, [HEADER.ORIGIN]: ORIGIN },
+      headers: { [HEADER.UPGRADE]: HEADER_VALUE.WEBSOCKET, [HEADER.ORIGIN]: ORIGIN, [HEADER.CONNECTING_IP]: address },
     });
     if (response.status !== 101 || !response.webSocket) throw new Error(`upgrade failed: ${response.status}`);
     response.webSocket.accept();
@@ -90,6 +91,19 @@ export class TestClient {
     const welcome = await client.waitFor(SERVER_MESSAGE.WELCOME);
     await client.waitFor(SERVER_MESSAGE.SNAPSHOT);
     return { client, playerId: welcome.playerId, token: welcome.token as string };
+  }
+
+  /** Connects and asks to join an open room. Resolves with the welcome, which says the request is with the host; no snapshot follows until they answer. */
+  static async ask(code: string, nickname: string, device: number, ageAttested = true) {
+    const client = await TestClient.connect(code);
+    client.send({
+      type: CLIENT_MESSAGE.HELLO,
+      protocol: PROTOCOL_VERSION,
+      deviceId: deviceId(device),
+      join: { nickname, ageAttested },
+    });
+    const welcome = await client.waitFor(SERVER_MESSAGE.WELCOME);
+    return { client, playerId: welcome.playerId, token: welcome.token as string, pending: welcome.pending === true };
   }
 
   send(value: unknown): void {

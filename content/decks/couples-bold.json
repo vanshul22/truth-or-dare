@@ -362,9 +362,9 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Which naughty secret from your past will you share tonight?",
-      "hinglish": "Apne beete kal ka kaunsa naughty raaz aaj raat bataoge?",
+      "hinglish": "Apne past ka kaunsa naughty raaz aaj raat bataoge?",
       "tags": [],
-      "rev": 4
+      "rev": 5
     },
     {
       "id": "couples-bold-t-026",
@@ -373,10 +373,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Which kink are you curious about, and what pulls you to it?",
-      "hinglish": "Kis kink ke baare mein curious ho, aur kya kheenchta hai?",
+      "text": "Which unusual thing in bed are you curious about, and why that one?",
+      "hinglish": "Bed mein kaunsi alag si cheez try karne ka mann hai, aur wohi kyun?",
       "tags": [],
-      "rev": 4
+      "rev": 5
     },
     {
       "id": "couples-bold-t-027",
@@ -410,9 +410,9 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What shameless thing do you want your partner to do tonight?",
-      "hinglish": "Aaj raat partner se kaunsi besharam farmaish karoge?",
+      "hinglish": "Aaj raat partner se kaunsa besharam kaam karwana chahoge?",
       "tags": [],
-      "rev": 4
+      "rev": 5
     },
     {
       "id": "couples-bold-t-030",
@@ -770,9 +770,9 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Whisper the one thing in bed you have never asked for.",
-      "hinglish": "Bed wali woh ek farmaish kaan mein bolo jo kabhi nahi boli.",
+      "hinglish": "Bed mein jo cheez maangne ki kabhi himmat nahi hui, kaan mein bolo.",
       "tags": [],
-      "rev": 4
+      "rev": 5
     },
     {
       "id": "couples-bold-d-030",
@@ -1159,9 +1159,9 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "What toy, food or game would you bring to bed, and how?",
-      "hinglish": "Bistar mein kaunsa toy, khaana ya game laoge, aur kaise?",
+      "hinglish": "Bed pe kya laana chahoge: koi toy, khaane ki cheez ya game? Aur uska kya karoge?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-054",
@@ -1195,9 +1195,9 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Tell the truth: what sends you over the edge every time?",
-      "hinglish": "Sach batao: kaunsi cheez tumhe har baar had paar karwa deti hai?",
+      "hinglish": "Sach batao: kaunsi cheez tumhe har baar bilkul pagal kar deti hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-031",
@@ -1267,9 +1267,9 @@
       "audience": "adult",
       "minPlayers": 2,
       "text": "Say \"come here\" in the most tempting voice you have.",
-      "hinglish": "Apni sabse mohak awaaz mein partner ko \"idhar aao\" bolo.",
+      "hinglish": "Apni sabse sexy awaaz mein partner ko \"idhar aao\" bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-037",
@@ -1494,10 +1494,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What have you pretended to enjoy just to make your partner happy?",
-      "hinglish": "Partner ko khush rakhne ke liye kis cheez ko enjoy karne ka naatak kiya?",
+      "text": "How often do you fake an orgasm, and has your partner ever caught on?",
+      "hinglish": "Kitni baar orgasm ka naatak karte ho, aur partner ko kabhi shak hua?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-058",
@@ -1506,10 +1506,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is the most embarrassing thing that happened to you two in bed?",
-      "hinglish": "Tum dono ke saath bed mein sabse sharmnaak kya hua hai?",
+      "text": "Do you enjoy oral sex more when you give it or when you get it?",
+      "hinglish": "Oral sex dene mein zyada maza aata hai ya lene mein?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-059",
@@ -1518,10 +1518,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Which move of your partner makes you laugh instead of melt?",
-      "hinglish": "Partner ki kis move par pighalne ke bajaye hansi aati hai?",
+      "text": "What does your partner do during sex that you secretly want to stop?",
+      "hinglish": "Sex mein partner ki kaunsi harkat tum chupke se band karwana chahte ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-060",
@@ -1530,58 +1530,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "When did you two almost get caught, and whose fault was it?",
-      "hinglish": "Tum dono kab pakde jaate jaate bache, aur galti kiski thi?",
+      "text": "Who finishes first more often, and does the other one get their turn?",
+      "hinglish": "Aksar pehle kaun finish karta hai, aur doosre ki baari aati bhi hai?",
       "tags": [],
-      "rev": 1
-    },
-    {
-      "id": "couples-bold-t-061",
-      "type": "truth",
-      "difficulty": "extra-extreme",
-      "setting": "any",
-      "audience": "adult",
-      "minPlayers": 2,
-      "text": "Which fantasy are you scared your partner would laugh at?",
-      "hinglish": "Kis fantasy par tumhe darr hai ki partner hans dega?",
-      "tags": [],
-      "rev": 1
-    },
-    {
-      "id": "couples-bold-t-062",
-      "type": "truth",
-      "difficulty": "extra-extreme",
-      "setting": "any",
-      "audience": "adult",
-      "minPlayers": 2,
-      "text": "What do you secretly do to get ready before a night together?",
-      "hinglish": "Saath wali raat se pehle chupke se kya tayyari karte ho?",
-      "tags": [],
-      "rev": 1
-    },
-    {
-      "id": "couples-bold-t-063",
-      "type": "truth",
-      "difficulty": "extra-extreme",
-      "setting": "any",
-      "audience": "adult",
-      "minPlayers": 2,
-      "text": "Which habit of your partner kills the mood every single time?",
-      "hinglish": "Partner ki kaunsi aadat har baar mood ka kachra kar deti hai?",
-      "tags": [],
-      "rev": 1
-    },
-    {
-      "id": "couples-bold-t-064",
-      "type": "truth",
-      "difficulty": "extra-extreme",
-      "setting": "any",
-      "audience": "adult",
-      "minPlayers": 2,
-      "text": "After sex, who is usually the first one asleep?",
-      "hinglish": "Sex ke baad aam taur par sabse pehle kaun so jaata hai?",
-      "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -1594,15 +1546,63 @@
             "hinglish": "Mera partner"
           },
           {
-            "text": "Both of us",
-            "hinglish": "Hum dono"
+            "text": "Together",
+            "hinglish": "Saath mein"
           },
           {
-            "text": "Nobody sleeps",
-            "hinglish": "Koi nahi sota"
+            "text": "It varies",
+            "hinglish": "Kabhi koi kabhi koi"
           }
         ]
       }
+    },
+    {
+      "id": "couples-bold-t-061",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Have you ever pictured someone else during sex? Answer honestly.",
+      "hinglish": "Sex ke time kabhi kisi aur ke baare mein socha hai? Sach batao.",
+      "tags": [],
+      "rev": 2
+    },
+    {
+      "id": "couples-bold-t-062",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "How often do you pleasure yourself when your partner is not around?",
+      "hinglish": "Partner na ho toh akele khud ko kitni baar khush karte ho?",
+      "tags": [],
+      "rev": 2
+    },
+    {
+      "id": "couples-bold-t-063",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "Which position do you not enjoy but still do because your partner loves it?",
+      "hinglish": "Kaunsi position tumhe pasand nahi, par partner ke liye karte ho?",
+      "tags": [],
+      "rev": 2
+    },
+    {
+      "id": "couples-bold-t-064",
+      "type": "truth",
+      "difficulty": "extra-extreme",
+      "setting": "any",
+      "audience": "adult",
+      "minPlayers": 2,
+      "text": "How long does sex usually last for you two, and how long do you want?",
+      "hinglish": "Tum dono ka sex aam taur par kitni der chalta hai, aur kitna chahiye?",
+      "tags": [],
+      "rev": 2
     },
     {
       "id": "couples-bold-t-065",
@@ -1611,10 +1611,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What did you say in bed once that still makes you cringe?",
-      "hinglish": "Bed mein kabhi kya bol diya jo yaad karke aaj bhi sharm aati hai?",
+      "text": "What comes out of your mouth when you are about to climax?",
+      "hinglish": "Climax ke waqt tumhare muh se kya nikalta hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-066",
@@ -1623,10 +1623,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What tiny thing has ruined a very hot night for you two?",
-      "hinglish": "Kis chhoti si cheez ne tum dono ki garam raat kharab ki hai?",
+      "text": "Have you had sex with other people at home? How did you stay quiet?",
+      "hinglish": "Ghar mein baaki log the tab bhi sex kiya hai? Awaaz kaise roki?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-067",
@@ -1635,10 +1635,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "How did you honestly feel the morning after your first night?",
-      "hinglish": "Pehli raat ke agle din tumhe sach mein kaisa laga tha?",
+      "text": "What kind of adult video do you watch that your partner has no idea about?",
+      "hinglish": "Kis type ki adult video dekhte ho jo partner ko bilkul nahi pata?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-068",
@@ -1647,10 +1647,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Which outfit of your partner do you secretly find the hottest?",
-      "hinglish": "Partner ka kaunsa outfit tumhe chupke se sabse hot lagta hai?",
+      "text": "Rate your partner in bed out of ten, and say what costs them marks.",
+      "hinglish": "Bed mein partner ko das mein se kitne doge, aur number kis baat pe kate?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-069",
@@ -1659,10 +1659,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What did you imagine about your partner before anything happened?",
-      "hinglish": "Kuch hone se pehle partner ke baare mein kya kya socha tha?",
+      "text": "Was any ex better than your partner at something in bed? At what?",
+      "hinglish": "Bed mein koi cheez hai jisme ex partner se behtar tha? Kya?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-070",
@@ -1671,10 +1671,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "If your love life needed a warning label, what would it say?",
-      "hinglish": "Tumhari love life par warning label hota toh kya likha hota?",
+      "text": "When did you last say no to sex, and what was the real reason?",
+      "hinglish": "Aakhri baar sex ke liye kab mana kiya, aur asli wajah kya thi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-071",
@@ -1683,10 +1683,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Which spot at home feels awkward now because of you two?",
-      "hinglish": "Ghar ki kaunsi jagah ab tum dono ki wajah se awkward lagti hai?",
+      "text": "When did you lose interest halfway through sex, and did your partner notice?",
+      "hinglish": "Sex ke beech mein kab mann hat gaya, aur partner ko pata chala?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-072",
@@ -1695,10 +1695,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What bold thing do you want to try but blush to say?",
-      "hinglish": "Kaunsi bold cheez try karni hai jiska naam lene mein sharm aati hai?",
+      "text": "What do you want done to you in bed that you have never said out loud?",
+      "hinglish": "Bed mein apne saath kya karwana chahte ho jo aaj tak muh se nahi bola?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-073",
@@ -1707,10 +1707,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "How would you score your partner's dirty talk out of ten, and why?",
-      "hinglish": "Partner ke dirty talk ko das mein se kitne doge, aur kyun?",
+      "text": "Have you ever sent your partner a nude? What did they say back?",
+      "hinglish": "Partner ko kabhi apni nude photo bheji hai? Unhone kya jawab diya?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-074",
@@ -1719,10 +1719,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Which detail of your sex life did you leak to a friend?",
-      "hinglish": "Apni sex life ki kaunsi baat tumne dost ko bata di hai?",
+      "text": "You were both in the mood but your body said no. What happened next?",
+      "hinglish": "Mood tha par body ne saath nahi diya. Phir kya hua?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-t-075",
@@ -1731,28 +1731,28 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What is your go to excuse when you are not in the mood?",
-      "hinglish": "Mood na ho toh tumhara pakka bahana kya hota hai?",
+      "text": "How often do you honestly want sex?",
+      "hinglish": "Sach mein tumhe sex kitni baar chahiye?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
           {
-            "text": "So tired",
-            "hinglish": "Bahut thakaan"
+            "text": "Every day",
+            "hinglish": "Roz"
           },
           {
-            "text": "Headache",
-            "hinglish": "Sar dard"
+            "text": "Few times a week",
+            "hinglish": "Hafte mein kuch baar"
           },
           {
-            "text": "Early morning",
-            "hinglish": "Subah jaldi hai"
+            "text": "Once a week",
+            "hinglish": "Hafte mein ek baar"
           },
           {
-            "text": "I have none",
-            "hinglish": "Koi bahana nahi"
+            "text": "Rarely",
+            "hinglish": "Kabhi kabhi"
           }
         ]
       }
@@ -1764,10 +1764,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "What shameless signal tells your partner you want some action?",
-      "hinglish": "Aaj mood hai, yeh batane ka tumhara besharam signal kya hai?",
+      "text": "Which part of your body do you try to hide during sex, and why?",
+      "hinglish": "Sex ke time apni body ka kaunsa hissa chhupate ho, aur kyun?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-055",
@@ -1776,10 +1776,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Copy your partner's in the mood signal. Let them rate your acting.",
-      "hinglish": "Partner ka mood wala signal copy karo, woh acting ko rate kare.",
+      "text": "Moan the way you really sound in bed. Your partner says if it is accurate.",
+      "hinglish": "Bed wali asli awaaz nikaal ke dikhao. Partner bataye sahi hai ya nahi.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-056",
@@ -1788,10 +1788,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Replay your first awkward night together as a comedy scene.",
-      "hinglish": "Apni pehli awkward raat ko comedy scene banakar dikhao.",
+      "text": "Act how your partner behaves right after sex and let them defend it.",
+      "hinglish": "Sex ke turant baad partner kya karta hai, acting karo. Woh safai de.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-057",
@@ -1800,10 +1800,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Give your partner a loud five star review of last time.",
-      "hinglish": "Pichhli baar ke liye partner ko zor se five star review do.",
+      "text": "Say what you want in bed tonight, in the plainest words you dare.",
+      "hinglish": "Aaj raat bed mein kya chahiye, bina sharmaye seedhe shabdon mein bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-058",
@@ -1812,10 +1812,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Beg your partner for attention like a very filmy lover.",
-      "hinglish": "Ekdum filmy aashiq ban ke partner se attention ki bheekh maango.",
+      "text": "Review your last time in bed, step by step, from start to finish.",
+      "hinglish": "Pichhli baar bed mein kya kya hua, shuru se aakhir tak step by step batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-059",
@@ -1824,10 +1824,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Confess your most embarrassing fantasy in a cartoon voice.",
-      "hinglish": "Apni sabse sharmnaak fantasy cartoon wali awaaz mein batao.",
+      "text": "Show the face you make when you finish, and hold it for five seconds.",
+      "hinglish": "Finish karte waqt tumhari shakal kaisi hoti hai, paanch second dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-060",
@@ -1836,10 +1836,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Seduce your partner using only very bad film dialogues.",
-      "hinglish": "Sirf ghatiya filmy dialogues se partner ko seduce karo.",
+      "text": "Use a pillow to show your best move in bed.",
+      "hinglish": "Takiye pe apna bed wala best move karke dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-061",
@@ -1848,10 +1848,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Let your partner give you a naughty name. Use it all game.",
-      "hinglish": "Partner tumhe ek naughty naam de, poore game wahi use karo.",
+      "text": "Your partner asks one question about your sex life. Answer it fully.",
+      "hinglish": "Partner tumhari sex life pe ek sawaal pooche. Poora sach batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-062",
@@ -1860,22 +1860,22 @@
       "setting": "in-person",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Take off one sock as if it were the sexiest show on earth.",
-      "hinglish": "Ek moza aise utaaro jaise duniya ka sabse sexy show ho.",
+      "text": "Let your partner take off one piece of your clothing, their way.",
+      "hinglish": "Partner apne tareeke se tumhara ek kapda utaare.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-063",
       "type": "dare",
       "difficulty": "extra-extreme",
-      "setting": "any",
+      "setting": "in-person",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Show your face when you want your partner and they are busy.",
-      "hinglish": "Partner busy ho aur tumhara mann ho, tab wali shakal dikhao.",
+      "text": "Take your partner's hand and show them how you like to be touched.",
+      "hinglish": "Partner ka haath pakdo aur dikhao tumhe kaise chhuna pasand hai.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-064",
@@ -1884,10 +1884,10 @@
       "setting": "in-person",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Close your eyes while your partner teases you for twenty seconds.",
-      "hinglish": "Aankhein band karo aur partner bees second tumhe tease kare.",
+      "text": "Kiss your partner for ten seconds wherever they point.",
+      "hinglish": "Partner jahan ishaara kare, wahan das second tak kiss karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-065",
@@ -1896,22 +1896,22 @@
       "setting": "in-person",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Give your partner the most awkward kiss you can, on purpose.",
-      "hinglish": "Jaan boojh ke partner ko sabse awkward wali kiss do.",
+      "text": "Lie on top of your partner and whisper what happens next.",
+      "hinglish": "Partner ke upar let ke kaan mein bolo ki aage kya hoga.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-066",
       "type": "dare",
       "difficulty": "extra-extreme",
-      "setting": "in-person",
+      "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Feed your partner something sweet in your most seductive way.",
-      "hinglish": "Partner ko kuch meetha sabse seductive andaaz mein khilao.",
+      "text": "Read out the last naughty chat between you two, with full feeling.",
+      "hinglish": "Tum dono ki aakhri naughty chat poore feel ke saath padh ke sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-067",
@@ -1920,10 +1920,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Report your last night alone together as breaking news.",
-      "hinglish": "Pichhli baar akele mein kya hua, breaking news ki tarah sunao.",
+      "text": "Play a sex teacher and grade your partner's skills out loud.",
+      "hinglish": "Sex teacher ban ke partner ke hunar ko zor se grade do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-068",
@@ -1932,10 +1932,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Whisper something so bold that your partner has to look away.",
-      "hinglish": "Kuch itna bold phusphusao ki partner ko nazar hatani pade.",
+      "text": "Name the position you want tonight and give it your own funny name.",
+      "hinglish": "Aaj raat kaunsi position chahiye, bolo aur use apna ek funny naam do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-069",
@@ -1944,10 +1944,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Act a doorbell ringing at the worst possible moment for you two.",
-      "hinglish": "Sabse galat waqt par doorbell bajne wala scene act karke dikhao.",
+      "text": "Tell your partner three places at home where you want sex next.",
+      "hinglish": "Ghar ki teen jagah batao jahan agli baar sex karna chahte ho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-070",
@@ -1956,10 +1956,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Describe your partner's bedroom style using only food names.",
-      "hinglish": "Partner ka bedroom style sirf khaane ke naam lekar batao.",
+      "text": "Ask your partner for sex in your most shameless way.",
+      "hinglish": "Apne sabse besharam andaaz mein partner ko aaj raat ke liye manao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-071",
@@ -1968,10 +1968,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Make your silliest sexy sound and let your partner score it.",
-      "hinglish": "Apni sabse ajeeb sexy awaaz nikaalo aur partner number de.",
+      "text": "Talk dirty to your partner for twenty seconds without laughing.",
+      "hinglish": "Bees second tak bina hanse partner se dirty talk karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-072",
@@ -1980,10 +1980,10 @@
       "setting": "any",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Interview for the job of your partner's lover, all over again.",
-      "hinglish": "Partner ke lover ki job ke liye dobara interview do.",
+      "text": "A hotel room and nobody can hear you. Say what you two do there.",
+      "hinglish": "Hotel room ho aur koi sun na sake, toh tum dono kya karoge, batao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-073",
@@ -1992,10 +1992,10 @@
       "setting": "in-person",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Sit close and say your naughtiest line with a straight face.",
-      "hinglish": "Paas baith ke bina hanse apni sabse naughty line bolo.",
+      "text": "Open one zip, button or hook on your partner using only one hand.",
+      "hinglish": "Sirf ek haath se partner ki ek zip, button ya hook kholo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "couples-bold-d-074",
@@ -2004,10 +2004,10 @@
       "setting": "in-person",
       "audience": "adult",
       "minPlayers": 2,
-      "text": "Hug your partner from behind and whisper your plan for tonight.",
-      "hinglish": "Partner ko peeche se hug karo aur kaan mein raat ka plan batao.",
+      "text": "Close your partner's eyes and surprise them with three kisses anywhere.",
+      "hinglish": "Partner ki aankhein band karo aur jahan chaaho teen kiss do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     }
   ]
 }

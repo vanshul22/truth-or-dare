@@ -10,7 +10,7 @@
 | Architecture | **v1.2 approved on 2026-12-16** |
 | Code, repository, dependencies | Public repo `vanshul22/truth-or-dare`; `main` is production |
 | Environments | **One: production** (ADR-015). No staging, no preview deployments |
-| Current milestone | **M9c usage numbers for the owner**. Next, queued by the owner: public rooms with a random-group join page (needs its own privacy review) |
+| Current milestone | **M9d open rooms** (a random-group join page). Next: M10 hardening |
 
 | Milestone | Status | Tag |
 |---|---|---|
@@ -42,6 +42,7 @@
 | M9b Own questions | Done: a Questions setting (ready-made decks or the host's own list); the list stays in the room only, host-only to see and edit | v0.8.16 |
 | M9c Usage numbers | Done: daily counts of rooms, players, games, chat messages and emoji (counts only) kept 90 days, read on `/admin` or by `curl` with an owner token | v0.8.17 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
+| M9d Open rooms | Done: a host can list a remote room for strangers, approve or block who joins; adults only, no 18+, no photos. Also bolder Couples (Bold) top level, everyday Hinglish and centred deck rows | v0.9.0 |
 | M10 Hardening | Not started | — |
 
 ## 0.1 Product summary (from BRD v1.0)
@@ -492,6 +493,17 @@
 - **Cost.** One call to the stats object per accepted change worth counting (a join, a game start or end, a chat message, a reaction). It is switched off with `STATS_ENABLED=false`, runs after the answer and never stops a game. It adds to the daily Durable Object request count, which matters only in the heavy scenario of the capacity plan.
 - **Owner step needed:** set the `ADMIN_TOKEN` secret (runbook 16.7). Until then `/admin` says the numbers are not switched on.
 - **Checks.** Unit tests for the report, the day boundary and emoji reading; Worker tests for the stats object, the token check and a real room feeding it (seen to fail with tracking off).
+
+### M9d Open rooms (built 2026-12-23)
+**Owner request:** when creating a group the host chooses whether outsiders may join; open rooms are listed; the join page offers "With a code" and "Random group".
+
+- **Host.** "Who can join?" on the first step, for remote rooms: only people I invite (default) or anyone. Opening a room asks the host to confirm they are 18+ and offers "I approve each person" (on).
+- **Stranger.** The join page lists open rooms (refreshed every 15 seconds) with a "Surprise me" pick, then asks for a nickname and the 18+ confirmation. With approval on, they wait; the host sees "Let in", "Not now" or "Block".
+- **Listing** (ADR-033). A `DirectoryDO` keeps one row per listed room. A room is listed only in the lobby, with a free seat and the host online; rows expire after 35 minutes if a room disappears without saying so. `PUBLIC_ROOMS_ENABLED=false` empties the list and stops new open rooms.
+- **Privacy review for strangers.** Adults only; never 18+ prompts; no photos; chat starts off; the list shows nickname, deck, turns, seats and code; blocking stores a hashed browser ID in that room only, and no IP address is stored. **Still open:** no private report channel or grievance contact (the owner must supply a contact address), age is self-declared, and blocking is easy to get round.
+- **Abuse limits.** At most 8 people waiting per room, 3 minutes each; a full room drops its oldest silent connection; 60 new connections a minute per address (IPv6 by /64). **Known limit:** someone deliberately leaving dozens of half-closed sockets could block one room; the proper fix is checking the seat token when the connection is opened.
+- **Content in the same release.** The 40 Couples (Bold) "Extra extreme" prompts were rewritten to be openly sexual (guideline rule 6 updated); textbook Hindi was replaced across the decks and a word guard added; the deck rows now centre a short last row.
+- **Checks.** Engine, Worker and client unit tests, and a browser suite `pnpm e2e:open` (10 checks, phone-sized).
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |
@@ -1062,6 +1074,7 @@ Workers Logs (structured JSON: room code, event, latency; routine events sampled
 | 030 | **An answer is part of the turn's result, not a chat message:** one validated `turn.answer` command ends the turn, and the answer rides on the last result in the snapshot | Only one player answers and cannot edit it (owner decisions), so there is nothing to collect, tally or order | No new table or extra write path; the answer lasts until the next turn's result replaces it, so a late joiner sees only the latest one |
 | 031 | **The host's own questions live in the room, not in a database:** a `customQuestions` list on the room state (a `custom_json` column in that room's own SQLite, schema v3), host-only to add or remove (`question.add`, `question.remove`), deleted with the room. The shared snapshot carries counts only; the host's own copy carries the list | The owner asked for custom questions that are not saved in a database. Room storage is already wiped when the room closes, and keeping it there means a server restart mid-game does not lose the list. Players never see a dare before it is drawn. Not chosen: memory only (a restart would empty the list mid-game), and any store outside the room |
 | 032 | **Usage numbers are counts in their own object, never content:** `StatsDO` (SQLite, one row per day, metric and key), fed by `RoomDO` with `waitUntil` and swallowed errors; read through a bearer-token route that does not exist until the `ADMIN_TOKEN` secret (32+ characters) is set | The owner asked how many players play each day, which emoji are used and how to check chats. Counts answer the first two without storing anything personal. Chat text is not stored because the privacy page promises it is never saved, and reading people's messages needs their knowledge and a retention rule. Not chosen: Workers Analytics Engine (needs a paid plan to query on our terms), a database outside Cloudflare (new vendor, new quota), logging chat to Workers Logs |
+| 033 | **Open rooms are listed by one directory object that rooms push to; nothing about them lives in a database outside Cloudflare.** A room publishes or removes its own row after each change; the list is read by the join page. Joining with approval is a request held in the room, not a seat | The owner wants strangers to find a game. Durable Objects cannot be enumerated, so a directory is needed. Pushing from the room keeps one source of truth, and a lost update only leaves a stale row until it expires. Requests are not seats, so nobody unapproved receives a snapshot, chat or prompts. Not chosen: polling every room, storing IP addresses to make blocks stick, 18+ or photos among strangers |
 | 028 | **A game has a fixed length and ends by itself with results; passes are rationed like skips** | Owner decisions: no infinite games, and unlimited passes make the game pointless | Natural endings keep the room open for 15 minutes (host End game still closes it at once); an old room without `totalTurns` reads the default of 15 |
 
 ## 18. Glossary

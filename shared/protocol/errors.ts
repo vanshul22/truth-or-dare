@@ -33,6 +33,8 @@ export const ERROR_CODE = {
   CUSTOM_QUESTIONS_MISSING: "CUSTOM_QUESTIONS_MISSING",
   /** A typed or picked answer was refused: wrong shape for the question, a link or a blocked word. */
   ANSWER_REFUSED: "ANSWER_REFUSED",
+  /** The host of an open room did not let this person in (said no, blocked them, or did not answer in time). */
+  JOIN_DECLINED: "JOIN_DECLINED",
 } as const;
 
 export type ErrorCode = ValueOf<typeof ERROR_CODE>;
@@ -69,6 +71,8 @@ export const CLOSE_CODES = {
   OUTDATED: 4009,
   /** The host ended the game; the room is closed for everyone. */
   GAME_ENDED: 4010,
+  /** An open room's host declined the request to join (or did not answer). */
+  DECLINED: 4011,
 } as const;
 
 export type CloseCode = ValueOf<typeof CLOSE_CODES>;

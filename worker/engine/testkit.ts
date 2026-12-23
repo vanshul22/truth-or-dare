@@ -21,6 +21,8 @@ export const fixturePrompts = placeholderPrompts;
 export type TestGameOptions = {
   mode?: RoomMode;
   isAdult?: boolean;
+  /** An open room (strangers ask to join; the host lets them in). */
+  isPublic?: boolean;
   settings?: SettingsPatch;
   seed?: number;
   prompts?: readonly Prompt[];
@@ -54,9 +56,10 @@ export class TestGame {
         epoch: TEST_EPOCH,
         mode: options.mode ?? ROOM_MODE.REMOTE,
         isAdult: options.isAdult ?? false,
+        isPublic: options.isPublic ?? false,
         hostNickname: options.hostName ?? "Host",
         hostDeviceHash: HOST_DEVICE,
-        ageAttested: options.isAdult ?? false,
+        ageAttested: (options.isAdult ?? false) || (options.isPublic ?? false),
         ...(options.settings ? { settings: options.settings } : {}),
       },
       this.ctx(),
@@ -105,7 +108,7 @@ export class TestGame {
     return this.run({ type: INPUT_TYPE.COMMAND, actorId, command });
   }
 
-  join(nickname: string, deviceHash: string | null = `device-${nickname}`, ageAttested = this.state.isAdult): EngineResult {
+  join(nickname: string, deviceHash: string | null = `device-${nickname}`, ageAttested = this.state.isAdult || this.state.isPublic): EngineResult {
     return this.run({ type: INPUT_TYPE.JOIN, nickname, deviceHash, ageAttested });
   }
 

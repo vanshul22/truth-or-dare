@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { AgeAttestation, ATTESTATION_ROLE } from "@/components/AgeAttestation";
 import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
+import { Segmented } from "@/components/ui/Controls";
 import { TextField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { useIsClient } from "@/hooks/useIsClient";
@@ -18,6 +19,7 @@ import { API_FAILURE, describeFailure, isRetryable } from "./api";
 import { recallSeat, tabStore } from "./browser";
 import { QUERY, ROUTES, roomHref } from "./constants";
 import { codeProblem, extractRoomCode, joinProblem, roomAvailability, saveJoinIntent, type JoinIntent } from "./join";
+import { OpenRooms } from "./OpenRooms";
 import { RoomSummary } from "./RoomSummary";
 import { LOOKUP_PHASE, useRoomInfo } from "./useRoomInfo";
 import type { RoomInfoResponse } from "../../../shared/protocol/rooms";
@@ -31,12 +33,12 @@ export function JoinDetails({ info, onReady }: { info: RoomInfoResponse; onReady
   const [attempted, setAttempted] = useState(false);
   const availability = roomAvailability(info);
   const problem = joinProblem(info, { nickname, ageAttested });
-  const nicknameError = attempted ? joinProblem({ isAdult: false }, { nickname, ageAttested }) : null;
-  const ageError = attempted && info.isAdult && !ageAttested && !nicknameError ? problem : null;
+  const nicknameError = attempted ? joinProblem({ adultsOnly: false }, { nickname, ageAttested }) : null;
+  const ageError = attempted && info.adultsOnly && !ageAttested && !nicknameError ? problem : null;
 
   function onJoin() {
     if (problem) return setAttempted(true);
-    const intent: JoinIntent = { code: info.code, nickname: nickname.trim(), ageAttested: info.isAdult && ageAttested };
+    const intent: JoinIntent = { code: info.code, nickname: nickname.trim(), ageAttested: info.adultsOnly && ageAttested };
     saveJoinIntent(tabStore(), intent);
     setPrefs({ lastNickname: nickname.trim().slice(0, NICKNAME_MAX_LENGTH) });
     if (onReady) onReady(intent);
@@ -64,17 +66,28 @@ export function JoinDetails({ info, onReady }: { info: RoomInfoResponse; onReady
         spellCheck={false}
         enterKeyHint="go"
       />
-      {info.isAdult ? <AgeAttestation role={ATTESTATION_ROLE.GUEST} checked={ageAttested} onChange={setAgeAttested} error={ageError} /> : null}
+      {info.adultsOnly ? (
+        <AgeAttestation role={info.isAdult ? ATTESTATION_ROLE.GUEST : ATTESTATION_ROLE.OPEN_GUEST} checked={ageAttested} onChange={setAgeAttested} error={ageError} />
+      ) : null}
       <div>
         <Button type="submit" disabled={!availability.canJoin} icon={<Icon icon={ICON.DOOR} />}>
-          Join room
+          {info.needsApproval ? "Ask to join" : "Join room"}
         </Button>
       </div>
     </form>
   );
 }
 
-/** Enter a room code (or follow an invite link), see what the room is, then pick a nickname. */
+/** The two ways in: a code from someone, or a room that is looking for players. */
+const JOIN_WAY = { CODE: "code", OPEN: "open" } as const;
+type JoinWay = (typeof JOIN_WAY)[keyof typeof JOIN_WAY];
+
+const WAY_OPTIONS = [
+  { value: JOIN_WAY.CODE, label: "With a code", icon: <Icon icon={ICON.KEY} /> },
+  { value: JOIN_WAY.OPEN, label: "Random group", icon: <Icon icon={ICON.PEOPLE} /> },
+];
+
+/** Enter a room code (or follow an invite link), or pick an open room; see what it is, then pick a nickname. */
 export function JoinFlow() {
   const params = useSearchParams();
   const urlCode = extractRoomCode(params.get(QUERY.CODE) ?? "");
@@ -83,6 +96,9 @@ export function JoinFlow() {
   const [typedError, setTypedError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [changing, setChanging] = useState(false);
+  const [way, setWay] = useState<JoinWay>(JOIN_WAY.CODE);
+  /** Chosen from the list of open rooms, so there is no code to type: the way back is to the list. */
+  const [picked, setPicked] = useState(false);
   const client = useIsClient();
 
   const code = submitted ?? (isValidRoomCode(urlCode) ? urlCode : null);
@@ -98,6 +114,20 @@ export function JoinFlow() {
     }
   }
 
+  function onPick(roomCode: string) {
+    setTyped(roomCode);
+    setTypedError(null);
+    setSubmitted(roomCode);
+    setAttempt((value) => value + 1);
+    setPicked(true);
+    setWay(JOIN_WAY.CODE);
+  }
+
+  function onWay(next: JoinWay) {
+    setWay(next);
+    setPicked(false);
+  }
+
   const notFound = lookup.phase === LOOKUP_PHASE.FAILED && lookup.failure.kind === API_FAILURE.SERVER && lookup.failure.code === ERROR_CODE.ROOM_NOT_FOUND;
 
   /** Came by invite link and the room is there: the code box would only push the nickname off the screen. */
@@ -105,7 +135,19 @@ export function JoinFlow() {
 
   return (
     <div className="grid gap-6">
-      {invited ? null : (
+      {invited ? null : picked ? (
+        <div>
+          <Button variant={BUTTON_VARIANT.GHOST} onClick={() => onWay(JOIN_WAY.OPEN)} icon={<Icon icon={ICON.ARROW_BACK} />}>
+            Back to open rooms
+          </Button>
+        </div>
+      ) : (
+        <Segmented label="How do you want to join?" value={way} options={WAY_OPTIONS} onChange={onWay} />
+      )}
+
+      {way === JOIN_WAY.OPEN && !invited ? <OpenRooms active onPick={onPick} /> : null}
+
+      {invited || picked || way !== JOIN_WAY.CODE ? null : (
         <form
           noValidate
           onSubmit={(event) => {
@@ -134,7 +176,7 @@ export function JoinFlow() {
         </form>
       )}
 
-      <div aria-live="polite" className="grid gap-5">
+      <div aria-live="polite" className={way === JOIN_WAY.CODE || invited ? "grid gap-5" : "hidden"}>
         {lookup.phase === LOOKUP_PHASE.LOADING ? (
           <p className="flex items-center gap-2 text-muted">
             <Icon icon={ICON.LOADING} className="motion-loop animate-spin" /> Looking for that room…

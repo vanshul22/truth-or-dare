@@ -27,6 +27,8 @@ const room = (extra: Partial<RoomSnapshot> = {}): RoomSnapshot => ({
   code: "K7M2QX",
   mode: ROOM_MODE.REMOTE,
   isAdult: false,
+  isPublic: false,
+  joinRequests: null,
   status: ROOM_STATUS.LOBBY,
   hostId: "host",
   settings: defaultSettings(DECK_ID.FRIENDS_NORMAL),

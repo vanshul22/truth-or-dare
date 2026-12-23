@@ -19,6 +19,9 @@ const info = (overrides: Partial<RoomInfoResponse> = {}): RoomInfoResponse => ({
   code: "K7M2QX",
   mode: ROOM_MODE.REMOTE,
   isAdult: false,
+  isPublic: false,
+  adultsOnly: false,
+  needsApproval: false,
   status: ROOM_STATUS.LOBBY,
   playerCount: 3,
   maxPlayers: 8,
@@ -57,8 +60,12 @@ describe("join details", () => {
   });
 
   it("an 18+ room needs the joiner's own confirmation", () => {
-    expect(joinProblem(info({ isAdult: true }), { nickname: "Aman", ageAttested: false })).toBe(JOIN_AGE_MESSAGE);
-    expect(joinProblem(info({ isAdult: true }), { nickname: "Aman", ageAttested: true })).toBeNull();
+    expect(joinProblem(info({ isAdult: true, adultsOnly: true }), { nickname: "Aman", ageAttested: false })).toBe(JOIN_AGE_MESSAGE);
+    expect(joinProblem(info({ isAdult: true, adultsOnly: true }), { nickname: "Aman", ageAttested: true })).toBeNull();
+  });
+
+  it("an open room is for adults even when its questions are not 18+", () => {
+    expect(joinProblem(info({ isPublic: true, adultsOnly: true }), { nickname: "Aman", ageAttested: false })).toBe(JOIN_AGE_MESSAGE);
   });
 
   it("an all-ages room does not ask for a confirmation", () => {

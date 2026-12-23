@@ -81,9 +81,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What did you learn from a friend that your own gang never taught you?",
-      "hinglish": "Kis dost ne woh baat sikhaayi jo tumhari apni toli nahi sikha paayi?",
+      "hinglish": "Kis dost ne woh baat sikhaayi jo tumhara apna group nahi sikha paaya?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "opposite-gender-friends-t-008",
@@ -365,9 +365,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which limit matters most to you in a close friendship?",
-      "hinglish": "Gehri dosti mein kaunsi seema tumhare liye sabse zaroori hai?",
+      "hinglish": "Gehri dosti mein kaunsi limit tumhare liye sabse zaroori hai?",
       "tags": [],
-      "rev": 2,
+      "rev": 3,
       "answer": {
         "mode": "single",
         "options": [
@@ -1176,9 +1176,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What would your friend of the other side order for you?",
-      "hinglish": "Tumhara dost ya sahili tumhare liye kya order karega?",
+      "hinglish": "Tumhara dost ya saheli tumhare liye kya order karega?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-t-047",
@@ -1710,9 +1710,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Give an honest rating of your own flirting and show why.",
-      "hinglish": "Apni flirting ko sachchi rating do aur namoona dikhao.",
+      "hinglish": "Apni flirting ko sachchi rating do aur karke dikhao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "opposite-gender-friends-d-062",

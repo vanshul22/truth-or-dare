@@ -69,9 +69,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What harmless thing scares you so much that others laugh?",
-      "hinglish": "Kis bechaari si cheez se itna darte ho ki log hans dete hain?",
+      "hinglish": "Kis chhoti si cheez se itna darte ho ki log hans dete hain?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "group-bold-t-007",
@@ -1597,9 +1597,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Declare your love to the fridge with full Bollywood pain.",
-      "hinglish": "Fridge ko poore Bollywood dard ke saath pyaar ka izhaar karo.",
+      "hinglish": "Fridge ko poore Bollywood dard ke saath propose karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-063",
@@ -1609,9 +1609,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell a made up scandal about yourself and defend it.",
-      "hinglish": "Apne baare mein ek manghadant scandal sunao aur uska bachaav karo.",
+      "hinglish": "Apne baare mein ek jhootha scandal sunao aur khud hi safai do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-064",
@@ -1621,9 +1621,9 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Kneel and ask the group to accept you back with a song.",
-      "hinglish": "Ghutne tek ke gaana gaake group se wapas apnane ki vinti karo.",
+      "hinglish": "Ghutne tek ke gaana gaao aur group se wapas lene ki request karo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-067",
@@ -1705,9 +1705,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which look from your school days should be a punishable crime?",
-      "hinglish": "School ke dino ka kaunsa look ab crime ghoshit hona chahiye?",
+      "hinglish": "School ke dino ka kaunsa look ab crime declare hona chahiye?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-t-074",
@@ -1882,9 +1882,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which skill did you brag about and then fail at in public?",
-      "hinglish": "Kis hunar ki sheekhi maari aur sabke saamne fail ho gaye?",
+      "hinglish": "Kis talent ka show off kiya aur sabke saamne fail ho gaye?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-bold-d-065",

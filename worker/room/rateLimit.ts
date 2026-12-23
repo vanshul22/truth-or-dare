@@ -42,3 +42,16 @@ export class SlidingWindow {
     return true;
   }
 }
+
+/**
+ * What a per-address limit counts by. An IPv4 address is used whole; an IPv6 one by its /64 network,
+ * because one connection is usually handed a whole /64 and can pick a new address for every request.
+ */
+export function clientKey(address: string): string {
+  if (!address.includes(":")) return address;
+  const [head = "", tail] = address.toLowerCase().split("::");
+  const left = head === "" ? [] : head.split(":");
+  const right = tail === undefined || tail === "" ? [] : tail.split(":");
+  const gap = tail === undefined ? [] : Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0");
+  return [...left, ...gap, ...right].slice(0, 4).join(":");
+}

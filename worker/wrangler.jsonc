@@ -17,13 +17,15 @@
     "bindings": [
       { "name": "ECHO", "class_name": "EchoDO" },
       { "name": "ROOM", "class_name": "RoomDO" },
-      { "name": "STATS", "class_name": "StatsDO" }
+      { "name": "STATS", "class_name": "StatsDO" },
+      { "name": "DIRECTORY", "class_name": "DirectoryDO" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["EchoDO"] },
     { "tag": "v2", "new_sqlite_classes": ["RoomDO"] },
-    { "tag": "v3", "new_sqlite_classes": ["StatsDO"] }
+    { "tag": "v3", "new_sqlite_classes": ["StatsDO"] },
+    { "tag": "v4", "new_sqlite_classes": ["DirectoryDO"] }
   ],
 
   // ALLOWED_ORIGINS is a comma-separated list; a leading "*." matches subdomains.
@@ -34,6 +36,8 @@
     "CREATE_ROOMS_ENABLED": "true",
     // Daily usage counts for the owner (counts only, ADR-032). "false" stops recording; nothing else changes.
     // The page that reads them needs the ADMIN_TOKEN secret (a Worker secret, never in this file).
-    "STATS_ENABLED": "true"
+    "STATS_ENABLED": "true",
+    // Kill switch for open rooms (ADR-033): "false" stops new open rooms and empties the list; private rooms are unaffected.
+    "PUBLIC_ROOMS_ENABLED": "true"
   }
 }

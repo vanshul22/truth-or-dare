@@ -83,6 +83,34 @@ describe("RoomStore", () => {
     expect(loaded!.state.customQuestions).toEqual([]);
   });
 
+  it("keeps an open room's waiting requests and blocked browsers, so a restart does not forget them", async () => {
+    const game = new TestGame({ isPublic: true });
+    const PEST = "Pest";
+    game.join("Stranger", "device-s");
+    game.join(PEST, "device-p");
+    const pest = game.state.joinRequests.find((request) => request.nickname === PEST)!;
+    game.must(game.command(game.hostId, COMMAND_TYPE.JOIN_DECLINE, { requestId: pest.id, block: true }));
+    const tokens = new Map([...tokensFor(game), ...game.state.joinRequests.map((request) => [request.id, { hash: "h", exp: 99 }] as const)]);
+    const loaded = await withStore((store) => {
+      store.save(game.state, tokens);
+      return store.load();
+    });
+    expect(loaded!.state.isPublic).toBe(true);
+    expect(loaded!.state.joinRequests.map((request) => request.nickname)).toEqual(["Stranger"]);
+    expect(loaded!.state.blocked).toEqual(["device-p"]);
+    expect(loaded!.state).toEqual(game.state);
+  });
+
+  it("opens a room saved before open rooms existed as a private room", async () => {
+    const game = sampleGame();
+    const loaded = await withStore((store, state) => {
+      store.save(game.state, tokensFor(game));
+      state.storage.sql.exec("UPDATE room SET is_public = 0, requests_json = '[]', blocked_json = '[]'");
+      return store.load();
+    });
+    expect(loaded!.state).toMatchObject({ isPublic: false, joinRequests: [], blocked: [] });
+  });
+
   it("returns null for an object that was never given a room", async () => {
     expect(await withStore((store) => store.load())).toBeNull();
   });

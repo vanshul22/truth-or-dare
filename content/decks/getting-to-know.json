@@ -217,9 +217,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which two things matter most to you in a life partner?",
-      "hinglish": "Jeevan saathi mein kaunsi do baatein sabse zaroori hain?",
+      "hinglish": "Life partner mein kaunsi do baatein sabse zaroori hain?",
       "tags": [],
-      "rev": 2,
+      "rev": 3,
       "answer": {
         "mode": "multi",
         "options": [
@@ -756,9 +756,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Teach us a word from your mother tongue and make us say it right.",
-      "hinglish": "Apni matribhasha ka ek shabd sikhayein aur sahi bulwayein.",
+      "hinglish": "Apni mother tongue ka ek shabd sikhayein aur sahi bulwayein.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "getting-to-know-d-006",
@@ -1310,9 +1310,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What does a respectful disagreement look like to you?",
-      "hinglish": "Aapke liye izzat ke saath asehmati kaisi hoti hai?",
+      "hinglish": "Aapke liye izzat ke saath disagree karna kaisa hota hai?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-t-046",
@@ -1495,9 +1495,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What do you hope a partner will understand about your family?",
-      "hinglish": "Aap kya chahenge ki jeevansaathi aapke parivaar ke baare mein samjhe?",
+      "hinglish": "Aap kya chahenge ki life partner aapke parivaar ke baare mein samjhe?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-031",
@@ -1519,9 +1519,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Say a warm welcome in your mother tongue.",
-      "hinglish": "Apni matrabhasha mein pyaar se swagat karein.",
+      "hinglish": "Apni mother tongue mein pyaar se welcome karein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-033",
@@ -1543,9 +1543,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Recommend one film to the other person and sell it well.",
-      "hinglish": "Saamne wale ko ek film suggest karein aur dil se wajah batayein.",
+      "hinglish": "Saamne wale ko ek film batayein aur dil se wajah bhi.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-035",
@@ -1567,9 +1567,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Sing two lines of a song that your parents love.",
-      "hinglish": "Mummy papa ke pasandida gaane ki do line gaayein.",
+      "hinglish": "Mummy papa ke favourite gaane ki do line gaayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-037",
@@ -1651,9 +1651,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Show how you would welcome a tired partner home.",
-      "hinglish": "Thake hue jeevansaathi ka ghar pe swagat kaise karenge, dikhayein.",
+      "hinglish": "Thake hue life partner ka ghar pe welcome kaise karenge, dikhayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-044",
@@ -1687,9 +1687,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Pitch a yearly family trip and name the destination.",
-      "hinglish": "Saalana family trip ka prastaav dein aur jagah batayein.",
+      "hinglish": "Saalana family trip ka plan rakhein aur jagah batayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-047",
@@ -1723,9 +1723,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Describe the partner you want to be, in three promises.",
-      "hinglish": "Aap kaise jeevansaathi banna chahte hain, teen vaadon mein batayein.",
+      "hinglish": "Aap kaise life partner banna chahte hain, teen vaadon mein batayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-050",
@@ -1759,9 +1759,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Explain how you would support a partner who lost a job.",
-      "hinglish": "Jeevansaathi ki naukri chali jaye toh aap saath kaise denge, batayein.",
+      "hinglish": "Life partner ki naukri chali jaye toh aap saath kaise denge, batayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "getting-to-know-d-053",
@@ -1783,9 +1783,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Paint a picture in words of your life at sixty.",
-      "hinglish": "Saath saal ki umar mein apni zindagi ka shabdon mein chitra banayein.",
+      "hinglish": "Saath saal ki umar mein apni zindagi kaisi dikhegi, batayein.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     }
   ]
 }

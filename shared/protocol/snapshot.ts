@@ -70,12 +70,19 @@ export type PublicResult = {
 /** The host's own questions: everyone sees how many there are, only the host receives the list itself. */
 export type PublicCustomQuestions = { truths: number; dares: number; list: CustomQuestion[] | null };
 
+/** Someone waiting outside an open room for the host to let them in. Only the host is told. */
+export type PublicJoinRequest = { id: string; nickname: string };
+
 export type RoomSnapshot = {
   version: number;
   epoch: string;
   code: string;
   mode: RoomMode;
   isAdult: boolean;
+  /** An open room: listed for strangers, adults only, no photos. Fixed when the room is created. */
+  isPublic: boolean;
+  /** The people waiting to be let in. Only the host is ever told; `null` for everyone else, and for the host while nobody is waiting. */
+  joinRequests: PublicJoinRequest[] | null;
   status: RoomStatus;
   hostId: string | null;
   settings: RoomSettings;

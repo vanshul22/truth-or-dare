@@ -93,6 +93,8 @@ export type WelcomeMessage = {
   token?: string;
   epoch: string;
   serverNow: number;
+  /** An open room: the request is with the host. No snapshot comes until they let this person in. */
+  pending?: boolean;
 };
 export type SnapshotMessage = {
   type: typeof SERVER_MESSAGE.SNAPSHOT;

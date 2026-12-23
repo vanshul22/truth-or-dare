@@ -4,6 +4,13 @@ import { DECKS } from "../../shared/game/decks";
 import { AdultBadge } from "./ui/Chips";
 import { Icon } from "./ui/Icon";
 
+/**
+ * The row of decks: two across on a phone, three from tablet width. It wraps and centres instead of using a
+ * grid, so a last row that is not full sits in the middle, however many decks there are.
+ */
+export const DECK_ROW = "flex flex-wrap justify-center gap-3 sm:gap-4";
+export const DECK_CELL = "w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-2rem)/3)]";
+
 type Accent = { fill: string; ink: string };
 const TRUTH: Accent = { fill: "bg-truth", ink: "text-on-truth" };
 const DARE: Accent = { fill: "bg-dare", ink: "text-on-dare" };

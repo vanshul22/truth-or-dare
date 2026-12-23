@@ -2,6 +2,7 @@ import { ROOM_MODE, ROOM_STATUS } from "../../../shared/game/enums";
 import { isValidRoomCode } from "../../../shared/game/room-code";
 import { ERROR_CODE, type ErrorCode } from "../../../shared/protocol/errors";
 import type { CreateRoomRequest, CreateRoomResponse, RoomInfoResponse } from "../../../shared/protocol/rooms";
+import { isPublicRoomsResponse, type PublicRoomsResponse } from "../../../shared/protocol/public-rooms";
 import { ROUTE, roomInfoPath } from "../../../shared/protocol/routes";
 
 /** How a request to the realtime server can fail. */
@@ -38,12 +39,21 @@ function isRoomInfo(value: unknown): value is RoomInfoResponse {
     isString(value.mode) &&
     MODES.includes(value.mode) &&
     typeof value.isAdult === "boolean" &&
+    // The three open-room fields are newer than the rest; a server that has not got them yet means "not an open room".
+    (value.isPublic === undefined || typeof value.isPublic === "boolean") &&
+    (value.adultsOnly === undefined || typeof value.adultsOnly === "boolean") &&
+    (value.needsApproval === undefined || typeof value.needsApproval === "boolean") &&
     isString(value.status) &&
     STATUSES.includes(value.status) &&
     typeof value.playerCount === "number" &&
     typeof value.maxPlayers === "number" &&
     typeof value.joinable === "boolean"
   );
+}
+
+/** Fills in what an older server leaves out, so the rest of the page can rely on every field. */
+function withOpenRoomFields(info: RoomInfoResponse): RoomInfoResponse {
+  return { ...info, isPublic: info.isPublic === true, adultsOnly: info.adultsOnly ?? info.isAdult, needsApproval: info.needsApproval === true };
 }
 
 /** Reads the error the Worker sends: `{ error: { code, message } }`. Anything else becomes a generic failure. */
@@ -57,6 +67,8 @@ function readServerFailure(status: number, body: unknown): ApiFailure {
 export type RoomsApi = {
   createRoom(request: CreateRoomRequest): Promise<ApiResult<CreateRoomResponse>>;
   roomInfo(code: string): Promise<ApiResult<RoomInfoResponse>>;
+  /** The open rooms people can ask to join. */
+  openRooms(): Promise<ApiResult<PublicRoomsResponse>>;
 };
 
 /** The two HTTP calls the entry flows make. `fetchFn` is injected so tests need no network. */
@@ -84,7 +96,11 @@ export function createRoomsApi(baseUrl: string, fetchFn: typeof fetch = (...args
 
   return {
     createRoom: (request) => call(ROUTE.ROOMS, { method: HTTP_METHOD.POST, headers: JSON_HEADERS, body: JSON.stringify(request) }, isCreateRoomResponse),
-    roomInfo: (code) => call(roomInfoPath(code), { method: HTTP_METHOD.GET }, isRoomInfo),
+    roomInfo: async (code) => {
+      const result = await call(roomInfoPath(code), { method: HTTP_METHOD.GET }, isRoomInfo);
+      return result.ok ? { ok: true, data: withOpenRoomFields(result.data) } : result;
+    },
+    openRooms: () => call(ROUTE.PUBLIC_ROOMS, { method: HTTP_METHOD.GET }, isPublicRoomsResponse),
   };
 }
 
@@ -99,6 +115,7 @@ const FRIENDLY: Partial<Record<ErrorCode, string>> = {
   [ERROR_CODE.SERVICE_DEGRADED]: "The game server is busy right now. Please try again in a moment.",
   [ERROR_CODE.INVALID_PAYLOAD]: "Something about those choices wasn't accepted. Please check them and try again.",
   [ERROR_CODE.PROTOCOL_OUTDATED]: "This page is out of date. Please reload it.",
+  [ERROR_CODE.JOIN_DECLINED]: "The host didn't let you into that room.",
 };
 
 const GENERIC_FAILURE = "Something went wrong. Please try again.";

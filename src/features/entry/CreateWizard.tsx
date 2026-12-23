@@ -31,6 +31,8 @@ import {
   SELECTABLE_MODES,
   selectDeck,
   setAdult,
+  setMode,
+  setOpen,
   stepProblem,
   updateSettings,
   WIZARD_STEP,
@@ -54,6 +56,12 @@ const STEP_HELP: Record<WizardStep, string> = {
   [WIZARD_STEP.DECK]: "You can switch decks between turns in the lobby too.",
   [WIZARD_STEP.SETTINGS]: "Everything here can be changed again in the lobby.",
 };
+
+const WHO_CAN_JOIN = { INVITED: "invited", ANYONE: "anyone" } as const;
+const WHO_OPTIONS = [
+  { value: WHO_CAN_JOIN.INVITED, label: "Only people I invite" },
+  { value: WHO_CAN_JOIN.ANYONE, label: "Anyone (list my room)" },
+];
 
 const PROMPT_TYPE_OPTIONS = [
   { value: PROMPT_TYPE_RULE.BOTH, label: "Truth or dare" },
@@ -248,12 +256,32 @@ function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAcces
               name={radioName}
               value={mode}
               checked={state.mode === mode}
-              onChange={() => setState({ ...state, mode })}
+              onChange={() => setState(setMode(state, mode))}
               icon={<Icon icon={MODE_ICON[mode]} size={28} />}
               title={MODE_COPY[mode].title}
               body={MODE_COPY[mode].body}
             />
           ))}
+          {state.mode === ROOM_MODE.REMOTE ? (
+            <>
+              <Segmented<string> label="Who can join?" value={state.isPublic ? WHO_CAN_JOIN.ANYONE : WHO_CAN_JOIN.INVITED} options={WHO_OPTIONS} onChange={(who) => setState(setOpen(state, who === WHO_CAN_JOIN.ANYONE))} />
+              {state.isPublic ? (
+                <>
+                  <AgeAttestation role={ATTESTATION_ROLE.OPEN_HOST} checked={state.ageAttested} onChange={(ageAttested) => setState({ ...state, ageAttested })} error={shownProblem} />
+                  <div className="card p-4 sm:p-5">
+                    <Toggle
+                      label="I approve each person"
+                      description="You see their nickname and let them in, or not."
+                      checked={state.settings.joinApproval}
+                      onChange={(joinApproval) => setState(updateSettings(state, { joinApproval }))}
+                      icon={<Icon icon={ICON.SHIELD} size={24} />}
+                    />
+                  </div>
+                  <p className="rounded-control bg-surface px-4 py-3 text-muted">Strangers will see your nickname, deck, number of turns and how many seats are free. Photos are off.</p>
+                </>
+              ) : null}
+            </>
+          ) : null}
         </div>
       ) : null}
 
@@ -262,7 +290,7 @@ function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAcces
           <div className="card p-4 sm:p-5">
             <Toggle
               label="18+ room"
-              description="Unlock adult prompts and the Couples (Bold) deck. Off by default."
+              description={state.isPublic ? "Turning this on closes your room to strangers: 18+ rooms are invite only." : "Unlock adult prompts and the Couples (Bold) deck. Off by default."}
               checked={state.isAdult}
               onChange={(isAdult) => setState(setAdult(state, isAdult))}
               icon={<Icon icon={ICON.SHIELD} size={24} />}

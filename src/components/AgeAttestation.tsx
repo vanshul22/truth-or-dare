@@ -3,12 +3,14 @@
 import { AgeGate } from "@/illustrations/AgeGate";
 import { CheckField } from "./ui/Field";
 
-export const ATTESTATION_ROLE = { HOST: "host", GUEST: "guest" } as const;
+export const ATTESTATION_ROLE = { HOST: "host", GUEST: "guest", OPEN_HOST: "openHost", OPEN_GUEST: "openGuest" } as const;
 type AttestationRole = (typeof ATTESTATION_ROLE)[keyof typeof ATTESTATION_ROLE];
 
 const INTRO: Record<AttestationRole, string> = {
   [ATTESTATION_ROLE.HOST]: "An 18+ room unlocks adult prompts and the Couples (Bold) deck. Everyone who joins is asked to confirm their age too, and this can't be changed once the room exists.",
   [ATTESTATION_ROLE.GUEST]: "This is an 18+ room. Its prompts include adult themes, so everyone in it has to confirm they are 18 or older.",
+  [ATTESTATION_ROLE.OPEN_HOST]: "An open room lets strangers ask to play with you, so only adults can open one, and everyone who joins is asked to confirm their age too. This can't be changed once the room exists.",
+  [ATTESTATION_ROLE.OPEN_GUEST]: "This room is open to strangers, so everyone in it has to confirm they are 18 or older.",
 };
 
 type Props = { role: AttestationRole; checked: boolean; onChange: (checked: boolean) => void; error?: string | null };

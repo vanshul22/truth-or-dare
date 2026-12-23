@@ -1100,9 +1100,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the bravest thing you did because of a friend's push?",
-      "hinglish": "Dost ke uksaane pe tumne sabse himmat wala kaam kya kiya?",
+      "hinglish": "Dost ke chadhane pe tumne sabse himmat wala kaam kya kiya?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-046",
@@ -1148,9 +1148,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is something you are weirdly good at judging?",
-      "hinglish": "Kis cheez ko parakhne mein tum kamaal ke ho?",
+      "hinglish": "Kis cheez ko judge karne mein tum kamaal ke ho?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-t-050",
@@ -1244,9 +1244,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Introduce yourself using only the names of food.",
-      "hinglish": "Sirf khaane ki cheezon ke naam se apna parichay do.",
+      "hinglish": "Sirf khaane ki cheezon ke naam se apna intro do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-032",
@@ -1256,9 +1256,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Say hello in as many languages as you know.",
-      "hinglish": "Jitni bhaashaon mein aata hai utni mein hello bolo.",
+      "hinglish": "Jitni languages aati hain utni mein hello bolo.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-033",
@@ -1412,9 +1412,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Tell a made up story about this group in five sentences.",
-      "hinglish": "Is group pe paanch line ki manghadant kahani sunao.",
+      "hinglish": "Is group pe paanch line ki jhoothi kahani banake sunao.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "icebreakers-d-046",

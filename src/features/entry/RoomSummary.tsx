@@ -21,6 +21,7 @@ export function RoomSummary({ info }: { info: RoomInfoResponse }) {
       <p className="text-muted">
         {info.playerCount} of {info.maxPlayers} seats taken
       </p>
+      {info.isPublic ? <p className="font-semibold">{info.needsApproval ? "Open room: the host approves each person who joins." : "Open room: anyone can join."}</p> : null}
     </section>
   );
 }

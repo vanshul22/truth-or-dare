@@ -1,5 +1,5 @@
 import { EXPIRY_HARD_MS, MIN_PLAYERS, PLAYER_COLOR_COUNT } from "@shared/game/constants";
-import { PLAYER_KIND, ROOM_STATUS, SETTINGS_PHASE, TURN_PHASE, type RoomMode, type SettingsPhase } from "@shared/game/enums";
+import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS, SETTINGS_PHASE, TURN_PHASE, type RoomMode, type SettingsPhase } from "@shared/game/enums";
 import { normalizeNickname, validateNickname } from "@shared/game/nickname";
 import { applySettingsPatch, defaultSettings, type SettingsPatch } from "@shared/game/settings";
 import { ERROR_CODE, ERROR_DETAIL, type ProtocolError } from "@shared/protocol/errors";
@@ -22,6 +22,13 @@ export function getPlayer(state: RoomState, id: string): Player | undefined {
 
 export function requirePlayer(state: RoomState, id: string): Player {
   return getPlayer(state, id) ?? reject(ERROR_CODE.PLAYER_NOT_FOUND, "No such player in this room.");
+}
+
+/** Removes and returns a waiting request (open rooms), or undefined when there is none with that id. */
+export function takeJoinRequest(state: RoomState, id: string): RoomState["joinRequests"][number] | undefined {
+  const request = state.joinRequests.find((candidate) => candidate.id === id);
+  if (request !== undefined) state.joinRequests = state.joinRequests.filter((candidate) => candidate.id !== id);
+  return request;
 }
 
 export function isHost(state: RoomState, playerId: string): boolean {
@@ -80,6 +87,8 @@ export type CreateRoomInput = {
   epoch: string;
   mode: RoomMode;
   isAdult: boolean;
+  /** An open room: strangers can ask to join. Needs a remote room, no 18+ content and an adult host. */
+  isPublic?: boolean;
   hostNickname: string;
   hostDeviceHash: string | null;
   /** The host confirms they are an adult (required for 18+ rooms). */
@@ -94,16 +103,27 @@ export type CreateRoomResult =
 /** Builds a new room in the lobby with its creator as host (already connected). */
 export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRoomResult {
   try {
-    if (input.isAdult && !input.ageAttested) {
-      reject(ERROR_CODE.AGE_ATTESTATION_REQUIRED, "18+ rooms need the host to confirm they are an adult.");
+    const isPublic = input.isPublic === true;
+    if (isPublic && input.isAdult) reject(ERROR_CODE.INVALID_PAYLOAD, "An open room cannot also be an 18+ room.");
+    if (isPublic && input.mode !== ROOM_MODE.REMOTE) {
+      reject(ERROR_CODE.INVALID_PAYLOAD, "Only rooms where everyone uses their own device can be open to strangers.");
+    }
+    if ((input.isAdult || isPublic) && !input.ageAttested) {
+      reject(
+        ERROR_CODE.AGE_ATTESTATION_REQUIRED,
+        isPublic ? "Open rooms are for adults. Please confirm you are 18 or older." : "18+ rooms need the host to confirm they are an adult.",
+      );
     }
     const name = validateNickname(input.hostNickname, ctx.blocklist);
     if (!name.ok) {
       reject(ERROR_CODE.NICKNAME_INVALID, "That nickname is not allowed.", { [ERROR_DETAIL.REASON]: name.reason });
     }
 
-    const applied = applySettingsPatch(defaultSettings(), input.settings ?? {}, {
+    // An open room starts with chat off (the host can turn it on); photos are refused for it by the settings rules.
+    const patch: SettingsPatch = { ...(input.settings ?? {}), ...(isPublic ? { chat: false } : {}) };
+    const applied = applySettingsPatch(defaultSettings(), patch, {
       isAdult: input.isAdult,
+      isPublic,
       playerCount: 1,
       phase: SETTINGS_PHASE.LOBBY,
     });
@@ -134,10 +154,13 @@ export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRo
       epoch: input.epoch,
       mode: input.mode,
       isAdult: input.isAdult,
+      isPublic,
       status: ROOM_STATUS.LOBBY,
       hostId,
       settings: applied.settings,
       players: [host],
+      joinRequests: [],
+      blocked: [],
       nextSeat: 1,
       turn: null,
       turnCounter: 0,

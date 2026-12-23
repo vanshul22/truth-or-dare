@@ -26,6 +26,9 @@ export const commandSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal(T.SEAT_REMOVE), cmdId, playerId }),
   z.strictObject({ type: z.literal(T.PLAYER_KICK), cmdId, playerId }),
   z.strictObject({ type: z.literal(T.HOST_TRANSFER), cmdId, playerId }),
+  z.strictObject({ type: z.literal(T.JOIN_APPROVE), cmdId, requestId: playerId }),
+  /** `block` also keeps that browser out of this room for good. */
+  z.strictObject({ type: z.literal(T.JOIN_DECLINE), cmdId, requestId: playerId, block: z.boolean() }),
   z.strictObject({ type: z.literal(T.QUESTION_ADD), cmdId, kind: z.enum(PROMPT_TYPE), text: z.string().max(QUESTION_INPUT_MAX_CHARS) }),
   z.strictObject({ type: z.literal(T.QUESTION_REMOVE), cmdId, questionId: z.string().min(1).max(64) }),
   z.strictObject({ type: z.literal(T.PLAYER_SET_AVATAR), cmdId, playerId, avatar: z.number().int().min(0).max(AVATAR_COUNT - 1) }),

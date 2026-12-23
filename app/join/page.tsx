@@ -16,7 +16,7 @@ export default function JoinPage() {
         {/* Outside the Suspense boundary on purpose: the query string makes JoinFlow client-only, and a heading inside it would paint only after the script ran. */}
         <div className="grid gap-1">
           <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Join a room</h1>
-          <p className="text-muted">Enter the 6-character code from the host, or open the link they shared. Then pick a nickname.</p>
+          <p className="text-muted">Use the 6-character code or link from a host, or find a room that is looking for players. Then pick a nickname.</p>
         </div>
         <Suspense fallback={null}>
           <JoinFlow />

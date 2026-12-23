@@ -1,15 +1,17 @@
 import {
   ABSENT_AFTER_MS,
   EXPIRY_AFTER_ENDED_MS,
+  JOIN_REQUEST_EXPIRES_MS,
   EXPIRY_IDLE_MS,
   EXPIRY_NO_SOCKETS_MS,
   HOST_GRACE_MS,
   MIN_PLAYERS,
 } from "@shared/game/constants";
 import { PAUSE_REASON, PLAYER_KIND, ROOM_MODE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE } from "@shared/game/enums";
-import { pushNotice } from "./effects";
+import { CLOSE_CODES } from "@shared/protocol/errors";
+import { pushDisconnect, pushNotice } from "./effects";
 import { DEADLINE_TYPE, EFFECT_TYPE, NOTICE_CODE, NOTICE_PARAM, type DeadlineType } from "./enums";
-import { devicePlayers, getPlayer, isOnline, offlineSinceOf } from "./state";
+import { devicePlayers, getPlayer, isOnline, offlineSinceOf, takeJoinRequest } from "./state";
 import { resolveTurn } from "./turns";
 import type { Player, RoomState, Run } from "./types";
 
@@ -92,6 +94,8 @@ export function normalize(run: Run): void {
 /** A socket opened (`online`) or closed for a player. */
 export function handlePresence(run: Run, playerId: string, online: boolean): void {
   const { state, ctx } = run;
+  // Someone waiting outside an open room who closes the page is no longer asking.
+  if (!online) takeJoinRequest(state, playerId);
   const player = getPlayer(state, playerId);
   if (player === undefined || player.kind !== PLAYER_KIND.DEVICE || player.online === online) return;
 
@@ -134,6 +138,10 @@ export function deadlines(state: RoomState): Deadline[] {
     list.push({ type: DEADLINE_TYPE.PROMPT_TIME, at: turn.promptEndsAt });
   }
 
+  for (const request of state.joinRequests) {
+    list.push({ type: DEADLINE_TYPE.REQUEST_EXPIRE, at: request.requestedAt + JOIN_REQUEST_EXPIRES_MS, playerId: request.id });
+  }
+
   if (state.hostId !== null && state.hostOfflineSince !== null) {
     list.push({ type: DEADLINE_TYPE.HOST_GRACE, at: state.hostOfflineSince + HOST_GRACE_MS, playerId: state.hostId });
   }
@@ -161,6 +169,12 @@ export function handleTick(run: Run): void {
 
   if (state.hostId !== null && state.hostOfflineSince !== null && ctx.now >= state.hostOfflineSince + HOST_GRACE_MS) {
     promoteHost(run);
+  }
+
+  // A request the host never answered is turned down, so nobody waits for ever.
+  for (const request of state.joinRequests.filter((candidate) => ctx.now >= candidate.requestedAt + JOIN_REQUEST_EXPIRES_MS)) {
+    takeJoinRequest(state, request.id);
+    pushDisconnect(run, request.id, CLOSE_CODES.DECLINED);
   }
 
   const turn = state.turn;

@@ -51,7 +51,7 @@ function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
 
 export type { PublicPlayer, PublicResult, PublicTurn, RoomSnapshot } from "@shared/protocol/snapshot";
 
-/** `forHost` adds the host's own list of questions; everyone else only gets the counts, so a custom dare stays a surprise. */
+/** `forHost` adds the host's own list of questions and the people waiting to be let in; everyone else only gets the counts, so a custom dare stays a surprise. */
 export function buildSnapshot(state: RoomState, now: number, forHost = false): RoomSnapshot {
   const hidePassed = !state.settings.showPassCounts;
   return {
@@ -60,6 +60,8 @@ export function buildSnapshot(state: RoomState, now: number, forHost = false): R
     code: state.code,
     mode: state.mode,
     isAdult: state.isAdult,
+    isPublic: state.isPublic,
+    joinRequests: forHost ? state.joinRequests.map((request) => ({ id: request.id, nickname: request.nickname })) : null,
     status: state.status,
     hostId: state.hostId,
     settings: { ...state.settings, difficulties: [...state.settings.difficulties] },

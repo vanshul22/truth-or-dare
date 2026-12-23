@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DeckCover } from "@/components/DeckCover";
+import { DECK_CELL, DECK_ROW, DeckCover } from "@/components/DeckCover";
 import { Icon } from "@/components/ui/Icon";
 import { DECK_BLURB } from "@/features/entry/copy";
 import { ROUTES } from "@/features/entry/constants";
@@ -86,9 +86,9 @@ export default function HomePage() {
           </h2>
           <p className="text-muted">From easy icebreakers to dares you&apos;ll talk about for weeks.</p>
         </div>
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        <ul className={DECK_ROW}>
           {DECK_IDS.filter((deck) => !DECKS[deck].adultOnly).map((deck) => (
-            <li key={deck} className="grid content-start gap-2">
+            <li key={deck} className={`${DECK_CELL} grid content-start gap-2`}>
               <DeckCover deck={deck} />
               <p className="text-sm text-muted">{DECK_BLURB[deck]}</p>
             </li>

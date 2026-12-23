@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <DocPage title="Privacy" intro="We built this game to need almost nothing from you. Here is everything it keeps, in plain words. Last updated 19 December 2026.">
+    <DocPage title="Privacy" intro="We built this game to need almost nothing from you. Here is everything it keeps, in plain words. Last updated 23 December 2026.">
       <DocSection title="What we don't do">
         <ul>
           <li>There are no accounts, passwords or email addresses.</li>
@@ -55,6 +55,18 @@ export default function PrivacyPage() {
           A room is deleted automatically: after 30 minutes with no activity, 10 minutes after the last person disconnects, 15 minutes after a game ends, and at the very latest 12 hours after it was
           created.
         </p>
+      </DocSection>
+
+      <DocSection title="Open rooms (playing with strangers)">
+        <p>A room is private unless its host chooses to open it. An open room works differently:</p>
+        <ul>
+          <li>While it waits to start and has a free seat, it is listed for anyone on the site: the host&apos;s nickname, the deck, the number of turns, the number of players and seats, and the room code. Nothing else.</li>
+          <li>Open rooms are for adults. The host and everyone who joins confirm they are 18 or older, which is a self-declaration that we cannot check.</li>
+          <li>Open rooms never use 18+ prompts and never allow photos. Chat starts switched off.</li>
+          <li>If the host approves people one by one, they see the nickname of anyone asking. A request that is not answered is dropped after three minutes.</li>
+          <li>A host can block someone. The room remembers a hashed copy of that browser&apos;s random ID until it closes. This is a best effort: a different browser gets round it.</li>
+          <li>There is no way yet to report a player to us privately. Leave the room if something feels wrong, and don&apos;t share personal details with strangers.</li>
+        </ul>
       </DocSection>
 
       <DocSection title="What stays on your device">

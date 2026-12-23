@@ -466,9 +466,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Give a big speech to thank the office coffee machine.",
-      "hinglish": "Office ki chai machine ko dhanyavaad dene wali speech do.",
+      "hinglish": "Office ki chai machine ko thank you wali speech do.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "office-mates-d-003",
@@ -1399,9 +1399,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Pitch a new office holiday and give three strong reasons.",
-      "hinglish": "Ek nayi office chhutti ka prastaav do, teen solid wajah ke saath.",
+      "hinglish": "Ek nayi office chhutti ka idea do, teen solid wajah ke saath.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "office-mates-d-046",
