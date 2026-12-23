@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { InfoTip } from "./InfoTip";
 
 type SegmentedOption<T extends string> = { value: T; label: string; icon?: ReactNode };
 
@@ -10,14 +11,26 @@ type SegmentedProps<T extends string> = {
   options: readonly SegmentedOption<T>[];
   onChange: (value: T) => void;
   disabled?: boolean;
+  /** What the setting does, shown by an "i" button. */
+  info?: string;
 };
 
 /** A row of mutually exclusive choices, built on real radio inputs so keyboards and screen readers just work. */
-export function Segmented<T extends string>({ label, value, options, onChange, disabled = false }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ label, value, options, onChange, disabled = false, info }: SegmentedProps<T>) {
   const name = useId();
   return (
-    <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-semibold text-muted">{label}</legend>
+    <fieldset className="relative min-w-0" aria-labelledby={info ? `${name}-label` : undefined}>
+      {info ? (
+        // A legend would put the button's name inside the group's name, so the title is an ordinary line here.
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span id={`${name}-label`} className="text-sm font-semibold text-muted">
+            {label}
+          </span>
+          <InfoTip label={label} text={info} />
+        </div>
+      ) : (
+        <legend className="mb-2 text-sm font-semibold text-muted">{label}</legend>
+      )}
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
           <label
@@ -34,13 +47,13 @@ export function Segmented<T extends string>({ label, value, options, onChange, d
   );
 }
 
-type ToggleProps = { label: string; checked: boolean; onChange: (checked: boolean) => void; description?: string; icon?: ReactNode; disabled?: boolean };
+type ToggleProps = { label: string; checked: boolean; onChange: (checked: boolean) => void; description?: string; icon?: ReactNode; disabled?: boolean; info?: string };
 
 /** An on/off switch with a visible label, as a real checkbox with the switch role. */
-export function Toggle({ label, checked, onChange, description, icon, disabled = false }: ToggleProps) {
+export function Toggle({ label, checked, onChange, description, icon, disabled = false, info }: ToggleProps) {
   const id = useId();
   return (
-    <div className="flex min-h-11 items-center justify-between gap-4">
+    <div className="relative flex min-h-11 items-center justify-between gap-3">
       <label htmlFor={id} className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2">
         {icon}
         <span>
@@ -48,6 +61,7 @@ export function Toggle({ label, checked, onChange, description, icon, disabled =
           {description ? <span className="block text-sm text-muted">{description}</span> : null}
         </span>
       </label>
+      {info ? <InfoTip label={label} text={info} /> : null}
       <input
         id={id}
         type="checkbox"
@@ -61,12 +75,12 @@ export function Toggle({ label, checked, onChange, description, icon, disabled =
   );
 }
 
-type SliderProps = { label: string; value: number; min: number; max: number; onChange: (value: number) => void; disabled?: boolean };
+type SliderProps = { label: string; value: number; min: number; max: number; onChange: (value: number) => void; disabled?: boolean; info?: string };
 
-export function Slider({ label, value, min, max, onChange, disabled }: SliderProps) {
+export function Slider({ label, value, min, max, onChange, disabled, info }: SliderProps) {
   const id = useId();
   return (
-    <div className="flex min-h-11 items-center gap-3">
+    <div className="relative flex min-h-11 items-center gap-3">
       <label htmlFor={id} className="w-20 shrink-0 text-sm font-semibold text-muted">
         {label}
       </label>
@@ -83,6 +97,7 @@ export function Slider({ label, value, min, max, onChange, disabled }: SliderPro
       <output htmlFor={id} className="w-10 text-right text-sm tabular-nums text-muted">
         {value}
       </output>
+      {info ? <InfoTip label={label} text={info} /> : null}
     </div>
   );
 }

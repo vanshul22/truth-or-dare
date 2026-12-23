@@ -88,7 +88,8 @@ const CHANGEABLE_IN: Readonly<Record<SettingKey, readonly SettingsPhase[]>> = {
   deck: EDITABLE_BETWEEN_TURNS,
   difficulties: EDITABLE_BETWEEN_TURNS,
   promptTypes: EDITABLE_BETWEEN_TURNS,
-  questionSource: EDITABLE_BETWEEN_TURNS,
+  // Only affects the next card drawn, so the host can switch to their own list in the middle of a turn.
+  questionSource: ANYTIME,
   selection: EDITABLE_BETWEEN_TURNS,
   avoidRepeat: EDITABLE_BETWEEN_TURNS,
   spinner: EDITABLE_BETWEEN_TURNS,

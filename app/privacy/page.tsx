@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage, DocSection } from "@/components/DocPage";
 import { ROUTES } from "@/features/entry/constants";
-import { REPOSITORY_URL } from "@/components/SiteFooter";
+import { CONTACT_EMAIL, CONTACT_HREF } from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -107,11 +107,11 @@ export default function PrivacyPage() {
 
       <DocSection title="Questions or problems">
         <p>
-          The project is open source. Open an issue at{" "}
-          <a href={`${REPOSITORY_URL}/issues`} rel="noreferrer" className="font-semibold text-primary underline underline-offset-4">
-            the project&apos;s issue tracker
-          </a>{" "}
-          and we will respond there.
+          Contact me at{" "}
+          <a href={CONTACT_HREF} className="font-semibold break-all text-primary underline underline-offset-4">
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
       </DocSection>
     </DocPage>

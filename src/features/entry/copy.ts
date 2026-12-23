@@ -30,7 +30,7 @@ export const MODE_COPY: Readonly<Record<RoomMode, { title: string; body: string 
   },
   [ROOM_MODE.REMOTE]: {
     title: "Remote",
-    body: "Everyone plays from their own phone or laptop. Share a code or link and they join from anywhere.",
+    body: "Everyone plays from their own phone or laptop, sitting together or far apart. Share a code or link to join.",
   },
   [ROOM_MODE.MIXED]: {
     title: "Mixed",

@@ -128,6 +128,20 @@ describe("starting and playing with the host's own questions", () => {
     expect(game.state.settings.questionSource).toBe(QUESTION_SOURCE.READY_MADE);
   });
 
+  it("switches in the middle of a turn once the list is ready, leaving the card on screen alone", () => {
+    const game = new TestGame();
+    game.addPlayers(2);
+    game.start();
+    const target = game.spinAndReveal();
+    game.must(game.command(target.id, COMMAND_TYPE.TURN_CHOOSE, { promptType: PROMPT_TYPE.TRUTH }));
+    const shown = game.state.turn!.prompt!.text;
+    game.must(add(game, PROMPT_TYPE.TRUTH, "What did you dream about?"));
+    game.must(add(game, PROMPT_TYPE.DARE, "Clap your hands five times"));
+    game.must(game.command(game.hostId, COMMAND_TYPE.ROOM_UPDATE_SETTINGS, { patch: { questionSource: QUESTION_SOURCE.CUSTOM } }));
+    expect(game.state.settings.questionSource).toBe(QUESTION_SOURCE.CUSTOM);
+    expect(game.state.turn!.prompt!.text).toBe(shown);
+  });
+
   it("keeps the list when the host plays again", () => {
     const { game } = customLobby(PROMPT_TYPE_RULE.DARE);
     game.must(add(game, PROMPT_TYPE.DARE, "Do your best robot walk"));

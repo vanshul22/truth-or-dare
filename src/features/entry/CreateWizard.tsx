@@ -8,21 +8,24 @@ import { AdultBadge } from "@/components/ui/Chips";
 import { Segmented, Slider, Toggle } from "@/components/ui/Controls";
 import { TextField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { ICON, MODE_ICON, SPINNER_ICON } from "@/icons/icons";
 import { getPrefsStore, usePrefs } from "@/prefs/usePrefs";
 import { useIsClient } from "@/hooks/useIsClient";
 import { publicEnv } from "@/config/env";
 import { DECKS } from "../../../shared/game/decks";
 import { HARD_MAX_PLAYERS, MIN_PLAYERS, NICKNAME_MAX_LENGTH } from "../../../shared/game/constants";
-import { DIFFICULTY, PROMPT_TYPE_RULE, ROOM_MODE, SKIP_UNLIMITED, SPINNER, type Difficulty, type PromptTypeRule, type RoomMode, type Spinner } from "../../../shared/game/enums";
+import { DIFFICULTY, PROMPT_TYPE_RULE, ROOM_MODE, SKIP_UNLIMITED, SPINNER, type DeckId, type Difficulty, type PromptTypeRule, type RoomMode, type Spinner } from "../../../shared/game/enums";
 import { ERROR_CODE } from "../../../shared/protocol/errors";
 import { limitsForTurns, PASS_CHOICES, RESPIN_CHOICES, SKIP_CHOICES, TURN_LIMIT_CHOICES } from "../../../shared/game/settings-options";
 import { API_FAILURE, createRoomsApi, describeFailure, type ApiFailure } from "./api";
 import { currentDeviceId, localStore, rememberSeat } from "./browser";
 import { roomHref } from "./constants";
 import { useAdultAccess } from "./adultAccess";
+import { SETTING_INFO } from "../room/settingInfo";
 import { DeckPicker } from "./DeckPicker";
 import { MODE_COPY } from "./copy";
+import { useLinkedDeck } from "./linkedDeck";
 import { loadSavedSetup, saveSetup } from "./setup";
 import { StepIndicator } from "./StepIndicator";
 import {
@@ -116,8 +119,11 @@ function ChoiceCard({ checked, onChange, name, value, icon, title, body }: { che
 
 function LevelPicker({ levels, selected, onChange }: { levels: readonly Difficulty[]; selected: readonly Difficulty[]; onChange: (levels: Difficulty[]) => void }) {
   return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-semibold text-muted">Difficulty levels (pick at least one)</legend>
+    <fieldset className="relative" aria-label="Difficulty levels (pick at least one)">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-muted">Difficulty levels (pick at least one)</span>
+        <InfoTip label="Difficulty levels" text={SETTING_INFO.difficulties} />
+      </div>
       <div className="flex flex-wrap gap-2">
         {levels.map((level) => {
           const on = selected.includes(level);
@@ -157,11 +163,15 @@ function Summary({ state }: { state: WizardState }) {
   );
 }
 
-function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAccess: boolean }) {
+function WizardBody({ useStored, adultAccess, linkedDeck }: { useStored: boolean; adultAccess: boolean; linkedDeck: DeckId | null }) {
   const steps = wizardSteps(adultAccess);
   const router = useRouter();
   const { prefs, setPrefs } = usePrefs();
-  const [state, setState] = useState<WizardState>(() => initialWizardState(useStored ? readStoredStart() : BLANK_START));
+  const [state, setState] = useState<WizardState>(() => {
+    const start = initialWizardState(useStored ? readStoredStart() : BLANK_START);
+    // A deck tapped on the home page wins over the remembered one.
+    return linkedDeck ? selectDeck(start, linkedDeck) : start;
+  });
   const [step, setStep] = useState<WizardStep>(WIZARD_STEP.MODE);
   const [attempted, setAttempted] = useState<ReadonlySet<WizardStep>>(new Set());
   const [creating, setCreating] = useState(false);
@@ -250,6 +260,11 @@ function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAcces
 
       {step === WIZARD_STEP.MODE ? (
         <div className="grid gap-4">
+          {linkedDeck && settings.deck === linkedDeck ? (
+            <p className="rounded-control bg-surface px-4 py-3">
+              Deck picked: <strong>{DECKS[linkedDeck].label}</strong>. You can change it in a later step.
+            </p>
+          ) : null}
           {SELECTABLE_MODES.map((mode: RoomMode) => (
             <ChoiceCard
               key={mode}
@@ -264,13 +279,13 @@ function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAcces
           ))}
           {state.mode === ROOM_MODE.REMOTE ? (
             <>
-              <Segmented<string> label="Who can join?" value={state.isPublic ? WHO_CAN_JOIN.ANYONE : WHO_CAN_JOIN.INVITED} options={WHO_OPTIONS} onChange={(who) => setState(setOpen(state, who === WHO_CAN_JOIN.ANYONE))} />
+              <Segmented<string> info={SETTING_INFO.whoCanJoin} label="Who can join?" value={state.isPublic ? WHO_CAN_JOIN.ANYONE : WHO_CAN_JOIN.INVITED} options={WHO_OPTIONS} onChange={(who) => setState(setOpen(state, who === WHO_CAN_JOIN.ANYONE))} />
               {state.isPublic ? (
                 <>
                   <AgeAttestation role={ATTESTATION_ROLE.OPEN_HOST} checked={state.ageAttested} onChange={(ageAttested) => setState({ ...state, ageAttested })} error={shownProblem} />
                   <div className="card p-4 sm:p-5">
                     <Toggle
-                      label="I approve each person"
+                      info={SETTING_INFO.joinApproval} label="I approve each person"
                       description="You see their nickname and let them in, or not."
                       checked={state.settings.joinApproval}
                       onChange={(joinApproval) => setState(updateSettings(state, { joinApproval }))}
@@ -289,7 +304,7 @@ function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAcces
         <div className="grid gap-4">
           <div className="card p-4 sm:p-5">
             <Toggle
-              label="18+ room"
+              info={SETTING_INFO.adultRoom} label="18+ room"
               description={state.isPublic ? "Turning this on closes your room to strangers: 18+ rooms are invite only." : "Unlock adult prompts and the Couples (Bold) deck. Off by default."}
               checked={state.isAdult}
               onChange={(isAdult) => setState(setAdult(state, isAdult))}
@@ -326,34 +341,34 @@ function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAcces
         <div className="grid gap-6">
           <Summary state={state} />
           <LevelPicker levels={deckLevels} selected={settings.difficulties} onChange={(difficulties) => setState(updateSettings(state, { difficulties }))} />
-          <Segmented<PromptTypeRule> label="What can players be given?" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => setState(updateSettings(state, { promptTypes }))} />
-          <Segmented<Spinner> label="Spinner" value={settings.spinner} options={SPINNER_OPTIONS} onChange={(spinner) => setState(updateSettings(state, { spinner }))} />
+          <Segmented<PromptTypeRule> info={SETTING_INFO.promptTypes} label="What can players be given?" value={settings.promptTypes} options={PROMPT_TYPE_OPTIONS} onChange={(promptTypes) => setState(updateSettings(state, { promptTypes }))} />
+          <Segmented<Spinner> info={SETTING_INFO.spinner} label="Spinner" value={settings.spinner} options={SPINNER_OPTIONS} onChange={(spinner) => setState(updateSettings(state, { spinner }))} />
           <Segmented<string>
-            label="Number of turns in the game"
+            info={SETTING_INFO.totalTurns} label="Number of turns in the game"
             value={String(settings.totalTurns)}
             options={TURN_LIMIT_OPTIONS}
             onChange={(value) => setState(updateSettings(state, { totalTurns: Number(value) as typeof settings.totalTurns, ...limitsForTurns(Number(value)) }))}
           />
           <Segmented<string>
-            label="Skips per player (whole game)"
+            info={SETTING_INFO.skipsPerGame} label="Skips per player (whole game)"
             value={String(settings.skipsPerGame)}
             options={SKIP_OPTIONS}
             onChange={(value) => setState(updateSettings(state, { skipsPerGame: SKIP_CHOICES.find((choice) => String(choice) === value) ?? settings.skipsPerGame }))}
           />
           <Segmented<string>
-            label="Passes per player (whole game)"
+            info={SETTING_INFO.passesPerGame} label="Passes per player (whole game)"
             value={String(settings.passesPerGame)}
             options={PASS_OPTIONS}
             onChange={(value) => setState(updateSettings(state, { passesPerGame: PASS_CHOICES.find((choice) => String(choice) === value) ?? settings.passesPerGame }))}
           />
           <Segmented<string>
-            label="Re-spins per turn"
+            info={SETTING_INFO.respinsPerTurn} label="Re-spins per turn"
             value={String(settings.respinsPerTurn)}
             options={RESPIN_OPTIONS}
             onChange={(value) => setState(updateSettings(state, { respinsPerTurn: RESPIN_CHOICES.find((choice) => String(choice) === value) ?? settings.respinsPerTurn }))}
           />
-          <Slider label={seatsLabel} value={settings.maxPlayers} min={MIN_PLAYERS} max={HARD_MAX_PLAYERS} onChange={(maxPlayers) => setState(updateSettings(state, { maxPlayers }))} />
-          <Toggle label="Allow late joiners" description="People can still join after the game starts" checked={settings.lateJoin} onChange={(lateJoin) => setState(updateSettings(state, { lateJoin }))} />
+          <Slider info={SETTING_INFO.maxPlayers} label={seatsLabel} value={settings.maxPlayers} min={MIN_PLAYERS} max={HARD_MAX_PLAYERS} onChange={(maxPlayers) => setState(updateSettings(state, { maxPlayers }))} />
+          <Toggle info={SETTING_INFO.lateJoin} label="Allow late joiners" description="People can still join after the game starts" checked={settings.lateJoin} onChange={(lateJoin) => setState(updateSettings(state, { lateJoin }))} />
         </div>
       ) : null}
 
@@ -389,5 +404,6 @@ function WizardBody({ useStored, adultAccess }: { useStored: boolean; adultAcces
 export function CreateWizard() {
   const client = useIsClient();
   const adultAccess = useAdultAccess();
-  return <WizardBody key={`${client ? "stored" : "blank"}-${adultAccess ? "adult" : "plain"}`} useStored={client} adultAccess={adultAccess} />;
+  const linkedDeck = useLinkedDeck();
+  return <WizardBody key={`${client ? "stored" : "blank"}-${adultAccess ? "adult" : "plain"}-${linkedDeck ?? "any"}`} useStored={client} adultAccess={adultAccess} linkedDeck={linkedDeck} />;
 }

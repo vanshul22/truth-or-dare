@@ -103,7 +103,7 @@ async function main(): Promise<number> {
 
     await button(page(HOST), "Game settings").click();
     const sheet = page(HOST).getByRole("dialog");
-    record("settings: locked while a turn is under way", await sheet.getByLabel("Deck").isDisabled());
+    record("settings: locked while a turn is under way", await sheet.getByLabel("Deck", { exact: true }).isDisabled());
     await sheet.getByRole("button", { name: "Done" }).click();
 
     const before = await promptText(target).innerText();
@@ -116,7 +116,7 @@ async function main(): Promise<number> {
     record("done: everyone sees how the turn ended", (await Promise.all(everyone().map((p) => appears(p.getByText(`${first} did the dare.`))))).every(Boolean));
     record("done: the next turn waits for the host to spin", await appears(spinButton(page(HOST))));
     await button(page(HOST), "Game settings").click();
-    record("settings: open again between turns", !(await page(HOST).getByRole("dialog").getByLabel("Deck").isDisabled()));
+    record("settings: open again between turns", !(await page(HOST).getByRole("dialog").getByLabel("Deck", { exact: true }).isDisabled()));
     await page(HOST).getByRole("dialog").getByRole("button", { name: "Done" }).click();
 
     // --- Round 2: pass before choosing --------------------------------------------------------------
@@ -153,7 +153,7 @@ async function main(): Promise<number> {
     // --- Round 5: host leaves, the next player takes over ---------------------------------------------
     const heir = GUESTS[0] as string;
     await button(page(HOST), "Leave").click();
-    await button(page(HOST), "Leave?").click();
+    await button(page(HOST), "Tap again to leave").click();
     record("host: leaving hands the room to the next player straight away", await appears(button(page(heir), "Pause"), 8000));
     record("host: the new host can spin", await appears(spinButton(page(heir))));
     await button(page(heir), "Pause").click();

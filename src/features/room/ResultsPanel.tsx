@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
 import { SUPPORT_URL } from "@/components/SiteFooter";
+import { ROUTES } from "@/features/entry/constants";
 import { AnswerReveal } from "@/features/turn/AnswerReveal";
 import { revealOf } from "@/features/turn/turnView";
 import { usePrefs } from "@/prefs/usePrefs";
@@ -138,6 +140,9 @@ export function ResultsPanel({ room, me, send }: Props) {
             Play again
           </Button>
         ) : null}
+        <Link href={ROUTES.HOME} className="btn inline-flex min-h-11 items-center justify-center border border-border bg-surface px-5 font-semibold">
+          Home
+        </Link>
         <a href={SUPPORT_URL} className="btn inline-flex min-h-11 items-center justify-center border border-border bg-surface px-5 font-semibold" target="_blank" rel="noopener noreferrer">
           Buy me a coffee
         </a>

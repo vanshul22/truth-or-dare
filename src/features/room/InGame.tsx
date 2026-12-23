@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
 import type { CommandInput, CommandResult } from "@/realtime/roomClient";
@@ -44,7 +45,6 @@ const HEADING: Record<RoomStatus, string> = {
 export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) {
   const { prefs } = usePrefs();
   const [error, setError] = useState<string | null>(null);
-  const [confirmEnd, setConfirmEnd] = useState(false);
   const isHost = isHostPlayer(room, me);
   const { onPicked } = usePartyMoments(room.status, me);
   const turn = room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED ? room.turn : null;
@@ -52,7 +52,6 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
   async function run(command: CommandInput) {
     const result = await send(command);
     setError(result.ok ? null : describeCommandError(result.code, result.details));
-    setConfirmEnd(false);
   }
 
   return (
@@ -108,9 +107,9 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
             </Button>
           ) : null}
           {isHost && (room.status === ROOM_STATUS.PLAYING || room.status === ROOM_STATUS.PAUSED) ? (
-            <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => (confirmEnd ? void run({ type: COMMAND_TYPE.GAME_END }) : setConfirmEnd(true))} onBlur={() => setConfirmEnd(false)} icon={<Icon icon={ICON.STOP} />} className="whitespace-nowrap">
-              {confirmEnd ? "End game?" : <span className={FROM_PHONE}>End game</span>}
-            </Button>
+            <ConfirmButton variant={BUTTON_VARIANT.SECONDARY} confirmText="Tap again to end" onConfirm={() => void run({ type: COMMAND_TYPE.GAME_END })} icon={<Icon icon={ICON.STOP} />}>
+              <span className={FROM_PHONE}>End game</span>
+            </ConfirmButton>
           ) : null}
           {!isHost ? <p className="line-clamp-2 text-sm font-semibold">Only the host can pause or end the game.</p> : null}
         </div>
