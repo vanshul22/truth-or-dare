@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useEffectEvent } from "react";
 import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
+import { usePrefs } from "@/prefs/usePrefs";
 import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
 import { CHAT_MAX_CHARS, cleanChatText, CHAT_REFUSAL_MESSAGE, type ChatMessage } from "../../../shared/game/chat";
@@ -10,6 +11,9 @@ import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { Avatar } from "./Avatar";
 import type { ChatProps } from "./ChatControls";
 import { previewMessage, QUICK_REPLIES, unreadCount, unreadLabel } from "./chatView";
+
+/** Where someone may be in the middle of typing. */
+const TYPING = "input, textarea, select";
 
 type Props = {
   room: RoomSnapshot;
@@ -36,8 +40,9 @@ function Message({ message, room, mine }: { message: ChatMessage; room: RoomSnap
  * Room chat in a sheet. Messages are never stored: they come live from the room and a late joiner gets the last
  * few. People can mute anyone for themselves (that stays on this device) and the host can switch chat off.
  */
-export function ChatSheet({ room, me, chat: { messages: chat, onSend, seenId, onSeen, muted, onToggleMute }, compact = false }: Props) {
+export function ChatSheet({ room, me, chat: { messages: chat, arrived, onSend, seenId, onSeen, muted, onToggleMute }, compact = false }: Props) {
   const [open, setOpen] = useState(false);
+  const { prefs } = usePrefs();
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -53,6 +58,20 @@ export function ChatSheet({ room, me, chat: { messages: chat, onSend, seenId, on
   useEffect(() => {
     if (open && dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [open]);
+
+  // A message already handled when this screen appears (moving from the lobby to the game) does not open it again.
+  const handled = useRef(arrived?.id ?? null);
+  const popUp = useEffectEvent((message: ChatMessage) => {
+    // Never over another box, and never while the person is typing: the preview and the badge still tell them.
+    const busy = document.querySelector("dialog[open]") !== null || document.activeElement?.matches(TYPING) === true;
+    if (prefs.chatPopup && !busy && message.from !== me && !muted.has(message.from)) setOpen(true);
+  });
+
+  useEffect(() => {
+    if (arrived === null || arrived.id === handled.current) return;
+    handled.current = arrived.id;
+    popUp(arrived);
+  }, [arrived]);
 
   useEffect(() => {
     // Keep the newest message in view.

@@ -118,6 +118,7 @@ function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
     onLeave: () => controller.leave(),
     chat: {
       messages: client.chat,
+      arrived: client.arrived,
       onSend: (text: string) => controller.sendChat(text),
       onReact: (emoji: Parameters<typeof controller.sendReaction>[0]) => controller.sendReaction(emoji),
       seenId: seenChatId,

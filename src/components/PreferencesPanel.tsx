@@ -86,6 +86,7 @@ export function PreferencesPanel() {
         <Toggle label="Sound" description="A short party tune when a game ends" checked={prefs.sound} onChange={(sound) => setPrefs({ sound })} icon={<Icon icon={prefs.sound ? ICON.SOUND_ON : ICON.SOUND_OFF} />} />
         <Slider label="Volume" value={prefs.volume} min={VOLUME_MIN} max={VOLUME_MAX} disabled={!prefs.sound} onChange={(volume) => setPrefs({ volume })} />
         <Toggle label="Vibration" description={client && !canVibrate() ? "This browser can't vibrate. No iPhone browser allows websites to." : "When you are picked and when a game ends. Silent mode or battery saver can block it."} checked={prefs.haptics} onChange={(haptics) => setPrefs({ haptics })} icon={<Icon icon={ICON.HAPTICS} />} />
+        <Toggle label="Open chat on new message" description="Off: you only see a short preview and a count" checked={prefs.chatPopup} onChange={(chatPopup) => setPrefs({ chatPopup })} icon={<Icon icon={ICON.CHAT} />} />
         <Toggle label="Remember my last game setup" description="Pre-fills the next room you create" checked={prefs.rememberSetup} onChange={(rememberSetup) => setPrefs({ rememberSetup })} />
       </div>
 

@@ -9,6 +9,8 @@ import { PICKER_PLACEMENT, ReactionPicker } from "./Reactions";
 
 export type ChatProps = {
   messages: readonly ChatMessage[];
+  /** The newest message that came in while connected, which may open the chat by itself. */
+  arrived: ChatMessage | null;
   onSend: (text: string) => Promise<ChatSendResult>;
   onReact: (emoji: ReactionEmoji) => void;
   /** The last message this person has seen, and who they muted. Kept above the lobby and game screens so switching between them forgets nothing. */
