@@ -2074,6 +2074,716 @@
       "hinglish": "Apna sapno wala din hawa mein banake har hissa samjhao.",
       "tags": [],
       "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-072",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did you want to become when you were ten?",
+      "hinglish": "Dus saal ki umar mein tum kya banna chahte the?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-073",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Where did you grow up, and what do you miss about it?",
+      "hinglish": "Tum kahan pale badhe, aur wahan ki kya yaad aati hai?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-074",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What kind of student were you in school?",
+      "hinglish": "School mein tum kaise student the?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Topper",
+            "hinglish": "Topper"
+          },
+          {
+            "text": "Average",
+            "hinglish": "Average"
+          },
+          {
+            "text": "Last bench",
+            "hinglish": "Last bench"
+          },
+          {
+            "text": "Sports lover",
+            "hinglish": "Khel wale"
+          }
+        ]
+      }
+    },
+    {
+      "id": "getting-to-know-t-075",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What was your first phone, and what did you do on it all day?",
+      "hinglish": "Pehla phone kaunsa tha, aur din bhar uspe kya karte the?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-076",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which childhood friend do you still talk to?",
+      "hinglish": "Bachpan ke kis dost se aaj bhi baat hoti hai?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-077",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What was your very first salary or pocket money spent on?",
+      "hinglish": "Pehli salary ya pocket money kahan udaai thi?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-078",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which decision from your past are you most proud of?",
+      "hinglish": "Apne kis purane faisle pe sabse zyada fakhr hai?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-079",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What was the hardest year of your life, and what got you through?",
+      "hinglish": "Zindagi ka sabse mushkil saal kaunsa tha, aur kisne sambhala?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-080",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which teacher or elder changed the way you think?",
+      "hinglish": "Kis teacher ya bade ne tumhari soch badal di?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-081",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "How was money talked about in your home while you grew up?",
+      "hinglish": "Bachpan mein ghar pe paise ki baat kaise hoti thi?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Openly",
+            "hinglish": "Khul ke"
+          },
+          {
+            "text": "Only in a crisis",
+            "hinglish": "Sirf musibat mein"
+          },
+          {
+            "text": "Never",
+            "hinglish": "Kabhi nahi"
+          },
+          {
+            "text": "With fights",
+            "hinglish": "Jhagde mein"
+          }
+        ]
+      }
+    },
+    {
+      "id": "getting-to-know-t-082",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did your last relationship or friendship teach you?",
+      "hinglish": "Pichhle rishte ya dosti ne tumhe kya sikhaya?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-083",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What is a memory with your parents that you replay often?",
+      "hinglish": "Mummy papa ke saath ki kaunsi yaad baar baar aati hai?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-084",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "If you could redo one year of your life, which would it be?",
+      "hinglish": "Zindagi ka koi ek saal dobara jeene mile toh kaunsa?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-085",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What happened in your past that you rarely talk about but still shapes you?",
+      "hinglish": "Beete kal ki kaunsi baat kam batate ho par aaj bhi asar karti hai?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-086",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Who hurt you the most, and have you forgiven them?",
+      "hinglish": "Sabse zyada dil kisne dukhaya, aur kya maaf kiya?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Yes, fully",
+            "hinglish": "Haan, poori tarah"
+          },
+          {
+            "text": "Still trying",
+            "hinglish": "Koshish jaari hai"
+          },
+          {
+            "text": "Not yet",
+            "hinglish": "Abhi nahi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "getting-to-know-t-087",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What did you give up for your family, and do you regret it?",
+      "hinglish": "Ghar walon ke liye kya chhoda, aur kya uska afsos hai?",
+      "tags": [
+        "past"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-088",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which place do you most want to see before you turn forty?",
+      "hinglish": "Chalees ke hone se pehle kaunsi jagah dekhni hai?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-089",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What skill would you like to learn in the next year?",
+      "hinglish": "Agle ek saal mein kaunsa hunar seekhna chahoge?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-090",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Where would you like to spend your old age?",
+      "hinglish": "Budhapa kahan bitana chahoge?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Home town",
+            "hinglish": "Apne shehar"
+          },
+          {
+            "text": "Big city",
+            "hinglish": "Bade shehar"
+          },
+          {
+            "text": "Hills",
+            "hinglish": "Pahaadon mein"
+          },
+          {
+            "text": "By the sea",
+            "hinglish": "Samundar kinaare"
+          }
+        ]
+      }
+    },
+    {
+      "id": "getting-to-know-t-091",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would your dream home look like?",
+      "hinglish": "Tumhare sapno ka ghar kaisa hoga?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-092",
+      "type": "truth",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would you do first if you got a month off with full pay?",
+      "hinglish": "Poori salary ke saath mahine ki chhutti mile toh pehle kya karoge?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-093",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What do you hope your life looks like in ten years?",
+      "hinglish": "Dus saal baad apni zindagi kaisi dekhna chahte ho?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-094",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Would you rather have a steady job or your own business?",
+      "hinglish": "Pakki naukri chahoge ya apna business?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Steady job",
+            "hinglish": "Pakki naukri"
+          },
+          {
+            "text": "Own business",
+            "hinglish": "Apna business"
+          },
+          {
+            "text": "Both",
+            "hinglish": "Dono"
+          },
+          {
+            "text": "Not sure yet",
+            "hinglish": "Pata nahi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "getting-to-know-t-095",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Which habit do you want to drop before next year ends?",
+      "hinglish": "Agle saal ke ant tak kaunsi aadat chhodni hai?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-096",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What does a successful life mean to you, beyond money?",
+      "hinglish": "Paise ke alawa kaamyaab zindagi ka matlab kya hai tumhare liye?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-097",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "How do you picture an ordinary Sunday five years from now?",
+      "hinglish": "Paanch saal baad ka ek aam Sunday kaisa sochte ho?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-098",
+      "type": "truth",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What are you saving for, or want to start saving for?",
+      "hinglish": "Kis cheez ke liye paise jod rahe ho ya jodna chahte ho?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-099",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What scares you most about the next five years?",
+      "hinglish": "Agle paanch saal ki sabse badi fikr kya hai?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-100",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What would you regret never trying, if life went on as it is?",
+      "hinglish": "Zindagi aise hi chali toh kya na aazmaane ka afsos rahega?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-101",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Would you move abroad for work if family had to stay behind?",
+      "hinglish": "Ghar walon ko chhod ke kaam ke liye videsh jaoge?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1,
+      "answer": {
+        "mode": "single",
+        "options": [
+          {
+            "text": "Yes",
+            "hinglish": "Haan"
+          },
+          {
+            "text": "Only for a while",
+            "hinglish": "Kuch time ke liye"
+          },
+          {
+            "text": "No",
+            "hinglish": "Nahi"
+          },
+          {
+            "text": "Depends",
+            "hinglish": "Halaat pe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "getting-to-know-t-102",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What kind of parent do you hope to be, if you become one?",
+      "hinglish": "Agar maa ya baap bane toh kaise banna chahoge?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-t-103",
+      "type": "truth",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "What must your future partner understand about your dreams?",
+      "hinglish": "Tumhare sapno ke baare mein partner ko kya samajhna hi hoga?",
+      "tags": [
+        "future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-067",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Show your proudest school moment as a ten second scene.",
+      "hinglish": "School ka sabse fakhr wala pal das second ke scene mein dikhao.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-068",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Sing a line from a song you loved as a child.",
+      "hinglish": "Bachpan ke pasandeeda gaane ki ek line gaao.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-069",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Describe your future home like a property agent selling it.",
+      "hinglish": "Apne future ghar ko property dealer ki tarah bech ke dikhao.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-070",
+      "type": "dare",
+      "difficulty": "easy",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Act out your younger self asking parents for something.",
+      "hinglish": "Chhote wale tum mummy papa se kuch kaise maangte the, dikhao.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-071",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Give a one minute speech from your own eightieth birthday.",
+      "hinglish": "Apne assi saal wale birthday ka ek minute ka bhashan do.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-072",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Send a spoken message to yourself ten years from now.",
+      "hinglish": "Dus saal baad wale apne aap ko bol ke sandesh do.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-073",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Tell your best family story as if it were a legend.",
+      "hinglish": "Ghar ka sabse mashhoor kissa kahani ki tarah sunao.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-074",
+      "type": "dare",
+      "difficulty": "medium",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Predict one thing about each other's future, kindly and boldly.",
+      "hinglish": "Ek dusre ke future ki ek pyaari par himmat wali bhavishyavani karo.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-075",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "Thank someone from your past out loud, as if they were here.",
+      "hinglish": "Beete kal ke kisi insaan ko aise shukriya bolo jaise woh saamne ho.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
+    },
+    {
+      "id": "getting-to-know-d-076",
+      "type": "dare",
+      "difficulty": "hard",
+      "setting": "any",
+      "audience": "all",
+      "minPlayers": 2,
+      "text": "State one goal for this year and the first step you will take.",
+      "hinglish": "Is saal ka ek lakshya aur pehla kadam zor se batao.",
+      "tags": [
+        "past-future"
+      ],
+      "rev": 1
     }
   ]
 }

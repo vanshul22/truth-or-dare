@@ -12,6 +12,7 @@
  */
 import { chromium, type Page } from "playwright-core";
 import { appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT } from "./lib/e2e-kit";
+import { PREFS_STORAGE_KEY } from "../src/theme/constants";
 import { serveBuild } from "./lib/static-site";
 
 const PHONE = { width: 390, height: 844 };
@@ -63,6 +64,8 @@ async function main(): Promise<number> {
   try {
     const host = await newPage(browser, problems, HOST, PHONE);
     const guest = await newPage(browser, problems, GUEST, PHONE);
+    // Most of this file is about the badge and the preview, which a chat that opens itself would cover.
+    for (const page of [host, guest]) await page.addInitScript((key) => window.localStorage.setItem(key, JSON.stringify({ chatPopup: false })), PREFS_STORAGE_KEY);
 
     const code = await createRoom(host, { adult: false, attest: false, nickname: HOST, deck: /Friends \(Normal\)/ });
     record("setup: the host created a room", code !== null);
@@ -146,6 +149,20 @@ async function main(): Promise<number> {
       }
       return false;
     }))).every(Boolean));
+
+    // --- the chat opens by itself (the default) --------------------------------------------------------------
+    const one = await newPage(browser, problems, "one", PHONE);
+    const two = await newPage(browser, problems, "two", PHONE);
+    const popCode = (await createRoom(one, { adult: false, attest: false, nickname: HOST, deck: /Friends \(Normal\)/ })) ?? "";
+    await joinAs(two, popCode, GUEST);
+    await appears(one.locator("[data-player-name]", { hasText: GUEST }).first());
+    await openChat(two);
+    await say(two, "Are you there?");
+    record("pop-up: the chat opens by itself when a message arrives", await appears(one.getByRole("dialog", { name: "Chat" }), 4000));
+    record("pop-up: it shows the message", await appears(messages(one).getByText("Are you there?"), 2000));
+    await one.reload({ waitUntil: "networkidle" });
+    await one.waitForTimeout(1500);
+    record("pop-up: old messages do not open it again after a reload", (await one.getByRole("dialog", { name: "Chat" }).count()) === 0);
 
     // --- a shared-screen room ----------------------------------------------------------------------------
     const local = await newPage(browser, problems, "local", PHONE);

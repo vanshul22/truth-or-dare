@@ -13,6 +13,8 @@ export type Prefs = {
   sound: boolean;
   volume: number;
   haptics: boolean;
+  /** Open the chat by itself when a message arrives. */
+  chatPopup: boolean;
   textSize: TextSize;
   /** Which wording of each prompt this device shows. */
   language: PromptLanguage;
@@ -37,6 +39,7 @@ const FIELD_CHECKS: { [K in keyof Prefs]: (value: unknown) => value is Prefs[K] 
   sound: (value): value is boolean => typeof value === "boolean",
   volume: (value): value is number => typeof value === "number" && Number.isInteger(value) && value >= VOLUME_MIN && value <= VOLUME_MAX,
   haptics: (value): value is boolean => typeof value === "boolean",
+  chatPopup: (value): value is boolean => typeof value === "boolean",
   textSize: oneOf(TEXT_SIZE),
   language: oneOf(PROMPT_LANGUAGE),
   rememberSetup: (value): value is boolean => typeof value === "boolean",
@@ -52,6 +55,7 @@ export function defaultPrefs(prefersReducedMotion: boolean): Prefs {
     sound: true,
     volume: 70,
     haptics: true,
+    chatPopup: true,
     textSize: TEXT_SIZE.NORMAL,
     language: PROMPT_LANGUAGE.ENGLISH,
     rememberSetup: true,

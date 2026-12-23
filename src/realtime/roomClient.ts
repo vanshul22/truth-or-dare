@@ -69,6 +69,8 @@ export type ClientState = {
   notices: readonly NoticeEntry[];
   /** The most recent chat messages, oldest first. Never stored: a reload starts from what the server still remembers. */
   chat: readonly ChatMessage[];
+  /** The last message that arrived live. History replayed on connect does not count. */
+  arrived: ChatMessage | null;
   /** The latest reactions (a handful), for the floating emoji. */
   reactions: readonly ReactionEntry[];
   /** The latest error that was not an answer to a command. */
@@ -100,6 +102,7 @@ export const INITIAL_CLIENT_STATE: ClientState = {
   waiting: false,
   notices: [],
   chat: [],
+  arrived: null,
   reactions: [],
   problem: null,
   clockOffsetMs: null,
@@ -244,7 +247,7 @@ export class RoomClient extends Emitter<ClientState> {
     const chat = readChatMessage(message.message);
     if (chat === null) return;
     if (!this.state.chat.some((existing) => existing.id === chat.id)) {
-      this.set({ chat: [...this.state.chat, chat].slice(-TIMING.MAX_CHAT_MESSAGES) });
+      this.set({ chat: [...this.state.chat, chat].slice(-TIMING.MAX_CHAT_MESSAGES), arrived: chat });
     }
     if (typeof message.ref === "string") this.settleChat(message.ref, { ok: true });
   }
