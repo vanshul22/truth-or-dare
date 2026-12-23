@@ -37,6 +37,11 @@ textarea {
   cursor: text;
 }
 
+/* A pill suits a one-line box. A tall text box needs ordinary corners, or its words and counter crowd the curves. */
+textarea {
+  border-radius: min(var(--r-control), 1rem);
+}
+
 /* It is a game, not a document: nothing is selectable, except what people type into and the chat they read. */
 body {
   -webkit-user-select: none;

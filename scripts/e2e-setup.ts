@@ -44,8 +44,12 @@ async function main(): Promise<number> {
     await host.getByLabel("Nickname").fill(HOST);
     await next(host);
     record("create: the tapped deck is the one selected", await host.locator("label", { hasText: "Friends (Bold)" }).locator("input").isChecked());
-    await next(host);
     const about = exactButton(host, "About Spinner");
+    // Nothing on this screen has been clicked: the deck was already selected on arrival.
+    await host.keyboard.press("Enter");
+    const movedOn = await appears(about, 3000);
+    record("create: Enter on the deck step moves to the next one", movedOn);
+    if (!movedOn) await next(host);
     await about.click();
     record("info: a tap shows what the setting does", await appears(host.getByRole("tooltip")));
     await shot(host, "2-info");

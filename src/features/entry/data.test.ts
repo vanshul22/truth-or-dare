@@ -157,12 +157,12 @@ describe("remembered setup", () => {
   });
 
   it("sanitised settings always pass the real schema", () => {
-    const samples: unknown[] = [null, 5, [], {}, { deck: "nope" }, { difficulties: ["extreme"], deck: DECK_ID.FRIENDS_NORMAL }, { difficulties: [], maxPlayers: 1.5 }, { lateJoin: "yes" }];
+    const samples: unknown[] = [null, 5, [], {}, { deck: "nope" }, { difficulties: ["extra-extreme"], deck: DECK_ID.FRIENDS_NORMAL }, { difficulties: [], maxPlayers: 1.5 }, { lateJoin: "yes" }];
     for (const sample of samples) expect(roomSettingsSchema.safeParse(sanitizeSettings(sample)).success).toBe(true);
   });
 
   it("resets difficulties that the deck does not have", () => {
-    const settings = sanitizeSettings({ deck: DECK_ID.FRIENDS_NORMAL, difficulties: ["extreme"] });
-    expect(settings.difficulties).not.toContain("extreme");
+    const settings = sanitizeSettings({ deck: DECK_ID.FRIENDS_NORMAL, difficulties: ["extra-extreme"] });
+    expect(settings.difficulties).not.toContain("extra-extreme");
   });
 });

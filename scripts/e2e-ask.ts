@@ -24,12 +24,21 @@ const askButton = (page: Page) => page.getByRole("button", { name: "Ask your own
  */
 async function sharedPhone(browser: Browser, problems: string[]): Promise<void> {
   const phone = await newPage(browser, problems, "shared", PHONE);
+  // Count what the page asks the phone to do; a desktop browser has no motor.
+  await phone.addInitScript(() => {
+    const window_ = window as unknown as { __buzzes: number };
+    window_.__buzzes = 0;
+    navigator.vibrate = () => ((window_.__buzzes += 1), true);
+  });
   await createRoom(phone, { adult: false, attest: false, nickname: HOST, deck: /Friends \(Normal\)/, mode: /Local group/ });
   await phone.getByLabel("Name", { exact: true }).fill(GUESTS[0]);
   await phone.getByRole("button", { name: "Add", exact: true }).click();
   await phone.getByText(GUESTS[0], { exact: true }).first().waitFor();
   await phone.getByRole("button", { name: "Start game", exact: true }).click();
-  await spinAndRead(phone, []);
+  // Spin until someone other than the phone's owner is picked: that is the case that stayed silent.
+  const picked = await spinAndRead(phone, []);
+  await phone.waitForTimeout(500);
+  record(`shared phone: it buzzes when ${picked} is picked`, (await phone.evaluate(() => (window as unknown as { __buzzes: number }).__buzzes)) > 0);
   await phone.getByRole("button", { name: "Truth", exact: true }).click();
   await appears(askButton(phone));
   const once = async () => (await answerButton(phone).count()) === 1 && (await askButton(phone).count()) === 1;

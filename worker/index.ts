@@ -26,7 +26,7 @@ import { RoomDO } from "./room/RoomDO";
 import { handleAdminStats } from "./stats/admin";
 import { StatsDO } from "./stats/StatsDO";
 import { DIRECTORY_OBJECT_NAME, DirectoryDO } from "./directory/DirectoryDO";
-import { CONNECTIONS_PER_MINUTE, CREATE_ROOM_BODY_MAX_BYTES, CREATE_ROOMS_PER_MINUTE, LIST_ROOMS_PER_MINUTE, ROOM_CODE_ATTEMPTS } from "./room/limits";
+import { CONNECTIONS_PER_MINUTE, CREATE_ROOM_BODY_MAX_BYTES, CREATE_ROOMS_PER_MINUTE, LIST_ROOMS_PER_MINUTE, LOOKUPS_PER_MINUTE, PHOTOS_PER_MINUTE, ROOM_CODE_ATTEMPTS } from "./room/limits";
 import { clientKey, SlidingWindow } from "./room/rateLimit";
 
 export { DirectoryDO, EchoDO, RoomDO, StatsDO };
@@ -59,6 +59,8 @@ function corsHeaders(origin: string | null, allowed: readonly string[]): Record<
 const creationLimiters = new Map<string, SlidingWindow>();
 const listingLimiters = new Map<string, SlidingWindow>();
 const connectionLimiters = new Map<string, SlidingWindow>();
+const lookupLimiters = new Map<string, SlidingWindow>();
+const photoLimiters = new Map<string, SlidingWindow>();
 const MAX_TRACKED_CLIENTS = 2000;
 
 function allowPerMinute(limiters: Map<string, SlidingWindow>, perMinute: number, client: string, now: number): boolean {
@@ -78,6 +80,12 @@ const mayCreateRoom = (client: string, now: number): boolean => allowPerMinute(c
 const mayListRooms = (client: string, now: number): boolean => allowPerMinute(listingLimiters, LIST_ROOMS_PER_MINUTE, client, now);
 
 const mayConnect = (client: string, now: number): boolean => allowPerMinute(connectionLimiters, CONNECTIONS_PER_MINUTE, client, now);
+
+const mayLookUp = (client: string, now: number): boolean => allowPerMinute(lookupLimiters, LOOKUPS_PER_MINUTE, client, now);
+const mayUsePhotos = (client: string, now: number): boolean => allowPerMinute(photoLimiters, PHOTOS_PER_MINUTE, client, now);
+
+const clientAddress = (request: Request): string => request.headers.get(HEADER.CONNECTING_IP) ?? UNKNOWN_CLIENT;
+const slowDown = (cors: Record<string, string>): Response => json(errorBody(ERROR_CODE.RATE_LIMITED, "Too many requests. Try again in a moment."), HTTP_STATUS.TOO_MANY_REQUESTS, cors);
 
 /** The open rooms people can ask to join. Empty (not an error) while open rooms are switched off. */
 async function listOpenRooms(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
@@ -276,6 +284,7 @@ export default {
     const room = matchRoomPath(url.pathname);
     // Photos: GET is open to `<img>` tags (no Origin), PUT is a browser request from the website.
     if (room !== null && room.suffix === ROOM_PATH_SUFFIX.PHOTOS && room.id !== null) {
+      if (!mayUsePhotos(clientAddress(request), Date.now())) return slowDown(cors);
       const code = normalizeRoomCode(room.code);
       if (!isValidRoomCode(code)) return json(errorBody(ERROR_CODE.ROOM_NOT_FOUND, "No such room."), HTTP_STATUS.NOT_FOUND, cors);
       const stub = env.ROOM.get(env.ROOM.idFromName(code));
@@ -291,6 +300,8 @@ export default {
       if (origin === null) {
         return json(errorBody(HTTP_ERROR.ORIGIN_REQUIRED, "Requests must come from the website."), HTTP_STATUS.FORBIDDEN, cors);
       }
+      // Looking a room up is how a code would be guessed, so it is counted before anything is read.
+      if (room.suffix === null && !mayLookUp(clientAddress(request), Date.now())) return slowDown(cors);
       const code = normalizeRoomCode(room.code);
       if (!isValidRoomCode(code)) {
         return json(errorBody(ERROR_CODE.ROOM_NOT_FOUND, "No such room."), HTTP_STATUS.NOT_FOUND, cors);

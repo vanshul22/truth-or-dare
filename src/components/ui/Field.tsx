@@ -22,10 +22,12 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "
   error?: string | null;
   /** Shown to the right of the label, e.g. a character counter. */
   aside?: ReactNode;
+  /** A button that belongs to this box. It shares the box's row, so a hint or an error below never pushes them apart. */
+  action?: ReactNode;
 };
 
 /** A labelled text box. The hint and the error are tied to the input so screen readers read them with it. */
-export function TextField({ label, value, onValueChange, hint, error, aside, className = "", ...rest }: TextFieldProps) {
+export function TextField({ label, value, onValueChange, hint, error, aside, action, className = "", ...rest }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -38,15 +40,19 @@ export function TextField({ label, value, onValueChange, hint, error, aside, cla
         </label>
         {aside ? <span className="text-sm text-muted tabular-nums">{aside}</span> : null}
       </div>
-      <input
-        id={id}
-        value={value}
-        onChange={(event) => onValueChange(event.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={`min-h-12 w-full rounded-control border-2 bg-surface px-4 text-lg text-text placeholder:text-muted ${error ? "border-dare" : "border-border"} focus-visible:border-primary ${className}`}
-        {...rest}
-      />
+      {/* Stacked on a phone, side by side from there up. */}
+      <div className="grid gap-3 sm:grid-flow-col sm:grid-cols-[minmax(0,1fr)] sm:auto-cols-max">
+        <input
+          id={id}
+          value={value}
+          onChange={(event) => onValueChange(event.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={`min-h-12 w-full min-w-0 rounded-control border-2 bg-surface px-4 text-lg text-text placeholder:text-muted ${error ? "border-dare" : "border-border"} focus-visible:border-primary ${className}`}
+          {...rest}
+        />
+        {action}
+      </div>
       {hint ? (
         <p id={hintId} className="text-sm text-muted">
           {hint}

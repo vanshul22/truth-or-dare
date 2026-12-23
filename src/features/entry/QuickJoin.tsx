@@ -24,7 +24,7 @@ export function QuickJoin() {
         setError(problem);
         if (!problem) router.push(joinHref(code));
       }}
-      className="grid w-full max-w-sm gap-3 text-left sm:grid-cols-[1fr_auto] sm:items-end"
+      className="grid w-full max-w-sm text-left"
     >
       <TextField
         label="Have a room code?"
@@ -38,10 +38,12 @@ export function QuickJoin() {
         spellCheck={false}
         maxLength={200}
         className="text-center font-mono text-xl font-bold tracking-[0.25em] uppercase"
+        action={
+          <Button type="submit" icon={<Icon icon={ICON.ARROW_RIGHT} />} className="flex-row-reverse">
+            Join
+          </Button>
+        }
       />
-      <Button type="submit" icon={<Icon icon={ICON.ARROW_RIGHT} />} className="flex-row-reverse">
-        Join
-      </Button>
     </form>
   );
 }

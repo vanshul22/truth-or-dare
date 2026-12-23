@@ -163,6 +163,10 @@ function Summary({ state }: { state: WizardState }) {
   );
 }
 
+/** Enter on these already means something: press the button, follow the link, or type. Radios and checkboxes do not count. */
+const OWN_ENTER = 'button, a, textarea, select, summary, dialog, input:not([type="radio"], [type="checkbox"])';
+const ENTER_KEY = "Enter";
+
 function WizardBody({ useStored, adultAccess, linkedDeck }: { useStored: boolean; adultAccess: boolean; linkedDeck: DeckId | null }) {
   const steps = wizardSteps(adultAccess);
   const router = useRouter();
@@ -177,6 +181,7 @@ function WizardBody({ useStored, adultAccess, linkedDeck }: { useStored: boolean
   const [creating, setCreating] = useState(false);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const firstRender = useRef(true);
   const radioName = "wizard-mode";
 
@@ -193,6 +198,19 @@ function WizardBody({ useStored, adultAccess, linkedDeck }: { useStored: boolean
   const isLast = index === steps.length - 1;
   const problem = stepProblem(state, step);
   const shownProblem = attempted.has(step) ? problem : null;
+
+  useEffect(() => {
+    // Enter moves on, wherever the focus is. Not on the last step: creating a room should take a deliberate press.
+    if (isLast) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== ENTER_KEY || event.repeat || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest(OWN_ENTER)) return;
+      event.preventDefault();
+      form.current?.requestSubmit();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isLast]);
 
   function goTo(next: WizardStep) {
     setFailure(null);
@@ -242,6 +260,7 @@ function WizardBody({ useStored, adultAccess, linkedDeck }: { useStored: boolean
 
   return (
     <form
+      ref={form}
       onSubmit={(event) => {
         event.preventDefault();
         if (isLast) void onCreate();

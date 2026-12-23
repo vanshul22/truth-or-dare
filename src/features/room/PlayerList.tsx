@@ -79,16 +79,19 @@ function PlayerRow({ room, player, me, open, onToggle, send, onError }: RowProps
             ) : null}
           </p>
         </div>
-        {canEditPicture ? (
-          <Button variant={BUTTON_VARIANT.GHOST} aria-expanded={editing} aria-label={`Change picture for ${player.nickname}`} onClick={() => setEditing(!editing)} className="px-3">
-            Picture
-          </Button>
-        ) : null}
-        {actions.length > 0 ? (
-          <Button variant={BUTTON_VARIANT.GHOST} aria-expanded={open} aria-label={`Manage ${player.nickname}`} onClick={onToggle} className="px-3">
-            Manage
-          </Button>
-        ) : null}
+        {/* One group, so on a narrow phone the two buttons move down together instead of splitting. */}
+        <div className="ml-auto flex items-center">
+          {canEditPicture ? (
+            <Button variant={BUTTON_VARIANT.GHOST} aria-expanded={editing} aria-label={`Change picture for ${player.nickname}`} onClick={() => setEditing(!editing)} className="px-3">
+              Picture
+            </Button>
+          ) : null}
+          {actions.length > 0 ? (
+            <Button variant={BUTTON_VARIANT.GHOST} aria-expanded={open} aria-label={`Manage ${player.nickname}`} onClick={onToggle} className="px-3">
+              Manage
+            </Button>
+          ) : null}
+        </div>
       </div>
       {editing && canEditPicture ? <PictureEditor player={player} send={send} /> : null}
       {open && actions.length > 0 ? (
