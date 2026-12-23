@@ -3,19 +3,7 @@ import { DECK_ID, ROOM_MODE } from "../../../shared/game/enums";
 import { defaultSettings } from "../../../shared/game/settings-options";
 import { isDeckAllowed } from "../../../shared/game/decks";
 import { createRoomRequestSchema } from "../../../shared/protocol/rooms";
-import {
-  buildCreateRequest,
-  deckLocked,
-  firstIncompleteStep,
-  initialWizardState,
-  nicknameProblem,
-  selectDeck,
-  setAdult,
-  stepProblem,
-  updateSettings,
-  WIZARD_STEP,
-  type WizardState,
-} from "./wizard";
+import { buildCreateRequest, deckLocked, firstIncompleteStep, initialWizardState, nicknameProblem, selectDeck, setAdult, stepProblem, updateSettings, WIZARD_STEP, type WizardState, OPEN_AGE_REQUIRED_MESSAGE, setMode, setOpen } from "./wizard";
 
 const DEVICE = "device-id-0123456789ab";
 const fresh = (overrides: Partial<WizardState> = {}): WizardState => ({
@@ -137,5 +125,31 @@ describe("the create request", () => {
     expect(request.settings?.maxPlayers).toBe(5);
     expect(request.settings?.skipsPerGame).toBe(0);
     expect(createRoomRequestSchema.safeParse(request).success).toBe(true);
+  });
+});
+
+describe("opening a room to strangers", () => {
+  const remote = () => ({ ...initialWizardState({ lastNickname: "Riya", rememberSetup: false, saved: null }), mode: ROOM_MODE.REMOTE });
+
+  it("needs the host to confirm they are an adult", () => {
+    const open = setOpen(remote(), true);
+    expect(stepProblem(open, WIZARD_STEP.MODE)).toBe(OPEN_AGE_REQUIRED_MESSAGE);
+    expect(buildCreateRequest({ ...open, ageAttested: true }, "device-1234567890abcd")).toMatchObject({ isPublic: true, isAdult: false, ageAttested: true });
+  });
+
+  it("is never an 18+ room, and each choice asks for its own confirmation", () => {
+    const adult = { ...setAdult(remote(), true), ageAttested: true };
+    expect(setOpen(adult, true)).toMatchObject({ isAdult: false, isPublic: true, ageAttested: false });
+    expect(setAdult({ ...setOpen(remote(), true), ageAttested: true }, true)).toMatchObject({ isAdult: true, isPublic: false, ageAttested: false });
+  });
+
+  it("closes again when the room is no longer remote", () => {
+    expect(setMode(setOpen(remote(), true), ROOM_MODE.LOCAL)).toMatchObject({ isPublic: false, ageAttested: false });
+  });
+
+  it("never sends photos, even from a saved setup", () => {
+    const open = { ...setOpen(remote(), true), ageAttested: true };
+    const request = buildCreateRequest(updateSettings(open, { allowPhotos: true }), "device-1234567890abcd");
+    expect(request.settings).toMatchObject({ allowPhotos: false });
   });
 });
