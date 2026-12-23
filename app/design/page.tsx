@@ -56,7 +56,7 @@ export default function DesignPage() {
           ← Back
         </Link>
         <h1 className="hero-title font-display text-5xl font-extrabold tracking-tight">Look and feel</h1>
-        <p className="max-w-prose text-muted">Six themes in light and dark. Your choices are saved on this device only and apply across every open tab.</p>
+        <p className="max-w-prose text-muted">Seven themes in light and dark. Your choices are saved on this device only and apply across every open tab.</p>
       </header>
 
       <Section title="My preferences">

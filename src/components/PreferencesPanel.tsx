@@ -38,7 +38,7 @@ const LANGUAGE_OPTIONS = [
 function ThemeChoice({ theme, selected, onSelect, groupName }: { theme: Theme; selected: boolean; onSelect: () => void; groupName: string }) {
   const definition = THEME_DEFINITIONS[theme];
   return (
-    <label className="block cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary [border-radius:var(--r-card)]">
+    <label className="block w-[calc((100%-0.75rem)/2)] cursor-pointer sm:w-[calc((100%-1.5rem)/3)] has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-primary [border-radius:var(--r-card)]">
       <input type="radio" name={groupName} checked={selected} onChange={onSelect} className="sr-only" />
       <span
         {...{ [HTML_ATTRIBUTE.THEME]: theme }}
@@ -70,7 +70,8 @@ export function PreferencesPanel() {
           <Icon icon={ICON.THEME} size={24} />
           Theme
         </legend>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {/* Wraps and centres, so a last row that is not full sits in the middle. */}
+        <div className="flex flex-wrap justify-center gap-3">
           {THEMES.map((theme) => (
             <ThemeChoice key={theme} theme={theme} groupName={themeGroup} selected={prefs.theme === theme} onSelect={() => setPrefs({ theme })} />
           ))}

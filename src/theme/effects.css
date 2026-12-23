@@ -454,6 +454,47 @@ body {
   }
 }
 
+/* ---- Party Poster: flat colour blocks, thick outlines, hard offset shadows. No backdrop: the paper is the look. ---- */
+[data-theme="poster"] {
+  --sun: #ffd23f;
+  --sun-ink: #161616;
+  --ink-shadow: #161616;
+}
+[data-theme="poster"][data-mode="dark"],
+[data-mode="dark"] [data-theme="poster"] {
+  --ink-shadow: #000;
+}
+[data-theme="poster"] .card {
+  border: 3px solid var(--border);
+}
+[data-theme="poster"] .btn:not(.bg-transparent) {
+  border: 3px solid var(--border);
+  font-weight: 800;
+  --btn-shadow: 4px 4px 0 var(--ink-shadow);
+}
+[data-theme="poster"] .btn:not(.bg-transparent):active {
+  transform: translate(3px, 3px);
+  --btn-shadow: 1px 1px 0 var(--ink-shadow);
+}
+[data-theme="poster"] .btn-primary {
+  background-color: var(--sun);
+  color: var(--sun-ink);
+}
+[data-theme="poster"] .font-display {
+  font-weight: 900;
+  letter-spacing: -0.015em;
+}
+[data-theme="poster"] input:not([type="radio"], [type="checkbox"], [type="range"], [type="file"]),
+[data-theme="poster"] textarea {
+  border: 3px solid var(--border);
+}
+[data-theme="poster"] .hero-title {
+  text-wrap: balance;
+  text-transform: uppercase;
+  line-height: 0.95;
+  rotate: -3deg;
+}
+
 /* Illustrations: the hero bottle turns slowly, and stops with `reduced` or `off` motion. */
 .illo-spin {
   transform-box: fill-box;
@@ -677,6 +718,14 @@ body {
   --sp-label: color-mix(in srgb, #fff 55%, transparent);
   --sp-shine: 0.9;
   --sp-glow: drop-shadow(0 4px 10px color-mix(in srgb, var(--primary) 45%, transparent));
+}
+[data-theme="poster"] .spinner {
+  --sp-body: var(--truth);
+  --sp-outline: var(--border);
+  --sp-outline-w: 2.8px;
+  --sp-cap: var(--sun);
+  --sp-slice-alpha: 1;
+  --sp-glow: drop-shadow(4px 4px 0 var(--ink-shadow));
 }
 html[data-motion="off"] .spinner-chip {
   transition: none;

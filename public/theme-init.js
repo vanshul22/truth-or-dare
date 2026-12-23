@@ -18,7 +18,7 @@
   } catch (error) {}
   var appearance = pick(prefs.appearance, ["light","dark","system"], "system");
   var mode = appearance === "system" ? (systemDark ? "dark" : "light") : appearance;
-  root.setAttribute("data-theme", pick(prefs.theme, ["neon","minimal","retro","playful","classic","bubble"], "neon"));
+  root.setAttribute("data-theme", pick(prefs.theme, ["neon","minimal","retro","playful","classic","bubble","poster"], "neon"));
   root.setAttribute("data-mode", mode);
   root.setAttribute("data-motion", pick(prefs.motion, ["full","reduced","off"], reducedMotion ? "reduced" : "full"));
   root.setAttribute("data-text", pick(prefs.textSize, ["normal","large"], "normal"));

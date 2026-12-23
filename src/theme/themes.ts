@@ -100,6 +100,18 @@ export const THEME_DEFINITIONS: Readonly<Record<Theme, ThemeDefinition>> = {
     fonts: { display: `"Baloo 2 Variable", ${SANS_FALLBACK}`, body: `"Quicksand Variable", ${SANS_FALLBACK}` },
     iconStroke: 2.25,
   },
+  // Its main button is a yellow block painted in effects.css; `primary` stays dark enough to read as an icon or outline on cream.
+  [THEME.POSTER]: {
+    id: THEME.POSTER,
+    label: "Party Poster",
+    feel: "Bold blocks and outlines",
+    dark: { bg: "#17141f", surface: "#242031", border: "#f3e6c8", text: "#fff3dd", muted: "#cbc0ac", primary: "#93a5ff", truth: "#2ee6a6", dare: "#ff6b60" },
+    light: { bg: "#fff3dd", surface: "#ffffff", border: "#161616", text: "#161616", muted: "#4d473d", primary: "#2b47d9", truth: "#087a55", dare: "#d0342c" },
+    radius: { card: "14px", control: "14px" },
+    shadow: "5px 5px 0 var(--ink-shadow, #161616)",
+    fonts: { display: `"Inter Variable", ${SANS_FALLBACK}`, body: `"Inter Variable", ${SANS_FALLBACK}` },
+    iconStroke: 2.5,
+  },
 };
 
 /** The accent text colours, derived from each fill so a button label is always readable. */
