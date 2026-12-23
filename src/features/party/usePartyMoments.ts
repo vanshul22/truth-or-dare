@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { usePrefs } from "@/prefs/usePrefs";
 import { ROOM_STATUS, type RoomStatus } from "../../../shared/game/enums";
-import { playFanfare, unlockSound } from "./fanfare";
+import { FANFARE, playTune, START_TUNE, unlockSound } from "./fanfare";
 
 /** Vibration patterns in milliseconds: on, off, on… */
 export const BUZZ = { PICKED: [200], GAME_OVER: [120, 80, 120, 80, 300] } as const;
@@ -25,6 +25,21 @@ export function useSoundUnlock(): void {
   }, []);
 }
 
+/** The short call when a game starts in front of you. `starting` is read once, so a later turn never replays it. */
+export function useStartSound(starting: boolean): void {
+  const { prefs } = usePrefs();
+  const played = useRef(false);
+  const play = useEffectEvent(() => {
+    if (played.current) return;
+    played.current = true;
+    if (prefs.sound) void playTune(START_TUNE, prefs.volume);
+  });
+
+  useEffect(() => {
+    if (starting) play();
+  }, [starting]);
+}
+
 /**
  * The tune and the buzz when a game ends in front of you, and a buzz when you are picked. A reload on the
  * results stays quiet: only the change into "ended" counts.
@@ -33,7 +48,7 @@ export function usePartyMoments(status: RoomStatus, me: string | null) {
   const { prefs } = usePrefs();
   const previous = useRef(status);
   const celebrate = useEffectEvent(() => {
-    if (prefs.sound) void playFanfare(prefs.volume);
+    if (prefs.sound) void playTune(FANFARE, prefs.volume);
     if (prefs.haptics) buzz(BUZZ.GAME_OVER);
   });
 

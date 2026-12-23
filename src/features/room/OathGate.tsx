@@ -8,6 +8,7 @@ import { ROOM_MODE } from "../../../shared/game/enums";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { Avatar } from "./Avatar";
 import { findPlayer, isGameStart } from "./viewModel";
+import { useStartSound } from "../party/usePartyMoments";
 
 type Props = { room: RoomSnapshot; me: string | null };
 
@@ -21,6 +22,7 @@ export function OathGate({ room, me }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const player = findPlayer(room, me);
   const shared = room.mode === ROOM_MODE.LOCAL;
+  useStartSound(open);
 
   useEffect(() => {
     if (open && dialog.current && !dialog.current.open) dialog.current.showModal();

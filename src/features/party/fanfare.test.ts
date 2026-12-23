@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FANFARE, scheduleFanfare, WAVE } from "./fanfare";
+import { FANFARE, scheduleTune, START_TUNE, WAVE } from "./fanfare";
 
 /** Just enough of an audio context to see what gets scheduled. */
 function fakeContext() {
@@ -21,7 +21,7 @@ function fakeContext() {
 
 const loudest = (volume: number) => {
   const fake = fakeContext();
-  scheduleFanfare(fake.context, volume);
+  scheduleTune(fake.context, volume, FANFARE);
   return Math.max(...fake.peaks);
 };
 
@@ -34,7 +34,7 @@ describe("party tune", () => {
 
   it("schedules every note, each with an end", () => {
     const fake = fakeContext();
-    scheduleFanfare(fake.context, 100);
+    scheduleTune(fake.context, 100, FANFARE);
     expect(fake.stops).toHaveLength(FANFARE.length);
     expect(Math.max(...fake.stops)).toBeLessThan(3.1);
   });
@@ -52,5 +52,14 @@ describe("party tune", () => {
 
   it("has a tune, a chord and a drum", () => {
     expect(new Set(FANFARE.map((entry) => entry.wave))).toEqual(new Set(Object.values(WAVE)));
+  });
+});
+
+describe("start tune", () => {
+  it("is short, and every note has an end", () => {
+    const fake = fakeContext();
+    scheduleTune(fake.context, 100, START_TUNE);
+    expect(fake.stops).toHaveLength(START_TUNE.length);
+    expect(Math.max(...fake.stops)).toBeLessThan(1.5);
   });
 });
