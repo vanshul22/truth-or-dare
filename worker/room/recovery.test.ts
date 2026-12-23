@@ -276,3 +276,36 @@ describe("prompts", () => {
     expect(snapshot.turn!.prompt!.type).toBe(PROMPT_TYPE.DARE);
   });
 });
+
+describe("an open room while someone waits", () => {
+  it("still lets the person in after the room was evicted, and their token works afterwards", async () => {
+    const room = await createRoomOverHttp({ isPublic: true, nickname: "Gate", device: 41 });
+    const host = await TestClient.resume(room.code, room.playerId, room.token, 41);
+    const stranger = await TestClient.ask(room.code, "Outsider", 42);
+    const waiting = await host.waitForSnapshot((state) => (state.joinRequests?.length ?? 0) === 1);
+
+    await evictDurableObject(stubFor(room.code));
+
+    host.send(cmd(COMMAND_TYPE.JOIN_APPROVE, { requestId: waiting.joinRequests![0]!.id }));
+    await stranger.client.waitFor(SERVER_MESSAGE.SNAPSHOT);
+    stranger.client.close();
+    // The token the stranger was given while waiting is still known, so they can come back as a normal player.
+    const back = await TestClient.resume(room.code, stranger.playerId, stranger.token, 42);
+    expect(back.latestSnapshot()!.room.players.map((player) => player.nickname)).toEqual(["Gate", "Outsider"]);
+    host.close();
+    back.close();
+  });
+
+  it("keeps people who are waiting from using up the seats of players who reconnect", async () => {
+    const room = await createRoomOverHttp({ isPublic: true, nickname: "Gate", device: 43, settings: { maxPlayers: 2 } });
+    const host = await TestClient.resume(room.code, room.playerId, room.token, 43);
+    const waiting = [];
+    for (let i = 0; i < 8; i++) waiting.push(await TestClient.ask(room.code, `Wait${i}x`, 50 + i));
+    // 2 players + 4 spare + 8 waiting fit; one more connection is refused, but the host reconnecting is not squeezed out by the strangers.
+    host.close();
+    const again = await TestClient.resume(room.code, room.playerId, room.token, 43);
+    expect(again.latestSnapshot()!.room.players).toHaveLength(1);
+    for (const stranger of waiting) stranger.client.close();
+    again.close();
+  });
+});

@@ -1,3 +1,5 @@
+import { DECK_IDS, QUESTION_SOURCE } from "../../../shared/game/enums";
+import { ROUTE } from "../../../shared/protocol/routes";
 import { describe, expect, it, vi } from "vitest";
 import { ROOM_MODE, ROOM_STATUS } from "../../../shared/game/enums";
 import { ERROR_CODE } from "../../../shared/protocol/errors";
@@ -72,7 +74,7 @@ describe("room info", () => {
   it("fetches a room by code", async () => {
     const fetchFn = fakeFetch(() => reply(INFO));
     const result = await createRoomsApi(BASE, fetchFn).roomInfo("K7M2QX");
-    expect(result).toEqual({ ok: true, data: INFO });
+    expect(result).toEqual({ ok: true, data: { ...INFO, isPublic: false, adultsOnly: INFO.isAdult, needsApproval: false } });
     expect(fetchFn.mock.calls[0]?.[0]).toBe(`${BASE}/v1/rooms/K7M2QX`);
     expect(fetchFn.mock.calls[0]?.[1]?.method).toBe("GET");
   });
@@ -87,6 +89,21 @@ describe("room info", () => {
   it("rejects a response with an unknown mode", async () => {
     const api = createRoomsApi(BASE, fakeFetch(() => reply({ ...INFO, mode: "sideways" })));
     expect((await api.roomInfo("K7M2QX")).ok).toBe(false);
+  });
+});
+
+describe("open rooms", () => {
+  const entry = { code: "K7M2QX", host: "Aman", deck: DECK_IDS[0], source: QUESTION_SOURCE.READY_MADE, turns: 20, players: 1, maxPlayers: 6, approval: true, createdAt: 1 };
+
+  it("reads the list", async () => {
+    const fetchFn = fakeFetch(() => reply({ rooms: [entry] }));
+    expect(await createRoomsApi(BASE, fetchFn).openRooms()).toEqual({ ok: true, data: { rooms: [entry] } });
+    expect(fetchFn.mock.calls[0]?.[0]).toBe(`${BASE}${ROUTE.PUBLIC_ROOMS}`);
+  });
+
+  it("rejects a list with a room it cannot draw", async () => {
+    const api = createRoomsApi(BASE, fakeFetch(() => reply({ rooms: [{ ...entry, deck: "no-such-deck" }] })));
+    expect((await api.openRooms()).ok).toBe(false);
   });
 });
 

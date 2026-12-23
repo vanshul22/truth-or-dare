@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { HARD_MAX_PLAYERS, PHOTO_UPLOADS_PER_MINUTE } from "@shared/game/constants";
+import { HARD_MAX_PLAYERS, MAX_JOIN_REQUESTS, PHOTO_UPLOADS_PER_MINUTE } from "@shared/game/constants";
 import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS, type RoomMode } from "@shared/game/enums";
 import { checkPhotoBytes, type PhotoMime } from "@shared/game/photo";
 import { cryptoRng } from "@shared/game/rng";
@@ -250,7 +250,8 @@ export class RoomDO extends DurableObject<Env> {
     if (request.headers.get(HEADER.UPGRADE)?.toLowerCase() !== HEADER_VALUE.WEBSOCKET) {
       return jsonResponse(errorBody(ERROR_CODE.INVALID_PAYLOAD, "Expected a WebSocket upgrade."), HTTP_STATUS.UPGRADE_REQUIRED);
     }
-    const socketLimit = Math.min(state.settings.maxPlayers, HARD_MAX_PLAYERS) + EXTRA_SOCKETS;
+    // People waiting outside an open room get their own allowance, so they can never crowd out players who are reconnecting.
+    const socketLimit = Math.min(state.settings.maxPlayers, HARD_MAX_PLAYERS) + EXTRA_SOCKETS + (state.isPublic ? MAX_JOIN_REQUESTS : 0);
     if (this.ctx.getWebSockets().length >= socketLimit) {
       return jsonResponse(errorBody(ERROR_CODE.ROOM_FULL, "Too many connections to this room."), HTTP_STATUS.SERVICE_UNAVAILABLE);
     }

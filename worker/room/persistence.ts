@@ -71,6 +71,8 @@ export function migrate(sql: SqlStorage): void {
     sql.exec("ALTER TABLE room ADD COLUMN is_public INTEGER NOT NULL DEFAULT 0");
     sql.exec("ALTER TABLE room ADD COLUMN requests_json TEXT NOT NULL DEFAULT '[]'");
     sql.exec("ALTER TABLE room ADD COLUMN blocked_json TEXT NOT NULL DEFAULT '[]'");
+    // A waiting request already has a guest token (it becomes the seat key if the host lets them in), so it must survive a restart too.
+    sql.exec("CREATE TABLE IF NOT EXISTS request_tokens (id TEXT PRIMARY KEY, token_hash TEXT NOT NULL, token_exp INTEGER NOT NULL)");
   }
   sql.exec("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", SCHEMA_VERSION_KEY, String(SCHEMA_VERSION));
 }
@@ -208,6 +210,8 @@ export class RoomStore {
   private readonly written = new Map<string, string>();
   /** Which players had a photo when the photos table was last tidied (so tidying only runs when that changes). */
   private photoSignature = "";
+  /** Signature of each waiting request's token row as last written. */
+  private readonly writtenRequests = new Map<string, string>();
 
   constructor(private readonly storage: DurableObjectStorage) {}
 
@@ -228,6 +232,7 @@ export class RoomStore {
   /** The stored room, or null when this object has never been initialised (or has expired). */
   load(): LoadedRoom | null {
     this.written.clear();
+    this.writtenRequests.clear();
     this.photoSignature = "";
     const room = this.sql.exec("SELECT * FROM room WHERE id = ?", ROOM_ROW_ID).toArray()[0];
     if (room === undefined) return null;
@@ -239,6 +244,11 @@ export class RoomStore {
       if (row["token_hash"] !== null) tokens.set(player.id, { hash: str(row["token_hash"]!), exp: num(row["token_exp"]!) });
       this.written.set(player.id, json(playerValues(player, tokens.get(player.id))));
     });
+    for (const row of this.sql.exec("SELECT id, token_hash, token_exp FROM request_tokens").toArray()) {
+      const record = { hash: str(row["token_hash"]!), exp: num(row["token_exp"]!) };
+      tokens.set(str(row["id"]!), record);
+      this.writtenRequests.set(str(row["id"]!), json(record));
+    }
     return { state: rowToState(room, players), tokens };
   }
 
@@ -268,6 +278,11 @@ export class RoomStore {
       nextSignatures.set(player.id, json(playerValues(player, tokens.get(player.id))));
     }
     const photoSignature = json(state.players.filter((player) => player.photoRev > 0).map((player) => [player.id, player.photoRev]));
+    const nextRequests = new Map<string, string>();
+    for (const request of state.joinRequests) {
+      const token = tokens.get(request.id);
+      if (token !== undefined) nextRequests.set(request.id, json(token));
+    }
     this.storage.transactionSync(() => {
       this.sql.exec(ROOM_UPSERT, ...roomValues(state));
       for (const player of state.players) {
@@ -279,12 +294,22 @@ export class RoomStore {
       for (const id of this.written.keys()) {
         if (!nextSignatures.has(id)) this.sql.exec("DELETE FROM players WHERE id = ?", id);
       }
+      for (const [id, signature] of nextRequests) {
+        if (this.writtenRequests.get(id) === signature) continue;
+        const token = tokens.get(id)!;
+        this.sql.exec("INSERT OR REPLACE INTO request_tokens (id, token_hash, token_exp) VALUES (?, ?, ?)", id, token.hash, token.exp);
+      }
+      for (const id of this.writtenRequests.keys()) {
+        if (!nextRequests.has(id)) this.sql.exec("DELETE FROM request_tokens WHERE id = ?", id);
+      }
       // A photo lives only as long as its player has one: removal, "photos off" and leaving all land here.
       if (photoSignature !== this.photoSignature) {
         this.sql.exec("DELETE FROM photos WHERE player_id NOT IN (SELECT id FROM players WHERE photo_rev > 0)");
       }
     });
     this.photoSignature = photoSignature;
+    this.writtenRequests.clear();
+    for (const [id, signature] of nextRequests) this.writtenRequests.set(id, signature);
     this.written.clear();
     for (const [id, signature] of nextSignatures) this.written.set(id, signature);
   }

@@ -106,6 +106,7 @@ export const ICON = {
   STOP: Square,
   LEAVE: LogOut,
   REFRESH: RefreshCw,
+  PEOPLE: Users,
 } as const;
 
 export const DECK_ICON: Readonly<Record<DeckId, AppIcon>> = {
