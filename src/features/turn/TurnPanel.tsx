@@ -26,6 +26,8 @@ type Props = { room: RoomSnapshot; me: string | null; send: Send; onError: (mess
 
 /** Prompts longer than this get a smaller font so they always fit the fixed turn zone. */
 const LONG_PROMPT_CHARS = 110;
+/** The two boxes sit side by side on a shared phone, so their keys must never match (React then duplicates them). */
+const SHEET = { ANSWER: "answer", ASK: "ask" } as const;
 const PROMPT_LENGTH = { SHORT: "short", LONG: "long" } as const;
 
 const PROMPT_STYLE: Record<PromptType, { border: string; chip: React.ReactNode }> = {
@@ -194,7 +196,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
 
       <div className="flex flex-wrap justify-center gap-3">
         {view.canAnswer && view.answerSpec ? (
-          <AnswerSheet key={view.promptKey} spec={view.answerSpec} question={view.promptText ?? ""} busy={busy} onSend={answer} onAloud={() => void act({ type: COMMAND_TYPE.TURN_DONE, turnId })} />
+          <AnswerSheet key={`${SHEET.ANSWER}-${view.promptKey}`} spec={view.answerSpec} question={view.promptText ?? ""} busy={busy} onSend={answer} onAloud={() => void act({ type: COMMAND_TYPE.TURN_DONE, turnId })} />
         ) : null}
         {view.step === TURN_STEP.PROMPT && view.canDone && !view.canAnswer ? (
           <Button
@@ -207,7 +209,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
             <span className="truncate">{view.doneFor === null ? "Done" : `Done for ${view.doneFor}`}</span>
           </Button>
         ) : null}
-        {view.canAsk && view.promptType ? <AskSheet key={view.promptKey} type={view.promptType} name={name} busy={busy} onSend={ask} /> : null}
+        {view.canAsk && view.promptType ? <AskSheet key={`${SHEET.ASK}-${view.promptKey}`} type={view.promptType} name={name} busy={busy} onSend={ask} /> : null}
         {view.canSkip ? (
           <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => act({ type: COMMAND_TYPE.TURN_SKIP, turnId })} disabled={busy} icon={<Icon icon={ICON.SKIP} />}>
             {skipLabel(view.skipsLeft)}

@@ -45,6 +45,7 @@
 | M9e Easier setup | Done: own questions work mid-game, "i" buttons on settings, deck cards open create, clearer two-tap buttons, one contact address | v0.9.1 |
 | M9f Ask your own | Done: any player but the picked one can replace the card with their own question, once per turn | v0.9.2 |
 | M9g Start sound | Done: a one-second call on every phone when a game starts; follows each person's Sound and Volume settings | v0.9.3 |
+| M9h Shared-phone fix | Done: on one shared phone a second, dead Answer button appeared and the answer box stayed open, because the Answer and Ask boxes had the same React key | v0.9.4 |
 | M9d Open rooms | Done: a host can list a remote room for strangers, approve or block who joins; adults only, no 18+, no photos. Also bolder Couples (Bold) top level, everyday Hinglish and centred deck rows | v0.9.0 |
 | M10 Hardening | Not started | — |
 

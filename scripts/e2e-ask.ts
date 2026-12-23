@@ -4,8 +4,8 @@
  * Needs the same build and local game server as e2e-entry. Pass a folder to keep screenshots:
  *   pnpm e2e:ask [screenshots-dir]
  */
-import { chromium, type Page } from "playwright-core";
-import { appears, BUILD_DIR, checks, createRoom, joinByInvite, newPage, record, REALTIME, SITE_PORT, spinAndRead, widest } from "./lib/e2e-kit";
+import { chromium, type Browser, type Page } from "playwright-core";
+import { answerButton, answerTruth, appears, BUILD_DIR, checks, createRoom, joinByInvite, newPage, record, REALTIME, SITE_PORT, spinAndRead, widest } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
 
 const PHONE = { width: 390, height: 844 };
@@ -17,6 +17,30 @@ const shot = async (page: Page, name: string) => {
   if (shots) await page.screenshot({ path: `${shots}/ask-${name}.png` });
 };
 const askButton = (page: Page) => page.getByRole("button", { name: "Ask your own" });
+
+/**
+ * On one shared phone the same screen offers both "Answer" and "Ask your own". Each must appear once, survive
+ * a change of card, and the answer box must close once the answer is sent.
+ */
+async function sharedPhone(browser: Browser, problems: string[]): Promise<void> {
+  const phone = await newPage(browser, problems, "shared", PHONE);
+  await createRoom(phone, { adult: false, attest: false, nickname: HOST, deck: /Friends \(Normal\)/, mode: /Local group/ });
+  await phone.getByLabel("Name", { exact: true }).fill(GUESTS[0]);
+  await phone.getByRole("button", { name: "Add", exact: true }).click();
+  await phone.getByText(GUESTS[0], { exact: true }).first().waitFor();
+  await phone.getByRole("button", { name: "Start game", exact: true }).click();
+  await spinAndRead(phone, []);
+  await phone.getByRole("button", { name: "Truth", exact: true }).click();
+  await appears(askButton(phone));
+  const once = async () => (await answerButton(phone).count()) === 1 && (await askButton(phone).count()) === 1;
+  record("shared phone: one Answer and one Ask button", await once(), `${await answerButton(phone).count()} Answer`);
+  await phone.getByRole("button", { name: /^Skip/ }).click();
+  await phone.waitForTimeout(800);
+  record("shared phone: still one of each after a new card", await once(), `${await answerButton(phone).count()} Answer`);
+  await shot(phone, "3-shared");
+  const closed = await answerTruth(phone, "Never").then(() => true, () => false);
+  record("shared phone: the answer box closes after sending", closed && (await phone.locator("dialog[open]").count()) === 0);
+}
 
 async function main(): Promise<number> {
   const health = await fetch(`${REALTIME}/v1/health`).catch(() => null);
@@ -56,6 +80,7 @@ async function main(): Promise<number> {
     for (const [name, page] of Object.entries(pages)) {
       record(`${name}: no sideways scroll`, (await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, (await widest(page)).join("; "));
     }
+    await sharedPhone(browser, problems);
   } finally {
     await browser.close();
     site.close();
