@@ -43,8 +43,8 @@ describe("contrast maths", () => {
 describe("every theme in both modes meets WCAG AA", () => {
   const combinations = THEMES.flatMap((theme) => MODES.map((mode) => ({ theme, mode })));
 
-  it("covers six themes in two modes", () => {
-    expect(combinations).toHaveLength(12);
+  it("covers seven themes in two modes", () => {
+    expect(combinations).toHaveLength(14);
   });
 
   describe.each(combinations)("$theme / $mode", ({ theme, mode }) => {

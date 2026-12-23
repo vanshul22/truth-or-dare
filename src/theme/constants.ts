@@ -7,6 +7,7 @@ export const THEME = {
   PLAYFUL: "playful",
   CLASSIC: "classic",
   BUBBLE: "bubble",
+  POSTER: "poster",
 } as const;
 export type Theme = (typeof THEME)[keyof typeof THEME];
 export const THEMES = Object.values(THEME);
