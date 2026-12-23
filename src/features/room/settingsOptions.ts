@@ -25,6 +25,7 @@ export const SETTING_LABEL: Readonly<Record<keyof RoomSettings, string>> = {
   allowPhotos: "player photos",
   chat: "chat",
   joinApproval: "letting people in",
+  playerQuestions: "players' own questions",
 };
 
 export const DIFFICULTY_LABEL: Readonly<Record<(typeof DIFFICULTY)[keyof typeof DIFFICULTY], string>> = {
@@ -105,5 +106,6 @@ export function summarizeSettings(settings: RoomSettings, deckName: string, cust
     { name: "Pass counts in results", value: settings.showPassCounts ? "Shown" : "Hidden" },
     { name: "Player photos", value: settings.allowPhotos ? "Allowed" : "Off" },
     { name: "Chat and reactions", value: settings.chat ? "On" : "Off" },
+    { name: "Players can ask their own", value: settings.playerQuestions ? "On" : "Off" },
   ];
 }

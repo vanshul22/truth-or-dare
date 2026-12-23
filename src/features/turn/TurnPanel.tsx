@@ -15,6 +15,7 @@ import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { describeCommandError } from "../room/copy";
 import { AnswerReveal } from "./AnswerReveal";
 import { AnswerSheet } from "./AnswerSheet";
+import { AskSheet } from "./AskSheet";
 import { announcementFor, formatClock, isUrgent, secondsLeft, timerFraction } from "./timerMath";
 import { useCountdown } from "./useCountdown";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -89,6 +90,13 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
     const result = await send({ type: COMMAND_TYPE.TURN_ANSWER, turnId: view.turnId ?? 0, text: input.text, choices: input.choices && [...input.choices] });
     setBusy(false);
     return result.ok ? null : describeCommandError(result.code);
+  }
+  /** Sends this person's own question; a refusal is shown inside the sheet. */
+  async function ask(text: string): Promise<string | null> {
+    setBusy(true);
+    const result = await send({ type: COMMAND_TYPE.TURN_ASK, turnId: view.turnId ?? 0, text });
+    setBusy(false);
+    return result.ok ? null : describeCommandError(result.code, result.details);
   }
   const turnId = view.turnId ?? 0;
 
@@ -176,12 +184,13 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
           <p className="prompt-text font-display font-bold leading-snug" data-length={view.promptText.length > LONG_PROMPT_CHARS ? PROMPT_LENGTH.LONG : PROMPT_LENGTH.SHORT} aria-live="polite">
             {view.promptText}
           </p>
+          {view.askedBy !== null ? <p className="text-sm font-semibold text-muted">Asked by {view.askedBy}</p> : null}
         </article>
       ) : null}
 
       {view.step === TURN_STEP.PROMPT && view.timerSec > 0 ? <PromptTimer view={view} isHost={room.hostId === me} name={name} clockOffsetMs={clockOffsetMs} /> : null}
 
-      {view.step === TURN_STEP.PROMPT && !view.canDone && !view.canPass ? <p className="text-muted">{name} is on it…</p> : null}
+      {view.step === TURN_STEP.PROMPT && !view.canDone && !view.canPass && !view.canAsk ? <p className="text-muted">{name} is on it…</p> : null}
 
       <div className="flex flex-wrap justify-center gap-3">
         {view.canAnswer && view.answerSpec ? (
@@ -198,6 +207,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
             <span className="truncate">{view.doneFor === null ? "Done" : `Done for ${view.doneFor}`}</span>
           </Button>
         ) : null}
+        {view.canAsk && view.promptType ? <AskSheet key={view.promptKey} type={view.promptType} name={name} busy={busy} onSend={ask} /> : null}
         {view.canSkip ? (
           <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => act({ type: COMMAND_TYPE.TURN_SKIP, turnId })} disabled={busy} icon={<Icon icon={ICON.SKIP} />}>
             {skipLabel(view.skipsLeft)}

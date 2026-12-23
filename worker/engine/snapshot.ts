@@ -46,6 +46,7 @@ function publicTurn(state: RoomState, turn: Turn, now: number): PublicTurn {
     promptEndsAt: turn.promptEndsAt,
     promptLeftMs: turn.promptLeftMs,
     timedOut: turn.timedOut,
+    askedBy: turn.askedBy ?? null,
   };
 }
 

@@ -75,6 +75,7 @@ export function defaultSettings(deck: DeckId = DECK_ID.FRIENDS_NORMAL): RoomSett
     allowPhotos: false,
     chat: true,
     joinApproval: true,
+    playerQuestions: true,
   };
 }
 
@@ -106,6 +107,7 @@ const CHANGEABLE_IN: Readonly<Record<SettingKey, readonly SettingsPhase[]>> = {
   allowPhotos: ANYTIME,
   chat: ANYTIME,
   joinApproval: ANYTIME,
+  playerQuestions: ANYTIME,
 };
 
 export function canChangeSetting(key: SettingKey, phase: SettingsPhase): boolean {

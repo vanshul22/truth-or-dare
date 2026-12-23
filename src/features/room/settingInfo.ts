@@ -24,4 +24,5 @@ export const SETTING_INFO: Readonly<Record<keyof RoomSettings | "whoCanJoin" | "
   allowPhotos: "Lets players add a photo beside their avatar.",
   chat: "Lets players send messages and emoji to each other.",
   joinApproval: "People asking to join wait until you let them in.",
+  playerQuestions: "Another player can swap the card for their own question. Only the first one in a turn counts, and it cannot be changed.",
 };

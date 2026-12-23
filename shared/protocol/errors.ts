@@ -2,6 +2,7 @@ import type { ValueOf } from "../game/enums";
 
 /** Error codes sent to clients. Messages are for logs and developers; the UI maps codes to friendly copy. */
 export const ERROR_CODE = {
+  ALREADY_ASKED: "ALREADY_ASKED",
   ROOM_NOT_FOUND: "ROOM_NOT_FOUND",
   ROOM_FULL: "ROOM_FULL",
   ROOM_EXPIRED: "ROOM_EXPIRED",

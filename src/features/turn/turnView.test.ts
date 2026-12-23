@@ -35,6 +35,7 @@ const turn = (extra: Partial<PublicTurn> = {}): PublicTurn => ({
   promptEndsAt: null,
   promptLeftMs: null,
   timedOut: false,
+  askedBy: null,
   ...extra,
 });
 

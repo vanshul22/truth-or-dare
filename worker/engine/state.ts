@@ -119,8 +119,8 @@ export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRo
       reject(ERROR_CODE.NICKNAME_INVALID, "That nickname is not allowed.", { [ERROR_DETAIL.REASON]: name.reason });
     }
 
-    // An open room starts with chat off (the host can turn it on); photos are refused for it by the settings rules.
-    const patch: SettingsPatch = { ...(input.settings ?? {}), ...(isPublic ? { chat: false } : {}) };
+    // An open room starts with chat and players' own questions off (the host can turn them on); photos are refused for it by the settings rules.
+    const patch: SettingsPatch = { ...(input.settings ?? {}), ...(isPublic ? { chat: false, playerQuestions: false } : {}) };
     const applied = applySettingsPatch(defaultSettings(), patch, {
       isAdult: input.isAdult,
       isPublic,

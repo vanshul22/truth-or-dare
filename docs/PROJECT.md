@@ -43,6 +43,7 @@
 | M9c Usage numbers | Done: daily counts of rooms, players, games, chat messages and emoji (counts only) kept 90 days, read on `/admin` or by `curl` with an owner token | v0.8.17 |
 | M9 Results and polish | Partly done in M8f (results, share as text); the share card, sounds and polish remain | — |
 | M9e Easier setup | Done: own questions work mid-game, "i" buttons on settings, deck cards open create, clearer two-tap buttons, one contact address | v0.9.1 |
+| M9f Ask your own | Done: any player but the picked one can replace the card with their own question, once per turn | v0.9.2 |
 | M9d Open rooms | Done: a host can list a remote room for strangers, approve or block who joins; adults only, no 18+, no photos. Also bolder Couples (Bold) top level, everyday Hinglish and centred deck rows | v0.9.0 |
 | M10 Hardening | Not started | — |
 
@@ -517,6 +518,16 @@
 - **Words.** Passes are no longer described as unlimited; the rules page matches today's skips and re-spins; "Remote" says people can sit together.
 - **Contact.** One contact address, in the footer and on the privacy page. The source code and system status links are gone. This also closes the "no grievance contact" gap noted for open rooms.
 - **Checks.** An engine test (failed on the old rule) and `pnpm e2e:setup`, phone-sized.
+
+### M9f Ask your own (built 2026-12-23)
+**Owner request:** players should be able to give the picked player a question of their own, in groups too, replacing the one on screen. Owner decisions: anyone except the picked player, only once, no changes.
+
+- The picked player still chooses truth or dare. Then everyone else sees **Ask your own**; the first question sent replaces the card (`turn.ask`).
+- One per turn. It cannot be changed or skipped; passing still works. "Asked by …" shows under it.
+- Same word rules as other typed text (no links, blocked words). Not kept after the turn.
+- Host switch "Players can ask their own": on by default, **off in public rooms**.
+- On a shared screen the host's device types it.
+- **Checks.** `worker/engine/ask.test.ts` and `pnpm e2e:ask` (three phones).
 
 ### BRD change log (approved by the owner on 2026-12-16)
 | # | Change | Reason |

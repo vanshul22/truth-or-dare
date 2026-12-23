@@ -85,6 +85,8 @@ export type Turn = {
   promptLeftMs: number | null;
   /** The timer ran out; the host decides what happens (no automatic pass). */
   timedOut: boolean;
+  /** Who typed the card on screen; once set, the card cannot be changed again this turn. */
+  askedBy: string | null;
 };
 
 export type TurnResult = {

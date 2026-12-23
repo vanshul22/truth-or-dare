@@ -366,6 +366,8 @@
 
 **157. (M9e) A feature passed its tests but the owner said it "was not there". Why?** The test chose "Our own" in the lobby. During a game the room rejects the switch while the list is empty, and the list editor only appeared after the switch, so neither could happen first. Testing the path a real host takes, mid-game, found it.
 
+**158. (M9f) Two players send a question at the same moment. What happens?** The room's object handles one command at a time, so the first is applied and the second gets "someone else asked first". No lock or timestamp comparison is needed.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

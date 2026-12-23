@@ -55,6 +55,8 @@ export type PublicTurn = {
   promptLeftMs: number | null;
   /** The timer ran out. Nothing happens by itself: the host decides (Done or Pass). */
   timedOut: boolean;
+  /** The nickname of whoever typed this card, or null when it came from the deck or the host's list. */
+  askedBy: string | null;
 };
 
 export type PublicResult = {
