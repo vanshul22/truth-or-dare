@@ -16,6 +16,10 @@ export const MAX_RATE_STRIKES = 5;
 export const JOINS_PER_MINUTE = 20;
 /** Sockets allowed beyond the room's player limit (spectator-less reconnect slack). */
 export const EXTRA_SOCKETS = 4;
+/** New room connections one IP address may open per minute: enough for a whole party on one Wi-Fi to reconnect. Best effort, per Worker isolate. */
+export const CONNECTIONS_PER_MINUTE = 60;
+/** Ceiling on a room's sockets including ones still closing, as a multiple of the open-socket limit. */
+export const CLOSING_SOCKETS_FACTOR = 2;
 /** A new socket must say hello within this long, or it is closed. */
 export const HELLO_TIMEOUT_MS = 10_000;
 

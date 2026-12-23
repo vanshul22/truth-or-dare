@@ -26,7 +26,7 @@ import { RoomDO } from "./room/RoomDO";
 import { handleAdminStats } from "./stats/admin";
 import { StatsDO } from "./stats/StatsDO";
 import { DIRECTORY_OBJECT_NAME, DirectoryDO } from "./directory/DirectoryDO";
-import { CREATE_ROOM_BODY_MAX_BYTES, CREATE_ROOMS_PER_MINUTE, LIST_ROOMS_PER_MINUTE, ROOM_CODE_ATTEMPTS } from "./room/limits";
+import { CONNECTIONS_PER_MINUTE, CREATE_ROOM_BODY_MAX_BYTES, CREATE_ROOMS_PER_MINUTE, LIST_ROOMS_PER_MINUTE, ROOM_CODE_ATTEMPTS } from "./room/limits";
 import { SlidingWindow } from "./room/rateLimit";
 
 export { DirectoryDO, EchoDO, RoomDO, StatsDO };
@@ -58,6 +58,7 @@ function corsHeaders(origin: string | null, allowed: readonly string[]): Record<
  */
 const creationLimiters = new Map<string, SlidingWindow>();
 const listingLimiters = new Map<string, SlidingWindow>();
+const connectionLimiters = new Map<string, SlidingWindow>();
 const MAX_TRACKED_CLIENTS = 2000;
 
 function allowPerMinute(limiters: Map<string, SlidingWindow>, perMinute: number, client: string, now: number): boolean {
@@ -72,6 +73,8 @@ function allowPerMinute(limiters: Map<string, SlidingWindow>, perMinute: number,
 
 const mayCreateRoom = (client: string, now: number): boolean => allowPerMinute(creationLimiters, CREATE_ROOMS_PER_MINUTE, client, now);
 const mayListRooms = (client: string, now: number): boolean => allowPerMinute(listingLimiters, LIST_ROOMS_PER_MINUTE, client, now);
+
+const mayConnect = (client: string, now: number): boolean => allowPerMinute(connectionLimiters, CONNECTIONS_PER_MINUTE, client, now);
 
 /** The open rooms people can ask to join. Empty (not an error) while open rooms are switched off. */
 async function listOpenRooms(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
@@ -299,6 +302,9 @@ export default {
       if (room.suffix === ROOM_PATH_SUFFIX.WS) {
         if (request.headers.get(HEADER.UPGRADE)?.toLowerCase() !== HEADER_VALUE.WEBSOCKET) {
           return json(errorBody(HTTP_ERROR.UPGRADE_REQUIRED, "Expected a WebSocket upgrade."), HTTP_STATUS.UPGRADE_REQUIRED, cors);
+        }
+        if (!mayConnect(request.headers.get(HEADER.CONNECTING_IP) ?? UNKNOWN_CLIENT, Date.now())) {
+          return json(errorBody(ERROR_CODE.RATE_LIMITED, "Too many connections. Try again in a moment."), HTTP_STATUS.TOO_MANY_REQUESTS, cors);
         }
         return stub.fetch(request);
       }

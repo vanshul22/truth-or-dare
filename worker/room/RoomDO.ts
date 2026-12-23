@@ -27,6 +27,7 @@ import { canActFor, getPlayer } from "../engine/state";
 import { errorBody, HEADER, HEADER_VALUE, HTTP_STATUS, jsonResponse } from "../http";
 import { PROMPT_CATALOG } from "../prompts/catalog";
 import {
+  CLOSING_SOCKETS_FACTOR,
   EXTRA_SOCKETS,
   HELLO_TIMEOUT_MS,
   CLOSE_ROOM_WHEN_GAME_ENDS,
@@ -332,7 +333,7 @@ export class RoomDO extends DurableObject<Env> {
     const now = Date.now();
     for (const ws of this.ctx.getWebSockets()) {
       const attachment = this.attachmentOf(ws);
-      if (attachment.playerId === null && now - attachment.connectedAt >= HELLO_TIMEOUT_MS) {
+      if (ws.readyState === SOCKET_OPEN && attachment.playerId === null && now - attachment.connectedAt >= HELLO_TIMEOUT_MS) {
         this.closeQuietly(ws, CLOSE_CODES.HELLO_TIMEOUT);
       }
     }
@@ -630,7 +631,7 @@ export class RoomDO extends DurableObject<Env> {
     if (engineNext !== null) candidates.push(engineNext);
     for (const ws of this.ctx.getWebSockets()) {
       const attachment = this.attachmentOf(ws);
-      if (attachment.playerId === null) candidates.push(attachment.connectedAt + HELLO_TIMEOUT_MS);
+      if (ws.readyState === SOCKET_OPEN && attachment.playerId === null) candidates.push(attachment.connectedAt + HELLO_TIMEOUT_MS);
     }
     if (candidates.length === 0) return;
     const target = Math.min(...candidates);
@@ -678,7 +679,10 @@ export class RoomDO extends DurableObject<Env> {
    * strangers holding silent sockets (an open room's code is public) cannot keep players from getting back in.
    */
   private makeRoomForSocket(limit: number): boolean {
-    const open = this.ctx.getWebSockets().filter((ws) => ws.readyState === SOCKET_OPEN);
+    const all = this.ctx.getWebSockets();
+    // Dropped sockets linger while they close, so they need their own ceiling.
+    if (all.length >= limit * CLOSING_SOCKETS_FACTOR) return false;
+    const open = all.filter((ws) => ws.readyState === SOCKET_OPEN);
     if (open.length < limit) return true;
     const silent = open
       .filter((ws) => this.attachmentOf(ws).playerId === null)

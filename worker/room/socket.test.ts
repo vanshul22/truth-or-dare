@@ -7,8 +7,9 @@ import { NOTICE_CODE } from "@shared/protocol/notices";
 import { PROTOCOL_VERSION } from "@shared/protocol/version";
 import { MAX_JOIN_REQUESTS } from "@shared/game/constants";
 import { defaultSettings } from "@shared/game/settings-options";
-import { EXTRA_SOCKETS, MAX_RATE_STRIKES, MESSAGE_BURST } from "./limits";
-import { createRoomOverHttp, deviceId, TestClient } from "./testClient";
+import { CONNECTIONS_PER_MINUTE, EXTRA_SOCKETS, MAX_RATE_STRIKES, MESSAGE_BURST } from "./limits";
+import { HTTP_STATUS } from "../http";
+import { createRoomOverHttp, deviceId, freshAddress, TestClient } from "./testClient";
 
 const GUEST_NAME = "Guest";
 let commandCounter = 0;
@@ -420,6 +421,14 @@ describe("modes", () => {
 });
 
 describe("connections that never say who they are", () => {
+  it("one address cannot keep opening them", async () => {
+    const room = await createRoomOverHttp();
+    const address = freshAddress();
+    for (let index = 0; index < CONNECTIONS_PER_MINUTE; index++) (await TestClient.connect(room.code, address)).socket.close();
+
+    await expect(TestClient.connect(room.code, address)).rejects.toThrow(`${HTTP_STATUS.TOO_MANY_REQUESTS}`);
+  });
+
   it("cannot lock the host out of an open room", async () => {
     const room = await createRoomOverHttp({ isPublic: true, settings: { ...defaultSettings(), maxPlayers: 2 } });
     const silent: TestClient[] = [];

@@ -62,9 +62,9 @@ export class TestClient {
     });
   }
 
-  static async connect(code: string): Promise<TestClient> {
+  static async connect(code: string, address = freshAddress()): Promise<TestClient> {
     const response = await call(roomSocketPath(code), {
-      headers: { [HEADER.UPGRADE]: HEADER_VALUE.WEBSOCKET, [HEADER.ORIGIN]: ORIGIN },
+      headers: { [HEADER.UPGRADE]: HEADER_VALUE.WEBSOCKET, [HEADER.ORIGIN]: ORIGIN, [HEADER.CONNECTING_IP]: address },
     });
     if (response.status !== 101 || !response.webSocket) throw new Error(`upgrade failed: ${response.status}`);
     response.webSocket.accept();
