@@ -6,7 +6,8 @@
     "illegal-or-dangerous": ["cocaine", "heroin", "meth", "marijuana", "weed", "drunk driving", "drive drunk", "drive while drunk", "bleach", "jump off", "jump from", "hold your breath until", "ganja", "charas", "afeem", "afim"],
     "privacy": ["password*", "passcode", "pin number", "otp", "aadhaar", "bank account", "card number", "home address", "share your location", "send your location", "aadhar", "ghar ka pata", "bank khata"],
     "abuse": ["chutiya*", "madarchod*", "behenchod*", "bhenchod*", "bhosd*", "gaandu", "gaand", "lund", "randi*", "harami*", "kamina", "kamini"],
-    "unfinished": ["todo", "tbd", "lorem", "placeholder", "xxx"]
+    "unfinished": ["todo", "tbd", "lorem", "placeholder", "xxx"],
+    "not-everyday-words": ["kink*", "manghadant", "asehmati", "prastaav", "parakhne", "tukbandi", "ghoshit", "matribhasha", "matrabhasha"]
   },
   "adultOnly": [
     "sex*", "sexual*", "naked", "nude*", "topless", "striptease", "strip", "stripping", "lingerie", "underwear", "bra", "bras",

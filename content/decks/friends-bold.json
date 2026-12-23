@@ -93,9 +93,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "When did you cry and then pretend something went in your eye?",
-      "hinglish": "Kab royi aankhon ko \"kuch chala gaya\" bol ke chhupaya tha?",
+      "hinglish": "Kab rone ke baad \"aankh mein kuch chala gaya\" bol ke baat chhupayi?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-t-009",
@@ -366,9 +366,9 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "What do you fear people here secretly think about you?",
-      "hinglish": "Tumhe kya darr hai ki yahan log tumhare baare mein kya sochte hain?",
+      "hinglish": "Kis baat ka darr hai ki yahan log tumhare baare mein aisa sochte hain?",
       "tags": [],
-      "rev": 2,
+      "rev": 3,
       "answer": {
         "mode": "multi",
         "options": [
@@ -436,9 +436,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Talk only in rhymes for your next three turns. Try your best.",
-      "hinglish": "Agli teen turn tak sirf tukbandi mein baat karo.",
+      "hinglish": "Agli teen turn tak har baat rhyme karke bolo.",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "friends-bold-d-004",
@@ -1285,9 +1285,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Which body habit of yours would you die if people knew?",
-      "hinglish": "Tumhari kaunsi shareer wali aadat sabko pata chale toh sharm se mar jao?",
+      "hinglish": "Apni kaunsi gandi si aadat sabko pata chale toh sharm se mar jaoge?",
       "tags": [],
-      "rev": 1,
+      "rev": 2,
       "answer": {
         "mode": "single",
         "options": [
@@ -1435,9 +1435,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Give a sad farewell speech to your dignity.",
-      "hinglish": "Apni izzat ko ek dard bhara vidai bhashan do.",
+      "hinglish": "Apni izzat ke liye ek dard bhari farewell speech do.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-bold-d-046",
@@ -1627,9 +1627,9 @@
       "audience": "all",
       "minPlayers": 3,
       "text": "Make your ugliest face and hold it while everyone rates it.",
-      "hinglish": "Apna sabse bhaddha chehra banao aur sabke number aane tak roko.",
+      "hinglish": "Apna sabse ajeeb chehra banao aur sabke number aane tak roke rakho.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-bold-d-062",
@@ -1663,9 +1663,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Narrate your own search history as a mystery, all made up.",
-      "hinglish": "Apni search history ko jasoosi kahani banake sunao, sab manghadant.",
+      "hinglish": "Apni search history ko jasoosi kahani banake sunao, sab jhoothi.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-bold-t-067",
@@ -1768,9 +1768,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What is the grossest thing you did and then acted normal?",
-      "hinglish": "Sabse ghinona kaam kya kiya aur phir normal ban gaye?",
+      "hinglish": "Sabse gandi harkat kya ki, aur phir aise bane jaise kuch hua hi nahi?",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "friends-bold-t-074",

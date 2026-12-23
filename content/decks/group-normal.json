@@ -346,9 +346,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "What did you brag about that you cannot really do?",
-      "hinglish": "Kis cheez ki deengein maari hain jo tumse asal mein hoti hi nahi?",
+      "hinglish": "Kis cheez ki lambi lambi phenki hai jo tumhe asal mein aati hi nahi?",
       "tags": [],
-      "rev": 2
+      "rev": 3
     },
     {
       "id": "group-normal-t-023",
@@ -1243,9 +1243,9 @@
       "audience": "all",
       "minPlayers": 2,
       "text": "Do an auction for the chair you are using. Start at one rupee.",
-      "hinglish": "Jis kursi pe ho uski neelaami karo. Shuruaat ek rupaye se.",
+      "hinglish": "Jis kursi pe ho uska auction karo. Shuruaat ek rupaye se.",
       "tags": [],
-      "rev": 1
+      "rev": 2
     },
     {
       "id": "group-normal-d-033",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { DeckCover } from "@/components/DeckCover";
+import { DECK_CELL, DECK_ROW, DeckCover } from "@/components/DeckCover";
 import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
 import { DECK_IDS, type DeckId } from "../../../shared/game/enums";
@@ -19,13 +19,13 @@ export function DeckPicker({ selected, isAdult, adultAccess, onSelect }: Props) 
   return (
     <fieldset>
       <legend className="sr-only">Deck</legend>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className={DECK_ROW}>
         {DECK_IDS.filter((deck) => adultAccess || !DECKS[deck].adultOnly).map((deck) => {
           const locked = DECKS[deck].adultOnly && !isAdult;
           return (
             <label
               key={deck}
-              className={`group grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2 rounded-card p-1 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${locked ? "cursor-not-allowed" : "cursor-pointer"}`}
+              className={`group ${DECK_CELL} grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2 rounded-card p-1 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${locked ? "cursor-not-allowed" : "cursor-pointer"}`}
             >
               <input type="radio" name={name} value={deck} checked={selected === deck} disabled={locked} onChange={() => onSelect(deck)} className="sr-only" />
               <span className={`relative block rounded-card transition-transform ${locked ? "opacity-55 grayscale" : "group-hover:-translate-y-0.5"} ${selected === deck ? "ring-4 ring-primary ring-offset-2 ring-offset-background" : ""}`}>
