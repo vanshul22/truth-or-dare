@@ -71,6 +71,8 @@ export type ClientState = {
   chat: readonly ChatMessage[];
   /** The last message that arrived live. History replayed on connect does not count. */
   arrived: ChatMessage | null;
+  /** Players who have the "ask your own" box open right now. */
+  typing: readonly string[];
   /** The latest reactions (a handful), for the floating emoji. */
   reactions: readonly ReactionEntry[];
   /** The latest error that was not an answer to a command. */
@@ -103,6 +105,7 @@ export const INITIAL_CLIENT_STATE: ClientState = {
   notices: [],
   chat: [],
   arrived: null,
+  typing: [],
   reactions: [],
   problem: null,
   clockOffsetMs: null,
@@ -233,6 +236,19 @@ export class RoomClient extends Emitter<ClientState> {
     const socket = this.socket;
     if (!this.welcomed || socket === null || socket.readyState !== SOCKET_OPEN) return;
     socket.send(JSON.stringify({ type: CLIENT_MESSAGE.REACTION, emoji }));
+  }
+
+  sendTyping(on: boolean): void {
+    const socket = this.socket;
+    if (!this.welcomed || socket === null || socket.readyState !== SOCKET_OPEN) return;
+    socket.send(JSON.stringify({ type: CLIENT_MESSAGE.TYPING, on }));
+  }
+
+  private onTyping(message: Record<string, unknown>): void {
+    const from = message.from;
+    if (typeof from !== "string") return;
+    const others = this.state.typing.filter((id) => id !== from);
+    this.set({ typing: message.on === true ? [...others, from] : others });
   }
 
   private settleChat(ref: string, result: ChatSendResult): void {
@@ -402,6 +418,9 @@ export class RoomClient extends Emitter<ClientState> {
       case SERVER_MESSAGE.CHAT_HISTORY:
         this.onChatHistory(message);
         return;
+      case SERVER_MESSAGE.TYPING:
+        this.onTyping(message);
+        return;
       case SERVER_MESSAGE.REACTION:
         this.onReaction(message);
         return;
@@ -452,7 +471,12 @@ export class RoomClient extends Emitter<ClientState> {
       this.options.onIdentity?.(this.requested);
       this.requested = null;
     }
-    this.set({ room: room as unknown as RoomSnapshot, notices, waiting: false });
+    const next = room as unknown as RoomSnapshot;
+    // A new card (or turn) ends every open question box, so the notices go with it.
+    const sameCard = this.state.room?.turn?.id === next.turn?.id && this.state.room?.turn?.prompt?.id === next.turn?.prompt?.id;
+    // Someone who reloads loses their box without saying so, so dropping offline also drops their notice.
+    const typing = sameCard ? this.state.typing.filter((id) => next.players.some((player) => player.id === id && player.online)) : [];
+    this.set({ room: next, notices, waiting: false, typing });
   }
 
   private onError(message: Record<string, unknown>): void {

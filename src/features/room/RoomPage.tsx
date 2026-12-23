@@ -116,6 +116,8 @@ function LiveRoom({ code, chosen }: { code: string; chosen: Chosen }) {
     me: client.playerId,
     send: (command: Parameters<typeof controller.send>[0]) => controller.send(command),
     onLeave: () => controller.leave(),
+    typing: client.typing,
+    onTyping: (on: boolean) => controller.sendTyping(on),
     chat: {
       messages: client.chat,
       arrived: client.arrived,

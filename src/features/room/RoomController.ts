@@ -112,6 +112,10 @@ export class RoomController extends Emitter<ControllerState> {
     this.client.sendReaction(emoji);
   }
 
+  sendTyping(on: boolean): void {
+    this.client.sendTyping(on);
+  }
+
   dismissNotices(throughId: number): void {
     this.client.dismissNotices(throughId);
   }

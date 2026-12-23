@@ -22,7 +22,7 @@ import { LanguageSwitch } from "./LanguageSwitch";
 import { describeResult, passLabel, skipLabel, TURN_STEP, turnView, type TurnView } from "./turnView";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
-type Props = { room: RoomSnapshot; me: string | null; send: Send; onError: (message: string | null) => void; clockOffsetMs: number | null };
+type Props = { room: RoomSnapshot; me: string | null; send: Send; onError: (message: string | null) => void; clockOffsetMs: number | null; typing: readonly string[]; onTyping: (on: boolean) => void };
 
 /** Prompts longer than this get a smaller font so they always fit the fixed turn zone. */
 const LONG_PROMPT_CHARS = 110;
@@ -74,7 +74,9 @@ function PromptTimer({ view, isHost, name, clockOffsetMs }: { view: TurnView; is
 }
 
 /** Everything under the spinner: spin, choose, the prompt and what to do with it, and how the last turn ended. */
-export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
+export function TurnPanel({ room, me, send, onError, clockOffsetMs, typing, onTyping }: Props) {
+  // Someone who lost their connection cannot close their box, so only people who are here are named.
+  const writers = room.players.filter((player) => player.online && typing.includes(player.id)).map((player) => player.nickname);
   const [busy, setBusy] = useState(false);
   const { prefs } = usePrefs();
   const view = turnView(room, me, prefs.language);
@@ -194,6 +196,13 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
 
       {view.step === TURN_STEP.PROMPT && !view.canDone && !view.canPass && !view.canAsk ? <p className="text-muted">{name} is on it…</p> : null}
 
+      {writers.length > 0 && view.step === TURN_STEP.PROMPT ? (
+        <p role="status" className="flex items-center justify-center gap-2 text-sm font-semibold text-muted">
+          <Icon icon={ICON.CHAT} size={16} className="motion-loop animate-pulse" />
+          {writers.join(" and ")} {writers.length === 1 ? "is" : "are"} typing a question…
+        </p>
+      ) : null}
+
       <div className="flex flex-wrap justify-center gap-3">
         {view.canAnswer && view.answerSpec ? (
           <AnswerSheet key={`${SHEET.ANSWER}-${view.promptKey}`} spec={view.answerSpec} question={view.promptText ?? ""} busy={busy} onSend={answer} onAloud={() => void act({ type: COMMAND_TYPE.TURN_DONE, turnId })} />
@@ -209,7 +218,7 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs }: Props) {
             <span className="truncate">{view.doneFor === null ? "Done" : `Done for ${view.doneFor}`}</span>
           </Button>
         ) : null}
-        {view.canAsk && view.promptType ? <AskSheet key={`${SHEET.ASK}-${view.promptKey}`} type={view.promptType} name={name} busy={busy} onSend={ask} /> : null}
+        {view.canAsk && view.promptType ? <AskSheet key={`${SHEET.ASK}-${view.promptKey}`} type={view.promptType} name={name} busy={busy} onSend={ask} onOpenChange={onTyping} /> : null}
         {view.canSkip ? (
           <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => act({ type: COMMAND_TYPE.TURN_SKIP, turnId })} disabled={busy} icon={<Icon icon={ICON.SKIP} />}>
             {skipLabel(view.skipsLeft)}

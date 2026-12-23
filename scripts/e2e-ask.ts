@@ -73,6 +73,14 @@ async function main(): Promise<number> {
     record("others can ask", (await appears(askButton(first[1]))) && (await appears(askButton(second[1]))));
     record("the picked player cannot", (await askButton(target).count()) === 0);
     await shot(first[1], "0-card");
+    const typing = (page: Page, who: string) => page.getByRole("status").filter({ hasText: new RegExp(`${who}.*typing a question`) });
+    await askButton(first[1]).click();
+    record("others see who is typing", (await appears(typing(second[1], first[0]), 4000)) && (await appears(typing(target, first[0]), 4000)));
+    await shot(target, "0b-typing");
+    record("the writer is not told about themselves", (await typing(first[1], first[0]).count()) === 0);
+    await first[1].getByRole("button", { name: "Close", exact: true }).click();
+    await target.waitForTimeout(800);
+    record("the notice goes when the box is closed", (await typing(target, first[0]).count()) === 0);
     await askButton(first[1]).click();
     await first[1].getByLabel("Your question").fill(QUESTION);
     await shot(first[1], "1-type");
@@ -83,6 +91,7 @@ async function main(): Promise<number> {
 
     record("every screen shows the new question", (await Promise.all(everyone.map((page) => appears(page.getByText(QUESTION, { exact: true }), 8000)))).every(Boolean));
     record("and who asked it", (await Promise.all(everyone.map((page) => appears(page.getByText(`Asked by ${first[0]}`))))).every(Boolean));
+    record("no typing notice is left after sending", (await Promise.all(everyone.map(async (page) => (await page.getByText(/typing a question/).count()) === 0))).every(Boolean));
     record("nobody can ask again", (await Promise.all(everyone.map(async (page) => (await askButton(page).count()) === 0 && (await page.getByRole("dialog", { name: /^Your truth for/ }).count()) === 0))).every(Boolean));
     record("it cannot be skipped", (await target.getByRole("button", { name: /^Skip/ }).count()) === 0);
     await shot(target, "2-asked");
