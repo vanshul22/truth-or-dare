@@ -11,7 +11,7 @@
 import { chromium, type Page } from "playwright-core";
 import { answerTruth, appears, BUILD_DIR, checks, createRoom, newPage, open, record, ROOM_URL_PATTERN, SITE_PORT, spinAndRead, spinButton } from "./lib/e2e-kit";
 import { serveBuild } from "./lib/static-site";
-import { FANFARE } from "../src/features/party/fanfare";
+import { FANFARE, START_TUNE } from "../src/features/party/fanfare";
 import { BUZZ } from "../src/features/party/usePartyMoments";
 import { PREFS_STORAGE_KEY } from "../src/theme/constants";
 
@@ -100,9 +100,9 @@ async function main(): Promise<number> {
     const chatGone = await Promise.all(both.map(async (p) => (await button(p, /^Chat/).count()) === 0 && (await button(p, "React").count()) === 0));
     record("end: chat and reactions are closed once the game is over", chatGone.every(Boolean));
     record("end: the screen says how many turns were played", (await Promise.all(both.map((p) => appears(p.getByText(`${TURNS} turns played`))))).every(Boolean));
-    await host.waitForFunction((tones) => (globalThis as unknown as { heard: { tones: number } }).heard.tones >= tones, FANFARE.length, { timeout: 3000 }).catch(() => undefined);
+    await host.waitForFunction((tones) => (globalThis as unknown as { heard: { tones: number } }).heard.tones >= tones, START_TUNE.length + FANFARE.length, { timeout: 3000 }).catch(() => undefined);
     const [hostHeard, guestHeard] = await Promise.all([heardBy(host), heardBy(guest)]);
-    record("party: the tune plays once when the game ends", hostHeard.tones === FANFARE.length, `${hostHeard.tones} of ${FANFARE.length} tones`);
+    record("party: one tune when the game starts and one when it ends", hostHeard.tones === START_TUNE.length + FANFARE.length, `${hostHeard.tones} of ${START_TUNE.length + FANFARE.length} tones`);
     record("party: a phone with Sound off stays silent", guestHeard.tones === 0, `${guestHeard.tones} tones`);
     const count = (list: string[], pattern: readonly number[]) => list.filter((entry) => entry === String(pattern)).length;
     record("party: each phone buzzes when its player is picked", [hostHeard, guestHeard].every((heard) => count(heard.buzzes, BUZZ.PICKED) === TURNS / 2), JSON.stringify([hostHeard.buzzes, guestHeard.buzzes]));

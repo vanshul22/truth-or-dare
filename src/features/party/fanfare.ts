@@ -1,6 +1,6 @@
 /**
- * The end-of-game party tune. It is synthesised on the device from the note table below, so there is no audio
- * file to download or license.
+ * The game's two tunes: a short call when a game starts and the party tune when it ends. They are synthesised on
+ * the device from the note tables below, so there is no audio file to download or license.
  */
 
 export const WAVE = { KICK: "sine", LEAD: "square", CHORD: "triangle" } as const;
@@ -39,6 +39,16 @@ export const FANFARE: readonly Note[] = [
   ...KICK_BEATS.map((beat) => note(beat, 1, KICK_HZ, WAVE.KICK, GAIN.KICK)),
 ];
 
+/** About a second: three rising notes with a drum, so people look up when the game begins. */
+export const START_TUNE: readonly Note[] = [
+  ...[
+    [0, 392, 1], // G4
+    [1, 523.25, 1], // C5
+    [2, 783.99, 4], // G5, held
+  ].map(([beat, hz, beats]) => note(beat!, beats!, hz!, WAVE.LEAD, GAIN.LEAD)),
+  ...[0, 2].map((beat) => note(beat, 1, KICK_HZ, WAVE.KICK, GAIN.KICK)),
+];
+
 const ATTACK = 0.01;
 const SILENT = 0.001;
 /** A drum is a tone that falls fast to this share of its pitch. */
@@ -47,9 +57,9 @@ const RUNNING = "running";
 const RESUME_WAIT_MS = 300;
 
 /** Puts every note on the context's clock. `volume` is the person's 0–100 setting. */
-export function scheduleFanfare(context: BaseAudioContext, volume: number): void {
+export function scheduleTune(context: BaseAudioContext, volume: number, notes: readonly Note[]): void {
   const start = context.currentTime + 0.05;
-  for (const { at, length, hz, wave, gain } of FANFARE) {
+  for (const { at, length, hz, wave, gain } of notes) {
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
     const from = start + at;
@@ -78,11 +88,11 @@ export function unlockSound(): void {
   audio()?.resume().catch(() => undefined);
 }
 
-/** Plays the tune now, or not at all: a browser that is holding sound back must not play it at a random later moment. */
-export async function playFanfare(volume: number): Promise<void> {
+/** Plays a tune now, or not at all: a browser that is holding sound back must not play it at a random later moment. */
+export async function playTune(notes: readonly Note[], volume: number): Promise<void> {
   if (volume <= 0 || (shared === null && !navigator.userActivation?.hasBeenActive)) return;
   const context = audio();
   if (context === null) return;
   await Promise.race([context.resume().catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, RESUME_WAIT_MS))]);
-  if (context.state === RUNNING) scheduleFanfare(context, volume);
+  if (context.state === RUNNING) scheduleTune(context, volume, notes);
 }
