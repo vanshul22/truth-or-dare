@@ -4,7 +4,7 @@
  */
 
 /** Non-command messages a client may send. Commands are in `commands.ts`. */
-export const CLIENT_MESSAGE = { HELLO: "hello", TIME_PING: "time.ping", CHAT: "chat.send", REACTION: "reaction.send" } as const;
+export const CLIENT_MESSAGE = { HELLO: "hello", TIME_PING: "time.ping", CHAT: "chat.send", REACTION: "reaction.send", TYPING: "typing.send" } as const;
 
 /** Messages the server sends. */
 export const SERVER_MESSAGE = {
@@ -19,4 +19,6 @@ export const SERVER_MESSAGE = {
   /** The recent messages, sent once to a socket that has just connected. */
   CHAT_HISTORY: "chat.history",
   REACTION: "reaction",
+  /** Someone has the "ask your own" box open, or has just closed it. Never stored. */
+  TYPING: "typing",
 } as const;

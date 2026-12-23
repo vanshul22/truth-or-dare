@@ -68,6 +68,8 @@
 
 **11. What stops two people acting at once?** The Durable Object processes events one at a time, plus phase guards and `turnId` checks (`STALE_TURN`). There are no locks to write.
 
+**How does "is typing a question" work without storing anything?** It is a separate frame, not part of the room state: the server checks the sender could ask right now and relays it to the others. A missed "stopped" message fixes itself, because clients drop the notice when the card changes or the writer goes offline. State that can be lost safely should not cost a database write or a snapshot version.
+
 ### C. Persistence and recovery
 **12. Why not rely on in-memory state?** A DO can be evicted, restarted or redeployed, and in-memory state resets. So every accepted command is written to SQLite before it is broadcast.
 

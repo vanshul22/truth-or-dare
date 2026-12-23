@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { HARD_MAX_PLAYERS, MAX_JOIN_REQUESTS, PHOTO_UPLOADS_PER_MINUTE } from "@shared/game/constants";
-import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS, type RoomMode } from "@shared/game/enums";
+import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS, type RoomMode, TURN_PHASE } from "@shared/game/enums";
 import { checkPhotoBytes, type PhotoMime } from "@shared/game/photo";
 import { cryptoRng } from "@shared/game/rng";
 import type { SettingsPatch } from "@shared/game/settings";
@@ -298,6 +298,9 @@ export class RoomDO extends DurableObject<Env> {
       case CLIENT_MESSAGE.REACTION:
         this.handleReaction(ws, attachment, frame.emoji);
         return;
+      case CLIENT_MESSAGE.TYPING:
+        this.handleTyping(attachment, frame.on);
+        return;
       default: {
         if (attachment.playerId === null) {
           this.sendError(ws, ERROR_CODE.NOT_ALLOWED, "Say hello first.", undefined, frame.cmdId);
@@ -493,6 +496,27 @@ export class RoomDO extends DurableObject<Env> {
     const text = JSON.stringify({ type: SERVER_MESSAGE.REACTION, id: this.chat.nextId(Date.now()), from: playerId, emoji } satisfies ServerMessage);
     for (const socket of this.ctx.getWebSockets()) {
       if (!this.isSeated(socket)) continue;
+      try {
+        socket.send(text);
+      } catch {
+        // closed meanwhile
+      }
+    }
+  }
+
+  /**
+   * Tells the others that someone is writing their own question. It is a passing hint: nothing is stored and a
+   * message that does not fit the turn is dropped without an error. "Stopped" is always passed on.
+   */
+  private handleTyping(attachment: Attachment, on: boolean): void {
+    const state = this.state;
+    const from = attachment.playerId;
+    if (state === null || from === null || getPlayer(state, from) === undefined || state.mode === ROOM_MODE.LOCAL) return;
+    const turn = state.turn;
+    if (on && (!state.settings.playerQuestions || turn?.phase !== TURN_PHASE.PROMPT || turn.askedBy != null || turn.targetId === from)) return;
+    const text = JSON.stringify({ type: SERVER_MESSAGE.TYPING, from, on } satisfies ServerMessage);
+    for (const socket of this.ctx.getWebSockets()) {
+      if (!this.isSeated(socket) || this.attachmentOf(socket).playerId === from) continue;
       try {
         socket.send(text);
       } catch {

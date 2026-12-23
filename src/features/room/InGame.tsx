@@ -26,7 +26,7 @@ import { TurnPanel } from "../turn/TurnPanel";
 import { isHostPlayer } from "./viewModel";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
-type Props = { room: RoomSnapshot; me: string | null; send: Send; onLeave: () => Promise<void>; clockOffsetMs: number | null; chat: ChatProps };
+type Props = { room: RoomSnapshot; me: string | null; send: Send; onLeave: () => Promise<void>; clockOffsetMs: number | null; chat: ChatProps; typing: readonly string[]; onTyping: (on: boolean) => void };
 
 /** On the narrowest phones the action row shows icons only; the words stay for screen readers. */
 const FROM_PHONE = "sr-only min-[400px]:not-sr-only";
@@ -43,7 +43,7 @@ const HEADING: Record<RoomStatus, string> = {
  * What a started room shows: the table with the spinner, then who is in. Spinning and re-spinning work;
  * choosing truth or dare and the prompt screens come with the turn loop. The host can pause, end and restart.
  */
-export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) {
+export function InGame({ room, me, send, onLeave, clockOffsetMs, chat, typing, onTyping }: Props) {
   const { prefs } = usePrefs();
   const [error, setError] = useState<string | null>(null);
   const isHost = isHostPlayer(room, me);
@@ -88,7 +88,7 @@ export function InGame({ room, me, send, onLeave, clockOffsetMs, chat }: Props) 
             <SpinnerStage players={room.players} turn={turn} tool={room.settings.spinner} clockOffsetMs={clockOffsetMs} motion={prefs.motion} onPicked={onPicked} />
           </section>
           <section aria-label="Your turn" className="game-turn">
-            <TurnPanel room={room} me={me} send={send} onError={setError} clockOffsetMs={clockOffsetMs} />
+            <TurnPanel room={room} me={me} send={send} onError={setError} clockOffsetMs={clockOffsetMs} typing={typing} onTyping={onTyping} />
           </section>
         </>
       )}

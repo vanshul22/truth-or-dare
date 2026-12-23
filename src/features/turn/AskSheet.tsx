@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { Button, BUTTON_VARIANT } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { ICON } from "@/icons/icons";
@@ -16,10 +16,12 @@ type Props = {
   busy: boolean;
   /** Resolves to a message to show when the question was refused, or null when it was accepted. */
   onSend: (text: string) => Promise<string | null>;
+  /** Told when the box opens and closes, so the others can see someone is writing. */
+  onOpenChange: (open: boolean) => void;
 };
 
 /** Another player's way to give the picked player a question of their own, in place of the card. */
-export function AskSheet({ type, name, busy, onSend }: Props) {
+export function AskSheet({ type, name, busy, onSend, onOpenChange }: Props) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
@@ -30,6 +32,14 @@ export function AskSheet({ type, name, busy, onSend }: Props) {
 
   useEffect(() => {
     if (open && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [open]);
+
+  const report = useEffectEvent(onOpenChange);
+  // The cleanup also runs when a new card removes this box while it is open.
+  useEffect(() => {
+    if (!open) return;
+    report(true);
+    return () => report(false);
   }, [open]);
 
   async function submit() {

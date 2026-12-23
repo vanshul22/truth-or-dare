@@ -39,12 +39,14 @@ export const chatSendSchema = z.strictObject({
   text: z.string().max(CHAT_MAX_CHARS * 4),
 });
 export const reactionSendSchema = z.strictObject({ type: z.literal(CLIENT_MESSAGE.REACTION), emoji: z.enum(REACTION_EMOJI) });
+export const typingSendSchema = z.strictObject({ type: z.literal(CLIENT_MESSAGE.TYPING), on: z.boolean() });
 
 export type Hello = z.infer<typeof helloSchema>;
 export type TimePing = z.infer<typeof timePingSchema>;
 export type ChatSend = z.infer<typeof chatSendSchema>;
 export type ReactionSend = z.infer<typeof reactionSendSchema>;
-export type ClientFrame = Hello | TimePing | ChatSend | ReactionSend | Command;
+export type TypingSend = z.infer<typeof typingSendSchema>;
+export type ClientFrame = Hello | TimePing | ChatSend | ReactionSend | TypingSend | Command;
 
 export type ParseFrameResult = { ok: true; frame: ClientFrame } | { ok: false; error: ProtocolError };
 
@@ -80,6 +82,10 @@ export function parseClientFrame(raw: string): ParseFrameResult {
   if (type === CLIENT_MESSAGE.REACTION) {
     const result = reactionSendSchema.safeParse(value);
     return result.success ? { ok: true, frame: result.data } : invalid(firstIssue(result.error, "reaction.send"));
+  }
+  if (type === CLIENT_MESSAGE.TYPING) {
+    const result = typingSendSchema.safeParse(value);
+    return result.success ? { ok: true, frame: result.data } : invalid(firstIssue(result.error, "typing.send"));
   }
   const result = commandSchema.safeParse(value);
   return result.success ? { ok: true, frame: result.data } : invalid(firstIssue(result.error, "command"));
@@ -123,8 +129,10 @@ export type ChatBroadcast = {
 };
 export type ChatHistoryMessage = { type: typeof SERVER_MESSAGE.CHAT_HISTORY; messages: ChatMessage[] };
 export type ReactionBroadcast = { type: typeof SERVER_MESSAGE.REACTION; id: string; from: string; emoji: ReactionEmoji };
+export type TypingBroadcast = { type: typeof SERVER_MESSAGE.TYPING; from: string; on: boolean };
 
 export type ServerMessage =
+  | TypingBroadcast
   | WelcomeMessage
   | SnapshotMessage
   | AckMessage
