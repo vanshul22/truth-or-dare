@@ -109,6 +109,8 @@ export function describeCommandError(code: ErrorCode | typeof COMMAND_OFFLINE, d
       return "No re-spins left this turn.";
     case ERROR_CODE.NO_PROMPTS:
       return "There are no prompts for these settings. Ask the host to change the deck or levels, or to add questions.";
+    case ERROR_CODE.ALREADY_ASKED:
+      return "Someone else asked first. One question per turn.";
     case ERROR_CODE.QUESTION_REFUSED:
       return describeQuestionRefusal(details?.[ERROR_DETAIL.REASON]);
     case ERROR_CODE.CUSTOM_QUESTIONS_MISSING:

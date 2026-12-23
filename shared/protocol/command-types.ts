@@ -27,6 +27,7 @@ export const COMMAND_TYPE = {
   TURN_DONE: "turn.done",
   TURN_ANSWER: "turn.answer",
   TURN_MARK_ABSENT: "turn.markAbsent",
+  TURN_ASK: "turn.ask",
 } as const;
 
 export type CommandType = ValueOf<typeof COMMAND_TYPE>;
@@ -41,4 +42,5 @@ export const TURN_COMMAND_TYPES: readonly CommandType[] = [
   COMMAND_TYPE.TURN_DONE,
   COMMAND_TYPE.TURN_ANSWER,
   COMMAND_TYPE.TURN_MARK_ABSENT,
+  COMMAND_TYPE.TURN_ASK,
 ];

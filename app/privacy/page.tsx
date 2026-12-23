@@ -42,6 +42,9 @@ export default function PrivacyPage() {
             <strong>The host&apos;s own questions</strong>, if the host chooses &quot;Our own&quot; and types some: they are kept in the room&apos;s own storage only, shown to nobody but the host until one is asked, and deleted when the room closes. They are never copied to a database or a log.
           </li>
           <li>
+            <strong>A question a player types</strong> for the picked player: everyone in the room sees it with the asker&apos;s nickname, and it is gone when the turn ends (an answered one stays on screen until the next turn ends).
+          </li>
+          <li>
             <strong>Plain counts</strong>, kept for 90 days so the owner can see how the game is used: how many rooms, players and games there were each day, how many chat messages and reactions were sent, and how often each emoji was used. They are numbers only. The words of a message, nicknames, answers and room codes are never part of them, and no number points at a person.
           </li>
           <li>

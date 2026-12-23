@@ -56,6 +56,7 @@ const SETTING_CHECKS: { [K in keyof RoomSettings]: (value: unknown) => value is 
   allowPhotos: isBoolean,
   chat: isBoolean,
   joinApproval: isBoolean,
+  playerQuestions: isBoolean,
 };
 
 /** Merges whatever was stored over the defaults, field by field. */

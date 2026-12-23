@@ -1,4 +1,4 @@
-import { PROMPT_LANGUAGE, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN, type PromptLanguage, type PromptType } from "../../../shared/game/enums";
+import { PROMPT_LANGUAGE, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_MODE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN, type PromptLanguage, type PromptType } from "../../../shared/game/enums";
 import type { AnswerSpec } from "../../../shared/game/answers";
 import type { PublicPlayer, PublicResult, RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { findPlayer, isHostPlayer } from "../room/viewModel";
@@ -53,6 +53,9 @@ export type TurnView = {
   promptLeftMs: number | null;
   /** Time ran out: the host decides (Done or Pass), and Skip is gone. */
   timedOut: boolean;
+  /** This person may give the picked player their own question (once per turn). */
+  canAsk: boolean;
+  askedBy: string | null;
 };
 
 const STEP_OF_PHASE = {
@@ -119,7 +122,9 @@ export function turnView(room: RoomSnapshot, me: string | null, language: Prompt
     canChoose: mayChooseOrPass && step === TURN_STEP.CHOOSE,
     // When time is up the host may pass for the player, as the server allows.
     canPass: (mayChooseOrPass && passesLeft > 0 && (step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT)) || (active && step === TURN_STEP.PROMPT && timedOut && isHost),
-    canSkip: mayChooseOrPass && step === TURN_STEP.PROMPT && !timedOut && (skipsLeft === null || skipsLeft > 0),
+    canSkip: mayChooseOrPass && step === TURN_STEP.PROMPT && !timedOut && !turn?.askedBy && (skipsLeft === null || skipsLeft > 0),
+    canAsk: active && step === TURN_STEP.PROMPT && !timedOut && !turn?.askedBy && room.settings.playerQuestions && me !== null && (room.mode === ROOM_MODE.LOCAL ? isHost : !targetActs),
+    askedBy: turn?.askedBy ?? null,
     skipsLeft,
     passesLeft,
     canDone: active && step === TURN_STEP.PROMPT && (targetActs || isHost),

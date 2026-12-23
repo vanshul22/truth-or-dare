@@ -53,6 +53,8 @@ export const commandSchema = z.discriminatedUnion("type", [
     text: z.string().max(1000).optional(),
   }),
   turnCommand(T.TURN_MARK_ABSENT),
+  /** Someone else's own question for the picked player; it replaces the card, once per turn. */
+  z.strictObject({ type: z.literal(T.TURN_ASK), cmdId, turnId, text: z.string().max(QUESTION_INPUT_MAX_CHARS) }),
 ]);
 
 export type Command = z.infer<typeof commandSchema>;

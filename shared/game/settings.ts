@@ -43,6 +43,8 @@ export const roomSettingsSchema = z.strictObject({
   chat: z.boolean(),
   /** Open rooms only: newcomers wait until the host lets them in. Has no effect in a private room. */
   joinApproval: z.boolean(),
+  /** Players may replace the card with their own question for the picked player. */
+  playerQuestions: z.boolean(),
 });
 
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;

@@ -1,11 +1,12 @@
 import { isBlockedPlayerText } from "@shared/content/chat-filter";
 import { checkAnswer, type RevealedAnswer } from "@shared/game/answers";
 import { cleanChatText } from "@shared/game/chat";
-import { drawCustom } from "@shared/game/custom-questions";
+import { cleanQuestionText, drawCustom, QUESTION_REFUSAL, toPrompt, type QuestionRefusal } from "@shared/game/custom-questions";
 import {
   PROMPT_TYPE,
   PROMPT_TYPE_RULE,
   QUESTION_SOURCE,
+  ROOM_MODE,
   SKIP_UNLIMITED,
   TURN_OUTCOME,
   TURN_PHASE,
@@ -44,6 +45,7 @@ export function startTurn(run: Run): void {
     promptEndsAt: null,
     promptLeftMs: null,
     timedOut: false,
+    askedBy: null,
   };
 }
 
@@ -217,6 +219,7 @@ export function handleSkip(run: Run, actor: Player, command: CommandOf<typeof CO
   const limit = run.state.settings.skipsPerGame;
   // The allowance is for the whole game, per player: skipping now leaves one fewer for every later turn.
   if (limit !== SKIP_UNLIMITED && target.stats.skipped >= limit) reject(ERROR_CODE.SKIP_LIMIT, "You have used all your skips for this game.");
+  if (turn.askedBy != null) reject(ERROR_CODE.NOT_ALLOWED, "A player asked this one, so it cannot be skipped.");
   turn.prompt = drawPrompt(run, turn.promptType as PromptType);
   target.stats.skipped += 1;
   startPromptClock(run, turn);
@@ -240,6 +243,29 @@ export function handleDone(run: Run, actor: Player, command: CommandOf<typeof CO
   const target = targetOf(run, turn);
   if (!isHost(run.state, actor.id)) requireCanAct(actor, target, "finish");
   resolveTurn(run, TURN_OUTCOME.DONE);
+}
+
+/**
+ * Another player's own question for the picked player. It replaces the card, keeps the truth or dare the
+ * picked player chose, and can happen only once in a turn. It is not kept after the turn.
+ */
+export function handleAsk(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.TURN_ASK>): void {
+  const turn = currentTurn(run, command.turnId, [TURN_PHASE.PROMPT]);
+  const { state, ctx } = run;
+  const target = targetOf(run, turn);
+  if (!state.settings.playerQuestions) reject(ERROR_CODE.NOT_ALLOWED, "The host has turned off players' own questions.");
+  // On a shared screen one device speaks for everybody, so it cannot be told apart from the picked player's.
+  if (state.mode !== ROOM_MODE.LOCAL && canActFor(actor, target)) reject(ERROR_CODE.NOT_ALLOWED, "You cannot write your own question.");
+  if (turn.askedBy != null) reject(ERROR_CODE.ALREADY_ASKED, "Someone has already asked this turn.");
+  if (turn.timedOut) reject(ERROR_CODE.NOT_ALLOWED, "Time is up. The host decides what happens next.");
+  const refuse = (reason: QuestionRefusal) => reject(ERROR_CODE.QUESTION_REFUSED, "That question was not sent.", { [ERROR_DETAIL.REASON]: reason });
+  const cleaned = cleanQuestionText(command.text);
+  if (!cleaned.ok) return refuse(cleaned.reason);
+  // The same rules as chat: no links, nothing from the blocked list.
+  if (!cleanChatText(cleaned.text).ok || isBlockedPlayerText(cleaned.text)) return refuse(QUESTION_REFUSAL.BLOCKED);
+  turn.prompt = toPrompt({ id: `a-${ctx.newId()}`, type: turn.promptType as PromptType, text: cleaned.text }, state.settings.deck);
+  turn.askedBy = actor.nickname;
+  startPromptClock(run, turn);
 }
 
 /**

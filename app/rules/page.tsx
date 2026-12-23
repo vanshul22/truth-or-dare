@@ -32,6 +32,7 @@ export default function RulesPage() {
           <li>The host (or the current player, if the host allows it) spins. The server picks who is next, so nobody can rig it.</li>
           <li>The chosen player picks Truth or Dare, unless the host limited the game to one of them.</li>
           <li>The prompt appears on every screen. The player answers it or does it.</li>
+          <li>Before that, another player may swap the card for a question of their own: once per turn, and it cannot be changed. The host can switch this off; public rooms start with it off.</li>
           <li>Press Done, or use one of the options below, and the next turn begins.</li>
         </ol>
       </DocSection>

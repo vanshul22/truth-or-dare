@@ -36,6 +36,7 @@
     "e2e:answers": "tsx scripts/e2e-answers.ts",
     "e2e:custom": "tsx scripts/e2e-custom.ts",
     "e2e:setup": "tsx scripts/e2e-setup.ts",
+    "e2e:ask": "tsx scripts/e2e-ask.ts",
     "e2e:open": "tsx scripts/e2e-open.ts",
     "audit:mobile": "tsx scripts/audit-mobile.ts",
     "audit:a11y": "tsx scripts/audit-a11y.ts",

@@ -23,7 +23,7 @@ import { handleQuestionAdd, handleQuestionRemove } from "./questions";
 import { requirePlayer } from "./state";
 import {
   handleChoose,
-  handleAnswer,
+  handleAnswer, handleAsk,
   handleDone,
   handleMarkAbsent,
   handlePass,
@@ -86,6 +86,8 @@ function runCommand(run: Run, actor: Player, command: Command): void {
       return handleAnswer(run, actor, command);
     case C.TURN_DONE:
       return handleDone(run, actor, command);
+    case C.TURN_ASK:
+      return handleAsk(run, actor, command);
     case C.TURN_MARK_ABSENT:
       return handleMarkAbsent(run, actor, command);
   }

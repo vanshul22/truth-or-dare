@@ -198,6 +198,7 @@ export function GameSettingsEditor({ room, send }: { room: RoomSnapshot; send: S
           onChange={(maxPlayers) => void change({ maxPlayers })}
         />
         <Toggle disabled={locked("lateJoin")} info={SETTING_INFO.lateJoin} label="Allow late joining" description="Let people join after the game has started." checked={settings.lateJoin} onChange={(lateJoin) => void change({ lateJoin })} />
+        <Toggle disabled={locked("playerQuestions")} info={SETTING_INFO.playerQuestions} label="Players can ask their own" description="Anyone but the picked player can give them a question, once per turn." checked={settings.playerQuestions} onChange={(playerQuestions) => void change({ playerQuestions })} />
         {room.isPublic ? (
           <Toggle disabled={locked("joinApproval")} info={SETTING_INFO.joinApproval} label="I approve each person" description="People who ask to join wait until you let them in." checked={settings.joinApproval} onChange={(joinApproval) => void change({ joinApproval })} />
         ) : (

@@ -15,6 +15,7 @@ const samples: Record<CommandType, Record<string, unknown>> = {
   [COMMAND_TYPE.JOIN_DECLINE]: { requestId: "r1", block: false },
   [COMMAND_TYPE.QUESTION_ADD]: { kind: PROMPT_TYPE.DARE, text: "Do your best dance move." },
   [COMMAND_TYPE.QUESTION_REMOVE]: { questionId: "c-1" },
+  [COMMAND_TYPE.TURN_ASK]: { turnId: 1, text: "What made you laugh today?" },
   [COMMAND_TYPE.PLAYER_SET_AVATAR]: { playerId: "p2", avatar: 3 },
   [COMMAND_TYPE.PLAYER_REMOVE_PHOTO]: { playerId: "p2" },
   [COMMAND_TYPE.ROOM_LEAVE]: {},
