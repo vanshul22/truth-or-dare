@@ -1,0 +1,44 @@
+import { describe, expect, it, vi } from "vitest";
+import { AI_BACKOFF_MS, AI_CALLS_PER_ROOM, ASK, BotAi, buildMessages, tidy, type AiRun } from "./ai";
+
+const reply = (content: string) => ({ choices: [{ message: { content } }] });
+
+describe("the bot's optional AI words", () => {
+  it("uses the model's line when it is fit for the chat", async () => {
+    expect(await new BotAi(async () => reply('"Arre wah, nice one 😄"')).line([])).toBe("Arre wah, nice one 😄");
+  });
+
+  it("gives nothing (so the written line is used) when there is no AI, it fails, or it is slow", async () => {
+    expect(await new BotAi(null).line([])).toBeNull();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await new BotAi(async () => Promise.reject(new Error("out of allowance"))).line([])).toBeNull();
+    warn.mockRestore();
+    expect(await new BotAi(() => new Promise(() => {}), Date.now, 10).line([])).toBeNull();
+  });
+
+  it("stops asking for a while after a failure, and for good after the room's cap", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    let now = 0;
+    const run = vi.fn<AiRun>().mockRejectedValueOnce(new Error("429")).mockResolvedValue(reply("hi"));
+    const ai = new BotAi(run, () => now);
+    await ai.line([]);
+    expect(await ai.line([])).toBeNull();
+    expect(run).toHaveBeenCalledTimes(1);
+    now = AI_BACKOFF_MS;
+    for (let i = 0; i < AI_CALLS_PER_ROOM + 5; i++) await ai.line([]);
+    expect(run).toHaveBeenCalledTimes(AI_CALLS_PER_ROOM);
+    warn.mockRestore();
+  });
+
+  it("refuses links, long text and empty answers", () => {
+    for (const bad of ["see www.example.com", "x".repeat(200), "   ", ""]) expect(tidy(reply(bad)), bad).toBeNull();
+    expect(tidy(null)).toBeNull();
+  });
+
+  it("sends the chat without names or ids", () => {
+    const history = [{ id: "m1", from: "player-secret-id", text: "hello", at: 1 }, { id: "m2", from: "bot-id", text: "hiii", at: 2 }];
+    const messages = buildMessages({ kind: ASK.REPLY }, history, new Set(["bot-id"]));
+    expect(messages.slice(1)).toEqual([{ role: "user", content: "hello" }, { role: "assistant", content: "hiii" }]);
+    expect(JSON.stringify(messages)).not.toContain("player-secret-id");
+  });
+});
