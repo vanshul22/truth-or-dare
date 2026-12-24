@@ -1,4 +1,4 @@
-import { AVATAR_COUNT, HARD_MAX_PLAYERS, MAX_BLOCKED_DEVICES, MAX_JOIN_REQUESTS } from "@shared/game/constants";
+import { BOT_NAMES, AVATAR_COUNT, HARD_MAX_PLAYERS, MAX_BLOCKED_DEVICES, MAX_JOIN_REQUESTS } from "@shared/game/constants";
 import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS } from "@shared/game/enums";
 import { makeUniqueNickname, validateNickname } from "@shared/game/nickname";
 import type { COMMAND_TYPE, CommandOf } from "@shared/protocol/commands";
@@ -6,7 +6,7 @@ import { CLOSE_CODES, ERROR_CODE, ERROR_DETAIL, type CloseCode } from "@shared/p
 import { pushDisconnect, pushNotice } from "./effects";
 import { EFFECT_TYPE, INPUT_TYPE, NOTICE_CODE, NOTICE_PARAM } from "./enums";
 import { reject } from "./errors";
-import { canActFor, devicePlayers, emptyStats, isHost, nextColor, requirePlayer, takeJoinRequest } from "./state";
+import { botPlayer, canActFor, devicePlayers, emptyStats, isHost, nextColor, requirePlayer, takeJoinRequest } from "./state";
 import { onPlayersRemoved } from "./turns";
 import type { EngineInput, Player, RoomState, Run } from "./types";
 
@@ -147,6 +147,21 @@ export function handleSeatAdd(run: Run, actor: Player, command: CommandOf<typeof
     ageAttested: actor.ageAttested,
   });
   pushNotice(run, NOTICE_CODE.SEAT_ADDED, identify(seat));
+}
+
+/** The host invites a computer player. */
+export function handleBotAdd(run: Run, actor: Player): void {
+  const { state, ctx } = run;
+  requireHost(run, actor);
+  if (state.mode === ROOM_MODE.LOCAL || state.isPublic) reject(ERROR_CODE.NOT_ALLOWED, "A bot can only join a private room where everyone has their own device.");
+  requireLateJoinAllowed(run);
+  requireRoomForOneMore(run);
+  const name = BOT_NAMES.find((candidate) => !state.players.some((player) => player.nickname === candidate));
+  if (name === undefined) reject(ERROR_CODE.NOT_ALLOWED, "All the bots are already here.");
+  const player = { ...botPlayer(ctx, state.nextSeat, name), color: nextColor(state) };
+  state.nextSeat += 1;
+  state.players.push(player);
+  pushNotice(run, NOTICE_CODE.PLAYER_JOINED, identify(player));
 }
 
 export function handleSeatRemove(run: Run, actor: Player, command: CommandOf<typeof COMMAND_TYPE.SEAT_REMOVE>): void {

@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  Bot,
   Coffee,
   ArrowRight,
   Check,
@@ -64,6 +65,7 @@ export type AppIcon = LucideIcon;
 
 /** One name per job. Screens use `ICON.TRUTH`, never a Lucide import, so a swap happens in one place. */
 export const ICON = {
+  BOT: Bot,
   COFFEE: Coffee,
   CHAT: MessageCircle,
   SEND: SendHorizontal,

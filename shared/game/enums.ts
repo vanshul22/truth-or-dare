@@ -19,7 +19,8 @@ export const ROOM_STATUS = {
 export type RoomStatus = ValueOf<typeof ROOM_STATUS>;
 
 /** `DEVICE` = a person with a connection; `LOCAL` = a virtual seat on a shared screen. */
-export const PLAYER_KIND = { DEVICE: "device", LOCAL: "local" } as const;
+/** `bot` is the computer player: run by the server, with no connection of its own. */
+export const PLAYER_KIND = { DEVICE: "device", LOCAL: "local", BOT: "bot" } as const;
 export type PlayerKind = ValueOf<typeof PLAYER_KIND>;
 
 export const TURN_PHASE = {

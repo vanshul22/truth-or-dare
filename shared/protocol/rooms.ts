@@ -15,6 +15,8 @@ export const createRoomRequestSchema = z.strictObject({
   ageAttested: z.boolean(),
   /** An open room: listed for strangers. Remote rooms only, never 18+, and the host must confirm they are an adult. Fixed for the life of the room. */
   isPublic: z.boolean().optional(),
+  /** Start with a computer player already seated (not for shared-screen or open rooms). */
+  bot: z.boolean().optional(),
   settings: settingsPatchSchema.optional(),
 });
 export type CreateRoomRequest = z.infer<typeof createRoomRequestSchema>;

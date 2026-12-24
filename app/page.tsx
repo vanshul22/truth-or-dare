@@ -4,6 +4,7 @@ import { DECK_CELL, DECK_ROW, DeckCover } from "@/components/DeckCover";
 import { Icon } from "@/components/ui/Icon";
 import { DECK_BLURB } from "@/features/entry/copy";
 import { createHref, ROUTES } from "@/features/entry/constants";
+import { QuickBot } from "@/features/entry/QuickBot";
 import { QuickJoin } from "@/features/entry/QuickJoin";
 import { ResumeBanner } from "@/features/entry/ResumeBanner";
 import { ICON, MODE_ICON, SPINNER_ICON } from "@/icons/icons";
@@ -61,6 +62,7 @@ export default function HomePage() {
           </Link>
         </div>
         <ResumeBanner />
+        <QuickBot />
         <QuickJoin />
       </section>
 

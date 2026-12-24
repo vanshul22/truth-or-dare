@@ -8,6 +8,7 @@ const cmdId = "cmd-12345678";
 const samples: Record<CommandType, Record<string, unknown>> = {
   [COMMAND_TYPE.ROOM_UPDATE_SETTINGS]: { patch: { spinner: SPINNER.PEN } },
   [COMMAND_TYPE.SEAT_ADD]: { nickname: "Riya" },
+  [COMMAND_TYPE.BOT_ADD]: {},
   [COMMAND_TYPE.SEAT_REMOVE]: { playerId: "p2" },
   [COMMAND_TYPE.PLAYER_KICK]: { playerId: "p2" },
   [COMMAND_TYPE.HOST_TRANSFER]: { playerId: "p2" },

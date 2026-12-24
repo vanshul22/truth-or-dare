@@ -33,6 +33,7 @@ export const commandSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal(T.QUESTION_REMOVE), cmdId, questionId: z.string().min(1).max(64) }),
   z.strictObject({ type: z.literal(T.PLAYER_SET_AVATAR), cmdId, playerId, avatar: z.number().int().min(0).max(AVATAR_COUNT - 1) }),
   z.strictObject({ type: z.literal(T.PLAYER_REMOVE_PHOTO), cmdId, playerId }),
+  simple(T.BOT_ADD),
   simple(T.ROOM_LEAVE),
   simple(T.GAME_START),
   simple(T.GAME_PAUSE),

@@ -1,3 +1,4 @@
+import { BOT_NAMES } from "../../../shared/game/constants";
 import { MIN_PLAYERS } from "../../../shared/game/constants";
 import { DECKS } from "../../../shared/game/decks";
 import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS, SETTINGS_PHASE, TURN_PHASE, type SettingsPhase } from "../../../shared/game/enums";
@@ -54,6 +55,12 @@ export function canAddSeats(room: RoomSnapshot, playerId: string | null): boolea
   return playerId !== null;
 }
 
+/** The host may seat a computer player in a private room where everyone has their own device. */
+export function canAddBot(room: RoomSnapshot, playerId: string | null): boolean {
+  const bots = room.players.filter((player) => player.kind === PLAYER_KIND.BOT).length;
+  return room.mode !== ROOM_MODE.LOCAL && !room.isPublic && isHostPlayer(room, playerId) && bots < BOT_NAMES.length && room.players.length < room.settings.maxPlayers;
+}
+
 export const seatsLeft = (room: RoomSnapshot): number => Math.max(0, room.settings.maxPlayers - room.players.length);
 
 export const PLAYER_ACTION = { KICK: "kick", REMOVE_SEAT: "removeSeat", MAKE_HOST: "makeHost", REMOVE_PHOTO: "removePhoto" } as const;
@@ -71,6 +78,7 @@ export function actionsFor(room: RoomSnapshot, viewerId: string | null, target: 
     if (viewerIsHost || target.controllerId === viewerId) actions.push(PLAYER_ACTION.REMOVE_SEAT);
     return actions;
   }
+  if (target.kind === PLAYER_KIND.BOT) return viewerIsHost ? [PLAYER_ACTION.KICK] : [];
   if (viewerIsHost) {
     if (target.online) actions.push(PLAYER_ACTION.MAKE_HOST);
     if (canClearPhoto) actions.push(PLAYER_ACTION.REMOVE_PHOTO);

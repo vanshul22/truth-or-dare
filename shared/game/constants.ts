@@ -54,3 +54,6 @@ export const MAX_JOIN_REQUESTS = 8;
 export const JOIN_REQUEST_EXPIRES_MS = 3 * 60_000;
 /** Devices a host can turn away for good in one room (kept only as salted hashes, deleted with the room). */
 export const MAX_BLOCKED_DEVICES = 40;
+
+/** The computer players a room can have, in the order they are added. "Bot" is in the name so nobody mistakes one for a person. */
+export const BOT_NAMES = ["Bunty Bot", "Pinky Bot"] as const;

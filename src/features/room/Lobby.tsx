@@ -22,7 +22,7 @@ import { PlayerList } from "./PlayerList";
 import { SeatManager } from "./SeatManager";
 import { SettingsSheet } from "./SettingsSheet";
 import { skipLabel } from "./settingsOptions";
-import { canAddSeats, deckLabel, findPlayer, isHostPlayer, startBlocker } from "./viewModel";
+import { canAddBot, canAddSeats, deckLabel, findPlayer, isHostPlayer, startBlocker } from "./viewModel";
 
 type Send = (command: CommandInput) => Promise<CommandResult>;
 type Props = { room: RoomSnapshot; me: string | null; send: Send; onLeave: () => Promise<void>; chat: ChatProps };
@@ -103,6 +103,19 @@ export function Lobby({ room, me, send, onLeave, chat }: Props) {
             {room.players.length <= 1 ? <EmptyLobby className="mx-auto max-w-56" /> : null}
             <PlayerList room={room} me={me} send={send} onError={setError} />
           </section>
+          {canAddBot(room, me) ? (
+            <Button
+              variant={BUTTON_VARIANT.SECONDARY}
+              icon={<Icon icon={ICON.BOT} />}
+              className="justify-self-center"
+              onClick={async () => {
+                const result = await send({ type: COMMAND_TYPE.BOT_ADD });
+                setError(result.ok ? null : describeCommandError(result.code));
+              }}
+            >
+              Add a bot
+            </Button>
+          ) : null}
           {canAddSeats(room, me) ? <SeatManager room={room} send={send} /> : null}
         </div>
 
