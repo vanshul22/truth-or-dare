@@ -3,6 +3,7 @@ import { PLAYER_KIND, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_STATUS, TURN_OUTCOME, 
 import { pickOne, randomInt, type Rng } from "@shared/game/rng";
 import { COMMAND_TYPE, type Command } from "@shared/protocol/commands";
 import type { Player, RoomState } from "../engine/types";
+import { ASK, type AiAsk } from "./ai";
 import { BOT_ANSWERS, LINES, MOOD, REACTIONS_FOR, type Mood } from "./lines";
 
 /*
@@ -18,8 +19,11 @@ export type BotMove = {
   key: string;
   delayMs: number;
   command: WithoutId<Command>;
+  /** A question the AI may answer in place of the written words. */
+  ai?: AiAsk;
 };
-export type BotSay = { botId: string; delayMs: number; text?: string; emoji?: ReactionEmoji };
+/** `ai`: the AI may replace `text`, which stays as the fallback. */
+export type BotSay = { botId: string; delayMs: number; text?: string; emoji?: ReactionEmoji; ai?: AiAsk };
 
 const DELAY = {
   SPIN: [1500, 2800],
@@ -64,7 +68,8 @@ export function planMove(state: RoomState, rng: Rng): BotMove | null {
   const spec = turn.prompt.answer ?? null;
   if (spec === null) return move(botId, DELAY.PLAY, { type: COMMAND_TYPE.TURN_DONE, turnId: turn.id });
   const answer = "options" in spec ? { choices: [randomInt(rng, spec.options.length)] } : { text: pickOne(rng, BOT_ANSWERS) };
-  return move(botId, DELAY.PLAY, { type: COMMAND_TYPE.TURN_ANSWER, turnId: turn.id, ...answer });
+  const planned = move(botId, DELAY.PLAY, { type: COMMAND_TYPE.TURN_ANSWER, turnId: turn.id, ...answer });
+  return "text" in answer ? { ...planned, ai: { kind: ASK.ANSWER, question: turn.prompt.text } } : planned;
 }
 
 function say(rng: Rng, bot: Player, mood: Mood, name: string, wordsChance = 1): BotSay {
@@ -93,7 +98,11 @@ export function banter(before: RoomState, after: RoomState, rng: Rng): BotSay | 
     const mine = all.find((candidate) => candidate.id === result.targetId);
     if (result.outcome === TURN_OUTCOME.PASSED) return say(rng, bot, MOOD.TEASE_PASS, result.targetNickname);
     if (result.outcome !== TURN_OUTCOME.DONE) return null;
-    return mine ? say(rng, mine, MOOD.MY_DONE, "", CHATTY) : say(rng, bot, MOOD.PRAISE, result.targetNickname);
+    if (mine) return say(rng, mine, MOOD.MY_DONE, "", CHATTY);
+    const praise = say(rng, bot, MOOD.PRAISE, result.targetNickname);
+    const answer = result.answer;
+    // Something they actually typed or picked is worth a reply about it.
+    return answer ? { ...praise, ai: { kind: ASK.REACT, question: answer.question.text, answer: answer.text || answer.picked.map((option) => option.text).join(", ") } } : praise;
   }
 
   const turn = after.turn;
@@ -130,5 +139,5 @@ export function replyTo(state: RoomState, from: string, text: string, rng: Rng):
   // In a group the bot joins in now and then; alone with one person it always answers.
   const people = state.players.filter((player) => player.kind === PLAYER_KIND.DEVICE).length;
   if (!named && people > 1 && rng() >= 0.3) return null;
-  return say(rng, bot, mood, sender.nickname);
+  return { ...say(rng, bot, mood, sender.nickname), ai: { kind: ASK.REPLY } };
 }

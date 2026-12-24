@@ -4,3 +4,5 @@
 ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ENABLE_DEV_ROUTES=true
 CREATE_ROOMS_ENABLED=true
+# "false" keeps the bot on its written lines. "true" calls Cloudflare's AI from your machine (needs `wrangler login`, uses the free allowance).
+BOT_AI_ENABLED=false

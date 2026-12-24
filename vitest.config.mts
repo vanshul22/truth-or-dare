@@ -37,9 +37,11 @@ export default defineConfig({
         plugins: [
           cloudflareTest({
             wrangler: { configPath: "./worker/wrangler.jsonc" },
+            // Tests never reach the real AI service: it needs a login and uses the day's allowance.
+            remoteBindings: false,
             // Test-only overrides of the production vars in wrangler.jsonc (not an environment).
             miniflare: {
-              bindings: { ALLOWED_ORIGINS: "http://localhost:3000", ENABLE_DEV_ROUTES: "true", ADMIN_TOKEN: "test-owner-token-0123456789-abcdefghij" },
+              bindings: { ALLOWED_ORIGINS: "http://localhost:3000", ENABLE_DEV_ROUTES: "true", BOT_AI_ENABLED: "false", ADMIN_TOKEN: "test-owner-token-0123456789-abcdefghij" },
             },
           }),
         ],

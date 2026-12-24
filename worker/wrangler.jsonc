@@ -13,6 +13,10 @@
   "workers_dev": true,
   "observability": { "enabled": true },
 
+  // Better words for the computer player, from the free daily allowance (no billing on the free plan: past it,
+  // calls fail and the bot uses its written lines). BOT_AI_ENABLED "false" switches it off.
+  "ai": { "binding": "AI" },
+
   "durable_objects": {
     "bindings": [
       { "name": "ECHO", "class_name": "EchoDO" },
@@ -38,6 +42,7 @@
     // The page that reads them needs the ADMIN_TOKEN secret (a Worker secret, never in this file).
     "STATS_ENABLED": "true",
     // Kill switch for open rooms (ADR-033): "false" stops new open rooms and empties the list; private rooms are unaffected.
-    "PUBLIC_ROOMS_ENABLED": "true"
+    "PUBLIC_ROOMS_ENABLED": "true",
+    "BOT_AI_ENABLED": "true"
   }
 }

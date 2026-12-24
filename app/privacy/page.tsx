@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <DocPage title="Privacy" intro="We built this game to need almost nothing from you. Here is everything it keeps, in plain words. Last updated 23 December 2026.">
+    <DocPage title="Privacy" intro="We built this game to need almost nothing from you. Here is everything it keeps, in plain words. Last updated 24 December 2026.">
       <DocSection title="What we don't do">
         <ul>
           <li>There are no accounts, passwords or email addresses.</li>
@@ -57,6 +57,13 @@ export default function PrivacyPage() {
         <p>
           A room is deleted automatically: after 30 minutes with no activity, 10 minutes after the last person disconnects, 15 minutes after a game ends, and at the very latest 12 hours after it was
           created.
+        </p>
+      </DocSection>
+
+      <DocSection title="Playing with a bot">
+        <p>
+          A bot is a computer player and says so if asked. To word its replies, the latest chat messages, the question on the card and the answer to it may be sent to Cloudflare&apos;s AI service (the same company that runs our
+          game server). We do not send room codes, and we swap players&apos; nicknames for the word &quot;friend&quot; first, though a name written some other way can slip through. Cloudflare says it does not keep this content or train on it. Rooms without a bot send nothing to it.
         </p>
       </DocSection>
 

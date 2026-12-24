@@ -26,6 +26,8 @@ import { buildSnapshot } from "../engine/snapshot";
 import { canActFor, getPlayer } from "../engine/state";
 import { errorBody, HEADER, HEADER_VALUE, HTTP_STATUS, jsonResponse } from "../http";
 import { PROMPT_CATALOG } from "../prompts/catalog";
+import { ENV_FLAG } from "../http";
+import { AI_TIMEOUT_MS, BotAi, buildMessages, type AiRun } from "../bot/ai";
 import { banter, planMove, replyTo, type BotMove, type BotSay } from "../bot/brain";
 import type { Command } from "@shared/protocol/commands";
 import type { ChatMessage } from "@shared/game/chat";
@@ -90,6 +92,9 @@ export type PhotoUpload = { actorId: string; token: string; playerId: string; by
 export type PhotoUploadResult = { ok: true; rev: number } | { ok: false; error: ProtocolError };
 export type PhotoDownload = { rev: number; mime: PhotoMime; bytes: ArrayBuffer };
 
+/** Storage key for the AI calls this room has made; it goes when the room is destroyed. */
+const AI_CALLS_KEY = "bot.aiCalls";
+
 /**
  * One game room. A single-threaded actor: the pure engine decides, this class does the I/O.
  *
@@ -118,6 +123,9 @@ export class RoomDO extends DurableObject<Env> {
   private readonly botTalk = new Set<ReturnType<typeof setTimeout>>();
   /** While a person is typing a question, a bot waits before answering the card. */
   private typingUntil = 0;
+  private botAi: BotAi = this.newBotAi();
+  /** Everyone who has been in the room, as long as their words can still be in the chat history. */
+  private readonly seenNames = new Set<string>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -553,6 +561,7 @@ export class RoomDO extends DurableObject<Env> {
 
   /** Plans the bot's next move. Called after every change; a move already waiting for the same situation is left alone. */
   private driveBot(): void {
+    this.playerNames();
     const move = this.state === null ? null : planMove(this.state, cryptoRng());
     if (move !== null && move.key === this.botKey) return;
     if (this.botTimer !== null) clearTimeout(this.botTimer);
@@ -570,7 +579,17 @@ export class RoomDO extends DurableObject<Env> {
       this.botTimer = setTimeout(() => void this.playBot(move), BOT_RECHECK_MS);
       return;
     }
-    const result = await this.apply({ type: INPUT_TYPE.COMMAND, actorId: move.botId, command: { ...move.command, cmdId: `bot-${generatePlayerId()}` } as Command });
+    let command = move.command;
+    if (move.ai !== undefined) {
+      this.botKey = move.key;
+      const words = await this.botAi.line(buildMessages(move.ai, [], new Set(), this.playerNames()));
+      // The card may have changed while we waited (skipped, or someone asked their own): plan afresh.
+      const still = this.state === null ? null : planMove(this.state, cryptoRng());
+      this.botKey = null;
+      if (still?.key !== move.key || Date.now() < this.typingUntil) return this.driveBot();
+      if (words !== null && command.type === COMMAND_TYPE.TURN_ANSWER) command = { ...command, text: words };
+    }
+    const result = await this.apply({ type: INPUT_TYPE.COMMAND, actorId: move.botId, command: { ...command, cmdId: `bot-${generatePlayerId()}` } as Command });
     // Refused because things moved on: look again.
     if (!result.ok) this.driveBot();
   }
@@ -578,17 +597,37 @@ export class RoomDO extends DurableObject<Env> {
   /** A bot's words and reaction, after a short "thinking" pause. */
   private botSpeaks(plan: BotSay | null): void {
     if (plan === null) return;
-    const timer = setTimeout(() => {
+    const timer = setTimeout(async () => {
       this.botTalk.delete(timer);
+      // Ask for better words only when they could be posted.
+      const asks = plan.ai !== undefined && plan.text !== undefined && this.state?.settings.chat === true && this.state.mode !== ROOM_MODE.LOCAL;
+      const bots = new Set(this.state?.players.filter((player) => player.kind === PLAYER_KIND.BOT).map((player) => player.id));
+      const words = asks ? await this.botAi.line(buildMessages(plan.ai!, this.chat.history(), bots, this.playerNames())) : null;
       const state = this.state;
       // The same rules as people: no chat on a shared screen, when the host turned it off, or after the game.
       if (state === null || state.mode === ROOM_MODE.LOCAL || !state.settings.chat || getPlayer(state, plan.botId) === undefined) return;
       if (plan.emoji !== undefined) this.sendReaction(plan.botId, plan.emoji);
       if (plan.text === undefined) return;
-      const posted = this.chat.post(plan.botId, plan.text, Date.now());
+      const posted = this.chat.post(plan.botId, words ?? plan.text, Date.now());
       if (posted.ok) this.sendChat(plan.botId, posted.message);
     }, plan.delayMs);
     this.botTalk.add(timer);
+  }
+
+  /** Null run = written lines only: the AI is switched off or not available here. */
+  private newBotAi(): BotAi {
+    const ai = this.env.BOT_AI_ENABLED === ENV_FLAG.ON ? this.env.AI : undefined;
+    const run: AiRun | null = ai === undefined ? null : (model, input) => (ai.run as unknown as AiRun).call(ai, model, input);
+    return new BotAi(run, Date.now, AI_TIMEOUT_MS, {
+      used: this.ctx.storage.kv.get<number>(AI_CALLS_KEY) ?? 0,
+      save: (used) => this.ctx.storage.kv.put(AI_CALLS_KEY, used),
+    });
+  }
+
+  /** People's nicknames, which are taken out of anything sent to the AI service. */
+  private playerNames(): string[] {
+    for (const player of this.state?.players ?? []) if (player.kind !== PLAYER_KIND.BOT) this.seenNames.add(player.nickname);
+    return [...this.seenNames];
   }
 
   private stopBot(): void {
@@ -715,10 +754,12 @@ export class RoomDO extends DurableObject<Env> {
     this.stopBot();
     this.state = null;
     this.chat = new ChatHub();
+    this.seenNames.clear();
     this.tokens = new Map();
     this.armedAt = null;
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
+    this.botAi = this.newBotAi();
   }
 
   // ---------------------------------------------------------------- alarm
