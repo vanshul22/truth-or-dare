@@ -4,7 +4,8 @@ import { cleanChatText, type ChatMessage } from "@shared/game/chat";
 /*
  * Optional words from Cloudflare Workers AI. The bot never depends on it: every caller already holds a written
  * line and uses it whenever this returns null (slow, failed, out of the day's free allowance, switched off or
- * something the chat rules would refuse). Only game words are sent: no nicknames, room codes or ids.
+ * something the chat rules would refuse). Only game words are sent: players' nicknames are replaced, and room
+ * codes and ids are never included.
  */
 
 export const BOT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -41,11 +42,24 @@ const TASK: Readonly<Record<AiAsk["kind"], string>> = {
   [ASK.REACT]: "A player just answered a truth question. Praise or tease them about what they said.",
 };
 
-export function buildMessages(ask: AiAsk, history: readonly ChatMessage[], botIds: ReadonlySet<string>): AiMessage[] {
+/** What players are called in anything sent out. */
+const SOMEONE = "friend";
+
+/** Replaces each nickname where it stands as a word of its own, whatever its case. */
+function withoutNames(text: string, names: readonly string[]): string {
+  // Longest first, so "Aman K" goes whole rather than leaving the "K" behind.
+  return [...names].sort((a, b) => b.length - a.length).reduce((out, name) => {
+    const literal = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, "giu"), SOMEONE);
+  }, text);
+}
+
+export function buildMessages(ask: AiAsk, history: readonly ChatMessage[], botIds: ReadonlySet<string>, names: readonly string[] = []): AiMessage[] {
+  const safe = (text: string) => withoutNames(text, names);
   const system: AiMessage = { role: "system", content: `${PERSONA} ${TASK[ask.kind]}` };
-  if (ask.kind === ASK.ANSWER) return [system, { role: "user", content: ask.question }];
-  if (ask.kind === ASK.REACT) return [system, { role: "user", content: `Question: ${ask.question}\nTheir answer: ${ask.answer}` }];
-  return [system, ...history.slice(-HISTORY_LINES).map((message): AiMessage => ({ role: botIds.has(message.from) ? "assistant" : "user", content: message.text }))];
+  if (ask.kind === ASK.ANSWER) return [system, { role: "user", content: safe(ask.question) }];
+  if (ask.kind === ASK.REACT) return [system, { role: "user", content: safe(`Question: ${ask.question}\nTheir answer: ${ask.answer}`) }];
+  return [system, ...history.slice(-HISTORY_LINES).map((message): AiMessage => ({ role: botIds.has(message.from) ? "assistant" : "user", content: safe(message.text) }))];
 }
 
 /** The model's words, fit for the chat, or null. */
@@ -59,22 +73,29 @@ export function tidy(raw: unknown): string | null {
   return cleaned.ok && !isBlockedPlayerText(cleaned.text) ? cleaned.text : null;
 }
 
+/** The room's calls so far, kept in storage because a sleeping room forgets its memory. */
+export type AiSpend = { used: number; save: (used: number) => void };
+
 /** One room's use of the model: the cap, the back-off and the time limit. */
 export class BotAi {
-  private calls = 0;
+  private calls: number;
   private quietUntil = 0;
 
   constructor(
     private readonly run: AiRun | null,
     private readonly now: () => number = Date.now,
     private readonly timeoutMs: number = AI_TIMEOUT_MS,
-  ) {}
+    private readonly spend: AiSpend = { used: 0, save: () => {} },
+  ) {
+    this.calls = spend.used;
+  }
 
   async line(messages: AiMessage[]): Promise<string | null> {
     if (this.run === null || this.calls >= AI_CALLS_PER_ROOM || this.now() < this.quietUntil) return null;
     this.calls += 1;
     let timer: ReturnType<typeof setTimeout> | null = null;
     try {
+      this.spend.save(this.calls);
       const late = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), this.timeoutMs)));
       const asked = this.run(BOT_MODEL, { messages, max_completion_tokens: MAX_TOKENS, temperature: 0.9, chat_template_kwargs: { enable_thinking: false } });
       return tidy(await Promise.race([asked, late]));

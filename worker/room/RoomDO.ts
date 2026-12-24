@@ -27,7 +27,7 @@ import { canActFor, getPlayer } from "../engine/state";
 import { errorBody, HEADER, HEADER_VALUE, HTTP_STATUS, jsonResponse } from "../http";
 import { PROMPT_CATALOG } from "../prompts/catalog";
 import { ENV_FLAG } from "../http";
-import { BotAi, buildMessages, type AiRun } from "../bot/ai";
+import { AI_TIMEOUT_MS, BotAi, buildMessages, type AiRun } from "../bot/ai";
 import { banter, planMove, replyTo, type BotMove, type BotSay } from "../bot/brain";
 import type { Command } from "@shared/protocol/commands";
 import type { ChatMessage } from "@shared/game/chat";
@@ -91,6 +91,9 @@ type Limiter = { bucket: TokenBucket; strikes: number };
 export type PhotoUpload = { actorId: string; token: string; playerId: string; bytes: ArrayBuffer };
 export type PhotoUploadResult = { ok: true; rev: number } | { ok: false; error: ProtocolError };
 export type PhotoDownload = { rev: number; mime: PhotoMime; bytes: ArrayBuffer };
+
+/** Storage key for the AI calls this room has made; it goes when the room is destroyed. */
+const AI_CALLS_KEY = "bot.aiCalls";
 
 /**
  * One game room. A single-threaded actor: the pure engine decides, this class does the I/O.
@@ -576,7 +579,7 @@ export class RoomDO extends DurableObject<Env> {
     let command = move.command;
     if (move.ai !== undefined) {
       this.botKey = move.key;
-      const words = await this.botAi.line(buildMessages(move.ai, [], new Set()));
+      const words = await this.botAi.line(buildMessages(move.ai, [], new Set(), this.playerNames()));
       // The card may have changed while we waited (skipped, or someone asked their own): plan afresh.
       const still = this.state === null ? null : planMove(this.state, cryptoRng());
       this.botKey = null;
@@ -596,7 +599,7 @@ export class RoomDO extends DurableObject<Env> {
       // Ask for better words only when they could be posted.
       const asks = plan.ai !== undefined && plan.text !== undefined && this.state?.settings.chat === true && this.state.mode !== ROOM_MODE.LOCAL;
       const bots = new Set(this.state?.players.filter((player) => player.kind === PLAYER_KIND.BOT).map((player) => player.id));
-      const words = asks ? await this.botAi.line(buildMessages(plan.ai!, this.chat.history(), bots)) : null;
+      const words = asks ? await this.botAi.line(buildMessages(plan.ai!, this.chat.history(), bots, this.playerNames())) : null;
       const state = this.state;
       // The same rules as people: no chat on a shared screen, when the host turned it off, or after the game.
       if (state === null || state.mode === ROOM_MODE.LOCAL || !state.settings.chat || getPlayer(state, plan.botId) === undefined) return;
@@ -611,7 +614,16 @@ export class RoomDO extends DurableObject<Env> {
   /** Null run = written lines only: the AI is switched off or not available here. */
   private newBotAi(): BotAi {
     const ai = this.env.BOT_AI_ENABLED === ENV_FLAG.ON ? this.env.AI : undefined;
-    return new BotAi(ai === undefined ? null : (model, input) => (ai.run as unknown as AiRun).call(ai, model, input));
+    const run: AiRun | null = ai === undefined ? null : (model, input) => (ai.run as unknown as AiRun).call(ai, model, input);
+    return new BotAi(run, Date.now, AI_TIMEOUT_MS, {
+      used: this.ctx.storage.kv.get<number>(AI_CALLS_KEY) ?? 0,
+      save: (used) => this.ctx.storage.kv.put(AI_CALLS_KEY, used),
+    });
+  }
+
+  /** People's nicknames, which are taken out of anything sent to the AI service. */
+  private playerNames(): string[] {
+    return this.state?.players.filter((player) => player.kind !== PLAYER_KIND.BOT).map((player) => player.nickname) ?? [];
   }
 
   private stopBot(): void {
@@ -736,13 +748,13 @@ export class RoomDO extends DurableObject<Env> {
       this.closeQuietly(ws, closeCode);
     }
     this.stopBot();
-    this.botAi = this.newBotAi();
     this.state = null;
     this.chat = new ChatHub();
     this.tokens = new Map();
     this.armedAt = null;
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
+    this.botAi = this.newBotAi();
   }
 
   // ---------------------------------------------------------------- alarm

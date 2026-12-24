@@ -35,6 +35,28 @@ describe("the bot's optional AI words", () => {
     expect(tidy(null)).toBeNull();
   });
 
+  it("hides players' nicknames in everything it sends", () => {
+    const names = ["Aman", "Riya (R)"];
+    const history = [{ id: "m1", from: "bot-id", text: "Aman, you are blushing!", at: 1 }, { id: "m2", from: "p1", text: "ask riya (r) not me", at: 2 }];
+    const sent = JSON.stringify([
+      buildMessages({ kind: ASK.REPLY }, history, new Set(["bot-id"]), names),
+      buildMessages({ kind: ASK.ANSWER, question: "What do you like about Aman?" }, [], new Set(), names),
+      buildMessages({ kind: ASK.REACT, question: "Who is funny?", answer: "AMAN" }, [], new Set(), names),
+    ]);
+    expect(sent.toLowerCase()).not.toContain("aman");
+    expect(sent.toLowerCase()).not.toContain("riya");
+    expect(sent).toContain("friend, you are blushing!");
+  });
+
+  it("remembers the room's calls, so sleeping does not reset the cap", async () => {
+    const spent: number[] = [];
+    const run = vi.fn<AiRun>().mockResolvedValue(reply("hi"));
+    const ai = new BotAi(run, Date.now, 1000, { used: AI_CALLS_PER_ROOM - 1, save: (used) => spent.push(used) });
+    expect(await ai.line([])).toBe("hi");
+    expect(await ai.line([])).toBeNull();
+    expect(spent).toEqual([AI_CALLS_PER_ROOM]);
+  });
+
   it("sends the chat without names or ids", () => {
     const history = [{ id: "m1", from: "player-secret-id", text: "hello", at: 1 }, { id: "m2", from: "bot-id", text: "hiii", at: 2 }];
     const messages = buildMessages({ kind: ASK.REPLY }, history, new Set(["bot-id"]));
