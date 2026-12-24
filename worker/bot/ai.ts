@@ -45,13 +45,19 @@ const TASK: Readonly<Record<AiAsk["kind"], string>> = {
 /** What players are called in anything sent out. */
 const SOMEONE = "friend";
 
-/** Replaces each nickname where it stands as a word of its own, whatever its case. */
+const MIN_NAME_PART = 3;
+
+/** Replaces each nickname, and each longer word of it, where it stands as a word of its own, whatever its case. */
 function withoutNames(text: string, names: readonly string[]): string {
   // Longest first, so "Aman K" goes whole rather than leaving the "K" behind.
-  return [...names].sort((a, b) => b.length - a.length).reduce((out, name) => {
+  const wanted = names.flatMap((name) => {
+    const whole = name.normalize("NFKC");
+    return [whole, ...whole.split(/\s+/).filter((part) => Array.from(part).length >= MIN_NAME_PART)];
+  });
+  return wanted.sort((a, b) => b.length - a.length).reduce((out, name) => {
     const literal = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`, "giu"), SOMEONE);
-  }, text);
+  }, text.normalize("NFKC"));
 }
 
 export function buildMessages(ask: AiAsk, history: readonly ChatMessage[], botIds: ReadonlySet<string>, names: readonly string[] = []): AiMessage[] {

@@ -63,7 +63,7 @@ export default function PrivacyPage() {
       <DocSection title="Playing with a bot">
         <p>
           A bot is a computer player and says so if asked. To word its replies, the latest chat messages, the question on the card and the answer to it may be sent to Cloudflare&apos;s AI service (the same company that runs our
-          game server). Nicknames and room codes are not sent. Cloudflare says it does not keep this content or train on it. Rooms without a bot send nothing to it.
+          game server). We do not send room codes, and we swap players&apos; nicknames for the word &quot;friend&quot; first, though a name written some other way can slip through. Cloudflare says it does not keep this content or train on it. Rooms without a bot send nothing to it.
         </p>
       </DocSection>
 

@@ -48,6 +48,11 @@ describe("the bot's optional AI words", () => {
     expect(sent).toContain("friend, you are blushing!");
   });
 
+  it("also hides a first name on its own and look-alike letters", () => {
+    const sent = JSON.stringify(buildMessages({ kind: ASK.ANSWER, question: "Is Aman or ＲＩＹＡ funnier?" }, [], new Set(), ["Aman Kumar", "Riya 2"]));
+    expect(sent).toContain("Is friend or friend funnier?");
+  });
+
   it("remembers the room's calls, so sleeping does not reset the cap", async () => {
     const spent: number[] = [];
     const run = vi.fn<AiRun>().mockResolvedValue(reply("hi"));

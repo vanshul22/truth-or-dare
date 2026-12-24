@@ -124,6 +124,8 @@ export class RoomDO extends DurableObject<Env> {
   /** While a person is typing a question, a bot waits before answering the card. */
   private typingUntil = 0;
   private botAi: BotAi = this.newBotAi();
+  /** Everyone who has been in the room, as long as their words can still be in the chat history. */
+  private readonly seenNames = new Set<string>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -559,6 +561,7 @@ export class RoomDO extends DurableObject<Env> {
 
   /** Plans the bot's next move. Called after every change; a move already waiting for the same situation is left alone. */
   private driveBot(): void {
+    this.playerNames();
     const move = this.state === null ? null : planMove(this.state, cryptoRng());
     if (move !== null && move.key === this.botKey) return;
     if (this.botTimer !== null) clearTimeout(this.botTimer);
@@ -623,7 +626,8 @@ export class RoomDO extends DurableObject<Env> {
 
   /** People's nicknames, which are taken out of anything sent to the AI service. */
   private playerNames(): string[] {
-    return this.state?.players.filter((player) => player.kind !== PLAYER_KIND.BOT).map((player) => player.nickname) ?? [];
+    for (const player of this.state?.players ?? []) if (player.kind !== PLAYER_KIND.BOT) this.seenNames.add(player.nickname);
+    return [...this.seenNames];
   }
 
   private stopBot(): void {
@@ -750,6 +754,7 @@ export class RoomDO extends DurableObject<Env> {
     this.stopBot();
     this.state = null;
     this.chat = new ChatHub();
+    this.seenNames.clear();
     this.tokens = new Map();
     this.armedAt = null;
     await this.ctx.storage.deleteAlarm();
