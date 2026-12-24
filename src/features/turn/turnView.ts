@@ -1,4 +1,4 @@
-import { PROMPT_LANGUAGE, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_MODE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN, type PromptLanguage, type PromptType } from "../../../shared/game/enums";
+import { PLAYER_KIND, PROMPT_LANGUAGE, PROMPT_TYPE, PROMPT_TYPE_RULE, ROOM_MODE, ROOM_STATUS, TURN_OUTCOME, TURN_PHASE, WHO_CAN_SPIN, type PromptLanguage, type PromptType } from "../../../shared/game/enums";
 import type { AnswerSpec } from "../../../shared/game/answers";
 import type { PublicPlayer, PublicResult, RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { findPlayer, isHostPlayer } from "../room/viewModel";
@@ -127,7 +127,8 @@ export function turnView(room: RoomSnapshot, me: string | null, language: Prompt
     askedBy: turn?.askedBy ?? null,
     skipsLeft,
     passesLeft,
-    canDone: active && step === TURN_STEP.PROMPT && (targetActs || isHost),
+    // A bot finishes its own turn.
+    canDone: active && step === TURN_STEP.PROMPT && (targetActs || isHost) && target?.kind !== PLAYER_KIND.BOT,
     doneFor: isHost && !targetActs && target !== null ? target.nickname : null,
     canMarkAbsent: active && isHost && target !== null && !target.online && (step === TURN_STEP.SPINNING || step === TURN_STEP.CHOOSE || step === TURN_STEP.PROMPT),
     promptType: turn?.promptType ?? null,

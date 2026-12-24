@@ -1,6 +1,6 @@
 import { IDEMPOTENCY_RING_SIZE } from "@shared/game/constants";
 import { PLAYER_KIND, ROOM_STATUS } from "@shared/game/enums";
-import { COMMAND_TYPE as C, type Command } from "@shared/protocol/commands";
+import { COMMAND_TYPE as C, TURN_COMMAND_TYPES, type Command } from "@shared/protocol/commands";
 import { ERROR_CODE } from "@shared/protocol/errors";
 import { INPUT_TYPE } from "./enums";
 import { reject, Rejection } from "./errors";
@@ -8,6 +8,7 @@ import { handleEnd, handlePause, handlePlayAgain, handleResume, handleStart, han
 import { handlePresence, handleTick, normalize } from "./lifecycle";
 import {
   handleApprove,
+  handleBotAdd,
   handleDecline,
   handleJoin,
   handleKick,
@@ -42,6 +43,8 @@ function runCommand(run: Run, actor: Player, command: Command): void {
       return handleUpdateSettings(run, actor, command);
     case C.SEAT_ADD:
       return handleSeatAdd(run, actor, command);
+    case C.BOT_ADD:
+      return handleBotAdd(run, actor);
     case C.SEAT_REMOVE:
       return handleSeatRemove(run, actor, command);
     case C.PLAYER_KICK:
@@ -98,7 +101,10 @@ function dispatch(run: Run, input: EngineInput): void {
     case INPUT_TYPE.COMMAND: {
       const actor = requirePlayer(run.state, input.actorId);
       // Shared-screen seats have no connection of their own; their device acts for them.
-      if (actor.kind !== PLAYER_KIND.DEVICE) reject(ERROR_CODE.NOT_ALLOWED, "A shared-screen seat cannot send commands.");
+      // A bot's commands come from the server itself: it has no token, so no connection can ever claim to be one.
+      if (actor.kind === PLAYER_KIND.LOCAL) reject(ERROR_CODE.NOT_ALLOWED, "A shared-screen seat cannot send commands.");
+      // And a bot only takes turns: it never manages the room or its seats.
+      if (actor.kind === PLAYER_KIND.BOT && !TURN_COMMAND_TYPES.includes(input.command.type)) reject(ERROR_CODE.NOT_ALLOWED, "A bot only takes turns.");
       return runCommand(run, actor, input.command);
     }
     case INPUT_TYPE.JOIN:

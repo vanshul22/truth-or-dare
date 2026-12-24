@@ -40,3 +40,7 @@ export const CHAT_BURST = 4;
 export const CHAT_PER_SECOND = 1;
 export const REACTION_BURST = 6;
 export const REACTION_PER_SECOND = 3;
+
+/** The longest a bot holds its answer because someone is typing a question to it, and how often it looks again. */
+export const BOT_WAITS_FOR_TYPING_MS = 60_000;
+export const BOT_RECHECK_MS = 1_500;

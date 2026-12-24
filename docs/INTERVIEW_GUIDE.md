@@ -68,6 +68,8 @@
 
 **11. What stops two people acting at once?** The Durable Object processes events one at a time, plus phase guards and `turnId` checks (`STALE_TURN`). There are no locks to write.
 
+**How does the computer player work, and why is it not an AI model?** It is a third kind of seat. Two pure functions look at the room and decide its next move and what it says; the Durable Object only adds a short, human-looking delay with a timer. Its moves are ordinary commands, so the same rules apply to it as to people. It has no token, so no connection can pose as it; it only plays while a person is connected; it waits while someone is typing it a question; and it says it is a bot when asked. Written lines cost nothing and cannot say anything unexpected; an AI model would fit the question better but adds a quota and sends players' words elsewhere.
+
 **How does "is typing a question" work without storing anything?** It is a separate frame, not part of the room state: the server checks the sender could ask right now and relays it to the others. A missed "stopped" message fixes itself, because clients drop the notice when the card changes or the writer goes offline. State that can be lost safely should not cost a database write or a snapshot version.
 
 ### C. Persistence and recovery

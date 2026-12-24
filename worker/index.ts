@@ -218,6 +218,7 @@ async function createRoom(request: Request, env: Env, cors: Record<string, strin
       mode: request_.mode,
       isAdult: request_.isAdult,
       isPublic: request_.isPublic === true,
+      bot: request_.bot === true,
       nickname: request_.nickname,
       deviceId: request_.deviceId,
       ageAttested: request_.ageAttested,

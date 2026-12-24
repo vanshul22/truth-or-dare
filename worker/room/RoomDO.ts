@@ -26,7 +26,12 @@ import { buildSnapshot } from "../engine/snapshot";
 import { canActFor, getPlayer } from "../engine/state";
 import { errorBody, HEADER, HEADER_VALUE, HTTP_STATUS, jsonResponse } from "../http";
 import { PROMPT_CATALOG } from "../prompts/catalog";
+import { banter, planMove, replyTo, type BotMove, type BotSay } from "../bot/brain";
+import type { Command } from "@shared/protocol/commands";
+import type { ChatMessage } from "@shared/game/chat";
 import {
+  BOT_RECHECK_MS,
+  BOT_WAITS_FOR_TYPING_MS,
   CLOSING_SOCKETS_FACTOR,
   EXTRA_SOCKETS,
   HELLO_TIMEOUT_MS,
@@ -65,6 +70,7 @@ export type InitInput = {
   isAdult: boolean;
   /** An open room: listed for strangers (the Worker has already checked that open rooms are switched on). */
   isPublic?: boolean;
+  bot?: boolean;
   nickname: string;
   deviceId: string;
   ageAttested: boolean;
@@ -106,6 +112,12 @@ export class RoomDO extends DurableObject<Env> {
   private chat = new ChatHub();
   /** What the list of open rooms was last told about this room ('' = removed), so it is only told when something changes. */
   private listedAs: string | null = null;
+  /** The bot's next move and anything it is about to say. Plain timers: they are short, and keep the room awake only while waiting. */
+  private botTimer: ReturnType<typeof setTimeout> | null = null;
+  private botKey: string | null = null;
+  private readonly botTalk = new Set<ReturnType<typeof setTimeout>>();
+  /** While a person is typing a question, a bot waits before answering the card. */
+  private typingUntil = 0;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -147,6 +159,7 @@ export class RoomDO extends DurableObject<Env> {
         hostDeviceHash: deviceHash,
         ageAttested: input.ageAttested,
         ...(input.settings === undefined ? {} : { settings: input.settings }),
+        ...(input.bot === undefined ? {} : { bot: input.bot }),
       },
       this.engineContext(),
     );
@@ -440,6 +453,7 @@ export class RoomDO extends DurableObject<Env> {
       serverNow: Date.now(),
     });
     this.sendSnapshot(ws, []);
+    this.driveBot();
     const history = this.chat.history();
     if (history.length > 0 && state.settings.chat && state.mode !== ROOM_MODE.LOCAL && state.status !== ROOM_STATUS.ENDED) this.send(ws, { type: SERVER_MESSAGE.CHAT_HISTORY, messages: history });
   }
@@ -476,8 +490,13 @@ export class RoomDO extends DurableObject<Env> {
     const symbols = new Map<string, number>();
     for (const symbol of emojiIn(text)) symbols.set(symbol, (symbols.get(symbol) ?? 0) + 1);
     this.track([countOf(STAT_METRIC.CHAT_MESSAGES), ...[...symbols].map(([symbol, count]) => countOf(STAT_METRIC.CHAT_EMOJI, count, symbol))]);
-    const others = JSON.stringify({ type: SERVER_MESSAGE.CHAT, message: result.message } satisfies ServerMessage);
-    const mine = JSON.stringify({ type: SERVER_MESSAGE.CHAT, message: result.message, ref } satisfies ServerMessage);
+    this.sendChat(playerId, result.message, ref);
+    if (this.state !== null) this.botSpeaks(replyTo(this.state, playerId, result.message.text, cryptoRng()));
+  }
+
+  private sendChat(playerId: string, message: ChatMessage, ref?: string): void {
+    const others = JSON.stringify({ type: SERVER_MESSAGE.CHAT, message } satisfies ServerMessage);
+    const mine = JSON.stringify({ type: SERVER_MESSAGE.CHAT, message, ...(ref === undefined ? {} : { ref }) } satisfies ServerMessage);
     for (const socket of this.ctx.getWebSockets()) {
       const other = this.attachmentOf(socket).playerId;
       if (other === null || !this.isSeated(socket)) continue;
@@ -493,6 +512,10 @@ export class RoomDO extends DurableObject<Env> {
     const playerId = this.chatSender(ws, attachment);
     if (playerId === null || !this.chat.allowReaction(playerId, Date.now())) return;
     this.track([countOf(STAT_METRIC.REACTIONS, 1, emoji)]);
+    this.sendReaction(playerId, emoji);
+  }
+
+  private sendReaction(playerId: string, emoji: ReactionEmoji): void {
     const text = JSON.stringify({ type: SERVER_MESSAGE.REACTION, id: this.chat.nextId(Date.now()), from: playerId, emoji } satisfies ServerMessage);
     for (const socket of this.ctx.getWebSockets()) {
       if (!this.isSeated(socket)) continue;
@@ -514,6 +537,7 @@ export class RoomDO extends DurableObject<Env> {
     if (state === null || from === null || getPlayer(state, from) === undefined || state.mode === ROOM_MODE.LOCAL) return;
     const turn = state.turn;
     if (on && (!state.settings.playerQuestions || turn?.phase !== TURN_PHASE.PROMPT || turn.askedBy != null || turn.targetId === from)) return;
+    this.typingUntil = on ? Date.now() + BOT_WAITS_FOR_TYPING_MS : 0;
     const text = JSON.stringify({ type: SERVER_MESSAGE.TYPING, from, on } satisfies ServerMessage);
     for (const socket of this.ctx.getWebSockets()) {
       if (!this.isSeated(socket) || this.attachmentOf(socket).playerId === from) continue;
@@ -523,6 +547,57 @@ export class RoomDO extends DurableObject<Env> {
         // closed meanwhile
       }
     }
+  }
+
+  // ---------------------------------------------------------------- the computer player
+
+  /** Plans the bot's next move. Called after every change; a move already waiting for the same situation is left alone. */
+  private driveBot(): void {
+    const move = this.state === null ? null : planMove(this.state, cryptoRng());
+    if (move !== null && move.key === this.botKey) return;
+    if (this.botTimer !== null) clearTimeout(this.botTimer);
+    this.botKey = move?.key ?? null;
+    this.botTimer = move === null ? null : setTimeout(() => void this.playBot(move), move.delayMs);
+  }
+
+  private async playBot(move: BotMove): Promise<void> {
+    this.botTimer = null;
+    this.botKey = null;
+    const turn = this.state?.turn;
+    // Someone is writing a question for the bot: give them time instead of answering over them.
+    if (turn?.phase === TURN_PHASE.PROMPT && turn.targetId === move.botId && Date.now() < this.typingUntil) {
+      this.botKey = move.key;
+      this.botTimer = setTimeout(() => void this.playBot(move), BOT_RECHECK_MS);
+      return;
+    }
+    const result = await this.apply({ type: INPUT_TYPE.COMMAND, actorId: move.botId, command: { ...move.command, cmdId: `bot-${generatePlayerId()}` } as Command });
+    // Refused because things moved on: look again.
+    if (!result.ok) this.driveBot();
+  }
+
+  /** A bot's words and reaction, after a short "thinking" pause. */
+  private botSpeaks(plan: BotSay | null): void {
+    if (plan === null) return;
+    const timer = setTimeout(() => {
+      this.botTalk.delete(timer);
+      const state = this.state;
+      // The same rules as people: no chat on a shared screen, when the host turned it off, or after the game.
+      if (state === null || state.mode === ROOM_MODE.LOCAL || !state.settings.chat || getPlayer(state, plan.botId) === undefined) return;
+      if (plan.emoji !== undefined) this.sendReaction(plan.botId, plan.emoji);
+      if (plan.text === undefined) return;
+      const posted = this.chat.post(plan.botId, plan.text, Date.now());
+      if (posted.ok) this.sendChat(plan.botId, posted.message);
+    }, plan.delayMs);
+    this.botTalk.add(timer);
+  }
+
+  private stopBot(): void {
+    if (this.botTimer !== null) clearTimeout(this.botTimer);
+    for (const timer of this.botTalk) clearTimeout(timer);
+    this.botTalk.clear();
+    this.botTimer = null;
+    this.botKey = null;
+    this.typingUntil = 0;
   }
 
   // ---------------------------------------------------------------- the one place state changes
@@ -576,6 +651,11 @@ export class RoomDO extends DurableObject<Env> {
     if (result.changed) this.track(statsFrom(result.effects, result.state));
     if (result.changed && !expired) this.broadcast(noticesOf(result.effects));
     if (result.changed && !expired) this.syncListing();
+    if (result.changed && !expired) {
+      // The game-over words still go out: the room stays open for the results.
+      this.botSpeaks(banter(state, result.state, cryptoRng()));
+      this.driveBot();
+    }
     if (expired) {
       await this.destroy(closeCode);
     } else {
@@ -632,6 +712,7 @@ export class RoomDO extends DurableObject<Env> {
       this.send(ws, { type: SERVER_MESSAGE.ROOM_CLOSED });
       this.closeQuietly(ws, closeCode);
     }
+    this.stopBot();
     this.state = null;
     this.chat = new ChatHub();
     this.tokens = new Map();
@@ -806,7 +887,7 @@ function statsFrom(effects: readonly Effect[], state: RoomState): StatEvent[] {
     if (effect.type === EFFECT_TYPE.JOINED) joins += 1;
     if (effect.type !== EFFECT_TYPE.NOTICE) continue;
     if (effect.code === NOTICE_CODE.GAME_STARTED) {
-      events.push(countOf(STAT_METRIC.GAMES_STARTED), countOf(STAT_METRIC.PLAYERS_IN_GAMES, state.players.length));
+      events.push(countOf(STAT_METRIC.GAMES_STARTED), countOf(STAT_METRIC.PLAYERS_IN_GAMES, state.players.filter((player) => player.kind !== PLAYER_KIND.BOT).length));
     }
     if (effect.code === NOTICE_CODE.GAME_ENDED) events.push(countOf(STAT_METRIC.GAMES_ENDED));
   }

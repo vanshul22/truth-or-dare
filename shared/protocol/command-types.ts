@@ -4,6 +4,7 @@ import type { ValueOf } from "../game/enums";
 export const COMMAND_TYPE = {
   ROOM_UPDATE_SETTINGS: "room.updateSettings",
   SEAT_ADD: "seat.add",
+  BOT_ADD: "bot.add",
   SEAT_REMOVE: "seat.remove",
   PLAYER_KICK: "player.kick",
   JOIN_APPROVE: "join.approve",

@@ -1,4 +1,4 @@
-import { EXPIRY_HARD_MS, MIN_PLAYERS, PLAYER_COLOR_COUNT } from "@shared/game/constants";
+import { AVATAR_COUNT, BOT_NAMES, EXPIRY_HARD_MS, MIN_PLAYERS, PLAYER_COLOR_COUNT } from "@shared/game/constants";
 import { PLAYER_KIND, ROOM_MODE, ROOM_STATUS, SETTINGS_PHASE, TURN_PHASE, type RoomMode, type SettingsPhase } from "@shared/game/enums";
 import { normalizeNickname, validateNickname } from "@shared/game/nickname";
 import { applySettingsPatch, defaultSettings, type SettingsPatch } from "@shared/game/settings";
@@ -45,6 +45,7 @@ function controllerOf(state: RoomState, player: Player): Player | undefined {
 /** A local seat is online when the device that controls it is. */
 export function isOnline(state: RoomState, player: Player): boolean {
   if (player.kind === PLAYER_KIND.DEVICE) return player.online;
+  if (player.kind === PLAYER_KIND.BOT) return true;
   return controllerOf(state, player)?.online ?? false;
 }
 
@@ -90,6 +91,8 @@ export type CreateRoomInput = {
   /** An open room: strangers can ask to join. Needs a remote room, no 18+ content and an adult host. */
   isPublic?: boolean;
   hostNickname: string;
+  /** Seat a computer player next to the host. */
+  bot?: boolean;
   hostDeviceHash: string | null;
   /** The host confirms they are an adult (required for 18+ rooms). */
   ageAttested: boolean;
@@ -99,6 +102,26 @@ export type CreateRoomInput = {
 export type CreateRoomResult =
   | { ok: true; state: RoomState; hostId: string }
   | { ok: false; error: ProtocolError };
+
+/** A computer player for seat `seat`. */
+export function botPlayer(ctx: EngineContext, seat: number, nickname: string): Player {
+  return {
+    id: ctx.newId(),
+    seat,
+    nickname,
+    color: seat % PLAYER_COLOR_COUNT,
+    avatar: (seat + 3) % AVATAR_COUNT,
+    photoRev: 0,
+    kind: PLAYER_KIND.BOT,
+    controllerId: null,
+    deviceHash: null,
+    ageAttested: true,
+    joinedAt: ctx.now,
+    online: true,
+    offlineSince: null,
+    stats: emptyStats(),
+  };
+}
 
 /** Builds a new room in the lobby with its creator as host (already connected). */
 export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRoomResult {
@@ -176,6 +199,11 @@ export function createRoom(input: CreateRoomInput, ctx: EngineContext): CreateRo
       endedAt: null,
       hardExpiresAt: ctx.now + EXPIRY_HARD_MS,
     };
+    if (input.bot === true) {
+      if (isPublic || input.mode === ROOM_MODE.LOCAL) reject(ERROR_CODE.INVALID_PAYLOAD, "A bot can only join a private room where everyone has their own device.");
+      state.players.push(botPlayer(ctx, 1, BOT_NAMES[0]));
+      state.nextSeat = 2;
+    }
     return { ok: true, state, hostId };
   } catch (error) {
     if (error instanceof Rejection) return { ok: false, error: error.error };

@@ -53,7 +53,7 @@ export function ChatSheet({ room, me, chat: { messages: chat, arrived, onSend, s
   const preview = open ? null : previewMessage(chat, seenId, me, muted);
   const previewName = room.players.find((player) => player.id === preview?.from)?.nickname ?? "Someone";
   const visible = chat.filter((message) => !muted.has(message.from));
-  const others = room.players.filter((player) => player.id !== me && player.kind === PLAYER_KIND.DEVICE);
+  const others = room.players.filter((player) => player.id !== me && player.kind !== PLAYER_KIND.LOCAL);
 
   useEffect(() => {
     if (open && dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -64,7 +64,9 @@ export function ChatSheet({ room, me, chat: { messages: chat, arrived, onSend, s
   const popUp = useEffectEvent((message: ChatMessage) => {
     // Never over another box, and never while the person is typing: the preview and the badge still tell them.
     const busy = document.querySelector("dialog[open]") !== null || document.activeElement?.matches(TYPING) === true;
-    if (prefs.chatPopup && !busy && message.from !== me && !muted.has(message.from)) setOpen(true);
+    // A bot talks often, so its messages only show as the preview and the badge.
+    const fromBot = room.players.some((player) => player.id === message.from && player.kind === PLAYER_KIND.BOT);
+    if (prefs.chatPopup && !busy && !fromBot && message.from !== me && !muted.has(message.from)) setOpen(true);
   });
 
   useEffect(() => {
