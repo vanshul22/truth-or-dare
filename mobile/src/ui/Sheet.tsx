@@ -1,13 +1,21 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, ScrollView, Text, View } from "react-native";
 import { usePalette } from "../theme";
 import { Button, BUTTON, styles } from "./kit";
 
 const BEHAVIOUR = "padding";
 
+let openSheets = 0;
+/** Whether any panel is on screen, so nothing opens itself over another one. */
+export const anySheetOpen = () => openSheets > 0;
+
 /** A panel that slides up over the game, staying above the keyboard. The phone's back button closes it. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const palette = usePalette();
+  useEffect(() => {
+    openSheets += 1;
+    return () => void (openSheets -= 1);
+  }, []);
   return (
     <Modal transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={BEHAVIOUR} style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.6)" }}>

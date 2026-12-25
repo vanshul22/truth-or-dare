@@ -5,7 +5,7 @@ import { INITIAL_CLIENT_STATE, RoomClient, type ChatSendResult, type ClientDeps,
 import { TAB_STATE, TabGuard, type TabGuardDeps, type TabState } from "@/realtime/tabGuard";
 import type { ClientState } from "@/realtime/roomClient";
 import type { RoomSession } from "../entry/session";
-import { photoUrl, putPhoto, type PhotoUploadOutcome } from "./photoApi";
+import { photoUrl, putPhoto, type PhotoData, type PhotoUploadOutcome } from "./photoApi";
 
 /** What the controller needs from this browser's storage. Injected so it can be tested. */
 export type SeatPersistence = {
@@ -25,6 +25,8 @@ export type ControllerOptions = {
   persistence: SeatPersistence;
   clientDeps: ClientDeps;
   tabDeps: TabGuardDeps;
+  /** For the one request this class makes itself; the phone app adds its origin here. */
+  fetcher?: typeof fetch;
 };
 
 export type ControllerState = { tab: TabState; client: ClientState };
@@ -72,10 +74,10 @@ export class RoomController extends Emitter<ControllerState> {
   }
 
   /** Sends a (already shrunk) photo for this device's player, or for a shared-screen seat it controls. */
-  async uploadPhoto(playerId: string, blob: Blob): Promise<PhotoUploadOutcome> {
+  async uploadPhoto(playerId: string, blob: PhotoData): Promise<PhotoUploadOutcome> {
     const session = this.session;
     if (session === null) return { ok: false, message: "You are not in the room yet." };
-    const outcome = await putPhoto({ baseUrl: this.options.baseUrl, code: this.options.code, actorId: session.playerId, token: session.token, playerId, blob });
+    const outcome = await putPhoto({ baseUrl: this.options.baseUrl, code: this.options.code, actorId: session.playerId, token: session.token, playerId, blob, fetcher: this.options.fetcher });
     return outcome.ok ? { ok: true } : outcome;
   }
 
