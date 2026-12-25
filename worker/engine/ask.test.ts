@@ -1,7 +1,9 @@
+import { QUESTION_HOLD_MS } from "@shared/game/constants";
 import { PROMPT_TYPE, ROOM_MODE, TURN_PHASE } from "@shared/game/enums";
 import { COMMAND_TYPE } from "@shared/protocol/commands";
 import { ERROR_CODE } from "@shared/protocol/errors";
 import { describe, expect, it } from "vitest";
+import { INPUT_TYPE } from "./enums";
 import { buildSnapshot } from "./snapshot";
 import { TestGame } from "./testkit";
 import type { EngineResult } from "./types";
@@ -67,5 +69,53 @@ describe("a player's own question for the picked player", () => {
     game.must(game.command(game.hostId, COMMAND_TYPE.TURN_CHOOSE, { promptType: PROMPT_TYPE.DARE }));
     game.must(game.command(game.hostId, COMMAND_TYPE.TURN_ASK, { turnId: game.state.turn!.id, text: "Sing for ten seconds" }));
     expect(game.state.turn).toMatchObject({ targetId: target.id, prompt: { text: "Sing for ten seconds" } });
+  });
+});
+
+describe("the card is held while someone types a question", () => {
+  const hold = (game: TestGame, playerId: string, on = true) => game.run({ type: INPUT_TYPE.HOLD, playerId, on });
+  const act = (game: TestGame, actor: string, type: typeof COMMAND_TYPE.TURN_DONE | typeof COMMAND_TYPE.TURN_PASS | typeof COMMAND_TYPE.TURN_SKIP) =>
+    errorCode(game.command(actor, type, { turnId: game.state.turn!.id }));
+
+  it("stops the picked player and the host finishing it, then lets go by itself", () => {
+    const { game, target, others } = onCard();
+    game.must(hold(game, others[0]));
+    expect(buildSnapshot(game.state, game.now).turn?.holdEndsAt).toBe(game.now + QUESTION_HOLD_MS);
+    for (const type of [COMMAND_TYPE.TURN_DONE, COMMAND_TYPE.TURN_PASS, COMMAND_TYPE.TURN_SKIP] as const) expect(act(game, target.id, type)).toBe(ERROR_CODE.CARD_ON_HOLD);
+    expect(act(game, game.hostId, COMMAND_TYPE.TURN_DONE)).toBe(ERROR_CODE.CARD_ON_HOLD);
+    game.advance(QUESTION_HOLD_MS);
+    expect(act(game, target.id, COMMAND_TYPE.TURN_DONE)).toBe("OK");
+  });
+
+  it("lets go when the box is closed or the question is sent, and holds only once a turn", () => {
+    const closed = onCard();
+    closed.game.must(hold(closed.game, closed.others[0]));
+    closed.game.must(hold(closed.game, closed.others[0], false));
+    closed.game.must(hold(closed.game, closed.others[1]));
+    expect(closed.game.state.turn!.holdEndsAt).toBeNull();
+    expect(act(closed.game, closed.target.id, COMMAND_TYPE.TURN_DONE)).toBe("OK");
+
+    const sent = onCard();
+    sent.game.must(hold(sent.game, sent.others[0]));
+    sent.game.must(sent.ask(sent.others[0]));
+    expect(act(sent.game, sent.target.id, COMMAND_TYPE.TURN_DONE)).toBe("OK");
+  });
+
+  it("is not for the picked player, and another person cannot let go of it", () => {
+    const { game, target, others } = onCard();
+    game.must(hold(game, target.id));
+    expect(game.state.turn!.holdEndsAt ?? null).toBeNull();
+    game.must(hold(game, others[0]));
+    game.must(hold(game, others[1], false));
+    expect(act(game, target.id, COMMAND_TYPE.TURN_DONE)).toBe(ERROR_CODE.CARD_ON_HOLD);
+  });
+
+  it("stops the prompt timer while it lasts", () => {
+    const { game, others } = onCard({ settings: { turnTimerSec: 30 } });
+    const ends = game.state.turn!.promptEndsAt!;
+    game.must(hold(game, others[0]));
+    game.advance(10_000);
+    game.must(hold(game, others[0], false));
+    expect(game.state.turn!.promptEndsAt).toBe(ends + 10_000);
   });
 });

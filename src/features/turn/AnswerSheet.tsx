@@ -16,6 +16,8 @@ type Props = {
   /** The question in the reader's language. */
   question: string;
   busy: boolean;
+  /** The card is waiting for someone's question. */
+  held?: boolean;
   /** Resolves to a message to show when the answer was refused, or null when it was accepted. */
   onSend: (input: AnswerInput) => Promise<string | null>;
   /** The player answered out loud instead: finish the turn with nothing to show. */
@@ -26,7 +28,7 @@ type Props = {
  * The picked player's way to answer a truth: a few options to pick from, or a text box. It is a sheet so the
  * one-screen game never has to make room for it. An answer ends the turn, so it cannot be changed.
  */
-export function AnswerSheet({ spec, question, busy, onSend, onAloud }: Props) {
+export function AnswerSheet({ spec, question, busy, held = false, onSend, onAloud }: Props) {
   const [open, setOpen] = useState(false);
   const [choices, setChoices] = useState<number[]>([]);
   const [text, setText] = useState("");
@@ -58,7 +60,7 @@ export function AnswerSheet({ spec, question, busy, onSend, onAloud }: Props) {
 
   return (
     <>
-      <Button aria-haspopup="dialog" onClick={() => setOpen(true)} disabled={busy} icon={<Icon icon={ICON.CHAT} />}>
+      <Button aria-haspopup="dialog" onClick={() => setOpen(true)} disabled={busy || held} icon={<Icon icon={ICON.CHAT} />}>
         Answer
       </Button>
       <dialog

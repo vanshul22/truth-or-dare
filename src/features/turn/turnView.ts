@@ -56,6 +56,8 @@ export type TurnView = {
   /** This person may give the picked player their own question (once per turn). */
   canAsk: boolean;
   askedBy: string | null;
+  /** The card waits until then for a question being typed. */
+  holdEndsAt: number | null;
 };
 
 const STEP_OF_PHASE = {
@@ -125,6 +127,7 @@ export function turnView(room: RoomSnapshot, me: string | null, language: Prompt
     canSkip: mayChooseOrPass && step === TURN_STEP.PROMPT && !timedOut && !turn?.askedBy && (skipsLeft === null || skipsLeft > 0),
     canAsk: active && step === TURN_STEP.PROMPT && !timedOut && !turn?.askedBy && room.settings.playerQuestions && me !== null && (room.mode === ROOM_MODE.LOCAL ? isHost : !targetActs),
     askedBy: turn?.askedBy ?? null,
+    holdEndsAt: step === TURN_STEP.PROMPT ? (turn?.holdEndsAt ?? null) : null,
     skipsLeft,
     passesLeft,
     // A bot finishes its own turn.

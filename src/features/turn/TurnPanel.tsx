@@ -26,8 +26,6 @@ type Props = { room: RoomSnapshot; me: string | null; send: Send; onError: (mess
 
 /** Prompts longer than this get a smaller font so they always fit the fixed turn zone. */
 const LONG_PROMPT_CHARS = 110;
-/** The two boxes sit side by side on a shared phone, so their keys must never match (React then duplicates them). */
-const SHEET = { ANSWER: "answer", ASK: "ask" } as const;
 const PROMPT_LENGTH = { SHORT: "short", LONG: "long" } as const;
 
 const PROMPT_STYLE: Record<PromptType, { border: string; chip: React.ReactNode }> = {
@@ -81,6 +79,9 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs, typing, onTy
   const { prefs } = usePrefs();
   const view = turnView(room, me, prefs.language);
   const name = view.target?.nickname ?? "";
+  const [draft, setDraft] = useState("");
+  const holdLeft = useCountdown(view.holdEndsAt, null, clockOffsetMs);
+  const held = view.holdEndsAt !== null && holdLeft !== null && holdLeft > 0;
 
   async function act(command: CommandInput) {
     setBusy(true);
@@ -192,9 +193,15 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs, typing, onTy
         </article>
       ) : null}
 
-      {view.step === TURN_STEP.PROMPT && view.timerSec > 0 ? <PromptTimer view={view} isHost={room.hostId === me} name={name} clockOffsetMs={clockOffsetMs} /> : null}
+      {view.step === TURN_STEP.PROMPT && view.timerSec > 0 && !held ? <PromptTimer view={view} isHost={room.hostId === me} name={name} clockOffsetMs={clockOffsetMs} /> : null}
 
       {view.step === TURN_STEP.PROMPT && !view.canDone && !view.canPass && !view.canAsk ? <p className="text-muted">{name} is on it…</p> : null}
+
+      {held ? (
+        <p role="timer" aria-label="Card on hold" className="rounded-card border-2 border-primary bg-surface px-4 py-2 text-sm font-semibold">
+          A question is coming. The card waits <span className="tabular-nums">{formatClock(secondsLeft(holdLeft ?? 0))}</span>
+        </p>
+      ) : null}
 
       {writers.length > 0 && view.step === TURN_STEP.PROMPT ? (
         <p role="status" className="flex items-center justify-center gap-2 text-sm font-semibold text-muted">
@@ -203,29 +210,42 @@ export function TurnPanel({ room, me, send, onError, clockOffsetMs, typing, onTy
         </p>
       ) : null}
 
+      {/* Kept outside the card's branches so that an open box, and its words, survive the card changing. */}
+      <AskSheet
+        type={view.promptType ?? PROMPT_TYPE.TRUTH}
+        name={name}
+        turnId={turnId}
+        available={view.canAsk && view.promptType !== null}
+        language={prefs.language}
+        text={draft}
+        onText={setDraft}
+        busy={busy}
+        onSend={ask}
+        onOpenChange={onTyping}
+      />
+
       <div className="flex flex-wrap justify-center gap-3">
         {view.canAnswer && view.answerSpec ? (
-          <AnswerSheet key={`${SHEET.ANSWER}-${view.promptKey}`} spec={view.answerSpec} question={view.promptText ?? ""} busy={busy} onSend={answer} onAloud={() => void act({ type: COMMAND_TYPE.TURN_DONE, turnId })} />
+          <AnswerSheet key={view.promptKey} held={held} spec={view.answerSpec} question={view.promptText ?? ""} busy={busy} onSend={answer} onAloud={() => void act({ type: COMMAND_TYPE.TURN_DONE, turnId })} />
         ) : null}
         {view.step === TURN_STEP.PROMPT && view.canDone && !view.canAnswer ? (
           <Button
             variant={view.doneFor === null ? BUTTON_VARIANT.PRIMARY : BUTTON_VARIANT.SECONDARY}
             onClick={() => act({ type: COMMAND_TYPE.TURN_DONE, turnId })}
-            disabled={busy}
+            disabled={busy || held}
             icon={<Icon icon={ICON.DONE} />}
             className="max-w-full"
           >
             <span className="truncate">{view.doneFor === null ? "Done" : `Done for ${view.doneFor}`}</span>
           </Button>
         ) : null}
-        {view.canAsk && view.promptType ? <AskSheet key={`${SHEET.ASK}-${view.promptKey}`} type={view.promptType} name={name} busy={busy} onSend={ask} onOpenChange={onTyping} /> : null}
         {view.canSkip ? (
-          <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => act({ type: COMMAND_TYPE.TURN_SKIP, turnId })} disabled={busy} icon={<Icon icon={ICON.SKIP} />}>
+          <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => act({ type: COMMAND_TYPE.TURN_SKIP, turnId })} disabled={busy || held} icon={<Icon icon={ICON.SKIP} />}>
             {skipLabel(view.skipsLeft)}
           </Button>
         ) : null}
         {view.canPass ? (
-          <Button variant={BUTTON_VARIANT.GHOST} onClick={() => act({ type: COMMAND_TYPE.TURN_PASS, turnId })} disabled={busy} icon={<Icon icon={ICON.PASS} />}>
+          <Button variant={BUTTON_VARIANT.GHOST} onClick={() => act({ type: COMMAND_TYPE.TURN_PASS, turnId })} disabled={busy || held} icon={<Icon icon={ICON.PASS} />}>
             {view.passesLeft > 0 ? passLabel(view.passesLeft) : "Pass"}
           </Button>
         ) : null}

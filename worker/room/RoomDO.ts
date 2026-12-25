@@ -320,7 +320,7 @@ export class RoomDO extends DurableObject<Env> {
         this.handleReaction(ws, attachment, frame.emoji);
         return;
       case CLIENT_MESSAGE.TYPING:
-        this.handleTyping(attachment, frame.on);
+        await this.handleTyping(attachment, frame.on);
         return;
       default: {
         if (attachment.playerId === null) {
@@ -539,7 +539,7 @@ export class RoomDO extends DurableObject<Env> {
    * Tells the others that someone is writing their own question. It is a passing hint: nothing is stored and a
    * message that does not fit the turn is dropped without an error. "Stopped" is always passed on.
    */
-  private handleTyping(attachment: Attachment, on: boolean): void {
+  private async handleTyping(attachment: Attachment, on: boolean): Promise<void> {
     const state = this.state;
     const from = attachment.playerId;
     if (state === null || from === null || getPlayer(state, from) === undefined || state.mode === ROOM_MODE.LOCAL) return;
@@ -555,6 +555,8 @@ export class RoomDO extends DurableObject<Env> {
         // closed meanwhile
       }
     }
+    // The card waits for the question (the engine decides whether it may).
+    await this.apply({ type: INPUT_TYPE.HOLD, playerId: from, on });
   }
 
   // ---------------------------------------------------------------- the computer player

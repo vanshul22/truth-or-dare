@@ -1,6 +1,7 @@
 import { isBlockedPlayerText } from "@shared/content/chat-filter";
 import { checkAnswer, type RevealedAnswer } from "@shared/game/answers";
 import { cleanChatText } from "@shared/game/chat";
+import { QUESTION_HOLD_MS } from "@shared/game/constants";
 import { cleanQuestionText, drawCustom, QUESTION_REFUSAL, toPrompt, type QuestionRefusal } from "@shared/game/custom-questions";
 import {
   PROMPT_TYPE,
@@ -46,6 +47,8 @@ export function startTurn(run: Run): void {
     promptLeftMs: null,
     timedOut: false,
     askedBy: null,
+    holdEndsAt: null,
+    heldBy: null,
   };
 }
 
@@ -84,6 +87,7 @@ function startPromptClock(run: Run, turn: Turn): void {
 /** A pause stops the clock; the player keeps exactly the time they had. */
 export function freezePromptClock(run: Run): void {
   const turn = run.state.turn;
+  if (turn !== null) releaseHold(run, turn);
   if (turn?.promptEndsAt == null) return;
   turn.promptLeftMs = Math.max(0, turn.promptEndsAt - run.ctx.now);
   turn.promptEndsAt = null;
@@ -94,6 +98,39 @@ export function thawPromptClock(run: Run): void {
   if (turn?.promptLeftMs == null) return;
   turn.promptEndsAt = run.ctx.now + turn.promptLeftMs;
   turn.promptLeftMs = null;
+}
+
+/** Ends a hold early and gives the prompt timer back the part that was not used. */
+function releaseHold(run: Run, turn: Turn): void {
+  const unused = (turn.holdEndsAt ?? 0) - run.ctx.now;
+  if (unused > 0 && turn.promptEndsAt !== null) turn.promptEndsAt -= unused;
+  turn.holdEndsAt = null;
+}
+
+function requireNotHeld(run: Run, turn: Turn): void {
+  if ((turn.holdEndsAt ?? 0) > run.ctx.now) reject(ERROR_CODE.CARD_ON_HOLD, "Someone is writing a question. Wait a moment.");
+}
+
+/**
+ * While another player types their own question, the picked player cannot finish the card (and the timer waits),
+ * so the question is not lost. It lasts at most QUESTION_HOLD_MS and happens once a turn. A signal that does not
+ * fit the moment changes nothing.
+ */
+export function handleHold(run: Run, playerId: string, on: boolean): void {
+  const { state, ctx } = run;
+  const turn = state.turn;
+  if (turn === null || turn.targetId === null || turn.phase !== TURN_PHASE.PROMPT) return;
+  if (!on) {
+    if (turn.heldBy === playerId) releaseHold(run, turn);
+    return;
+  }
+  const actor = getPlayer(state, playerId);
+  const target = getPlayer(state, turn.targetId);
+  if (state.status !== ROOM_STATUS.PLAYING || actor === undefined || target === undefined || canActFor(actor, target)) return;
+  if (!state.settings.playerQuestions || turn.askedBy != null || turn.timedOut || turn.heldBy != null) return;
+  turn.heldBy = playerId;
+  turn.holdEndsAt = ctx.now + QUESTION_HOLD_MS;
+  if (turn.promptEndsAt !== null) turn.promptEndsAt += QUESTION_HOLD_MS;
 }
 
 /** Validates "the game is running, this is the turn the client means, and it is in one of these phases". */
@@ -215,6 +252,7 @@ export function handleSkip(run: Run, actor: Player, command: CommandOf<typeof CO
   const turn = currentTurn(run, command.turnId, [TURN_PHASE.PROMPT]);
   const target = targetOf(run, turn);
   requireCanAct(actor, target, "skip");
+  requireNotHeld(run, turn);
   if (turn.timedOut) reject(ERROR_CODE.NOT_ALLOWED, "Time is up. The host decides what happens next.");
   const limit = run.state.settings.skipsPerGame;
   // The allowance is for the whole game, per player: skipping now leaves one fewer for every later turn.
@@ -229,6 +267,7 @@ export function handlePass(run: Run, actor: Player, command: CommandOf<typeof CO
   const turn = currentTurn(run, command.turnId, [TURN_PHASE.CHOOSING, TURN_PHASE.PROMPT]);
   const target = targetOf(run, turn);
   // When time runs out the host decides, so the host may pass on the player's behalf (and that is not held against the allowance).
+  requireNotHeld(run, turn);
   const hostDecides = turn.timedOut && isHost(run.state, actor.id);
   if (!hostDecides) {
     requireCanAct(actor, target, "pass");
@@ -242,6 +281,7 @@ export function handleDone(run: Run, actor: Player, command: CommandOf<typeof CO
   const turn = currentTurn(run, command.turnId, [TURN_PHASE.PROMPT]);
   const target = targetOf(run, turn);
   if (!isHost(run.state, actor.id)) requireCanAct(actor, target, "finish");
+  requireNotHeld(run, turn);
   resolveTurn(run, TURN_OUTCOME.DONE);
 }
 
@@ -265,6 +305,7 @@ export function handleAsk(run: Run, actor: Player, command: CommandOf<typeof COM
   if (!cleanChatText(cleaned.text).ok || isBlockedPlayerText(cleaned.text)) return refuse(QUESTION_REFUSAL.BLOCKED);
   turn.prompt = toPrompt({ id: `a-${ctx.newId()}`, type: turn.promptType as PromptType, text: cleaned.text }, state.settings.deck);
   turn.askedBy = actor.nickname;
+  turn.holdEndsAt = null;
   startPromptClock(run, turn);
 }
 
@@ -276,6 +317,7 @@ export function handleAnswer(run: Run, actor: Player, command: CommandOf<typeof 
   const turn = currentTurn(run, command.turnId, [TURN_PHASE.PROMPT]);
   const target = targetOf(run, turn);
   requireCanAct(actor, target, "answer");
+  requireNotHeld(run, turn);
   const prompt = turn.prompt;
   const spec = prompt?.answer ?? null;
   if (prompt === null || spec === null) reject(ERROR_CODE.NOT_ALLOWED, "A dare is done, not answered.");

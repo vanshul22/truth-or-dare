@@ -87,6 +87,10 @@ export type Turn = {
   timedOut: boolean;
   /** Who typed the card on screen; once set, the card cannot be changed again this turn. */
   askedBy: string | null;
+  /** The card waits until then for a question being typed. Optional: rooms saved before this have neither. */
+  holdEndsAt?: number | null;
+  /** Who the card was held for. Kept after it ends, so a turn is held only once. */
+  heldBy?: string | null;
 };
 
 export type TurnResult = {
@@ -155,6 +159,8 @@ export type EngineInput =
   | { type: typeof INPUT_TYPE.PRESENCE; playerId: string; online: boolean }
   /** A photo was stored for a player (the Worker has already checked who may upload and the bytes). */
   | { type: typeof INPUT_TYPE.PHOTO; playerId: string; rev: number }
+  /** Someone opened (`on`) or closed the box for their own question. */
+  | { type: typeof INPUT_TYPE.HOLD; playerId: string; on: boolean }
   /** A deadline fired (alarm). Safe to send at any time. */
   | { type: typeof INPUT_TYPE.TICK };
 

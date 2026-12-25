@@ -26,6 +26,7 @@ import {
   handleChoose,
   handleAnswer, handleAsk,
   handleDone,
+  handleHold,
   handleMarkAbsent,
   handlePass,
   handleRespin,
@@ -113,6 +114,8 @@ function dispatch(run: Run, input: EngineInput): void {
       return handlePresence(run, input.playerId, input.online);
     case INPUT_TYPE.PHOTO:
       return handlePhoto(run, input);
+    case INPUT_TYPE.HOLD:
+      return handleHold(run, input.playerId, input.on);
     case INPUT_TYPE.TICK:
       return handleTick(run);
   }
