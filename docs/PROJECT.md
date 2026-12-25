@@ -51,6 +51,9 @@
 | M11 Play with a bot | Done: "Play with a bot" on the home page and "Add a bot" in the lobby (up to two, clearly named Bot). It spins, chooses, answers, chats, teases, praises and reacts from written lines; no AI service, no cost | v0.9.9 |
 | M11b Bot AI wording | Done: Cloudflare Workers AI (free daily allowance) words the bot's typed answers, chat replies and some praise. Moves stay scripted. A written line is used if the AI is off (`BOT_AI_ENABLED`), slow, over quota or says something blocked. No room codes are sent, and nicknames are swapped out first | v0.9.10 |
 | M9m Ask your own, easier | Done: while someone types a question the picked player's buttons and the timer wait (at most 45 s, once a turn, enforced by the server); typed words are never lost; the button names the player; tap-to-fill openings | v0.9.11 |
+| Phone app A0 | Done: Expo app in `mobile/` that reaches the live server, checked on a real Android phone | v0.9.12 |
+| Phone app A1 | Done: create, join, lobby and bot, sharing rooms with the website. Not yet checked on a phone | v0.9.13 |
+| Phone app A2 | Done: start, oath, spinner, truth or dare, answers, own questions, timer, pause, English or Hinglish, results and play again. Turns played in a temporary browser build; not yet checked on a phone | v0.9.14 |
 | M9l Party Poster theme | Done: first of three new designs to try, added as an extra theme (default unchanged). B Night Club and C Desi Mehfil follow | v0.9.8 |
 | M9k Typing notice | Done: while someone has the "Ask your own" box open, everyone else sees "<name> is typing a question…". A passing signal that is never stored | v0.9.7 |
 | M9d Open rooms | Done: a host can list a remote room for strangers, approve or block who joins; adults only, no 18+, no photos. Also bolder Couples (Bold) top level, everyday Hinglish and centred deck rows | v0.9.0 |
