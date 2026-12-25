@@ -40,6 +40,23 @@ jobs:
       # The prompt library must exist only in the Worker bundle, never in the static web build.
       - run: pnpm content:check-web
 
+  mobile:
+    name: Phone app (typecheck)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: mobile/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: mobile
+      - run: pnpm typecheck
+        working-directory: mobile
+
   # Deploys only run when the Cloudflare secrets exist, so forks and fresh
   # clones stay green. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in
   # Settings -> Secrets and variables -> Actions.
