@@ -54,6 +54,7 @@
 | Phone app A0 | Done: Expo app in `mobile/` that reaches the live server, checked on a real Android phone | v0.9.12 |
 | Phone app A1 | Done: create, join, lobby and bot, sharing rooms with the website. Not yet checked on a phone | v0.9.13 |
 | Phone app A2 | Done: start, oath, spinner, truth or dare, answers, own questions, timer, pause, English or Hinglish, results and play again. Turns played in a temporary browser build; not yet checked on a phone | v0.9.14 |
+| Phone app A3 | Done: chat with mute and quick replies, reactions, avatars and photos (shrunk on the phone), host switches for chat and photos, open rooms with join requests. Tried in a temporary browser build; not yet checked on a phone | v0.9.15 |
 | M9l Party Poster theme | Done: first of three new designs to try, added as an extra theme (default unchanged). B Night Club and C Desi Mehfil follow | v0.9.8 |
 | M9k Typing notice | Done: while someone has the "Ask your own" box open, everyone else sees "<name> is typing a question…". A passing signal that is never stored | v0.9.7 |
 | M9d Open rooms | Done: a host can list a remote room for strangers, approve or block who joins; adults only, no 18+, no photos. Also bolder Couples (Bold) top level, everyday Hinglish and centred deck rows | v0.9.0 |

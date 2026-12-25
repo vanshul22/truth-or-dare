@@ -1,11 +1,12 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { bySeat, initialOf, playerHue } from "../../../src/features/room/viewModel";
+import { bySeat } from "../../../src/features/room/viewModel";
 import { SPIN_STATE, type SpinState } from "../../../src/features/spinner/constants";
 import { normalizeAngle, spinAngle, spinState } from "../../../src/features/spinner/spinMath";
 import { MOTION } from "../../../src/theme/constants";
 import { seatAngle } from "../../../shared/game/spin";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
+import { Avatar } from "../social/Avatar";
 import { INK, usePalette } from "../theme";
 
 const SIZE = 280;
@@ -65,9 +66,9 @@ export function Spinner({ room, clockOffsetMs, onPicked }: Props) {
             <View
               key={player.id}
               accessibilityLabel={player.nickname}
-              style={[styles.seat, { left: SIZE / 2 - SEAT / 2 + RADIUS * Math.sin(angle), top: SIZE / 2 - SEAT / 2 - RADIUS * Math.cos(angle), backgroundColor: `hsl(${playerHue(player.color)}, 70%, 45%)`, borderColor: chosen ? palette.text : "transparent", opacity: player.online ? 1 : 0.4 }]}
+              style={{ position: "absolute", left: SIZE / 2 - SEAT / 2 + RADIUS * Math.sin(angle), top: SIZE / 2 - SEAT / 2 - RADIUS * Math.cos(angle), opacity: player.online ? 1 : 0.4 }}
             >
-              <Text style={styles.initial}>{initialOf(player.nickname)}</Text>
+              <Avatar room={room} player={player} size={SEAT} chosen={chosen ? palette.text : undefined} />
             </View>
           );
         })}
@@ -88,8 +89,6 @@ export function Spinner({ room, clockOffsetMs, onPicked }: Props) {
 
 const styles = StyleSheet.create({
   stage: { alignItems: "center", gap: 8 },
-  seat: { position: "absolute", width: SEAT, height: SEAT, borderRadius: SEAT / 2, borderWidth: 3, alignItems: "center", justifyContent: "center" },
-  initial: { color: INK.LIGHT, fontSize: 18, fontWeight: "800" },
   // Centred on the circle, so it turns about its own middle.
   bottle: { position: "absolute", left: SIZE / 2 - 28, top: SIZE / 2 - 80, width: 56, height: 160, alignItems: "center" },
   cap: { width: 18, height: 12, borderRadius: 3 },

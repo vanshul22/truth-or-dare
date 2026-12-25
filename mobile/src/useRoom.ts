@@ -4,7 +4,7 @@ import { clearSession, saveSession } from "../../src/features/entry/session";
 import { RoomController, type ControllerState } from "../../src/features/room/RoomController";
 import { SERVER_URL } from "./config";
 import type { Visit } from "./entry";
-import { clientDeps, deviceId, tabDeps } from "./platform/network";
+import { appFetch, clientDeps, deviceId, tabDeps } from "./platform/network";
 import { storage } from "./platform/storage";
 
 const APP_ACTIVE = "active";
@@ -22,6 +22,7 @@ export function useRoom(visit: Visit): { controller: RoomController; state: Cont
         persistence: { remember: (session) => void saveSession(storage, session), forget: (code) => clearSession(storage, code), clearIntent: () => {} },
         clientDeps,
         tabDeps,
+        fetcher: appFetch,
       }),
   );
 

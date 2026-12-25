@@ -2,6 +2,7 @@ import { Share, Text, View } from "react-native";
 import { isHostPlayer } from "../../../src/features/room/viewModel";
 import { joinNames, medalFor, placesOf, rankPlayers, shareText, winnersOf } from "../../../src/features/room/resultsView";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
+import { Avatar } from "../social/Avatar";
 import { usePalette } from "../theme";
 import { Button, BUTTON, Card, Title } from "../ui/kit";
 
@@ -17,6 +18,7 @@ export function Results({ room, me, onPlayAgain }: { room: RoomSnapshot; me: str
         {ranked.map((player, index) => (
           <View key={player.id} style={{ flexDirection: "row", gap: 12 }}>
             <Text style={{ color: palette.text, fontSize: 18, width: 32 }}>{medalFor(places[index] ?? 0) ?? `${places[index]}.`}</Text>
+            <Avatar room={room} player={player} size={32} />
             <Text style={{ color: palette.text, fontSize: 16, fontWeight: "700", flex: 1 }}>{player.nickname}</Text>
             <Text style={{ color: palette.muted, fontSize: 16 }}>{player.stats.done} done</Text>
           </View>
