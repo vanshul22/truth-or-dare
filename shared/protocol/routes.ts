@@ -11,6 +11,9 @@ export const ROUTE = {
   DEV_ECHO: "/v1/dev/echo",
 } as const;
 
+/** The `Origin` the phone app sends, so the server can tell it from an unknown website. Like any origin, it is not proof of anything. */
+export const APP_ORIGIN = "app://truth-or-dare";
+
 /** Text frames used by the dev echo route and the heartbeat. */
 export const ECHO_MESSAGE = {
   HELLO: "hello",

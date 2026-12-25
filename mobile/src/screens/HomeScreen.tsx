@@ -1,57 +1,95 @@
-import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { serverIsUp } from "../server";
-import { INK, usePalette } from "../theme";
+import { useState } from "react";
+import { View } from "react-native";
+import { describeFailure } from "../../../src/features/entry/api";
+import { roomAvailability } from "../../../src/features/entry/join";
+import { loadLastSession, saveSession } from "../../../src/features/entry/session";
+import { readJson, writeJson } from "../../../src/features/entry/storage";
+import { nicknameProblem } from "../../../src/features/entry/wizard";
+import { ENTRY_KIND } from "../../../src/realtime/roomClient";
+import { NICKNAME_MAX_LENGTH } from "../../../shared/game/constants";
+import { DECKS } from "../../../shared/game/decks";
+import { DECK_ID, ROOM_MODE, type DeckId } from "../../../shared/game/enums";
+import { isValidRoomCode, normalizeRoomCode } from "../../../shared/game/room-code";
+import { resume, type Visit } from "../entry";
+import { deviceId, roomsApi } from "../platform/network";
+import { storage } from "../platform/storage";
+import { Body, Button, BUTTON, Card, Field, styles, Title } from "../ui/kit";
 
-const LINK = { CHECKING: "checking", UP: "up", DOWN: "down" } as const;
-type Link = (typeof LINK)[keyof typeof LINK];
+const NICKNAME_KEY = "tod:app:nickname";
+/** 18+ decks are not in the app: whether the app stores allow them is still open. */
+const APP_DECKS = Object.values(DECKS).filter((deck) => !deck.adultOnly);
 
-const MESSAGE: Readonly<Record<Link, string>> = {
-  [LINK.CHECKING]: "Connecting to the game server…",
-  [LINK.UP]: "Connected to the game server.",
-  [LINK.DOWN]: "Can't reach the game server. Check your internet.",
-};
+export function HomeScreen({ onEnter }: { onEnter: (visit: Visit) => void }) {
+  const [nickname, setNickname] = useState(() => {
+    const saved = readJson(storage, NICKNAME_KEY);
+    return typeof saved === "string" ? saved : "";
+  });
+  const [deck, setDeck] = useState<DeckId>(DECK_ID.FRIENDS_NORMAL);
+  const [code, setCode] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const last = loadLastSession(storage);
 
-export function HomeScreen() {
-  const palette = usePalette();
-  const [link, setLink] = useState<Link>(LINK.CHECKING);
+  /** Checks the nickname and remembers it; null when it cannot be used. */
+  function takeNickname(): string | null {
+    const wrong = nicknameProblem(nickname);
+    setProblem(wrong);
+    if (wrong) return null;
+    writeJson(storage, NICKNAME_KEY, nickname.trim());
+    return nickname.trim();
+  }
 
-  const check = useCallback(async () => {
-    setLink(LINK.CHECKING);
-    setLink((await serverIsUp()) ? LINK.UP : LINK.DOWN);
-  }, []);
+  async function create(bot: boolean) {
+    const name = takeNickname();
+    if (name === null) return;
+    setBusy(true);
+    const result = await roomsApi.createRoom({ mode: ROOM_MODE.REMOTE, isAdult: false, nickname: name, deviceId: deviceId(), ageAttested: false, settings: { deck }, ...(bot ? { bot: true } : {}) });
+    setBusy(false);
+    if (!result.ok) return setProblem(describeFailure(result.failure));
+    const { playerId, token, epoch } = result.data;
+    saveSession(storage, { code: result.data.code, playerId, token, epoch, isHost: true });
+    const visit = resume(result.data.code);
+    if (visit) onEnter(visit);
+  }
 
-  useEffect(() => {
-    void serverIsUp().then((up) => setLink(up ? LINK.UP : LINK.DOWN));
-  }, []);
+  async function join() {
+    const wanted = normalizeRoomCode(code);
+    if (!isValidRoomCode(wanted)) return setProblem("Room codes have 6 letters and numbers.");
+    const held = resume(wanted);
+    if (held) return onEnter(held);
+    const name = takeNickname();
+    if (name === null) return;
+    setBusy(true);
+    const result = await roomsApi.roomInfo(wanted);
+    setBusy(false);
+    if (!result.ok) return setProblem(describeFailure(result.failure));
+    if (result.data.adultsOnly || result.data.needsApproval) return setProblem("18+ and open rooms are not in the app yet. Join this one from the website.");
+    const availability = roomAvailability(result.data);
+    if (!availability.canJoin) return setProblem(availability.reason);
+    onEnter({ code: wanted, session: null, entry: { kind: ENTRY_KIND.JOIN, nickname: name, ageAttested: false } });
+  }
 
   return (
-    <View style={[styles.screen, { backgroundColor: palette.bg }]}>
-      <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-        Truth or Dare
-      </Text>
-      <View style={[styles.card, { backgroundColor: palette.surface, borderColor: link === LINK.DOWN ? palette.dare : palette.border }]}>
-        <Text accessibilityLiveRegion="polite" style={[styles.message, { color: palette.text }]}>
-          {MESSAGE[link]}
-        </Text>
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        disabled={link === LINK.CHECKING}
-        onPress={() => void check()}
-        style={({ pressed }) => [styles.button, { backgroundColor: palette.primary, opacity: pressed || link === LINK.CHECKING ? 0.6 : 1 }]}
-      >
-        <Text style={styles.buttonText}>Check again</Text>
-      </Pressable>
-    </View>
+    <>
+      <Title>Truth or Dare</Title>
+      {last ? <Button label={`Back to room ${last.code}`} kind={BUTTON.SECONDARY} onPress={() => { const visit = resume(last.code); if (visit) onEnter(visit); }} /> : null}
+      <Field label="Your nickname" value={nickname} onChangeText={(value) => { setNickname(value); setProblem(null); }} maxLength={NICKNAME_MAX_LENGTH} autoCorrect={false} />
+      {problem ? <Body alert>{problem}</Body> : null}
+      <Card>
+        <Body>Join friends</Body>
+        <Field label="Room code" value={code} onChangeText={(value) => { setCode(value); setProblem(null); }} autoCapitalize="characters" autoCorrect={false} onSubmitEditing={() => void join()} />
+        <Button label="Join" disabled={busy} onPress={() => void join()} />
+      </Card>
+      <Card>
+        <Body>Start a room</Body>
+        <View style={styles.row}>
+          {APP_DECKS.map((entry) => (
+            <Button key={entry.id} label={entry.label} selected={entry.id === deck} onPress={() => setDeck(entry.id)} />
+          ))}
+        </View>
+        <Button label="Create room" disabled={busy} onPress={() => void create(false)} />
+        <Button label="Play with a bot" kind={BUTTON.SECONDARY} disabled={busy} onPress={() => void create(true)} />
+      </Card>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16, padding: 24 },
-  title: { fontSize: 32, fontWeight: "800", textAlign: "center" },
-  card: { alignSelf: "stretch", borderWidth: 2, borderRadius: 16, padding: 16 },
-  message: { fontSize: 16, textAlign: "center" },
-  button: { minHeight: 48, justifyContent: "center", borderRadius: 12, paddingHorizontal: 24 },
-  buttonText: { color: INK.LIGHT, fontSize: 16, fontWeight: "700" },
-});
