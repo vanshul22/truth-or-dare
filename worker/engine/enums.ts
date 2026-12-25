@@ -6,6 +6,7 @@ export const INPUT_TYPE = {
   JOIN: "join",
   PRESENCE: "presence",
   PHOTO: "photo",
+  HOLD: "hold",
   TICK: "tick",
 } as const;
 export type InputType = ValueOf<typeof INPUT_TYPE>;

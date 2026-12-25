@@ -57,6 +57,8 @@ export type PublicTurn = {
   timedOut: boolean;
   /** The nickname of whoever typed this card, or null when it came from the deck or the host's list. */
   askedBy: string | null;
+  /** Until when the card waits for someone's question; null when it is not held. */
+  holdEndsAt: number | null;
 };
 
 export type PublicResult = {

@@ -57,3 +57,6 @@ export const MAX_BLOCKED_DEVICES = 40;
 
 /** The computer players a room can have, in the order they are added. "Bot" is in the name so nobody mistakes one for a person. */
 export const BOT_NAMES = ["Bunty Bot", "Pinky Bot"] as const;
+
+/** How long the card waits while another player types a question for the picked player; once per turn. */
+export const QUESTION_HOLD_MS = 45_000;
