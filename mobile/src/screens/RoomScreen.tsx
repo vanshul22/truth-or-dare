@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BackHandler, Share, Text, View } from "react-native";
 import { roomHref } from "../../../src/features/entry/constants";
 import { describeCommandError, describeEnd } from "../../../src/features/room/copy";
-import { actionsFor, bySeat, canAddBot, deckLabel, initialOf, isHostPlayer, PLAYER_ACTION, playerHue } from "../../../src/features/room/viewModel";
+import { actionsFor, bySeat, canAddBot, deckLabel, initialOf, isHostPlayer, PLAYER_ACTION, playerHue, startBlocker } from "../../../src/features/room/viewModel";
 import { CONNECTION } from "../../../src/realtime/constants";
 import type { CommandInput } from "../../../src/realtime/roomClient";
 import { PLAYER_KIND, ROOM_STATUS } from "../../../shared/game/enums";
@@ -12,6 +12,7 @@ import type { Visit } from "../entry";
 import { INK, usePalette } from "../theme";
 import { Body, Button, BUTTON, Card, styles, Title } from "../ui/kit";
 import { useRoom } from "../useRoom";
+import { GameScreen } from "./GameScreen";
 
 export function RoomScreen({ visit, onHome }: { visit: Visit; onHome: () => void }) {
   const { controller, state } = useRoom(visit);
@@ -54,6 +55,16 @@ export function RoomScreen({ visit, onHome }: { visit: Visit; onHome: () => void
     );
   }
 
+  if (room.status !== ROOM_STATUS.LOBBY) {
+    return (
+      <>
+        {client.connection === CONNECTION.ONLINE ? null : <Body alert>Reconnecting…</Body>}
+        <GameScreen room={room} client={client} controller={controller} />
+        <Button label="Leave room" kind={BUTTON.SECONDARY} onPress={() => void controller.leave()} />
+      </>
+    );
+  }
+
   const me = client.playerId;
   const host = isHostPlayer(room, me);
   return (
@@ -88,13 +99,14 @@ export function RoomScreen({ visit, onHome }: { visit: Visit; onHome: () => void
         })}
         {canAddBot(room, me) ? <Button label="Add a bot" kind={BUTTON.SECONDARY} onPress={() => void send({ type: COMMAND_TYPE.BOT_ADD })} /> : null}
       </Card>
-      <Body muted>
-        {room.status !== ROOM_STATUS.LOBBY
-          ? "The game is on. Playing turns in the app comes next; for now, play from the website."
-          : host
-            ? "Starting a game in the app comes next. To play now, make a browser player the host."
-            : "Waiting for the host to start. Playing turns in the app comes next."}
-      </Body>
+      {host ? (
+        <>
+          {startBlocker(room) ? <Body muted>{startBlocker(room)}</Body> : null}
+          <Button label="Start game" disabled={startBlocker(room) !== null} onPress={() => void send({ type: COMMAND_TYPE.GAME_START })} />
+        </>
+      ) : (
+        <Body muted>Waiting for the host to start.</Body>
+      )}
       <Button label="Leave room" kind={BUTTON.SECONDARY} onPress={() => void controller.leave()} />
     </>
   );

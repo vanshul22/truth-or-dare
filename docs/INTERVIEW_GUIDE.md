@@ -372,6 +372,8 @@
 
 **158. (M9f) Two players send a question at the same moment. What happens?** The room's object handles one command at a time, so the first is applied and the second gets "someone else asked first". No lock or timestamp comparison is needed.
 
+**The phone app and the website: what do they share?** The rules, the protocol, the connection code and the functions that decide which buttons a player sees. Only the screens are written twice, because React Native has its own components. So a rule change reaches both at once, and the server cannot tell a phone from a browser apart from the origin it sends.
+
 ## 5. STAR stories (fill in as milestones complete)
 | Milestone | Situation | Task | Action | Result |
 |---|---|---|---|---|

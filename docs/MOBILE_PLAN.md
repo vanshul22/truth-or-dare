@@ -1,6 +1,6 @@
 # Mobile app plan (React Native)
 
-Status: **A0 done** (25 December 2026), checked on a real Android phone. See [../mobile/README.md](../mobile/README.md).
+Status (25 December 2026): **A0 done**, checked on a real Android phone. **A1** (create, join, lobby) and **A2** (spinner, turns, answers, own questions, results) are built and waiting for that check. See [../mobile/README.md](../mobile/README.md).
 
 ## Approach
 

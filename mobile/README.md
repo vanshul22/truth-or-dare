@@ -17,6 +17,10 @@ An Expo (React Native) app that uses the same game server as the website. Plan a
 
 If the phone cannot connect, run `npx expo start --tunnel` instead.
 
+## What works
+
+Create or join a room, lobby, spin, truth or dare, answers, your own question, timer, pause, results. Not yet: chat, pictures, public rooms, 18+ decks, themes and sound.
+
 ## Develop
 
 - `pnpm install` inside `mobile/` (it is separate from the website's install).
