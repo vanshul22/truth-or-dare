@@ -1,6 +1,6 @@
 # Mobile app plan (React Native)
 
-Status: **A0 built** (25 December 2026), waiting for the check on a real phone. See [../mobile/README.md](../mobile/README.md).
+Status: **A0 done** (25 December 2026), checked on a real Android phone. See [../mobile/README.md](../mobile/README.md).
 
 ## Approach
 
