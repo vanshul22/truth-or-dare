@@ -6,7 +6,7 @@ const { getDefaultConfig } = require("expo/metro-config");
 const repo = path.resolve(__dirname, "..");
 const config = getDefaultConfig(__dirname);
 
-config.watchFolders = [path.join(repo, "shared"), path.join(repo, "src", "theme")];
+config.watchFolders = [path.join(repo, "shared"), path.join(repo, "src")];
 // Those files import packages (zod) which must come from the app's own install: cloud builds have no other.
 config.resolver.nodeModulesPaths = [path.join(__dirname, "node_modules")];
 

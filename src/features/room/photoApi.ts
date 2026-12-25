@@ -1,5 +1,8 @@
 import { roomPhotoPath } from "../../../shared/protocol/routes";
 
+/** Result of sending a photo to the room. Kept here, away from React, so the phone app can use the controller. */
+export type PhotoUploadOutcome = { ok: true } | { ok: false; message: string };
+
 /** Where a player's photo lives. The version in the query changes with every new photo, so browsers can cache each one for good. */
 export const photoUrl = (baseUrl: string, code: string, playerId: string, rev: number): string =>
   `${baseUrl}${roomPhotoPath(code, playerId)}?v=${rev}`;

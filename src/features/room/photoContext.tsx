@@ -2,8 +2,9 @@
 
 import { createContext, useContext } from "react";
 
-/** Result of sending a photo to the room. */
-export type PhotoUploadOutcome = { ok: true } | { ok: false; message: string };
+import type { PhotoUploadOutcome } from "./photoApi";
+
+export type { PhotoUploadOutcome };
 
 export type PhotoApi = {
   /** The host allows photos in this room. */

@@ -5,8 +5,7 @@ import { INITIAL_CLIENT_STATE, RoomClient, type ChatSendResult, type ClientDeps,
 import { TAB_STATE, TabGuard, type TabGuardDeps, type TabState } from "@/realtime/tabGuard";
 import type { ClientState } from "@/realtime/roomClient";
 import type { RoomSession } from "../entry/session";
-import { photoUrl, putPhoto } from "./photoApi";
-import type { PhotoUploadOutcome } from "./photoContext";
+import { photoUrl, putPhoto, type PhotoUploadOutcome } from "./photoApi";
 
 /** What the controller needs from this browser's storage. Injected so it can be tested. */
 export type SeatPersistence = {

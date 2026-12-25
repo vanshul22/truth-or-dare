@@ -34,7 +34,7 @@
 
   // ALLOWED_ORIGINS is a comma-separated list; a leading "*." matches subdomains.
   "vars": {
-    "ALLOWED_ORIGINS": "https://truth-or-dare-nu-seven.vercel.app",
+    "ALLOWED_ORIGINS": "https://truth-or-dare-nu-seven.vercel.app,app://truth-or-dare",
     "ENABLE_DEV_ROUTES": "false",
     // Kill switch: set to "false" to stop new rooms being created (existing rooms keep working).
     "CREATE_ROOMS_ENABLED": "true",
