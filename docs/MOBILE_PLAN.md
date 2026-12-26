@@ -1,6 +1,6 @@
 # Mobile app plan (React Native)
 
-Status (25 December 2026): **A0 done**, checked on a real Android phone. **A1** (create, join, lobby) and **A2** (spinner, turns, answers, own questions, results) and **A3** (chat, reactions, pictures, open rooms) are built and waiting for that check. 18+ rooms stay on the website. See [../mobile/README.md](../mobile/README.md).
+Status (25 December 2026): **A0 done**, checked on a real Android phone. **A1** (create, join, lobby) and **A2** (spinner, turns, answers, own questions, results) and **A3** (chat, reactions, pictures, open rooms) and **A4** (themes, sound, vibration, settings, invite links) are built and waiting for that check. 18+ rooms stay on the website. See [../mobile/README.md](../mobile/README.md).
 
 ## Approach
 
@@ -28,6 +28,8 @@ Status (25 December 2026): **A0 done**, checked on a real Android phone. **A1** 
 | A3 | Chat, pictures, bot, public rooms, results | Feature match with the website |
 | A4 | Themes, sound, vibration, share links that open the app | Real-phone test |
 | A5 | Android build and release | Depends on the decisions below |
+
+Invite links: the app accepts `truthordare://room?code=…` and the website's `/room?code=…`. Android opens a website link in the app only after A5, when the built app has a signing key and the site publishes its fingerprint in `/.well-known/assetlinks.json`. Expo Go cannot do it.
 
 ## Laptop setup
 

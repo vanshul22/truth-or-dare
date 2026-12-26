@@ -19,7 +19,7 @@ If the phone cannot connect, run `npx expo start --tunnel` instead.
 
 ## What works
 
-Create or join a room, lobby, spin, truth or dare, answers, your own question, timer, pause, results, chat and reactions, pictures, open rooms. Not yet: themes, sound, links that open the app. 18+ rooms are website only.
+Create or join a room, lobby, spin, truth or dare, answers, your own question, timer, pause, results, chat and reactions, pictures, open rooms, themes, sound, vibration, settings. Not yet: website links opening the app (needs a built app). 18+ rooms are website only.
 
 After pulling changes that add packages, stop `expo start`, run `pnpm install` here, then start it again.
 

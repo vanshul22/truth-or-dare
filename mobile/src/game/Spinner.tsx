@@ -3,9 +3,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { bySeat } from "../../../src/features/room/viewModel";
 import { SPIN_STATE, type SpinState } from "../../../src/features/spinner/constants";
 import { normalizeAngle, spinAngle, spinState } from "../../../src/features/spinner/spinMath";
-import { MOTION } from "../../../src/theme/constants";
 import { seatAngle } from "../../../shared/game/spin";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
+import { usePrefs } from "../prefs";
 import { Avatar } from "../social/Avatar";
 import { INK, usePalette } from "../theme";
 
@@ -20,6 +20,7 @@ export function Spinner({ room, clockOffsetMs, onPicked }: Props) {
   const palette = usePalette();
   const turn = room.turn;
   const spin = turn?.spin ?? null;
+  const { motion } = usePrefs().prefs;
   const [view, setView] = useState<{ angle: number; state: SpinState; startAt: number | null }>({ angle: 0, state: SPIN_STATE.IDLE, startAt: null });
   const rest = useRef(0);
   const startAt = spin?.startAt ?? null;
@@ -35,13 +36,13 @@ export function Spinner({ room, clockOffsetMs, onPicked }: Props) {
     const tick = () => {
       const serverNow = Date.now() + (clockOffsetMs ?? 0);
       const state = spinState(plan, serverNow);
-      setView({ angle: spinAngle({ plan, serverNow, restAngle: from, motion: MOTION.FULL }), state, startAt });
+      setView({ angle: spinAngle({ plan, serverNow, restAngle: from, motion }), state, startAt });
       if (state === SPIN_STATE.SETTLED) rest.current = normalizeAngle(finalAngle);
       else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [startAt, revealAt, finalAngle, clockOffsetMs]);
+  }, [startAt, revealAt, finalAngle, clockOffsetMs, motion]);
 
   const seated = bySeat(room.players);
   const order = spin ? spin.seatIds.flatMap((id) => seated.find((player) => player.id === id) ?? []) : seated;

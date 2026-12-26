@@ -4,9 +4,9 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { usePrefs } from "@/prefs/usePrefs";
 import { ROOM_STATUS, type RoomStatus } from "../../../shared/game/enums";
 import { FANFARE, playTune, START_TUNE, unlockSound } from "./fanfare";
+import { BUZZ } from "./tunes";
 
-/** Vibration patterns in milliseconds: on, off, on… */
-export const BUZZ = { PICKED: [300, 100, 300], GAME_OVER: [120, 80, 120, 80, 300] } as const;
+export { BUZZ };
 
 /** iPhones have no vibration for websites at all. */
 export const canVibrate = (): boolean => typeof navigator !== "undefined" && typeof navigator.vibrate === "function";

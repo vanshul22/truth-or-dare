@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, Text, View } from "react-native";
 import { pickOath } from "../../../src/features/room/oaths";
 import { isGameStart } from "../../../src/features/room/viewModel";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
+import { START_TUNE } from "../../../src/features/party/tunes";
+import { playTune } from "../feel";
 import { usePalette } from "../theme";
 import { Body, Button, Card, Title } from "../ui/kit";
 
@@ -10,6 +12,10 @@ import { Body, Button, Card, Title } from "../ui/kit";
 export function Oath({ room }: { room: RoomSnapshot }) {
   const palette = usePalette();
   const [open, setOpen] = useState(() => isGameStart(room));
+  const [starting] = useState(open);
+  useEffect(() => {
+    if (starting) void playTune("start", START_TUNE);
+  }, [starting]);
   if (!open) return null;
   const oath = pickOath(room.epoch);
   return (

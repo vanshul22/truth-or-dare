@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
-import { INK, usePalette } from "../theme";
+import { usePalette } from "../theme";
 
 export const BUTTON = { PRIMARY: "primary", SECONDARY: "secondary" } as const;
 type ButtonKind = (typeof BUTTON)[keyof typeof BUTTON];
@@ -25,7 +25,7 @@ export function Body({ children, muted = false, alert = false }: { children: Rea
 
 export function Card({ children }: { children: ReactNode }) {
   const palette = usePalette();
-  return <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>{children}</View>;
+  return <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: palette.cardRadius }]}>{children}</View>;
 }
 
 export function Button({ label, onPress, kind = BUTTON.PRIMARY, disabled = false, selected }: { label: string; onPress: () => void; kind?: ButtonKind; disabled?: boolean; selected?: boolean }) {
@@ -37,9 +37,9 @@ export function Button({ label, onPress, kind = BUTTON.PRIMARY, disabled = false
       accessibilityState={{ disabled, selected }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, { backgroundColor: filled ? palette.primary : palette.surface, borderColor: filled ? palette.primary : palette.border, opacity: pressed || disabled ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.button, { backgroundColor: filled ? palette.primary : palette.surface, borderColor: filled ? palette.primary : palette.border, borderRadius: palette.controlRadius, opacity: pressed || disabled ? 0.6 : 1 }]}
     >
-      <Text style={[styles.buttonText, { color: filled ? INK.LIGHT : palette.text }]}>{label}</Text>
+      <Text style={[styles.buttonText, { color: filled ? palette.onPrimary : palette.text }]}>{label}</Text>
     </Pressable>
   );
 }
