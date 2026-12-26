@@ -1,38 +1,43 @@
-import { useState } from "react";
-import { Alert, Vibration, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Alert, View } from "react-native";
 import { describeCommandError } from "../../../src/features/room/copy";
 import { isHostPlayer } from "../../../src/features/room/viewModel";
-import { readJson, writeJson } from "../../../src/features/entry/storage";
+import { BUZZ, FANFARE } from "../../../src/features/party/tunes";
 import type { ClientState, CommandInput } from "../../../src/realtime/roomClient";
 import type { RoomController } from "../../../src/features/room/RoomController";
-import { PROMPT_LANGUAGE, ROOM_STATUS, type PromptLanguage } from "../../../shared/game/enums";
+import { PROMPT_LANGUAGE, ROOM_STATUS } from "../../../shared/game/enums";
 import { COMMAND_TYPE } from "../../../shared/protocol/command-types";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
 import { Oath } from "../game/Oath";
 import { Results } from "../game/Results";
 import { Spinner } from "../game/Spinner";
 import { TurnPanel } from "../game/TurnPanel";
-import { storage } from "../platform/storage";
+import { buzz, playTune } from "../feel";
+import { usePrefs } from "../prefs";
 import { Body, Button, BUTTON, styles } from "../ui/kit";
-
-const LANGUAGE_KEY = "tod:app:language";
 
 type Props = { room: RoomSnapshot; client: ClientState; controller: RoomController };
 
 export function GameScreen({ room, client, controller }: Props) {
   const [problem, setProblem] = useState<string | null>(null);
-  const [language, setLanguage] = useState<PromptLanguage>(() => (readJson(storage, LANGUAGE_KEY) === PROMPT_LANGUAGE.HINGLISH ? PROMPT_LANGUAGE.HINGLISH : PROMPT_LANGUAGE.ENGLISH));
+  const { prefs, set } = usePrefs();
+  const language = prefs.language;
+  // Only the change into "ended" celebrates; coming back to the results stays quiet.
+  const before = useRef(room.status);
+  useEffect(() => {
+    const previous = before.current;
+    before.current = room.status;
+    if (previous !== room.status && room.status === ROOM_STATUS.ENDED) {
+      void playTune("end", FANFARE);
+      buzz(BUZZ.GAME_OVER);
+    }
+  }, [room.status]);
   const me = client.playerId;
   const host = isHostPlayer(room, me);
   const send = (command: CommandInput) => controller.send(command);
   async function run(command: CommandInput) {
     const result = await send(command);
     setProblem(result.ok ? null : describeCommandError(result.code, result.details));
-  }
-
-  function chooseLanguage(next: PromptLanguage) {
-    setLanguage(next);
-    writeJson(storage, LANGUAGE_KEY, next);
   }
 
   if (room.status === ROOM_STATUS.ENDED) {
@@ -52,11 +57,11 @@ export function GameScreen({ room, client, controller }: Props) {
           Turn {Math.min(room.progress.played + 1, room.progress.total)} of {room.progress.total}
         </Body>
         <View style={styles.row}>
-          <Button label="EN" selected={language === PROMPT_LANGUAGE.ENGLISH} onPress={() => chooseLanguage(PROMPT_LANGUAGE.ENGLISH)} />
-          <Button label="Hinglish" selected={language === PROMPT_LANGUAGE.HINGLISH} onPress={() => chooseLanguage(PROMPT_LANGUAGE.HINGLISH)} />
+          <Button label="EN" selected={language === PROMPT_LANGUAGE.ENGLISH} onPress={() => set({ language: PROMPT_LANGUAGE.ENGLISH })} />
+          <Button label="Hinglish" selected={language === PROMPT_LANGUAGE.HINGLISH} onPress={() => set({ language: PROMPT_LANGUAGE.HINGLISH })} />
         </View>
       </View>
-      <Spinner room={room} clockOffsetMs={client.clockOffsetMs} onPicked={(id) => { if (id === me) Vibration.vibrate(400); }} />
+      <Spinner room={room} clockOffsetMs={client.clockOffsetMs} onPicked={(id) => { if (id === me) buzz(BUZZ.PICKED); }} />
       {problem ? <Body alert>{problem}</Body> : null}
       <TurnPanel room={room} me={me} language={language} clockOffsetMs={client.clockOffsetMs} typing={client.typing} onTyping={(on) => controller.sendTyping(on)} send={send} onProblem={setProblem} />
       {host ? (

@@ -13,6 +13,13 @@ export function cleanCodeInput(input: string): string {
     .join("");
 }
 
+/** The room code in an invite link the phone app was opened with, or null when the link names no room. */
+export function roomCodeFromLink(link: string): string | null {
+  if (!/[?&]code=/.test(link)) return null;
+  const code = extractRoomCode(link);
+  return isValidRoomCode(code) ? code : null;
+}
+
 /** What a pasted link or code gives: a room code if there is one in it. Accepts a full invite link. */
 export function extractRoomCode(input: string): string {
   const fromLink = /[?&]code=([A-Za-z0-9-]+)/.exec(input)?.[1];

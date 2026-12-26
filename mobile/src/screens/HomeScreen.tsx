@@ -20,13 +20,13 @@ const NICKNAME_KEY = "tod:app:nickname";
 /** 18+ decks are not in the app: whether the app stores allow them is still open. */
 const APP_DECKS = Object.values(DECKS).filter((deck) => !deck.adultOnly);
 
-export function HomeScreen({ onEnter }: { onEnter: (visit: Visit) => void }) {
+export function HomeScreen({ invited = "", onEnter }: { invited?: string; onEnter: (visit: Visit) => void }) {
   const [nickname, setNickname] = useState(() => {
     const saved = readJson(storage, NICKNAME_KEY);
     return typeof saved === "string" ? saved : "";
   });
   const [deck, setDeck] = useState<DeckId>(DECK_ID.FRIENDS_NORMAL);
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(invited);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const last = loadLastSession(storage);
@@ -94,7 +94,7 @@ export function HomeScreen({ onEnter }: { onEnter: (visit: Visit) => void }) {
         </Card>
       ) : null}
       <Card>
-        <Body>Join friends</Body>
+        <Body>{invited ? "You were invited. Add your nickname and tap Join." : "Join friends"}</Body>
         <Field label="Room code" value={code} onChangeText={(value) => { setCode(value); setProblem(null); }} autoCapitalize="characters" autoCorrect={false} onSubmitEditing={() => void join()} />
         <Button label="Join" disabled={busy} onPress={() => void join()} />
         <Button label="Find players" kind={BUTTON.SECONDARY} onPress={() => setBrowsing(true)} />

@@ -5,7 +5,8 @@ import type { ChatSendResult } from "../../../src/realtime/roomClient";
 import { CHAT_MAX_CHARS, CHAT_REFUSAL_MESSAGE, cleanChatText, REACTION_EMOJI, type ChatMessage, type ReactionEmoji } from "../../../shared/game/chat";
 import { PLAYER_KIND } from "../../../shared/game/enums";
 import type { RoomSnapshot } from "../../../shared/protocol/snapshot";
-import { INK, usePalette } from "../theme";
+import { usePrefs } from "../prefs";
+import { usePalette } from "../theme";
 import { Body, Button, BUTTON, Field, styles } from "../ui/kit";
 import { anySheetOpen, Sheet } from "../ui/Sheet";
 
@@ -26,6 +27,7 @@ type Props = {
 /** The Chat and React buttons, with the chat box behind the first. Nothing shows when the host turned chat off. */
 export function ChatBar({ room, me, messages, arrived, memory, onMemory, onSend, onReact }: Props) {
   const palette = usePalette();
+  const { prefs } = usePrefs();
   const [open, setOpen] = useState(false);
   const [emoji, setEmoji] = useState(false);
   const [draft, setDraft] = useState("");
@@ -42,7 +44,7 @@ export function ChatBar({ room, me, messages, arrived, memory, onMemory, onSend,
     // Never over another box or while the person is typing, and not for a bot, which talks often.
     const busy = anySheetOpen() || Keyboard.isVisible();
     const fromBot = room.players.some((player) => player.id === message.from && player.kind === PLAYER_KIND.BOT);
-    if (!busy && !fromBot && message.from !== me && !memory.muted.has(message.from)) setOpen(true);
+    if (prefs.chatPopup && !busy && !fromBot && message.from !== me && !memory.muted.has(message.from)) setOpen(true);
   });
 
   // A message already handled when this screen appears (moving from the lobby to the game) does not open it again.
@@ -108,8 +110,8 @@ export function ChatBar({ room, me, messages, arrived, memory, onMemory, onSend,
               const mine = message.from === me;
               return (
                 <View key={message.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "85%", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: mine ? palette.primary : palette.surface }}>
-                  <Text style={{ fontSize: 12, fontWeight: "700", color: mine ? INK.LIGHT : palette.muted }}>{mine ? "You" : nameOf(message.from)}</Text>
-                  <Text style={{ fontSize: 16, color: mine ? INK.LIGHT : palette.text }}>{message.text}</Text>
+                  <Text style={{ fontSize: 12, fontWeight: "700", color: mine ? palette.onPrimary : palette.muted }}>{mine ? "You" : nameOf(message.from)}</Text>
+                  <Text style={{ fontSize: 16, color: mine ? palette.onPrimary : palette.text }}>{message.text}</Text>
                 </View>
               );
             })}

@@ -11,8 +11,7 @@ import {
   JOIN_AGE_MESSAGE,
   roomAvailability,
   saveJoinIntent,
-  takeJoinIntent,
-} from "./join";
+  takeJoinIntent, roomCodeFromLink } from "./join";
 import { createMemoryStorage } from "./storage";
 
 const info = (overrides: Partial<RoomInfoResponse> = {}): RoomInfoResponse => ({
@@ -102,5 +101,16 @@ describe("join intent", () => {
     expect(takeJoinIntent(storage, "K7M2QX")).toBeNull();
     expect(takeJoinIntent(null, "K7M2QX")).toBeNull();
     expect(saveJoinIntent(null, { code: "K7M2QX", nickname: "A", ageAttested: false })).toBe(false);
+  });
+});
+
+describe("roomCodeFromLink", () => {
+  it("reads the code from a website link and from an app link", () => {
+    expect(roomCodeFromLink("https://truth-or-dare-nu-seven.vercel.app/room?code=K7M2QX")).toBe("K7M2QX");
+    expect(roomCodeFromLink("truthordare://room?code=k7m2qx")).toBe("K7M2QX");
+  });
+  it("ignores links that name no room", () => {
+    expect(roomCodeFromLink("exp://192.168.1.4:8081")).toBeNull();
+    expect(roomCodeFromLink("truthordare://room?code=12")).toBeNull();
   });
 });

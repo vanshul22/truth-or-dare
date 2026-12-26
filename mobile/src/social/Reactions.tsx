@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Text, View } from "react-native";
 import type { ReactionEntry } from "../../../src/realtime/roomClient";
 import type { PublicPlayer } from "../../../shared/protocol/snapshot";
+import { MOTION } from "../../../src/theme/constants";
+import { prefsStore } from "../prefs";
 import { usePalette } from "../theme";
 
 const FLIGHT_MS = 2600;
@@ -16,8 +18,9 @@ function Rising({ reaction, name }: { reaction: ReactionEntry; name: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    void AccessibilityInfo.isReduceMotionEnabled().then((still) => {
+    void AccessibilityInfo.isReduceMotionEnabled().then((system) => {
       if (cancelled) return;
+      const still = system || prefsStore.getState().motion !== MOTION.FULL;
       // With reduced motion it stays put and only the fade happens.
       if (still) progress.setValue(0.5);
       Animated.timing(progress, { toValue: 1, duration: FLIGHT_MS, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() => setGone(true));
